@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/library", "destination": "/static-api/library.json" },
+    { "source": "/api/logic", "destination": "/static-api/logic.json" },
+    { "source": "/api/icons", "destination": "/static-api/icons.json" },
+    { "source": "/api/ux-laws", "destination": "/static-api/ux-laws.json" },
+    { "source": "/api/discover", "destination": "/static-api/discover.json" },
+    { "source": "/api/discover/saved", "destination": "/static-api/discover-saved.json" },
+    { "source": "/api/assets", "destination": "/static-api/assets.json" }
+  ]
+}

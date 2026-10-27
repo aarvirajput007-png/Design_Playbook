@@ -9,7 +9,7 @@
     "dev:web": "vite",
     "seed": "tsx scripts/seed.ts",
     "icons": "tsx scripts/build-icon-catalog.ts",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && tsx scripts/export-static.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
