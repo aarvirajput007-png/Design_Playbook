@@ -165,16 +165,16 @@ export function CalculatorPage() {
 
       </div>
 
-      <div className="flex flex-col gap-4 @2xl:sticky @2xl:top-[84px] @2xl:self-start">
+      <div className="flex min-w-0 flex-col gap-4">
         <section className="overflow-hidden rounded-xl border border-line bg-surface">
           <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
             <span className="text-[13px] font-semibold">Preview</span>
-            <span className="font-mono text-[11.5px] text-muted">
-              {input.w}×{input.h}
-            </span>
-            <label className="ml-auto flex items-center gap-2 text-[12px] text-muted">
-              <input type="checkbox" checked={showCols} onChange={(e) => setShowCols(e.target.checked)} /> Show columns
+            <label className="ml-auto flex cursor-pointer items-center gap-2 text-[12px] text-muted hover:text-ink">
+              <input type="checkbox" className="size-3.5 accent-[#c5f48b]" checked={showCols} onChange={(e) => setShowCols(e.target.checked)} /> Show columns
             </label>
+            <span className="font-mono text-[11.5px] text-muted">
+              {input.w} × {input.h}
+            </span>
           </div>
           <PreviewBox>{(width) => <LayoutPreview input={input} r={r} showCols={showCols} maxW={width} />}</PreviewBox>
         </section>
@@ -193,6 +193,17 @@ export function CalculatorPage() {
                 }}
               >
                 <Copy size={13} /> Copy text
+              </button>
+              <button
+                className="btn h-7 text-[12px]"
+                onClick={async () => {
+                  await copyText(
+                    `.layout {\n  display: grid;\n  grid-template-columns: repeat(${input.columns}, minmax(0, 1fr));\n  gap: ${input.gutter}px;\n  padding-inline: ${input.padding}px;\n} /* column ≈ ${fmt(r.column)}px at ${fmt(r.contentW)}px content */`,
+                  );
+                  toast('CSS grid copied');
+                }}
+              >
+                <Copy size={13} /> Copy CSS grid
               </button>
               <button
                 className="btn h-7 text-[12px]"
@@ -235,9 +246,9 @@ function Group({ title, summary, children }: { title: string; summary: string; c
   return (
     <section className="rounded-xl border border-line bg-surface">
       <button className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setOpen(!open)}>
-        <span className="label-caps shrink-0 whitespace-nowrap">{title}</span>
-        <span className="truncate text-[12px] text-muted">{summary}</span>
-        <ChevronDown size={16} className={`ml-auto shrink-0 text-muted transition-transform ${open ? '' : '-rotate-90'}`} />
+        <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold">{title}</span>
+        <span className="ml-auto min-w-0 truncate text-right font-mono text-[11.5px] text-muted">{summary}</span>
+        <ChevronDown size={16} className={`shrink-0 text-muted transition-transform ${open ? '' : '-rotate-90'}`} />
       </button>
       {open && <div className="grid grid-cols-2 gap-3 border-t border-line px-4 pb-4 pt-3">{children}</div>}
     </section>
@@ -314,7 +325,7 @@ function Results({ input: i, r, onApply }: { input: CalcInput; r: CalcResult; on
         {rows.map((row) => (
           <div key={row.label} className="flex flex-col gap-2 px-4 py-3">
             <div className="flex items-center gap-3">
-              {row.state === 'ok' ? <CheckCircle2 size={16} className="shrink-0 text-[#6fd195]" /> : row.state === 'warn' ? <AlertTriangle size={16} className="shrink-0 text-[#dc6803]" /> : <Info size={16} className="shrink-0 text-muted" />}
+              {row.state === 'ok' ? <CheckCircle2 size={16} className="shrink-0 text-[#6fd195]" /> : row.state === 'warn' ? <AlertTriangle size={16} className="shrink-0 text-[#f0c35a]" /> : <Info size={16} className="shrink-0 text-muted" />}
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[13px] font-medium">{row.label}</span>
                 <span className="font-mono text-[11.5px] text-muted">{row.formula}</span>
@@ -354,7 +365,7 @@ function PreviewBox({ children }: { children: (width: number) => ReactNode }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={ref} className="preview-stage grid place-items-center p-4">
+    <div ref={ref} className="preview-stage grid place-items-center px-6 py-7">
       {children(width)}
     </div>
   );
@@ -379,25 +390,30 @@ function LayoutPreview({ input: i, r, showCols, maxW: boxW }: { input: CalcInput
     const itemH = Math.max(40, r.itemW * 0.72);
     for (let row = 0; innerY + row * (itemH + i.gap) + itemH <= contentY + r.contentH - i.padding && row < 6; row++)
       for (let c = 0; c < i.perRow; c++)
-        items.push(<rect key={`${row}-${c}`} x={X(innerX + c * (r.itemW + i.gap))} y={Y(innerY + row * (itemH + i.gap))} width={r.itemW * s} height={itemH * s} rx={4} fill="#e4e9fb" stroke="#3b5bdb" strokeWidth={1} />);
+        items.push(<rect key={`${row}-${c}`} x={X(innerX + c * (r.itemW + i.gap))} y={Y(innerY + row * (itemH + i.gap))} width={r.itemW * s} height={itemH * s} rx={4} fill="#e9e6fb" stroke="#8578d8" strokeWidth={1} />);
   } else if (i.block === 'list' || i.block === 'table') {
     for (let row = 0; row < Math.min(r.rowsVisible, 40); row++)
-      items.push(<rect key={row} x={X(innerX)} y={Y(innerY + row * (i.rowHeight + i.gap))} width={r.innerW * s} height={i.rowHeight * s} rx={i.block === 'table' ? 0 : 3} fill={i.block === 'table' && row === 0 ? '#dfe5fa' : '#e4e9fb'} stroke="#3b5bdb" strokeWidth={0.75} />);
+      items.push(<rect key={row} x={X(innerX)} y={Y(innerY + row * (i.rowHeight + i.gap))} width={r.innerW * s} height={i.rowHeight * s} rx={i.block === 'table' ? 0 : 3} fill={i.block === 'table' && row === 0 ? '#ded9f7' : '#e9e6fb'} stroke="#8578d8" strokeWidth={0.75} />);
   } else {
     const fx = innerX + (r.innerW - r.formW) / 2;
-    items.push(<rect key="form" x={X(fx)} y={Y(innerY)} width={r.formW * s} height={Math.min(r.innerH, 360) * s} rx={6} fill="#e4e9fb" stroke="#3b5bdb" />);
+    items.push(<rect key="form" x={X(fx)} y={Y(innerY)} width={r.formW * s} height={Math.min(r.innerH, 360) * s} rx={6} fill="#e9e6fb" stroke="#8578d8" />);
   }
 
-  const dim = (x1: number, x2: number, y: number, label: string, below = false) => (
-    <g>
-      <line x1={x1} x2={x2} y1={y} y2={y} stroke="#6b6a66" strokeWidth={1} />
-      <line x1={x1} x2={x1} y1={y - 4} y2={y + 4} stroke="#6b6a66" />
-      <line x1={x2} x2={x2} y1={y - 4} y2={y + 4} stroke="#6b6a66" />
-      <text x={(x1 + x2) / 2} y={below ? y + 13 : y - 5} textAnchor="middle" fontSize={11} fontFamily="JetBrains Mono, ui-monospace, monospace" fill="#1c1c1a">
-        {label}
-      </text>
-    </g>
-  );
+  // dimension lines on the dark stage use stage colours; ones inside the white frame use violet ink
+  const dim = (x1: number, x2: number, y: number, label: string, below = false, inFrame = false) => {
+    const line = inFrame ? '#8a86c0' : '#5d6f60';
+    const text = inFrame ? '#5b55a0' : '#aebfae';
+    return (
+      <g>
+        <line x1={x1} x2={x2} y1={y} y2={y} stroke={line} strokeWidth={1} />
+        <line x1={x1} x2={x1} y1={y - 4} y2={y + 4} stroke={line} />
+        <line x1={x2} x2={x2} y1={y - 4} y2={y + 4} stroke={line} />
+        <text x={(x1 + x2) / 2} y={below ? y + 14 : y - 6} textAnchor="middle" fontSize={11} fontFamily="JetBrains Mono, ui-monospace, monospace" fill={text}>
+          {label}
+        </text>
+      </g>
+    );
+  };
 
   return (
     <svg width={W + pad * 2} height={H + pad * 2} className="h-auto max-w-full" viewBox={`0 0 ${W + pad * 2} ${H + pad * 2}`}>
@@ -409,7 +425,7 @@ function LayoutPreview({ input: i, r, showCols, maxW: boxW }: { input: CalcInput
           <line x1="0" y1="0" x2="0" y2="6" stroke="#d6d5d0" strokeWidth="2" />
         </pattern>
       </defs>
-      {dim(pad, pad + W, pad - 10, String(i.w))}
+      {dim(pad, pad + W, pad - 10, `${i.w}px frame`)}
       <g clipPath="url(#frameclip)">
         <rect x={pad} y={pad} width={W} height={H} fill="#ffffff" />
         {i.top > 0 && <rect x={pad} y={pad} width={W} height={i.top * s} fill="url(#hatch)" />}
@@ -440,13 +456,13 @@ function LayoutPreview({ input: i, r, showCols, maxW: boxW }: { input: CalcInput
         )}
         {showCols &&
           Array.from({ length: i.columns }, (_, c) => (
-            <rect key={c} x={X(innerX + c * (r.column + i.gutter))} y={Y(contentY)} width={Math.max(0, r.column * s)} height={r.contentH * s} fill="rgba(239,68,68,0.09)" />
+            <rect key={c} x={X(innerX + c * (r.column + i.gutter))} y={Y(contentY)} width={Math.max(0, r.column * s)} height={r.contentH * s} fill="rgba(109,99,221,0.12)" />
           ))}
         {items}
       </g>
-      <rect x={pad} y={pad} width={W} height={H} rx={radius} fill="none" stroke="#9a9993" strokeWidth={1} />
-      {dim(X(innerX), X(innerX + r.innerW), pad + H + 12, `${fmt(r.innerW)} inner`, true)}
-      {i.block === 'cards' && r.itemW * s > 40 && dim(X(innerX) + 4, X(innerX + r.itemW) - 4, Y(innerY) + 10, fmt(r.itemW), true)}
+      <rect x={pad} y={pad} width={W} height={H} rx={radius} fill="none" stroke="#44524a" strokeWidth={1.5} />
+      {dim(X(innerX), X(innerX + r.innerW), pad + H + 12, `${fmt(r.innerW)}px usable grid width`, true)}
+      {i.block === 'cards' && r.itemW * s > 40 && dim(X(innerX) + 4, X(innerX + r.itemW) - 4, Y(innerY) + 10, fmt(r.itemW), true, true)}
     </svg>
   );
 }
