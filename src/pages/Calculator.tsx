@@ -78,6 +78,15 @@ export function CalculatorPage() {
 
   const specText = buildSpec(input, r, presets.find((p) => p.id === presetId)?.name ?? 'Custom frame');
 
+  const device: Device = (() => {
+    if (presetId.startsWith('mb')) return 'laptop';
+    if (presetId.startsWith('desk')) return 'monitor';
+    if (presetId === 'tablet' || presetId === 'ipad11' || presetId === 'pixeltab') return 'tablet';
+    if (presetId !== 'custom') return 'phone';
+    if (platform === 'web') return input.w >= 1650 ? 'monitor' : input.w >= 1000 ? 'laptop' : 'tablet';
+    return Math.min(input.w, input.h) >= 700 ? 'tablet' : 'phone';
+  })();
+
   const platformName = platform === 'web' ? 'web' : platform === 'ios' ? 'iOS' : 'Android';
 
   return (
@@ -176,7 +185,7 @@ export function CalculatorPage() {
               {input.w} × {input.h}
             </span>
           </div>
-          <PreviewBox>{(width) => <LayoutPreview input={input} r={r} showCols={showCols} maxW={width} />}</PreviewBox>
+          <PreviewBox>{(width) => <LayoutPreview input={input} r={r} showCols={showCols} maxW={width} device={device} />}</PreviewBox>
         </section>
 
         <Results input={input} r={r} onApply={(patch) => set(patch)} />
@@ -371,19 +380,35 @@ function PreviewBox({ children }: { children: (width: number) => ReactNode }) {
   );
 }
 
-function LayoutPreview({ input: i, r, showCols, maxW: boxW }: { input: CalcInput; r: CalcResult; showCols: boolean; maxW: number }) {
+type Device = 'laptop' | 'monitor' | 'tablet' | 'phone';
+
+function LayoutPreview({ input: i, r, showCols, maxW: boxW, device }: { input: CalcInput; r: CalcResult; showCols: boolean; maxW: number; device: Device }) {
   const pad = 28;
-  const maxW = Math.max(200, boxW - pad * 2), maxH = 440;
+  const maxW = Math.max(200, boxW - pad * 2), maxH = 430;
   const s = Math.min(maxW / i.w, maxH / i.h);
   const W = i.w * s, H = i.h * s;
-  const X = (v: number) => pad + v * s;
-  const Y = (v: number) => pad + v * s;
+
+  // chassis geometry (all in canvas px, derived from the scaled screen)
+  const bz = device === 'laptop' ? Math.max(6, W * 0.02) : device === 'monitor' ? Math.max(8, W * 0.022) : device === 'tablet' ? Math.max(9, W * 0.03) : Math.max(5, W * 0.022);
+  const deckH = device === 'laptop' ? Math.max(11, W * 0.03) : 0; // laptop base
+  const overhang = device === 'laptop' ? W * 0.09 : 0;
+  const chin = device === 'monitor' ? bz * 1.7 : 0;
+  const standH = device === 'monitor' ? Math.max(22, H * 0.09) : 0;
+  const standBar = device === 'monitor' ? 7 : 0;
+  const exT = bz;
+  const exSide = Math.max(bz, overhang);
+  const exB = device === 'laptop' ? deckH : device === 'monitor' ? bz + chin + standH + standBar : bz;
+
+  const ox = pad + exSide;
+  const oy = pad + exT;
+  const X = (v: number) => ox + v * s;
+  const Y = (v: number) => oy + v * s;
 
   const contentX = r.sidebar;
   const contentY = i.top + r.topBar;
   const innerX = contentX + i.padding;
   const innerY = contentY + i.padding;
-  const radius = i.platform === 'web' || i.w > 600 ? 6 : 55 * s;
+  const radius = device === 'phone' ? 55 * s : device === 'tablet' ? 22 * s : 6;
 
   const items: ReactNode[] = [];
   if (i.block === 'cards') {
@@ -415,19 +440,57 @@ function LayoutPreview({ input: i, r, showCols, maxW: boxW }: { input: CalcInput
     );
   };
 
+  const svgW = W + exSide * 2 + pad * 2;
+  const svgH = H + exT + exB + pad * 2;
+  const chassisStroke = '#434d4f';
+  const chassisFill = '#14171a';
+
   return (
-    <svg width={W + pad * 2} height={H + pad * 2} className="h-auto max-w-full" viewBox={`0 0 ${W + pad * 2} ${H + pad * 2}`}>
+    <svg width={svgW} height={svgH} className="h-auto max-w-full" viewBox={`0 0 ${svgW} ${svgH}`}>
       <defs>
         <clipPath id="frameclip">
-          <rect x={pad} y={pad} width={W} height={H} rx={radius} />
+          <rect x={ox} y={oy} width={W} height={H} rx={radius} />
         </clipPath>
         <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="6" stroke="#d6d5d0" strokeWidth="2" />
         </pattern>
       </defs>
-      {dim(pad, pad + W, pad - 10, `${i.w}px frame`)}
+      {dim(ox, ox + W, pad - 10, `${i.w}px frame`)}
+
+      {/* device chassis behind the screen */}
+      {device === 'laptop' && (
+        <g>
+          <rect x={ox - bz} y={oy - bz} width={W + bz * 2} height={H + bz} rx={8} fill={chassisFill} stroke={chassisStroke} />
+          <circle cx={ox + W / 2} cy={oy - bz / 2} r={Math.max(1.5, bz * 0.16)} fill="#5a666a" />
+          <rect x={ox - overhang} y={oy + H} width={W + overhang * 2} height={deckH} rx={deckH * 0.42} fill="#262c2e" stroke={chassisStroke} />
+          <rect x={ox - overhang + 3} y={oy + H + 1} width={W + overhang * 2 - 6} height={1.4} fill="#4d5759" />
+          <rect x={ox + W / 2 - W * 0.08} y={oy + H} width={W * 0.16} height={deckH * 0.52} rx={deckH * 0.26} fill="#14181a" />
+        </g>
+      )}
+      {device === 'monitor' && (
+        <g>
+          <rect x={ox - bz} y={oy - bz} width={W + bz * 2} height={H + bz + chin} rx={10} fill={chassisFill} stroke={chassisStroke} />
+          <circle cx={ox + W / 2} cy={oy + H + chin / 2} r={1.6} fill="#5a666a" />
+          <path d={`M ${ox + W / 2 - W * 0.045} ${oy + H + chin} L ${ox + W / 2 + W * 0.045} ${oy + H + chin} L ${ox + W / 2 + W * 0.06} ${oy + H + chin + standH} L ${ox + W / 2 - W * 0.06} ${oy + H + chin + standH} Z`} fill="#202628" stroke={chassisStroke} />
+          <rect x={ox + W / 2 - W * 0.14} y={oy + H + chin + standH} width={W * 0.28} height={standBar} rx={standBar / 2} fill="#262c2e" stroke={chassisStroke} />
+        </g>
+      )}
+      {(device === 'phone' || device === 'tablet') && (
+        <g>
+          <rect x={ox - bz} y={oy - bz} width={W + bz * 2} height={H + bz * 2} rx={radius + bz} fill={chassisFill} stroke={chassisStroke} />
+          {device === 'phone' && (
+            <g fill={chassisStroke}>
+              <rect x={ox + W + bz - 1} y={oy + H * 0.2} width={2.5} height={H * 0.07} rx={1.2} />
+              <rect x={ox - bz - 1.5} y={oy + H * 0.18} width={2.5} height={H * 0.05} rx={1.2} />
+              <rect x={ox - bz - 1.5} y={oy + H * 0.25} width={2.5} height={H * 0.05} rx={1.2} />
+            </g>
+          )}
+          {device === 'tablet' && <circle cx={ox + W / 2} cy={oy - bz / 2} r={Math.max(1.5, bz * 0.14)} fill="#5a666a" />}
+        </g>
+      )}
+
       <g clipPath="url(#frameclip)">
-        <rect x={pad} y={pad} width={W} height={H} fill="#ffffff" />
+        <rect x={ox} y={oy} width={W} height={H} fill="#ffffff" />
         {i.top > 0 && <rect x={pad} y={pad} width={W} height={i.top * s} fill="url(#hatch)" />}
         {i.bottom > 0 && <rect x={pad} y={Y(i.h - i.bottom)} width={W} height={i.bottom * s} fill="url(#hatch)" />}
         {r.sidebar > 0 && (
@@ -459,9 +522,15 @@ function LayoutPreview({ input: i, r, showCols, maxW: boxW }: { input: CalcInput
             <rect key={c} x={X(innerX + c * (r.column + i.gutter))} y={Y(contentY)} width={Math.max(0, r.column * s)} height={r.contentH * s} fill="rgba(109,99,221,0.12)" />
           ))}
         {items}
+        {device === 'phone' && i.platform === 'ios' && i.top >= 44 && (
+          <rect x={ox + W / 2 - W * 0.125} y={oy + Math.max(5, i.top * s * 0.2)} width={W * 0.25} height={Math.min(20, Math.max(8, i.top * s * 0.42))} rx={Math.min(10, Math.max(4, i.top * s * 0.21))} fill="#0d1012" />
+        )}
+        {device === 'phone' && i.platform === 'android' && (
+          <circle cx={ox + W / 2} cy={oy + Math.max(6, i.top * s * 0.5)} r={Math.min(4.5, Math.max(2.5, W * 0.014))} fill="#0d1012" />
+        )}
       </g>
-      <rect x={pad} y={pad} width={W} height={H} rx={radius} fill="none" stroke="#44524a" strokeWidth={1.5} />
-      {dim(X(innerX), X(innerX + r.innerW), pad + H + 12, `${fmt(r.innerW)}px usable grid width`, true)}
+      <rect x={ox} y={oy} width={W} height={H} rx={radius} fill="none" stroke="#565e60" strokeWidth={1} />
+      {dim(X(innerX), X(innerX + r.innerW), oy + H + exB + 12, `${fmt(r.innerW)}px usable grid width`, true)}
       {i.block === 'cards' && r.itemW * s > 40 && dim(X(innerX) + 4, X(innerX + r.itemW) - 4, Y(innerY) + 10, fmt(r.itemW), true, true)}
     </svg>
   );
