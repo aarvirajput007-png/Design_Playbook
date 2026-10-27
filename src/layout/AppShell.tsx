@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BookOpen, Brush, Calculator, Compass, LayoutGrid, Palette, Shapes } from 'lucide-react';
 import { PLATFORMS, usePlatform } from '../lib/platform';
 import type { Page } from '../lib/route';
+import { FormMark } from './FormLogo';
 
 const NAV: { id: Page; label: string; icon: typeof LayoutGrid; hint: string }[] = [
   { id: 'library', label: 'Library', icon: LayoutGrid, hint: 'Components and variations' },
@@ -18,54 +19,55 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
   const current = NAV.find((n) => n.id === page)!;
 
   return (
-    <div className="flex h-full">
-      <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-white">
-        <div className="flex h-14 items-center gap-2.5 border-b border-line px-5">
-          <div className="grid size-7 place-items-center rounded-lg bg-ink text-[13px] font-bold text-white">P</div>
-          <div className="text-[14px] font-semibold">Design Playbook</div>
+    <div className="app-chrome flex h-full flex-col">
+      <header className="flex h-[72px] shrink-0 items-center gap-6 border-b border-line bg-header px-6">
+        <div className="flex items-center gap-2.5 text-ink">
+          <span className="text-accent">
+            <FormMark size={26} />
+          </span>
+          <span className="font-display text-[22px] font-medium leading-none tracking-[-0.03em]">form.</span>
         </div>
-        <nav className="flex flex-col gap-0.5 p-3">
-          {NAV.map((n) => (
-            <button
-              key={n.id}
-              onClick={() => onNavigate(n.id)}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-left text-[13.5px] font-medium ${
-                page === n.id ? 'bg-[#efeeea] text-ink' : 'text-muted hover:bg-[#f5f4f1] hover:text-ink'
-              }`}
-            >
-              <n.icon size={17} strokeWidth={1.8} />
-              {n.label}
-            </button>
-          ))}
-        </nav>
-        <div className="mt-auto border-t border-line p-4 text-[11.5px] leading-relaxed text-muted">
-          Edits save to <code className="font-mono">data/*.json</code> in this project.
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line bg-white/80 px-6 backdrop-blur">
-          <div>
-            <div className="text-[15px] font-semibold leading-tight">{current.label}</div>
-            <div className="text-[12px] text-muted">{current.hint}</div>
-          </div>
-          <div className="ml-auto flex rounded-lg border border-line bg-[#f3f2ef] p-0.5" role="tablist" aria-label="Platform">
+        <span className="hidden border-l border-line pl-4 text-[10px] font-medium uppercase tracking-[0.12em] text-muted md:block">
+          Your personal design shelf
+        </span>
+        <div className="ml-auto flex items-center gap-3">
+          <div className="seg-group" role="tablist" aria-label="Platform">
             {PLATFORMS.map((p) => (
-              <button
-                key={p.id}
-                role="tab"
-                aria-selected={platform === p.id}
-                onClick={() => setPlatform(p.id)}
-                className={`h-7 rounded-md px-4 text-[12.5px] font-medium ${
-                  platform === p.id ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-              >
+              <button key={p.id} role="tab" aria-selected={platform === p.id} data-active={platform === p.id} onClick={() => setPlatform(p.id)} className="seg px-4">
                 {p.label}
               </button>
             ))}
           </div>
-        </header>
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <aside className="flex w-[208px] shrink-0 flex-col border-r border-line bg-panel p-3 max-lg:w-[184px]">
+          <span className="label-caps px-3 pb-2.5 pt-4">Library</span>
+          <nav className="flex flex-col gap-1">
+            {NAV.map((n) => (
+              <button key={n.id} className="nav-item" data-active={page === n.id} onClick={() => onNavigate(n.id)}>
+                <n.icon size={18} strokeWidth={1.6} />
+                {n.label}
+              </button>
+            ))}
+          </nav>
+          <div className="mt-auto border-t border-line p-3 text-[11.5px] leading-relaxed text-muted">
+            Edits save to <code className="font-mono">data/*.json</code> in this project.
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="min-h-0 flex-1 overflow-y-auto">
+            <div className="flex items-end justify-between gap-4 px-8 pb-5 pt-7 max-lg:px-6">
+              <div>
+                <span className="label-caps">{current.hint}</span>
+                <h1 className="mt-1.5 font-display text-[32px] font-medium leading-10 tracking-[-0.04em]">{current.label}</h1>
+              </div>
+            </div>
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

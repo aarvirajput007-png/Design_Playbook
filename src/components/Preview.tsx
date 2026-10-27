@@ -103,7 +103,7 @@ export const Preview = forwardRef<PreviewHandle, { variation: Variation; eye: bo
           </div>
         </div>
         {/* soft fade where a cropped scene runs past the card edge */}
-        {(crop || bare) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#f2f1ed] to-transparent" />}
+        {(crop || bare) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#1c241f] to-transparent" />}
         {eye && specs.length > 1 && (
           <div className="absolute inset-x-3 bottom-2 flex flex-wrap justify-center gap-1">
             {specs.slice(1).map((s, i) => (

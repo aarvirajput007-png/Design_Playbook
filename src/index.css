@@ -1,13 +1,33 @@
 @import 'tailwindcss';
 
+/* V4 Studio theme — charcoal/forest surfaces, restrained lime accent.
+   Scope: the TOOL chrome only. Library previews style themselves inline and must not inherit from here. */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'DM Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-canvas: #f7f7f5;
-  --color-line: #e7e6e2;
-  --color-ink: #1c1c1a;
-  --color-muted: #6b6a66;
-  --color-accent: #3b5bdb;
+
+  --color-canvas: #151819; /* app background */
+  --color-header: #1a1f1f;
+  --color-panel: #171c1c; /* sidebar */
+  --color-surface: #1c2021; /* raised: cards, buttons */
+  --color-input: #1c2222;
+  --color-hover: #242a2b;
+  --color-line: #303637;
+  --color-ink: #e5ebe5; /* primary text */
+  --color-muted: #858f8e;
+  --color-accent: #c5f48b;
+  --color-on-accent: #253220;
+  --color-accent-border: #dbfbb7;
+  --color-preview: #1b2220; /* preview panel base */
+  --color-preview-line: #39423c;
+  --color-detail: #202b24; /* preview footer */
+  --color-thumb: #202b25; /* thumbnail surface */
+  --color-tab-active: #2b372d;
+  --color-tab-active-text: #c5d5bd;
+  --color-quiet: #3d5132; /* quiet action */
+  --color-quiet-border: #728958;
+  --color-quiet-text: #d5eac2;
 }
 
 html,
@@ -20,146 +40,172 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
 }
 
-@layer components {
-.label-caps {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+/* Lime keyboard focus for the tool chrome; previews keep their own focus styles. */
+.app-chrome :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
-
-.field {
-  height: 36px;
-  width: 100%;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  background: white;
-  padding: 0 10px;
-  font-size: 13px;
+[data-m-root] :focus-visible,
+[data-m-root]:focus-visible {
   outline: none;
 }
-/* Native select arrows sit at a different inset in every browser; draw our own so text and chevron line up. */
-select.field {
-  appearance: none;
-  padding-right: 30px;
-  line-height: 1;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6a66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 14px;
-}
-.field[data-active='true'],
-.field:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgb(59 91 219 / 0.15);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--color-line);
-  background: white;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-ink);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn:hover {
-  background: #f1f0ed;
-}
-.btn-primary {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
-  color: white;
-}
-.btn-primary:hover {
-  background: #33332f;
-}
-.icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  color: var(--color-muted);
-  cursor: pointer;
-}
-.icon-btn:hover {
-  background: #efeeea;
-  color: var(--color-ink);
-}
-.icon-btn[data-active='true'] {
-  background: #e4e9fb;
-  color: var(--color-accent);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--color-line);
-  background: white;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--color-muted);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.chip[data-active='true'] {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
-  color: white;
-}
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-}
-.fade-in {
-  animation: fade-in 180ms ease-out;
-}
 
 @layer components {
+  .label-caps {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .field {
+    height: 36px;
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+    background: var(--color-input);
+    color: var(--color-ink);
+    padding: 0 10px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .field::placeholder {
+    color: #75877c;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 30px;
+    line-height: 1;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23858f8e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+  }
+  .field[data-active='true'],
+  .field:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgb(197 244 139 / 0.14);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 150ms ease-out, border-color 150ms ease-out;
+  }
+  .btn:hover {
+    background: var(--color-hover);
+    border-color: #3b4344;
+  }
+  .btn[data-active='true'] {
+    background: var(--color-tab-active);
+    border-color: #42523b;
+    color: var(--color-tab-active-text);
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent-border);
+    color: var(--color-on-accent);
+    font-weight: 600;
+  }
+  .btn-primary:hover {
+    background: #d3f7a4;
+    border-color: var(--color-accent-border);
+  }
+  .btn-quiet {
+    background: var(--color-quiet);
+    border-color: var(--color-quiet-border);
+    color: var(--color-quiet-text);
+  }
+  .btn-quiet:hover {
+    background: #46603a;
+    border-color: var(--color-quiet-border);
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out;
+  }
+  .icon-btn:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+  .icon-btn[data-active='true'] {
+    background: var(--color-tab-active);
+    color: var(--color-tab-active-text);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--color-muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip[data-active='true'] {
+    background: var(--color-tab-active);
+    border-color: #42523b;
+    color: var(--color-tab-active-text);
+  }
+
   .seg {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     height: 28px;
     padding: 0 10px;
-    border-radius: 6px;
+    border-radius: 5px;
     font-size: 12.5px;
     font-weight: 500;
     color: var(--color-muted);
     white-space: nowrap;
     cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out;
   }
   .seg:hover {
     color: var(--color-ink);
   }
   .seg[data-active='true'] {
-    background: var(--color-ink);
-    color: white;
+    background: var(--color-tab-active);
+    color: var(--color-tab-active-text);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
   }
   .seg-count {
     font-size: 11px;
     font-variant-numeric: tabular-nums;
     opacity: 0.6;
   }
+
   .tag {
     display: inline-flex;
     align-items: center;
@@ -173,12 +219,76 @@ select.field {
     cursor: pointer;
   }
   .tag:hover {
-    background: #efeeea;
+    background: var(--color-hover);
     color: var(--color-ink);
   }
   .tag[data-active='true'] {
-    background: #e4e9fb;
-    color: var(--color-accent);
+    background: var(--color-tab-active);
+    color: var(--color-tab-active-text);
+  }
+
+  /* Segmented control sized to match 36px toolbar fields. */
+  .seg-group {
+    display: flex;
+    height: 36px;
+    padding: 2px;
+    gap: 2px;
+    border: 1px solid #2e3735;
+    border-radius: 7px;
+    background: #101515;
+  }
+  .seg-group > .seg {
+    height: 30px;
+  }
+
+  /* Sidebar navigation rows. */
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-muted);
+    text-align: left;
+    cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out;
+  }
+  .nav-item:hover {
+    background: #1d2322;
+    color: var(--color-ink);
+  }
+  .nav-item[data-active='true'] {
+    background: linear-gradient(100deg, #33452d, #233127);
+    border-color: #42523b;
+    color: #d8eac7;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+.fade-in {
+  animation: fade-in 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+  .btn,
+  .seg,
+  .icon-btn,
+  .field,
+  .nav-item,
+  .tile-canvas,
+  .tile-arrow {
+    transition: none;
   }
 }
 
@@ -198,46 +308,29 @@ select.field {
 }
 
 @layer components {
-  .btn[data-active='true'] {
-    background: #e4e9fb;
-    border-color: #c7d2f7;
-    color: var(--color-accent);
+  /* The preview spotlight: component examples keep their own colours on a forest stage. */
+  .preview-stage {
+    background:
+      radial-gradient(ellipse at 50% 38%, #39533766, transparent 68%),
+      linear-gradient(125deg, #1c2a23, #18211e 45%, #233025);
   }
-}
 
-@layer components {
-  /* Segmented control sized to match 36px toolbar fields and dropdowns. */
-  .seg-group {
-    display: flex;
-    height: 36px;
-    padding: 2px;
-    gap: 2px;
-    border: 1px solid var(--color-line);
-    border-radius: 8px;
-    background: white;
-  }
-  .seg-group > .seg {
-    height: 30px;
-  }
-}
-
-@layer components {
   /* Gallery tile: canvas carries the component; chrome stays quiet until hover. */
   .tile-canvas {
-    border-radius: 16px;
+    border-radius: 12px;
     background:
-      radial-gradient(120% 90% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
-      #f2f1ed;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
-    transition: box-shadow 200ms ease, transform 200ms ease;
+      radial-gradient(ellipse at 50% 30%, #3953374d, transparent 72%),
+      linear-gradient(125deg, #1d2a23, #18211e 50%, #202b23);
+    box-shadow: inset 0 0 0 1px var(--color-preview-line);
+    transition: box-shadow 180ms ease, transform 180ms ease;
   }
   .tile:hover .tile-canvas {
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 18px 40px -22px rgba(28, 28, 26, 0.35);
+    box-shadow: inset 0 0 0 1px #4a5a4c, 0 18px 40px -22px rgb(0 0 0 / 0.5);
   }
   .tile-float {
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 4px 12px -4px rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    background: rgb(26 31 31 / 0.92);
+    box-shadow: 0 0 0 1px #3b4344, 0 4px 12px -4px rgb(0 0 0 / 0.4);
     backdrop-filter: blur(8px);
   }
   .tile-icon {
@@ -245,11 +338,11 @@ select.field {
     place-items: center;
     width: 30px;
     height: 28px;
-    border-radius: 7px;
+    border-radius: 6px;
     color: var(--color-muted);
   }
   .tile-icon:hover {
-    background: #efeeea;
+    background: var(--color-hover);
     color: var(--color-ink);
   }
   .tile-arrow {
@@ -260,9 +353,9 @@ select.field {
     width: 32px;
     height: 32px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgb(28 32 33 / 0.95);
     color: var(--color-ink);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 4px 12px -4px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 0 0 1px #3b4344, 0 4px 12px -4px rgb(0 0 0 / 0.5);
     transform: translateY(-50%);
     opacity: 0;
     transition: opacity 150ms ease;

@@ -1,5 +1,5 @@
 {
-  "name": "Design Playbook",
+  "name": "Form",
   "id": "design-playbook-local",
   "api": "1.0.0",
   "main": "code.js",
@@ -9,6 +9,6 @@
   "networkAccess": {
     "allowedDomains": ["none"],
     "devAllowedDomains": ["http://localhost:5180"],
-    "reasoning": "Reads the last component copied in your local Design Playbook app."
+    "reasoning": "Reads the last component copied in your local Form app."
   }
 }

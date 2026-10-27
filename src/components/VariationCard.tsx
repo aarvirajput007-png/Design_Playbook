@@ -52,7 +52,7 @@ export function VariationCard({ item, platform, onChange }: { item: LibraryItem;
 
   if (!v) {
     return (
-      <div className="rounded-2xl bg-white p-6 text-[13px] text-muted ring-1 ring-black/[0.06]">
+      <div className="rounded-2xl bg-surface p-6 text-[13px] text-muted ring-1 ring-line">
         <div className="font-semibold text-ink">{item.name}</div>
         No {platform} variation yet.
       </div>
@@ -106,7 +106,7 @@ export function VariationCard({ item, platform, onChange }: { item: LibraryItem;
                       key={String(c)}
                       onClick={() => setContext(c)}
                       title={c ? 'Show it in a real screen' : 'Show the component on its own'}
-                      className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[7px] px-2.5 text-[12px] font-medium ${inContext === c ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+                      className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[7px] px-2.5 text-[12px] font-medium ${inContext === c ? 'bg-tab-active text-tab-active-text' : 'text-muted hover:text-ink'}`}
                     >
                       {c ? <AppWindow size={13} /> : <Component size={13} />}
                       {c ? 'In context' : 'Component'}
@@ -160,7 +160,7 @@ export function VariationCard({ item, platform, onChange }: { item: LibraryItem;
         <button className="min-w-0 flex-1 text-left" onClick={() => setExpanded({ eye: false })}>
           <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{item.name}</h3>
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-muted">
-            {i === 0 && <Crown size={12} className="shrink-0 text-[#c08a12]" aria-label="Best variation" />}
+            {i === 0 && <Crown size={12} className="shrink-0 text-[#e2b33c]" aria-label="Best variation" />}
             <span className="truncate">{v.label}</span>
           </p>
         </button>
@@ -168,12 +168,12 @@ export function VariationCard({ item, platform, onChange }: { item: LibraryItem;
           {list.length > 1 && (
             <div className="flex items-center gap-1">
               {list.map((x, k) => (
-                <button key={x.id} onClick={() => setIdx(k)} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-ink' : 'w-1.5 bg-[#d6d5d0] hover:bg-muted'}`} aria-label={`Variation ${k + 1}: ${x.label}`} />
+                <button key={x.id} onClick={() => setIdx(k)} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-ink' : 'w-1.5 bg-[#3b4344] hover:bg-muted'}`} aria-label={`Variation ${k + 1}: ${x.label}`} />
               ))}
             </div>
           )}
           <button
-            className="ml-1 inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium text-muted opacity-0 transition-opacity hover:bg-[#efeeea] hover:text-ink group-hover/tile:opacity-100 focus-visible:opacity-100"
+            className="ml-1 inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium text-muted opacity-0 transition-opacity hover:bg-hover hover:text-ink group-hover/tile:opacity-100 focus-visible:opacity-100"
             onClick={copyCode}
             title={`Copy ${lang}`}
           >

@@ -138,9 +138,9 @@ export function Discover() {
 
       <div className="flex flex-col gap-5 p-6">
       {trending.tags.length > 0 && (
-        <section className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-line bg-white px-4 py-3">
+        <section className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3">
           <span className="flex items-center gap-2 text-[13px] font-semibold">
-            <TrendingUp size={16} className="text-[#e11d48]" /> This week in design
+            <TrendingUp size={16} className="text-[#fb7185]" /> This week in design
           </span>
           <span className="text-[12px] text-muted">{trending.total} new posts</span>
           <div className="flex flex-wrap gap-3">
@@ -155,12 +155,12 @@ export function Discover() {
       )}
 
       {feed && feed.errors.length > 0 && tab === 'latest' && (
-        <div className="text-[12px] text-[#b54708]">
+        <div className="text-[12px] text-[#f0c35a]">
           Could not reach: {feed.errors.map((e) => `${e.source} (${e.message})`).join(', ')} · Updated {ago(feed.fetchedAt)}
         </div>
       )}
 
-      {error && <div className="text-[13px] text-[#b42318]">Could not load feeds: {error}</div>}
+      {error && <div className="text-[13px] text-[#f97066]">Could not load feeds: {error}</div>}
       {!feed && loading && <div className="text-[13px] text-muted">Fetching the latest from design blogs…</div>}
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
@@ -194,12 +194,12 @@ export function Discover() {
 function EntryCard({ entry: e, saved, onToggleSave, onTag }: { entry: DiscoverEntry; saved: boolean; onToggleSave: () => void; onTag: (t: string) => void }) {
   const [imgOk, setImgOk] = useState(true);
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white">
-      <a href={e.link} target="_blank" rel="noreferrer" className="block aspect-[16/9] overflow-hidden bg-[#f3f2ef]">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
+      <a href={e.link} target="_blank" rel="noreferrer" className="block aspect-[16/9] overflow-hidden bg-thumb">
         {e.image && imgOk ? (
           <img src={e.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImgOk(false)} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
         ) : (
-          <div className="grid size-full place-items-center bg-gradient-to-br from-[#e0e7ff] to-[#fce7f3] text-[28px] font-bold text-[#3b5bdb]/40">
+          <div className="grid size-full place-items-center bg-gradient-to-br from-[#243041] to-[#3a2a3c] text-[28px] font-bold text-accent/30">
             {e.source
               .split(' ')
               .map((w) => w[0])
@@ -220,7 +220,7 @@ function EntryCard({ entry: e, saved, onToggleSave, onTag }: { entry: DiscoverEn
         <div className="mt-auto flex items-center gap-1.5 pt-2">
           <div className="flex min-w-0 flex-1 flex-wrap gap-1">
             {e.tags.slice(0, 3).map((t) => (
-              <button key={t} onClick={() => onTag(t)} className="rounded bg-[#f3f2ef] px-1.5 py-0.5 text-[11px] font-medium text-muted hover:text-ink">
+              <button key={t} onClick={() => onTag(t)} className="rounded bg-[#242a2b] px-1.5 py-0.5 text-[11px] font-medium text-muted hover:text-ink">
                 {t}
               </button>
             ))}
@@ -252,7 +252,7 @@ function AddTrend({ onClose, onAdd }: { onClose: () => void; onAdd: (e: Partial<
   );
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/30 p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="flex w-full max-w-[480px] flex-col gap-4 rounded-2xl bg-white p-5 shadow-2xl">
+      <div className="flex w-full max-w-[480px] flex-col gap-4 rounded-2xl border border-line bg-canvas p-5 shadow-2xl">
         <div className="flex items-center">
           <h3 className="text-[15px] font-semibold">Add a trend</h3>
           <button className="icon-btn ml-auto" onClick={onClose} aria-label="Close">

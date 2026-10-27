@@ -47,8 +47,8 @@ function Scaled({ kit, onRoot }: { kit: Kit; onRoot?: (el: HTMLDivElement | null
 
 function Swatch({ name, value, note, onCopy }: { name: string; value: string; note: string; onCopy: (v: string) => void }) {
   return (
-    <button onClick={() => onCopy(value)} className="group flex items-center gap-3 rounded-xl p-2 text-left hover:bg-[#f5f4f1]" title={`Copy ${value}`}>
-      <span className="size-11 shrink-0 rounded-[10px] ring-1 ring-black/10" style={{ background: value }} />
+    <button onClick={() => onCopy(value)} className="group flex items-center gap-3 rounded-xl p-2 text-left hover:bg-hover" title={`Copy ${value}`}>
+      <span className="size-11 shrink-0 rounded-[10px] ring-1 ring-white/10" style={{ background: value }} />
       <span className="flex min-w-0 flex-col">
         <span className="text-[13px] font-medium">{name}</span>
         <span className="truncate font-mono text-[11.5px] text-muted">{value}</span>
@@ -124,7 +124,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           </div>
           <div className="ml-auto flex flex-wrap gap-1.5">
             {k.tags.map((t) => (
-              <span key={t} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-medium ring-1 ring-line">
+              <span key={t} className="rounded-full bg-surface px-3 py-1 text-[12.5px] font-medium ring-1 ring-line">
                 {t}
               </span>
             ))}
@@ -137,14 +137,14 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           {/* type */}
-          <section className="min-w-0 rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+          <section className="min-w-0 rounded-2xl bg-surface p-6 ring-1 ring-line">
             <div className="label-caps mb-4">Typography</div>
             <div className="grid gap-6 md:grid-cols-2">
               {[
                 ['Display', k.fonts.display.family, k.fonts.display.weight, `${k.fonts.display.tracking}em tracking`],
                 ['Body', k.fonts.body.family, k.fonts.body.weight, '1.5 line height'],
               ].map(([role, fam, w, meta]) => (
-                <button key={role as string} onClick={() => copy(`font-family: '${fam}'; font-weight: ${w};`, `${fam}`)} className="flex flex-col gap-2 rounded-xl p-3 text-left hover:bg-[#f7f7f5]">
+                <button key={role as string} onClick={() => copy(`font-family: '${fam}'; font-weight: ${w};`, `${fam}`)} className="flex flex-col gap-2 rounded-xl p-3 text-left hover:bg-hover">
                   <span className="text-[12px] text-muted">{role as string}</span>
                   <span style={{ fontFamily: `'${fam}'`, fontWeight: w as number, fontSize: 56, lineHeight: 1, letterSpacing: role === 'Display' ? `${k.fonts.display.tracking}em` : undefined }}>Aa</span>
                   <span className="text-[14px] font-semibold">{fam as string}</span>
@@ -180,7 +180,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           </section>
 
           {/* colour */}
-          <section className="rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+          <section className="rounded-2xl bg-surface p-6 ring-1 ring-line">
             <div className="label-caps mb-3">Colour</div>
             <div className="mb-4 flex h-14 overflow-hidden rounded-xl ring-1 ring-black/10">
               {(['bg', 'surface', 'primary', 'accent', 'glow', 'ink'] as const).map((r) => (
@@ -248,7 +248,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           {/* shape, depth, spacing */}
-          <section className="rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+          <section className="rounded-2xl bg-surface p-6 ring-1 ring-line">
             <div className="label-caps mb-4">Shape, depth and spacing</div>
             <div className="grid grid-cols-4 gap-4">
               {(
@@ -259,7 +259,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
                   ['button', k.radius.button],
                 ] as const
               ).map(([n, r]) => (
-                <button key={n} onClick={() => copy(`${r}px`, `radius ${n}`)} className="flex flex-col items-center gap-2 rounded-xl p-2 hover:bg-[#f7f7f5]">
+                <button key={n} onClick={() => copy(`${r}px`, `radius ${n}`)} className="flex flex-col items-center gap-2 rounded-xl p-2 hover:bg-hover">
                   <span className="size-14 border-2" style={{ borderRadius: Math.min(r, 28), borderColor: k.colors.primary, background: `color-mix(in srgb, ${k.colors.primary} 10%, white)` }} />
                   <span className="text-[12px]">
                     {n} · {r >= 999 ? 'pill' : `${r}px`}
@@ -268,7 +268,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
               ))}
             </div>
             <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-5">
-              <button onClick={() => copy(`box-shadow: ${k.shadow};`, 'shadow')} className="flex flex-col gap-2 rounded-xl p-3 text-left hover:bg-[#f7f7f5]">
+              <button onClick={() => copy(`box-shadow: ${k.shadow};`, 'shadow')} className="flex flex-col gap-2 rounded-xl p-3 text-left hover:bg-hover">
                 <span className="grid h-20 place-items-center rounded-xl" style={{ background: k.colors.bg }}>
                   <span className="h-10 w-24" style={{ background: k.colors.surface, borderRadius: k.radius.md, boxShadow: k.shadow === 'none' ? `0 0 0 1px ${k.colors.border}` : k.shadow }} />
                 </span>
@@ -293,7 +293,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           </section>
 
           {/* export */}
-          <section className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+          <section className="flex flex-col rounded-2xl bg-surface p-6 ring-1 ring-line">
             <div className="mb-3 flex items-center gap-3">
               <span className="label-caps">Export</span>
               <div className="seg-group ml-auto" role="tablist">
@@ -309,7 +309,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
                 ))}
               </div>
             </div>
-            <pre className="max-h-[300px] flex-1 overflow-auto rounded-lg bg-[#1c1c1a] p-4 font-mono text-[11.5px] leading-relaxed text-[#e8e8e3]">{code}</pre>
+            <pre className="max-h-[300px] flex-1 overflow-auto rounded-lg bg-[#101515] p-4 font-mono text-[11.5px] leading-relaxed text-[#e8e8e3]">{code}</pre>
           </section>
         </div>
       </div>

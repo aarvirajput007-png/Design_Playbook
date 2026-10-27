@@ -75,7 +75,7 @@ export function Illustrations() {
     return m;
   }, [lib]);
 
-  if (error) return <div className="p-8 text-[13px] text-[#b42318]">Could not load illustrations ({error}). Is the API running? Try `npm run dev`.</div>;
+  if (error) return <div className="p-8 text-[13px] text-[#f97066]">Could not load illustrations ({error}). Is the API running? Try `npm run dev`.</div>;
   if (!lib) return <div className="p-8 text-[13px] text-muted">Loading illustrations…</div>;
 
   const q = query.trim().toLowerCase();
@@ -172,12 +172,12 @@ export function Illustrations() {
 
       <div className="flex min-h-[calc(100vh-56px-61px)]">
         {/* folders */}
-        <aside className="sticky top-[61px] flex h-[calc(100vh-56px-61px)] w-[240px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-white p-3">
+        <aside className="sticky top-[61px] flex h-[calc(100vh-72px-61px)] w-[240px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-panel p-3">
           <FolderRow icon={<Images size={16} />} name="All illustrations" count={lib.items.length} active={view === 'all'} onClick={() => setView('all')} />
           <FolderRow icon={<Inbox size={16} />} name="Unsorted" count={counts.get('unsorted') ?? 0} active={view === 'unsorted'} onClick={() => setView('unsorted')} />
           <div className="label-caps mt-4 flex items-center justify-between px-2 pb-1">
             Folders
-            <button className="grid size-6 place-items-center rounded-md text-muted hover:bg-[#efeeea] hover:text-ink" onClick={() => setNaming({ name: '' })} title="New folder" aria-label="New folder">
+            <button className="grid size-6 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink" onClick={() => setNaming({ name: '' })} title="New folder" aria-label="New folder">
               <FolderPlus size={14} />
             </button>
           </div>
@@ -212,9 +212,9 @@ export function Illustrations() {
           {items.length === 0 ? (
             <button
               onClick={() => picker.current?.click()}
-              className="grid w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-white/60 px-6 py-20 text-center transition-colors hover:border-[#cfcec9] hover:bg-white"
+              className="grid w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-surface/60 px-6 py-20 text-center transition-colors hover:border-[#cfcec9] hover:bg-white"
             >
-              <span className="grid size-12 place-items-center rounded-xl bg-[#f3f2ef] text-muted">
+              <span className="grid size-12 place-items-center rounded-xl bg-thumb text-muted">
                 <Upload size={22} />
               </span>
               <span className="mt-4 text-[15px] font-semibold">{q ? `Nothing matches “${query}”` : `Add illustrations${current ? ` to ${current.name}` : ''}`}</span>
@@ -235,7 +235,7 @@ export function Illustrations() {
 
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-accent/10 backdrop-blur-[2px]">
-          <div className="rounded-2xl border-2 border-dashed border-accent bg-white px-10 py-8 text-center shadow-xl">
+          <div className="rounded-2xl border-2 border-dashed border-accent bg-surface px-10 py-8 text-center shadow-xl">
             <Upload size={26} className="mx-auto text-accent" />
             <div className="mt-3 text-[15px] font-semibold">Drop to add to {current?.name ?? (view === 'unsorted' ? 'Unsorted' : 'your library')}</div>
           </div>
@@ -262,7 +262,7 @@ export function Illustrations() {
 
 function FolderRow({ icon, name, count, active, onClick, onRename, onDelete }: { icon: React.ReactNode; name: string; count: number; active: boolean; onClick: () => void; onRename?: () => void; onDelete?: () => void }) {
   return (
-    <div className={`group flex h-9 items-center gap-2.5 rounded-lg pl-2.5 pr-1 text-[13.5px] ${active ? 'bg-[#efeeea] font-medium text-ink' : 'text-muted hover:bg-[#f6f5f2] hover:text-ink'}`}>
+    <div className={`group flex h-9 items-center gap-2.5 rounded-lg pl-2.5 pr-1 text-[13.5px] ${active ? 'bg-tab-active font-medium text-tab-active-text' : 'text-muted hover:bg-hover hover:text-ink'}`}>
       <button className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={onClick}>
         <span className="shrink-0">{icon}</span>
         <span className="truncate">{name}</span>
@@ -270,10 +270,10 @@ function FolderRow({ icon, name, count, active, onClick, onRename, onDelete }: {
       <span className={`text-[12px] tabular-nums text-muted ${onRename ? 'group-hover:hidden' : ''}`}>{count}</span>
       {onRename && (
         <span className="hidden items-center group-hover:flex">
-          <button className="grid size-7 place-items-center rounded-md hover:bg-white" onClick={onRename} title="Rename" aria-label={`Rename ${name}`}>
+          <button className="grid size-7 place-items-center rounded-md hover:bg-hover" onClick={onRename} title="Rename" aria-label={`Rename ${name}`}>
             <Pencil size={13} />
           </button>
-          <button className="grid size-7 place-items-center rounded-md hover:bg-white hover:text-[#b42318]" onClick={onDelete} title="Delete folder" aria-label={`Delete ${name}`}>
+          <button className="grid size-7 place-items-center rounded-md hover:bg-hover hover:text-[#f97066]" onClick={onDelete} title="Delete folder" aria-label={`Delete ${name}`}>
             <Trash2 size={13} />
           </button>
         </span>
@@ -296,7 +296,7 @@ function FolderNameInput({ value, onChange, onSave, onCancel, placeholder }: { v
           if (e.key === 'Escape') onCancel();
         }}
       />
-      <button className="grid size-8 place-items-center rounded-md text-muted hover:bg-[#efeeea] hover:text-ink" onClick={onSave} aria-label="Save folder">
+      <button className="grid size-8 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink" onClick={onSave} aria-label="Save folder">
         <Check size={15} />
       </button>
     </div>
@@ -351,12 +351,12 @@ function AssetTile({ asset: a, folders, onOpen, onCopy, onMove, onDelete }: { as
           </div>
         </div>
         {menu && (
-          <div className="absolute right-3 top-12 z-10 w-[200px] overflow-hidden rounded-xl border border-line bg-white py-1 text-[13px] shadow-lg" onClick={(e) => e.stopPropagation()} onMouseLeave={() => setMenu(false)}>
+          <div className="absolute right-3 top-12 z-10 w-[200px] overflow-hidden rounded-xl border border-line bg-surface py-1 text-[13px] shadow-lg" onClick={(e) => e.stopPropagation()} onMouseLeave={() => setMenu(false)}>
             <div className="label-caps px-3 pb-1 pt-2">Move to</div>
             {[{ id: null as string | null, name: 'Unsorted' }, ...folders].map((f) => (
               <button
                 key={f.id ?? 'none'}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-[#f5f4f1]"
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-hover"
                 onClick={() => {
                   setMenu(false);
                   if (f.id !== a.folderId) onMove(f.id);
@@ -368,7 +368,7 @@ function AssetTile({ asset: a, folders, onOpen, onCopy, onMove, onDelete }: { as
               </button>
             ))}
             <div className="my-1 h-px bg-line" />
-            <button className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[#b42318] hover:bg-[#fef3f2]" onClick={onDelete}>
+            <button className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[#f97066] hover:bg-[#3a1f1d]" onClick={onDelete}>
               <Trash2 size={14} /> Delete
             </button>
           </div>
@@ -407,8 +407,8 @@ function AssetViewer({
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/50 p-6 backdrop-blur-[2px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="grid h-full max-h-[860px] w-full max-w-[1240px] grid-cols-[1fr_300px] overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="grid min-h-0 place-items-center bg-[#f2f1ed] p-8">
+      <div className="grid h-full max-h-[860px] w-full max-w-[1240px] grid-cols-[1fr_300px] overflow-hidden rounded-2xl border border-line bg-canvas shadow-2xl">
+        <div className="preview-stage grid min-h-0 place-items-center p-8">
           <Media asset={a} controls className={`max-h-full max-w-full rounded-lg object-contain ${a.type === 'image/svg+xml' ? 'min-w-[50%] bg-white p-6' : ''}`} />
         </div>
         <aside className="flex min-h-0 flex-col border-l border-line">
@@ -446,7 +446,7 @@ function AssetViewer({
               <a className="btn h-9 justify-center" href={api.assetUrl(a)} download={`${a.name}.${a.file.split('.').pop()}`}>
                 <Download size={14} /> Download
               </a>
-              <button className="btn h-9 justify-center text-[#b42318] hover:bg-[#fef3f2]" onClick={() => onDelete(a)}>
+              <button className="btn h-9 justify-center text-[#f97066] hover:bg-[#3a1f1d]" onClick={() => onDelete(a)}>
                 <Trash2 size={14} /> Delete
               </button>
             </div>

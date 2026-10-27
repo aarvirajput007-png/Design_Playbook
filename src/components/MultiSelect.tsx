@@ -81,7 +81,7 @@ export function MultiSelect({
 
       {open && (
         <div className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-[calc(100%+6px)] z-30 flex gap-2 ${align === 'right' ? 'flex-row-reverse' : ''}`}>
-        <div className="overflow-hidden rounded-xl border border-line bg-white shadow-lg" style={{ width }}>
+        <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-lg" style={{ width }}>
           {searchable && (
             <div className="relative border-b border-line p-2">
               <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
@@ -102,10 +102,10 @@ export function MultiSelect({
                     // keep focus in the search box so people can tick and keep typing
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => toggle(o.value)}
-                    className="flex w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] hover:bg-[#f5f4f1]"
+                    className="flex w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] hover:bg-hover"
                     style={{ height: ROW }}
                   >
-                    <span className={`grid size-4 shrink-0 place-items-center rounded border ${on ? 'border-ink bg-ink text-white' : 'border-[#cfcec9] bg-white'}`}>
+                    <span className={`grid size-4 shrink-0 place-items-center rounded border ${on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-input'}`}>
                       {on && <Check size={11} strokeWidth={3} />}
                     </span>
                     <span className="truncate">{o.label}</span>
@@ -124,7 +124,7 @@ export function MultiSelect({
             </button>
           </div>
         </div>
-        {preview && hovered && <div className="w-[340px] shrink-0 self-start overflow-hidden rounded-xl border border-line bg-white shadow-lg">{preview(hovered)}</div>}
+        {preview && hovered && <div className="w-[340px] shrink-0 self-start overflow-hidden rounded-xl border border-line bg-surface shadow-lg">{preview(hovered)}</div>}
         </div>
       )}
     </div>
@@ -137,9 +137,9 @@ export function SelectedChips({ options, selected, onChange }: { options: MultiO
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {selected.map((v) => (
-        <span key={v} className="inline-flex h-7 items-center gap-1 rounded-md bg-[#e4e9fb] pl-2.5 pr-1 text-[12.5px] font-medium text-accent">
+        <span key={v} className="inline-flex h-7 items-center gap-1 rounded-md bg-tab-active pl-2.5 pr-1 text-[12.5px] font-medium text-tab-active-text">
           {options.find((o) => o.value === v)?.label ?? v}
-          <button className="grid size-5 place-items-center rounded hover:bg-[#d3dcf8]" onClick={() => onChange(selected.filter((x) => x !== v))} aria-label={`Remove ${v}`}>
+          <button className="grid size-5 place-items-center rounded hover:bg-[#3a4a3c]" onClick={() => onChange(selected.filter((x) => x !== v))} aria-label={`Remove ${v}`}>
             <X size={12} />
           </button>
         </span>

@@ -53,7 +53,7 @@ interface Look {
 
 /** Background, foreground, inner padding and corner radius of one icon tile in the current look. */
 function tileLook({ style, size, platform }: Look) {
-  if (style === 'outline' || style === 'sketch') return { bg: 'transparent', fg: '#1c1c1a', pad: 0, radius: 0 };
+  if (style === 'outline' || style === 'sketch') return { bg: 'transparent', fg: '#e5ebe5', pad: 0, radius: 0 };
   const accent = ACCENT[platform];
   const pad = Math.round(size * 0.4);
   const radius = platform === 'ios' ? Math.round((size + pad * 2) * 0.225) : platform === 'android' ? (size + pad * 2) / 2 : 10;
@@ -148,7 +148,7 @@ export function IconGrid({
   const toggle = (name: string) => onPick(picked.includes(name) ? picked.filter((n) => n !== name) : [...picked, name]);
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-line bg-white p-4">
+    <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center gap-3">
         <h3 className="text-[14.5px] font-semibold">Icons</h3>
         <span className="text-[12px] text-muted">
@@ -156,22 +156,22 @@ export function IconGrid({
         </span>
         <div className="ml-auto flex items-center gap-2">
           {platform !== 'web' && (
-            <div className="flex rounded-lg border border-line bg-[#f3f2ef] p-0.5" title="Code for copied icons">
+            <div className="flex rounded-lg border border-[#2e3735] bg-[#101515] p-0.5" title="Code for copied icons">
               {[false, true].map((n) => (
                 <button
                   key={String(n)}
                   onClick={() => setNative(n)}
                   title={n ? `Use ${platform === 'ios' ? 'SF Symbols' : 'Material icons'} where an equivalent is known (mixes icon styles)` : 'Same Lucide drawing on every platform'}
-                  className={`h-7 rounded-md px-3 text-[12px] font-medium ${native === n ? 'bg-white shadow-sm' : 'text-muted'}`}
+                  className={`h-7 rounded-md px-3 text-[12px] font-medium ${native === n ? 'bg-tab-active text-tab-active-text shadow-sm' : 'text-muted'}`}
                 >
                   {n ? (platform === 'ios' ? 'SF Symbols' : 'Material') : 'Lucide code'}
                 </button>
               ))}
             </div>
           )}
-          <div className="flex rounded-lg border border-line bg-[#f3f2ef] p-0.5">
+          <div className="flex rounded-lg border border-[#2e3735] bg-[#101515] p-0.5">
             {STYLES.map((s, k) => (
-              <button key={s.id} onClick={() => setStyle(s.id)} title={s.note} className={`h-7 rounded-md px-3 text-[12px] font-medium ${style === s.id ? 'bg-white shadow-sm' : 'text-muted'}`}>
+              <button key={s.id} onClick={() => setStyle(s.id)} title={s.note} className={`h-7 rounded-md px-3 text-[12px] font-medium ${style === s.id ? 'bg-tab-active text-tab-active-text shadow-sm' : 'text-muted'}`}>
                 {k === 0 && '★ '}
                 {s.label}
               </button>
@@ -203,7 +203,7 @@ export function IconGrid({
             // once a set is started, clicking anywhere on a tile adds or removes it
             onClick={selecting ? () => toggle(ic.name) : undefined}
             className={`group relative flex flex-col items-center gap-2 rounded-lg border px-2 pb-2 pt-4 ${
-              on ? 'border-accent bg-[#f1f4fd]' : 'border-transparent hover:border-line hover:bg-[#faf9f7]'
+              on ? 'border-[#9abb75] bg-[#344a2e]' : 'border-transparent hover:border-line hover:bg-hover'
             } ${selecting ? 'cursor-pointer' : ''}`}
           >
             <button
@@ -215,7 +215,7 @@ export function IconGrid({
                 toggle(ic.name);
               }}
               className={`absolute left-1.5 top-1.5 grid size-4 place-items-center rounded border ${
-                on ? 'border-accent bg-accent text-white' : 'border-[#cfcec9] bg-white'
+                on ? 'border-accent bg-accent text-on-accent' : 'border-line bg-input'
               } ${on || selecting ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`}
             >
               {on && <Check size={11} strokeWidth={3} />}
@@ -232,7 +232,7 @@ export function IconGrid({
             </span>
             <div className={`absolute right-1 top-1 hidden gap-0.5 ${selecting ? '' : 'group-hover:flex'}`}>
               <button
-                className="icon-btn size-6 bg-white"
+                className="icon-btn size-6 bg-surface"
                 title="Copy SVG for Figma"
                 onClick={async () => {
                   const node = nodeFor(ic.name);
@@ -248,7 +248,7 @@ export function IconGrid({
                 <FigmaIcon size={12} />
               </button>
               <button
-                className="icon-btn size-6 bg-white"
+                className="icon-btn size-6 bg-surface"
                 title="Copy code"
                 onClick={async () => {
                   await copyText(iconCode(ic, platform, size, stroke, style, native));
@@ -265,7 +265,7 @@ export function IconGrid({
       {limit < icons.length && <div ref={sentinel} className="h-px" />}
 
       {selecting && (
-        <div className="sticky bottom-4 z-20 mx-auto flex max-w-full items-center gap-3 rounded-xl bg-ink py-2 pl-4 pr-2 text-white shadow-xl">
+        <div className="sticky bottom-4 z-20 mx-auto flex max-w-full items-center gap-3 rounded-xl border border-line bg-[#101515] py-2 pl-4 pr-2 text-ink shadow-xl">
           <span className="whitespace-nowrap text-[13px] font-medium tabular-nums">{picked.length} selected</span>
           <div className="flex items-center gap-1">
             {pickedEntries.slice(0, BAR_PREVIEWS).map((ic) => (
@@ -273,15 +273,15 @@ export function IconGrid({
                 key={ic.name}
                 onClick={() => toggle(ic.name)}
                 title={`Remove ${ic.name}`}
-                className="group/p relative grid size-8 shrink-0 place-items-center rounded-md bg-white/10 hover:bg-white/20"
+                className="group/p relative grid size-8 shrink-0 place-items-center rounded-md bg-white/5 hover:bg-white/10"
               >
                 <Icon name={ic.name} size={16} strokeWidth={stroke} />
-                <X size={10} className="absolute -right-1 -top-1 hidden rounded-full bg-white p-px text-ink group-hover/p:block" />
+                <X size={10} className="absolute -right-1 -top-1 hidden rounded-full bg-ink p-px text-canvas group-hover/p:block" />
               </button>
             ))}
             {pickedEntries.length > BAR_PREVIEWS && (
               <span
-                className="grid h-8 min-w-8 place-items-center rounded-md bg-white/10 px-2 text-[12px] font-medium tabular-nums"
+                className="grid h-8 min-w-8 place-items-center rounded-md bg-white/5 px-2 text-[12px] font-medium tabular-nums"
                 title={pickedEntries.slice(BAR_PREVIEWS).map((i) => i.name).join(', ')}
               >
                 +{pickedEntries.length - BAR_PREVIEWS}
@@ -289,7 +289,7 @@ export function IconGrid({
             )}
           </div>
           <button
-            className="btn h-8 shrink-0 border-white bg-white text-[12.5px] text-ink hover:bg-[#ecebe7]"
+            className="btn btn-primary h-8 shrink-0 text-[12.5px]"
             onClick={async () => {
               await copyText(setSvg(pickedEntries, look));
               toast(`${pickedEntries.length} icons copied: paste into Figma with ⌘V`);
@@ -298,7 +298,7 @@ export function IconGrid({
             <FigmaIcon size={13} /> Copy for Figma
           </button>
           <button
-            className="btn h-8 shrink-0 border-white/20 bg-transparent text-[12.5px] text-white hover:bg-white/10"
+            className="btn h-8 shrink-0 bg-transparent text-[12.5px]"
             onClick={async () => {
               await copyText(setCode(pickedEntries, look, native));
               toast(`Code for ${pickedEntries.length} icons copied`);
@@ -306,7 +306,7 @@ export function IconGrid({
           >
             <Code size={13} /> Copy code
           </button>
-          <button className="icon-btn shrink-0 text-white/70 hover:bg-white/10 hover:text-white" onClick={() => onPick([])} title="Clear selection" aria-label="Clear selection">
+          <button className="icon-btn shrink-0" onClick={() => onPick([])} title="Clear selection" aria-label="Clear selection">
             <X size={16} />
           </button>
         </div>

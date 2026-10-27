@@ -13,7 +13,7 @@ function md(text: string): ReactNode {
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1]) out.push(<strong key={m.index} className="font-semibold text-ink">{m[1]}</strong>);
-    else if (m[2]) out.push(<code key={m.index} className="rounded border border-line bg-[#f6f6f4] px-1 py-px font-mono text-[0.86em] text-ink">{m[2]}</code>);
+    else if (m[2]) out.push(<code key={m.index} className="rounded border border-line bg-[#242a2b] px-1 py-px font-mono text-[0.86em] text-ink">{m[2]}</code>);
     else out.push(<a key={m.index} href={m[4]} className="text-accent underline underline-offset-2">{m[3]}</a>);
     last = re.lastIndex;
   }
@@ -50,7 +50,7 @@ export function Guidelines() {
       <Toolbar search={{ value: filter, onChange: setFilter, placeholder: 'Search guidelines…', count: countLabel(matchCount, 'article') }} />
     <div className="flex min-h-full">
       {/* docs sidebar: sticks below the 61px toolbar */}
-      <aside className="sticky top-[61px] flex h-[calc(100vh-56px-61px)] w-[264px] shrink-0 flex-col border-r border-line bg-white">
+      <aside className="sticky top-[61px] flex h-[calc(100vh-72px-61px)] w-[264px] shrink-0 flex-col border-r border-line bg-panel">
         <div className="px-4 pb-1 pt-4">
           <div className="text-[15px] font-semibold">Design guidelines</div>
         </div>
@@ -73,7 +73,7 @@ export function Guidelines() {
                         <a
                           key={a.id}
                           href={`#/guidelines/${a.id}`}
-                          className={`relative rounded-md py-1.5 pl-6 pr-2 text-[13.5px] ${active ? 'bg-[#efeeea] font-medium text-ink' : 'text-muted hover:bg-[#f6f5f2] hover:text-ink'}`}
+                          className={`relative rounded-md py-1.5 pl-6 pr-2 text-[13.5px] ${active ? 'bg-tab-active font-medium text-tab-active-text' : 'text-muted hover:bg-hover hover:text-ink'}`}
                         >
                           {active && <span className="absolute bottom-1.5 left-2.5 top-1.5 w-[3px] rounded-full bg-accent" />}
                           {a.title}
@@ -132,9 +132,10 @@ function ArticleView({ article: a, prev, next }: { article: Article; prev?: Arti
           {/* the hero sits beside the title only when the article column itself is wide enough */}
           <div className="@container">
           <header className="mt-4 grid items-center gap-8 overflow-hidden rounded-2xl p-8 @3xl:grid-cols-[1fr_auto]" style={{ background: a.tint }}>
+            {/* the hero tint stays light, so its text is explicitly dark regardless of the app theme */}
             <div className="flex max-w-[420px] flex-col gap-3">
-              <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.02em]">{a.title}</h1>
-              <p className="text-[16px] leading-relaxed text-[#3c3b37]">{md(a.lede)}</p>
+              <h1 className="font-display text-[34px] font-medium leading-[1.1] tracking-[-0.02em] text-[#20251f]">{a.title}</h1>
+              <p className="text-[16px] leading-relaxed text-[#4c544c]">{md(a.lede)}</p>
             </div>
             <div className="pointer-events-none flex justify-center">{a.hero}</div>
           </header>
@@ -175,13 +176,13 @@ function ArticleView({ article: a, prev, next }: { article: Article; prev?: Arti
 
           <nav className="mt-10 grid grid-cols-2 gap-4">
             {prev ? (
-              <a href={`#/guidelines/${prev.id}`} className="flex flex-col gap-1 rounded-xl border border-line bg-white p-4 hover:border-[#cfcec9]">
+              <a href={`#/guidelines/${prev.id}`} className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 hover:border-[#4a5a4c]">
                 <span className="flex items-center gap-1 text-[12px] text-muted"><ArrowLeft size={13} /> Previous</span>
                 <span className="text-[14.5px] font-medium">{prev.title}</span>
               </a>
             ) : <span />}
             {next && (
-              <a href={`#/guidelines/${next.id}`} className="flex flex-col items-end gap-1 rounded-xl border border-line bg-white p-4 text-right hover:border-[#cfcec9]">
+              <a href={`#/guidelines/${next.id}`} className="flex flex-col items-end gap-1 rounded-xl border border-line bg-surface p-4 text-right hover:border-[#4a5a4c]">
                 <span className="flex items-center gap-1 text-[12px] text-muted">Next <ArrowRight size={13} /></span>
                 <span className="text-[14.5px] font-medium">{next.title}</span>
               </a>
@@ -212,14 +213,14 @@ function ArticleView({ article: a, prev, next }: { article: Article; prev?: Arti
 function BlockView({ b }: { b: Block }) {
   switch (b.t) {
     case 'p':
-      return <p className="text-[15px] leading-[1.7] text-[#33322e]">{md(b.text)}</p>;
+      return <p className="text-[15px] leading-[1.7] text-[#c3cbc5]">{md(b.text)}</p>;
     case 'list': {
       const L = b.ordered ? 'ol' : 'ul';
       return (
         <L className="flex flex-col gap-2">
           {b.items.map((it, i) => (
-            <li key={i} className="flex gap-3 text-[15px] leading-[1.65] text-[#33322e]">
-              {b.ordered ? <span className="mt-[3px] grid size-5 shrink-0 place-items-center rounded-full bg-[#efeeea] font-mono text-[11px] font-semibold">{i + 1}</span> : <span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-[#a3a29d]" />}
+            <li key={i} className="flex gap-3 text-[15px] leading-[1.65] text-[#c3cbc5]">
+              {b.ordered ? <span className="mt-[3px] grid size-5 shrink-0 place-items-center rounded-full bg-[#242a2b] font-mono text-[11px] font-semibold">{i + 1}</span> : <span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-[#a3a29d]" />}
               <span>{md(it)}</span>
             </li>
           ))}
@@ -228,10 +229,10 @@ function BlockView({ b }: { b: Block }) {
     }
     case 'specs':
       return (
-        <div className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="overflow-hidden rounded-xl border border-line bg-surface">
           <table className="w-full text-[13.5px]">
             <thead>
-              <tr className="bg-[#f7f7f5] text-left">
+              <tr className="bg-[#1d2322] text-left">
                 {b.rows[0].map((h) => (
                   <th key={h} className="px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-muted">{h}</th>
                 ))}
@@ -241,7 +242,7 @@ function BlockView({ b }: { b: Block }) {
               {b.rows.slice(1).map((r, i) => (
                 <tr key={i} className="border-t border-line align-top">
                   {r.map((c, j) => (
-                    <td key={j} className={`px-4 py-2.5 leading-relaxed ${j === 0 ? 'font-medium text-ink' : 'text-[#45443f]'}`}>{md(c)}</td>
+                    <td key={j} className={`px-4 py-2.5 leading-relaxed ${j === 0 ? 'font-medium text-ink' : 'text-[#b3bcb6]'}`}>{md(c)}</td>
                   ))}
                 </tr>
               ))}
@@ -260,10 +261,10 @@ function BlockView({ b }: { b: Block }) {
               <div className={`flex min-h-[200px] items-center justify-center rounded-xl border bg-[#fbfbfa] p-5 ${good ? 'border-[#c8eed5]' : 'border-[#f5d0cc]'}`} style={{ borderTopWidth: 3, borderTopColor: good ? '#1a9b58' : '#d4372c' }}>
                 <div className="pointer-events-none w-full">{node}</div>
               </div>
-              <figcaption className="flex gap-2 text-[13.5px] leading-relaxed text-[#45443f]">
+              <figcaption className="flex gap-2 text-[13.5px] leading-relaxed text-[#b3bcb6]">
                 <span className={`mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full text-white ${good ? 'bg-[#1a9b58]' : 'bg-[#d4372c]'}`}>{good ? <Check size={11} strokeWidth={3.5} /> : <X size={11} strokeWidth={3.5} />}</span>
                 <span>
-                  <strong className={good ? 'text-[#13703f]' : 'text-[#b02a20]'}>{good ? 'Do' : 'Don’t'}</strong> {md(note)}
+                  <strong className={good ? 'text-[#6fd195]' : 'text-[#f97066]'}>{good ? 'Do' : 'Don’t'}</strong> {md(note)}
                 </span>
               </figcaption>
             </figure>
@@ -279,14 +280,14 @@ function BlockView({ b }: { b: Block }) {
       );
     case 'callout': {
       const look = {
-        tip: { I: Lightbulb, cls: 'border-[#c8e6d3] bg-[#f2fbf5]', ic: 'text-[#13703f]' },
-        caution: { I: TriangleAlert, cls: 'border-[#f3dfb5] bg-[#fffaf0]', ic: 'text-[#9a6700]' },
-        note: { I: Info, cls: 'border-[#cfe0f5] bg-[#f4f8fe]', ic: 'text-[#1f5aa6]' },
+        tip: { I: Lightbulb, cls: 'border-[#2e4a38] bg-[#1d2f24]', ic: 'text-[#6fd195]' },
+        caution: { I: TriangleAlert, cls: 'border-[#5a4a1f] bg-[#332a12]', ic: 'text-[#f0c35a]' },
+        note: { I: Info, cls: 'border-[#2a4059] bg-[#1a2735]', ic: 'text-[#7cb1e8]' },
       }[b.tone];
       return (
         <div className={`flex gap-3 rounded-xl border px-4 py-3.5 ${look.cls}`}>
           <look.I size={18} className={`mt-0.5 shrink-0 ${look.ic}`} />
-          <div className="text-[14px] leading-relaxed text-[#33322e]">
+          <div className="text-[14px] leading-relaxed text-[#c3cbc5]">
             {b.title && <div className="mb-0.5 font-semibold text-ink">{b.title}</div>}
             {md(b.text)}
           </div>

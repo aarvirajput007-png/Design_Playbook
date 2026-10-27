@@ -166,7 +166,7 @@ export function CalculatorPage() {
       </div>
 
       <div className="flex flex-col gap-4 @2xl:sticky @2xl:top-[84px] @2xl:self-start">
-        <section className="overflow-hidden rounded-xl border border-line bg-white">
+        <section className="overflow-hidden rounded-xl border border-line bg-surface">
           <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
             <span className="text-[13px] font-semibold">Preview</span>
             <span className="font-mono text-[11.5px] text-muted">
@@ -181,7 +181,7 @@ export function CalculatorPage() {
 
         <Results input={input} r={r} onApply={(patch) => set(patch)} />
 
-        <section className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4">
+        <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
           <div className="flex items-center gap-2">
             <span className="text-[13px] font-semibold">Spec</span>
             <div className="ml-auto flex gap-2">
@@ -205,7 +205,7 @@ export function CalculatorPage() {
               </button>
             </div>
           </div>
-          <pre className="overflow-auto rounded-lg bg-[#f7f7f5] p-3 font-mono text-[11.5px] leading-relaxed text-ink">{specText}</pre>
+          <pre className="overflow-auto rounded-lg bg-[#101515] p-3 font-mono text-[11.5px] leading-relaxed text-ink">{specText}</pre>
         </section>
       </div>
     </div>
@@ -233,7 +233,7 @@ function buildSpec(i: CalcInput, r: CalcResult, frameName: string): string {
 function Group({ title, summary, children }: { title: string; summary: string; children: ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
-    <section className="rounded-xl border border-line bg-white">
+    <section className="rounded-xl border border-line bg-surface">
       <button className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setOpen(!open)}>
         <span className="label-caps shrink-0 whitespace-nowrap">{title}</span>
         <span className="truncate text-[12px] text-muted">{summary}</span>
@@ -248,7 +248,7 @@ function Num({ label, value, onChange, step = 1, unit = 'px' }: { label: string;
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-[12px] text-muted">{label}</span>
-      <div className="flex h-9 items-center rounded-lg border border-line bg-white focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/15">
+      <div className="flex h-9 items-center rounded-lg border border-line bg-input focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/15">
         <button type="button" className="grid h-full w-8 shrink-0 place-items-center text-muted hover:text-ink" onClick={() => onChange(Math.max(0, value - step))} aria-label={`Decrease ${label}`}>
           <Minus size={14} />
         </button>
@@ -308,24 +308,24 @@ function Results({ input: i, r, onApply }: { input: CalcInput; r: CalcResult; on
   if (i.block === 'form') rows.push({ label: 'Form width', formula: `min(${i.formWidth}, ${fmt(r.innerW)})`, value: fmt(r.formW), state: 'info' });
 
   return (
-    <section className="overflow-hidden rounded-xl border border-line bg-white">
+    <section className="overflow-hidden rounded-xl border border-line bg-surface">
       <div className="border-b border-line px-4 py-2.5 text-[13px] font-semibold">Results</div>
       <div className="divide-y divide-line">
         {rows.map((row) => (
           <div key={row.label} className="flex flex-col gap-2 px-4 py-3">
             <div className="flex items-center gap-3">
-              {row.state === 'ok' ? <CheckCircle2 size={16} className="shrink-0 text-[#079455]" /> : row.state === 'warn' ? <AlertTriangle size={16} className="shrink-0 text-[#dc6803]" /> : <Info size={16} className="shrink-0 text-muted" />}
+              {row.state === 'ok' ? <CheckCircle2 size={16} className="shrink-0 text-[#6fd195]" /> : row.state === 'warn' ? <AlertTriangle size={16} className="shrink-0 text-[#dc6803]" /> : <Info size={16} className="shrink-0 text-muted" />}
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[13px] font-medium">{row.label}</span>
                 <span className="font-mono text-[11.5px] text-muted">{row.formula}</span>
               </div>
-              <span className={`font-mono text-[15px] font-semibold ${row.state === 'warn' ? 'text-[#b54708]' : ''}`}>{row.value}</span>
+              <span className={`font-mono text-[15px] font-semibold ${row.state === 'warn' ? 'text-[#f0c35a]' : ''}`}>{row.value}</span>
             </div>
             {row.note && <div className="pl-7 text-[12px] text-muted">{row.note}</div>}
             {row.sugs && row.sugs.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pl-7">
                 {row.sugs.map((s) => (
-                  <button key={s.label} className="chip h-7 gap-1.5 border-[#fedf89] bg-[#fffaeb] text-[12px] text-[#93370d]" onClick={() => onApply(s.patch)}>
+                  <button key={s.label} className="chip h-7 gap-1.5 border-[#6b5618] bg-[#3d3217] text-[12px] text-[#f0c35a]" onClick={() => onApply(s.patch)}>
                     <Wand2 size={12} /> {s.label}
                   </button>
                 ))}
@@ -334,7 +334,7 @@ function Results({ input: i, r, onApply }: { input: CalcInput; r: CalcResult; on
           </div>
         ))}
         {off4.length > 0 && (
-          <div className="flex items-center gap-3 px-4 py-3 text-[12.5px] text-[#b54708]">
+          <div className="flex items-center gap-3 px-4 py-3 text-[12.5px] text-[#f0c35a]">
             <AlertTriangle size={16} /> {off4.join(', ')} {off4.length > 1 ? 'are' : 'is'} off the 4pt grid.
           </div>
         )}
@@ -354,7 +354,7 @@ function PreviewBox({ children }: { children: (width: number) => ReactNode }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={ref} className="grid place-items-center bg-[#f3f2ef] p-4">
+    <div ref={ref} className="preview-stage grid place-items-center p-4">
       {children(width)}
     </div>
   );

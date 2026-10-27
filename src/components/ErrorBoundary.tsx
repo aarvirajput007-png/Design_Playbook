@@ -12,10 +12,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
     const { error } = this.state;
     if (!error) return this.props.children;
     return (
-      <div className="mx-auto mt-20 max-w-[560px] rounded-xl border border-[#f5d0cc] bg-white p-6 text-[14px]">
+      <div className="mx-auto mt-20 max-w-[560px] rounded-xl border border-[#5c2e2a] bg-surface p-6 text-[14px]">
         <div className="font-semibold">Something went wrong on this page</div>
         <p className="mt-1 text-muted">Reloading usually fixes it. If it keeps happening, share the message below.</p>
-        <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-[#f6f6f4] p-3 font-mono text-[12px] text-[#b42318]">{error.message}</pre>
+        <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-[#101515] p-3 font-mono text-[12px] text-[#f97066]">{error.message}</pre>
         <div className="mt-3 flex gap-2">
           <button className="btn btn-primary" onClick={() => location.reload()}>
             Reload

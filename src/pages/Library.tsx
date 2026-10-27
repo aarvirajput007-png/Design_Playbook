@@ -89,7 +89,7 @@ export function Library() {
     if (!it) return null;
     return (
       <div className="flex flex-col">
-        <div className="pointer-events-none bg-[#f3f2ef]">{best && <Preview variation={best} eye={false} grid={0} height={210} />}</div>
+        <div className="pointer-events-none bg-thumb">{best && <Preview variation={best} eye={false} grid={0} height={210} />}</div>
         <div className="flex flex-col gap-1 p-4">
           <span className="text-[14px] font-semibold">{it.name}</span>
           <span className="text-[13px] leading-relaxed text-muted">{it.description}</span>
@@ -121,7 +121,7 @@ export function Library() {
     }
   };
 
-  if (error) return <div className="p-8 text-[13px] text-[#b42318]">Could not load the library ({error}). Is the API running? Try `npm run dev`.</div>;
+  if (error) return <div className="p-8 text-[13px] text-[#f97066]">Could not load the library ({error}). Is the API running? Try `npm run dev`.</div>;
   if (!items) return <div className="p-8 text-[13px] text-muted">Loading library…</div>;
 
   const filtered = useCases.length > 0 || elements.length > 0 || q !== '';

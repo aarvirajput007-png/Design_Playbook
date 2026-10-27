@@ -44,7 +44,7 @@ export function SpecsTab({ getRoot, variation, platform }: { getRoot: () => HTML
       <H>Parts</H>
       <div className="overflow-hidden rounded-lg ring-1 ring-line">
         <table className="w-full text-[12px]">
-          <thead className="bg-[#f7f7f5] text-left text-muted">
+          <thead className="bg-[#1d2322] text-left text-muted">
             <tr>
               {['Part', 'Size', 'Padding', 'Gap', 'Radius'].map((h) => (
                 <th key={h} className="px-2.5 py-1.5 font-medium">
@@ -62,8 +62,8 @@ export function SpecsTab({ getRoot, variation, platform }: { getRoot: () => HTML
                 <td className="px-2.5 py-1.5">
                   {p.w}×{p.h}
                 </td>
-                <td className={`px-2.5 py-1.5 ${p.offGrid.some((v) => p.padding.split(' ').includes(v)) ? 'text-[#b54708]' : ''}`}>{p.padding}</td>
-                <td className={`px-2.5 py-1.5 ${p.offGrid.includes(p.gap) ? 'text-[#b54708]' : ''}`}>{p.gap}</td>
+                <td className={`px-2.5 py-1.5 ${p.offGrid.some((v) => p.padding.split(' ').includes(v)) ? 'text-[#f0a45a]' : ''}`}>{p.padding}</td>
+                <td className={`px-2.5 py-1.5 ${p.offGrid.includes(p.gap) ? 'text-[#f0a45a]' : ''}`}>{p.gap}</td>
                 <td className="px-2.5 py-1.5">{p.radius}</td>
               </tr>
             ))}
@@ -78,9 +78,9 @@ export function SpecsTab({ getRoot, variation, platform }: { getRoot: () => HTML
             <span className="w-24 shrink-0 font-mono">
               {t.size}/{t.line} · {t.weight}
             </span>
-            <span className="min-w-0 flex-1 truncate" style={{ color: t.color.split(' ')[0] }}>
-              {t.sample}
-            </span>
+            <span className="min-w-0 flex-1 truncate">{t.sample}</span>
+            {/* the measured colour as a swatch: most samples are dark-on-light and unreadable on the panel itself */}
+            <span className="size-3 shrink-0 rounded-sm ring-1 ring-white/15" style={{ background: t.color.split(' ')[0] }} />
             <span className="shrink-0 font-mono text-[11px] text-muted">{t.color}</span>
           </div>
         ))}
@@ -89,7 +89,7 @@ export function SpecsTab({ getRoot, variation, platform }: { getRoot: () => HTML
       <H>Colours</H>
       <div className="flex flex-wrap gap-1.5">
         {m.colors.map((c) => (
-          <button key={c.value} onClick={() => copyText(c.value.split(' ')[0])} title={`Copy ${c.value}`} className="flex items-center gap-1.5 rounded-md py-0.5 pl-0.5 pr-2 ring-1 ring-line hover:bg-[#f7f7f5]">
+          <button key={c.value} onClick={() => copyText(c.value.split(' ')[0])} title={`Copy ${c.value}`} className="flex items-center gap-1.5 rounded-md py-0.5 pl-0.5 pr-2 ring-1 ring-line hover:bg-hover">
             <span className="size-4 rounded" style={{ background: c.value.split(' ')[0], opacity: c.value.includes('%') ? parseInt(c.value.split(' ')[1]) / 100 : 1, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }} />
             <span className="font-mono text-[11px]">{c.value}</span>
           </button>
@@ -101,7 +101,7 @@ export function SpecsTab({ getRoot, variation, platform }: { getRoot: () => HTML
 
 function Check4({ ok, label, detail }: { ok: boolean; label: string; detail?: string }) {
   return (
-    <span title={detail} className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium ${ok ? 'bg-[#ecfdf3] text-[#067647]' : 'bg-[#fffaeb] text-[#b54708]'}`}>
+    <span title={detail} className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium ${ok ? 'bg-[#1d3527] text-[#6fd195]' : 'bg-[#3d3217] text-[#f0c35a]'}`}>
       {ok ? <Check size={13} /> : <AlertTriangle size={13} />}
       {label}
     </span>
@@ -125,7 +125,7 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
       <ol className="flex flex-col gap-1.5">
         {logic.anatomy.map((a, i) => (
           <li key={i} className="flex gap-2.5 text-[12.5px] leading-relaxed">
-            <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-[#fde3ef] font-mono text-[10px] font-semibold text-[#be185d]">{i + 1}</span>
+            <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-[#4a2338] font-mono text-[10px] font-semibold text-[#be185d]">{i + 1}</span>
             <span>
               <span className="font-medium text-ink">{a.part}</span> <span className="text-muted">· {a.spec}</span>
             </span>
@@ -136,7 +136,7 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
       <H>Sizes</H>
       <div className="overflow-hidden rounded-lg ring-1 ring-line">
         <table className="w-full text-[12px]">
-          <thead className="bg-[#f7f7f5] text-left text-muted">
+          <thead className="bg-[#1d2322] text-left text-muted">
             <tr>
               <th className="px-2.5 py-1.5 font-medium" />
               {(['web', 'ios', 'android'] as const).map((p) => (
@@ -151,7 +151,7 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
               <tr key={i} className="border-t border-line align-top">
                 <td className="px-2.5 py-1.5 font-medium">{s.property}</td>
                 {(['web', 'ios', 'android'] as const).map((p) => (
-                  <td key={p} className={`px-2.5 py-1.5 text-[12px] leading-snug ${p === platform ? 'bg-[#eef4ff] text-ink' : 'text-muted'}`}>
+                  <td key={p} className={`px-2.5 py-1.5 text-[12px] leading-snug ${p === platform ? 'bg-[#243041] text-ink' : 'text-muted'}`}>
                     {s[p]}
                   </td>
                 ))}
@@ -177,7 +177,7 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
           <ul className="flex flex-col gap-1.5">
             {logic.whenToUse.map((w, i) => (
               <li key={i} className="flex gap-1.5 text-[12.5px] leading-relaxed">
-                <Check size={13} className="mt-1 shrink-0 text-[#079455]" /> {w}
+                <Check size={13} className="mt-1 shrink-0 text-[#6fd195]" /> {w}
               </li>
             ))}
           </ul>
@@ -187,7 +187,7 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
           <ul className="flex flex-col gap-1.5">
             {logic.whenNotTo.map((w, i) => (
               <li key={i} className="flex gap-1.5 text-[12.5px] leading-relaxed">
-                <X size={13} className="mt-1 shrink-0 text-[#d92d20]" /> {w}
+                <X size={13} className="mt-1 shrink-0 text-[#f97066]" /> {w}
               </li>
             ))}
           </ul>
@@ -203,7 +203,7 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
             ['Shopify', logic.platforms.shopify],
           ] as const
         ).map(([who, text]) => (
-          <div key={who} className="rounded-lg bg-[#f7f7f5] px-3 py-2 text-[12.5px] leading-relaxed">
+          <div key={who} className="rounded-lg bg-[#1d2322] px-3 py-2 text-[12.5px] leading-relaxed">
             <span className="font-semibold">{who}</span> <span className="text-muted">· {text}</span>
           </div>
         ))}
@@ -213,7 +213,7 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
       <ul className="flex flex-col gap-1.5">
         {logic.accessibility.map((a, i) => (
           <li key={i} className="flex gap-2 text-[12.5px] leading-relaxed">
-            <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#a3a29d]" /> {a}
+            <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#5a6563]" /> {a}
           </li>
         ))}
       </ul>
@@ -223,14 +223,14 @@ export function LogicTab({ logic, platform }: { logic: PatternLogic | undefined;
         {logic.copy.map((c, i) => (
           <button
             key={i}
-            className="group flex items-start gap-2 rounded-lg px-2.5 py-2 text-left ring-1 ring-line hover:bg-[#f7f7f5]"
+            className="group flex items-start gap-2 rounded-lg px-2.5 py-2 text-left ring-1 ring-line hover:bg-hover"
             onClick={async () => {
               await copyText(c.text);
               toast('Copied');
             }}
             title={c.note}
           >
-            <span className="mt-0.5 shrink-0 rounded bg-[#f3f2ef] px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide text-muted">{c.context}</span>
+            <span className="mt-0.5 shrink-0 rounded bg-[#242a2b] px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide text-muted">{c.context}</span>
             <span className="flex-1 text-[12.5px] leading-relaxed">{c.text}</span>
             <Copy size={12} className="mt-1 shrink-0 text-muted opacity-0 group-hover:opacity-100" />
           </button>
@@ -278,7 +278,7 @@ export function PromptTab({ item, variation, logic, getRoot }: { item: LibraryIt
       >
         <Copy size={14} /> Copy prompt
       </button>
-      <pre className="max-h-[520px] overflow-auto whitespace-pre-wrap rounded-lg bg-[#1c1c1a] p-3 font-mono text-[11.5px] leading-relaxed text-[#e8e8e3]">{prompt}</pre>
+      <pre className="max-h-[520px] overflow-auto whitespace-pre-wrap rounded-lg bg-[#101515] p-3 font-mono text-[11.5px] leading-relaxed text-[#e8e8e3]">{prompt}</pre>
     </div>
   );
 }

@@ -30,7 +30,7 @@ export function Icons() {
       .map(([g, n]) => ({ value: g, label: g, count: n }));
   }, [inSet]);
 
-  if (error) return <div className="p-8 text-[13px] text-[#b42318]">Could not load icons ({error}). Is the API running? Try `npm run dev`.</div>;
+  if (error) return <div className="p-8 text-[13px] text-[#f97066]">Could not load icons ({error}). Is the API running? Try `npm run dev`.</div>;
   if (!icons) return <div className="p-8 text-[13px] text-muted">Loading icons…</div>;
 
   const q = query.trim().toLowerCase();

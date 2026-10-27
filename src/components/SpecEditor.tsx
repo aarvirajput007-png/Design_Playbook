@@ -38,17 +38,17 @@ export function SpecEditor({
 
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/30 p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="flex max-h-full w-full max-w-[1080px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="flex max-h-full w-full max-w-[1080px] flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-2xl">
         <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-5">
           <div className="text-[15px] font-semibold">Edit variation</div>
-          <span className="rounded-md bg-[#f3f2ef] px-2 py-0.5 font-mono text-[11px] text-muted">{draft.id}</span>
+          <span className="rounded-md bg-[#242a2b] px-2 py-0.5 font-mono text-[11px] text-muted">{draft.id}</span>
           <button className="icon-btn ml-auto" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-[1fr_400px]">
-          <div className="overflow-auto bg-[#f3f2ef]">
+          <div className="preview-stage overflow-auto">
             <Preview variation={draft} eye={false} grid={0} height={420} />
           </div>
 
@@ -94,7 +94,7 @@ export function SpecEditor({
             </div>
 
             <div className="mt-auto flex shrink-0 items-center gap-2 border-t border-line p-4">
-              <button className="btn text-[#d92d20]" onClick={onDelete}>
+              <button className="btn text-[#f97066]" onClick={onDelete}>
                 <Trash size={14} /> Delete
               </button>
               <button className="btn ml-auto" onClick={() => onSaveAsNew(draft)}>

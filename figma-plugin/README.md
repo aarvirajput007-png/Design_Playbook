@@ -1,6 +1,6 @@
-# Design Playbook → Figma
+# Form → Figma
 
-Inserts any Playbook component into Figma as real auto-layout frames, not a flat SVG.
+Inserts any Form component into Figma as real auto-layout frames, not a flat SVG.
 
 ## Install (once)
 
@@ -10,13 +10,13 @@ Inserts any Playbook component into Figma as real auto-layout frames, not a flat
 
 ## Use
 
-1. In the Playbook, hover a component and click **Copy for Figma** (or use the button in the full preview).
-2. In Figma, run **Plugins → Development → Design Playbook**. After the first time, **⌘⌥P** re-runs it.
+1. In Form, hover a component and click **Copy for Figma** (or use the button in the full preview).
+2. In Figma, run **Plugins → Development → Form**. After the first time, **⌘⌥P** re-runs it.
 3. The component appears at the centre of your view, selected.
 
 You usually don't need this plugin: **Copy for Figma** writes Figma's own clipboard format, so ⌘V on the canvas pastes auto-layout frames directly. The plugin is the fallback if a paste ever comes in flat. If a flat paste is selected when you run it, it's swapped for the auto-layout version in the same spot.
 
-The plugin picks up your last copy from the running Playbook app. If the app isn't running, the plugin window accepts a paste (⌘V) instead.
+The plugin picks up your last copy from the running Form app. If the app isn't running, the plugin window accepts a paste (⌘V) instead.
 
 ## What you get
 

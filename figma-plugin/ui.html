@@ -52,7 +52,7 @@
     </style>
   </head>
   <body>
-    <h1>Design Playbook</h1>
+    <h1>Form</h1>
     <p id="status">Looking for your last copied component…</p>
     <div class="drop" id="drop">Or press ⌘V to paste a component copied with “Copy for Figma”.</div>
     <button id="close" type="button">Close</button>
@@ -70,7 +70,7 @@
         const t = (text || '').trim();
         if (t.startsWith(PREFIX)) return JSON.parse(t.slice(PREFIX.length));
         const m = t.match(/<!--PLAYBOOK_FIGMA:([A-Za-z0-9+/=]+)-->/);
-        if (!m) throw new Error('Clipboard doesn’t contain a Design Playbook component. Use “Copy for Figma” in the app first.');
+        if (!m) throw new Error('Clipboard doesn’t contain a Form component. Use “Copy for Figma” in the app first.');
         const bin = atob(m[1]);
         return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
       };
@@ -83,7 +83,7 @@
           else status.textContent = 'Copy a component with “Copy for Figma”, then run this plugin again.';
         })
         .catch(() => {
-          status.textContent = 'The Playbook app isn’t running, but you can still paste.';
+          status.textContent = 'The Form app isn’t running, but you can still paste.';
         });
 
       // 2) paste works anywhere, without the app running
