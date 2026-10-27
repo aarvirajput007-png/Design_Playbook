@@ -1,0 +1,291 @@
+{
+ "inline-edit-web-1": {
+  "spec": {
+   "kind": "title",
+   "crumb": "Fieldwork / Billing",
+   "value": "Migrate billing to usage-based pricing",
+   "draft": "Migrate billing to usage-based pricing (EU first",
+   "accent": "#3b5bdb",
+   "shadow": "md",
+   "width": 440,
+   "id": "BIL-214",
+   "max": 80,
+   "meta": "In progress|Ana Ruiz|Nov 14"
+  },
+  "notes": "Linear issue title: hover tints a 4% hit area and reveals a 28px pencil; editing swaps in the same 20/600 −0.02em metrics with a 1px accent + 4px ring, ↵ / Esc hints and a 48/80 counter, so nothing jumps."
+ },
+ "inline-edit-web-2": {
+  "spec": {
+   "kind": "properties",
+   "keys": "Status|Assignee|Priority|Estimate|Due date|Labels",
+   "values": "In progress|Ana Ruiz|High|5|Nov 14|",
+   "icons": "CircleDot,User,SignalHigh,Hash,CalendarDays,Tag",
+   "hover": 1,
+   "editing": 3,
+   "accent": "#5e6ad2",
+   "shadow": "sm",
+   "width": 360,
+   "subs": "||||in 18 days|",
+   "suffix": "points",
+   "saved": 2,
+   "title": "Properties"
+  },
+  "notes": "Linear/Notion property panel: 34px rows, each value its own target — hover tints the cell with a ⇅ affordance, the edited Estimate keeps row height with a ringed input + ↵, and a just-changed value flashes a green ‘Saved’."
+ },
+ "inline-edit-web-3": {
+  "spec": {
+   "kind": "ai",
+   "label": "Product description",
+   "value": "Our backpack is good for travel and has lots of pockets.",
+   "suggestion": "A 28L carry-on backpack with a clamshell opening, laptop sleeve and 11 pockets that keep everything findable at security",
+   "action": "Accept",
+   "chips": "Shorter|More playful|Add specs",
+   "accent": "#7a5af8",
+   "shadow": "lg",
+   "width": 440,
+   "chipIcons": "Minimize2,Smile,ListPlus",
+   "prompt": "Tell AI what to change…",
+   "status": "Writing…"
+  },
+  "notes": "Trend: AI-native edit in place — the original is struck through while the rewrite streams in a tinted highlight with a caret and ‘Writing…’ spinner; refine via a ⌘J prompt or tone chips, and nothing saves until Accept (⌘↵)."
+ },
+ "fieldset-web-1": {
+  "spec": {
+   "kind": "stripe",
+   "legend": "Public details",
+   "description": "Shown on receipts, invoices and customer bank statements.",
+   "labels": "Business name|Support email|Statement descriptor",
+   "values": "Fieldwork Supply Co.|help@fieldwork.co|FIELDWORK",
+   "hints": "||Letters, numbers and spaces · shown in caps",
+   "focus": 2,
+   "preview": "FIELDWORK* #4821",
+   "accent": "#635bff",
+   "width": 480,
+   "icons": "Building2,Mail,",
+   "ok": "0,1",
+   "max": 22,
+   "link": "Learn more",
+   "date": "Oct 27 · Pending",
+   "amount": "−$48.00",
+   "footer": "Unsaved changes"
+  },
+  "notes": "Stripe settings pattern: 132px legend column (14/600 + 13px description) beside 36px hairline inputs; the focused descriptor shows a live 9/22 counter and a statement-row preview, and an amber ‘Unsaved changes’ footer gates Save."
+ },
+ "fieldset-web-2": {
+  "spec": {
+   "kind": "card",
+   "legend": "Project domain",
+   "description": "The primary domain visitors use to reach this deployment.",
+   "prefix": "https://",
+   "values": "app.northwind.dev",
+   "footer": "Learn more about",
+   "accent": "#000000",
+   "shadow": "sm",
+   "width": 440,
+   "status": "Valid",
+   "records": "A|@|76.76.21.21",
+   "link": "Domains"
+  },
+  "notes": "Vercel-style settings card: 16/600 legend, prefixed input with an inline ‘Valid configuration’ status, the DNS record to add in a mono table, and a #fafafa footer bar holding help text + the only Save."
+ },
+ "fieldset-web-3": {
+  "spec": {
+   "kind": "bento",
+   "legend": "Notifications",
+   "description": "What Orbit emails you",
+   "toggles": "Mentions|Weekly digest|Product updates|Billing alerts",
+   "on": "0,1,3",
+   "theme": 2,
+   "securityTitle": "2-step verification",
+   "securityValue": "Passkey · MacBook Pro",
+   "accent": "#f97316",
+   "width": 460,
+   "toggleHints": "When someone @mentions you|Mondays at 9:00|Launches and changelog|Invoices and failed payments",
+   "used": 8.2,
+   "total": 10,
+   "storageTitle": "Storage"
+  },
+  "notes": "Trend: bento settings — one 22px tray, 16px tiles of mixed weight: a notifications list with 30×18 switches, mini-UI theme thumbnails with a 2px offset ring, a glassy dark security tile and a full-width storage meter."
+ },
+ "inline-edit-ios-1": {
+  "spec": {
+   "kind": "ios-rename",
+   "value": "Lisbon itinerary v3",
+   "ext": ".pdf",
+   "siblings": "Receipts|Lisbon itinerary v3.pdf|Boarding passes",
+   "meta": "PDF Document · 412 KB",
+   "width": 360,
+   "folder": "Lisbon",
+   "siblingMeta": "12 items||3 items"
+  },
+  "notes": "Files rename in place: the label becomes a ringed field with only the base name selected (extension excluded), and the iOS 26 glass edit menu (Cut · Copy · Paste · AutoFill ›) floats above; glass 36pt nav buttons."
+ },
+ "inline-edit-ios-2": {
+  "spec": {
+   "kind": "ios-fields",
+   "name": "Priya Natarajan",
+   "keys": "First name|Last name|Company|Job title",
+   "values": "Priya|Natarajan|Northwind Labs|",
+   "focus": 2,
+   "width": 360,
+   "adds": "add phone|add email"
+  },
+  "notes": "Contacts edit mode, iOS 26: glass Cancel capsule and a filled accent Done that commits; label-less 44pt rows where the focused field shows a caret + clear button, and green add rows inset to the text."
+ },
+ "inline-edit-ios-3": {
+  "spec": {
+   "kind": "ios-glass",
+   "draft": "Weekend in Porto",
+   "meta": "3 of 6 done · Fri, Nov 6",
+   "items": "Book Livraria Lello tickets|Reserve dinner at Cantinho|Pack rain jacket|Download offline maps",
+   "accent": "#ff9500",
+   "width": 360,
+   "icon": "Plane",
+   "done": "0"
+  },
+  "notes": "Trend: iOS 26 Liquid Glass — Reminders list title edited in place at 28pt bold inside a translucent ringed field, with floating glass capsules (cancel, colour swatches) and a solid accent confirm hovering over content."
+ },
+ "inline-edit-android-1": {
+  "spec": {
+   "kind": "m3-row",
+   "keys": "Display name|Email|Phone",
+   "values": "Jordan Rivera|jordan@fieldwork.app|+44 7700 900123",
+   "draft": "Jordan R.",
+   "icons": "User,Mail,Phone",
+   "editing": 0,
+   "support": "Shown on shared trips and comments",
+   "width": 360,
+   "title": "Profile",
+   "section": "Personal info",
+   "max": 30
+  },
+  "notes": "M3 list row → edit card in place: the row lifts into a 20dp surface-container card with an outlined field (clear icon, 2dp focus), supporting text + 9/30 counter, and text Cancel / filled Save with check — other rows keep the 72dp rhythm."
+ },
+ "inline-edit-android-2": {
+  "spec": {
+   "kind": "m3-title",
+   "label": "Title",
+   "draft": "Offsite planning — March",
+   "max": 60,
+   "body": "Venue shortlist: Lisbon, Valencia, Porto.|Budget per person £850 including flights. Confirm dates with ops by Friday.",
+   "width": 360,
+   "shared": "Shared · 3",
+   "edited": "Edited just now"
+  },
+  "notes": "Docs/Keep pattern: the top-app-bar title becomes a filled field (2dp active indicator, 24/60 counter in the label row) and the back arrow becomes a tonal check; the formatting toolbar stays docked in a 48dp pill."
+ },
+ "inline-edit-android-3": {
+  "spec": {
+   "kind": "m3-expressive",
+   "icon": "Plane",
+   "label": "Trip name",
+   "draft": "Kyoto in autumn",
+   "meta": "Nov 8 – 16 · 4 travellers",
+   "width": 360,
+   "suggestions": "Kyoto & Nara|Autumn leaves trip",
+   "max": 40
+  },
+  "notes": "Trend: M3 Expressive + AI — 34sp display title in a 24dp-radius field with counter, sparkle suggestion chips for alternate names, and shape-contrast actions: a 16dp squircle cancel beside a full-pill Save."
+ },
+ "fieldset-ios-1": {
+  "spec": {
+   "kind": "ios-form",
+   "title": "Account",
+   "legend": "Profile",
+   "description": "Your name appears on shared lists and invitations.",
+   "labels": "Name|Email|Phone",
+   "values": "Alex Morgan|alex@hey.com|+1 (415) 555-0132",
+   "hints": "||Optional",
+   "legend2": "Notifications",
+   "toggles": "Shared list activity|Due date reminders",
+   "on": "0,1",
+   "description2": "Reminders arrive 15 minutes before the due time.",
+   "width": 360,
+   "focus": 2,
+   "icons": "Users,Bell",
+   "iconColors": "#007aff,#ff3b30"
+  },
+  "notes": "SwiftUI Form, iOS 26: glass Cancel capsule and filled Done; 13pt uppercase section headers and footers, 92pt label column with grey committed values, the focused Phone field showing caret + clear, and 29pt icon tiles on toggle rows (separator inset to text)."
+ },
+ "fieldset-ios-2": {
+  "spec": {
+   "kind": "ios-event",
+   "values": "Design review|Oct 28, 2026|9:00 AM|10:00 AM",
+   "labels": "Repeat|Travel Time|Alert",
+   "hints": "Never|None|15 minutes before",
+   "description": "Invitees will be notified when you add the event.",
+   "accent": "#ff3b30",
+   "width": 360,
+   "calendar": "Work|#ff9500"
+  },
+  "notes": "Calendar New Event, iOS 26: glass ✕ and accent ✓ buttons, inset-grouped sections (title/location, time, options), date/time chips in 12% fill with the edited End time tinted, and a Calendar row with its colour dot."
+ },
+ "fieldset-ios-3": {
+  "spec": {
+   "kind": "ios-glass",
+   "title": "Focus",
+   "legend": "Deep Work",
+   "description": "Silences notifications except from the people below.",
+   "labels": "Name|Allowed|Schedule",
+   "values": "Deep Work|Maya, Leo|Weekdays 9–12",
+   "hints": "||",
+   "legend2": "Options",
+   "toggles": "Share Focus status|Dim Lock Screen",
+   "on": "0",
+   "description2": "Apps can see you have notifications silenced.",
+   "accent": "#5856d6",
+   "width": 360,
+   "icons": "Share2,Moon",
+   "iconColors": "#5856d6,#1c1c1e"
+  },
+  "notes": "Trend: iOS 26 Liquid Glass — 22pt glass sections over an aurora wallpaper (blur 20, saturate 180%), circular glass ✕ / accent ✓ nav buttons, and accent-tinted toggles with colour icon tiles."
+ },
+ "fieldset-android-1": {
+  "spec": {
+   "kind": "m3-grouped",
+   "legend": "Shipping address",
+   "description": "We’ll use this for deliveries and returns.",
+   "labels": "Full name|Address line 1|City|Postcode",
+   "values": "Sam Okafor|14 Wharf Road|London|N1 7GR",
+   "hints": "|Street and number||",
+   "focus": 1,
+   "halfFrom": 2,
+   "cta": "Save address",
+   "width": 360,
+   "icons": "User,MapPin,,",
+   "step": "Step 2 of 3 · Delivery",
+   "stepIndex": 1
+  },
+  "notes": "M3 form step: progress segments + 22sp headline, 56dp outlined fields with leading icons (focused one turns primary with 2dp outline and supporting text), City/Postcode half-width, text Back + filled CTA."
+ },
+ "fieldset-android-2": {
+  "spec": {
+   "kind": "m3-settings",
+   "legend": "Account",
+   "labels": "Name|Email",
+   "values": "Kai Tanaka|kai@lumen.app",
+   "legend2": "Privacy",
+   "toggles": "Show online status|Read receipts|Personalised ads",
+   "toggleHints": "Contacts can see when you’re active|Let people know you’ve read messages|Uses your activity in Lumen",
+   "on": "0,1",
+   "width": 360,
+   "title": "Settings",
+   "icons": "User,Mail,Eye,CheckCheck,Megaphone"
+  },
+  "notes": "M3 settings screen: top app bar, primary-coloured 14sp section headers, 72dp two-line rows with 24dp leading icons and M3 switches (check in the handle), sections separated by a 1dp outline-variant divider."
+ },
+ "emoji-picker-web-3": {
+  "spec": {
+   "kind": "dark",
+   "recent": "👋 🙌 👏 💪 🤝 ✌️ 🫶 👍 🙏",
+   "emojis": "👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌",
+   "categoryName": "Hand gestures",
+   "selected": 12,
+   "category": 1,
+   "tone": 3,
+   "accent": "#a78bfa",
+   "width": 360
+  },
+  "notes": "Trend: glassy dark — the picker sits on a frosted rgba(40,40,46,.55) layer over an aurora, 36px flex-wrap emoji cells with 2px gaps, and long-press opens a 6-tone popover anchored above the pressed hand with the active tone on a 16% white lens."
+ }
+}

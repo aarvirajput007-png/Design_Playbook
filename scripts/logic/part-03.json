@@ -1,0 +1,3700 @@
+{
+  "ai-composer": {
+    "summary": "The input where people write to an assistant, with attachments, tools, model and voice in one container. The rule that matters most: the trailing action slot is never dead — empty shows voice, text shows send, generating shows stop.",
+    "anatomy": [
+      {
+        "part": "Attachment tray",
+        "spec": "Above the text; 52–56px tiles or chips with 8px gap and a 20px remove badge"
+      },
+      {
+        "part": "Text area",
+        "spec": "16px body (17pt iOS), 1 line by default, grows to ~5–8 lines then scrolls; 12–16px inner padding"
+      },
+      {
+        "part": "Tools row",
+        "spec": "+ / attach, tool chips and model pill, 32–36px tall, 8px gap, below the text on web"
+      },
+      {
+        "part": "Voice / send slot",
+        "spec": "Trailing 32–40px circle; mic when empty, filled arrow when there is text, stop square while streaming"
+      },
+      {
+        "part": "Container",
+        "spec": "24px radius (web), 22pt capsule (iOS), 28dp (M3); 1px border or tonal fill"
+      },
+      {
+        "part": "Disclaimer",
+        "spec": "Optional 12px caption under the composer, 8px gap, tertiary colour"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Min field height",
+        "web": "52–56px",
+        "ios": "44pt capsule",
+        "android": "56dp"
+      },
+      {
+        "property": "Max height before scroll",
+        "web": "~200px (8 lines)",
+        "ios": "~5 lines",
+        "android": "~6 lines"
+      },
+      {
+        "property": "Send button",
+        "web": "32–36px circle",
+        "ios": "32pt filled arrow in a 44pt target",
+        "android": "48dp target (56×48dp Expressive)"
+      },
+      {
+        "property": "Corner radius",
+        "web": "24px",
+        "ios": "22pt (full capsule)",
+        "android": "28dp"
+      },
+      {
+        "property": "Body text",
+        "web": "16px (prevents iOS zoom)",
+        "ios": "17pt",
+        "android": "16sp body-large"
+      },
+      {
+        "property": "Side margin",
+        "web": "Centred, max 768px column",
+        "ios": "16pt",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Placeholder (“Ask anything”) and a voice button in the send slot; tools row stays visible."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Border darkens or 2px focus ring; keyboard stays docked to the field."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Voice button becomes a filled send arrow; field grows line by line."
+      },
+      {
+        "state": "Attaching / loading",
+        "guidance": "Tiles show a progress ring; send waits until uploads finish or queues them with the message."
+      },
+      {
+        "state": "Generating",
+        "guidance": "Send becomes a stop square in the same spot; field stays editable for the next prompt."
+      },
+      {
+        "state": "Error",
+        "guidance": "Failed attachment tile turns red with a reason; an over-length message shows a character count in error colour and disables send."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Only when rate-limited: field shows the reset time inline instead of greying silently."
+      }
+    ],
+    "whenToUse": [
+      "Any conversational assistant or agent entry point",
+      "Follow-up input under an AI answer or artifact",
+      "Multimodal prompts that mix text, files and voice"
+    ],
+    "whenNotTo": [
+      "Structured data entry — use a form with labelled fields",
+      "Single-keyword search — use a search field",
+      "Quick one-tap replies — use suggestion chips"
+    ],
+    "platforms": {
+      "apple": "iMessage-style: a capsule field with + on the left and the send arrow inside the field once there is text; iOS 26 floats the controls as Liquid Glass with no bar background.",
+      "google": "Gemini uses a 28dp surface-container field with + , a tool chip and a mic/send slot that morphs between pill and rounded square (M3 Expressive).",
+      "shopify": "Sidekick in the Shopify admin uses a Polaris text field in a side panel with a send icon button; no voice mode."
+    },
+    "accessibility": [
+      "Give the textarea a visible or aria-label (“Message the assistant”) and label icon buttons (“Send message”, “Start voice mode”, “Remove Lease.pdf”).",
+      "Enter sends, Shift+Enter adds a line; announce this in a helper or the placeholder and never trap Tab.",
+      "Keep send/stop targets at least 44pt / 48dp / 24px and controls at 3:1 contrast against the container.",
+      "Announce uploads and failures through aria-live=\"polite\"."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Ask anything"
+      },
+      {
+        "context": "helper",
+        "text": "Enter to send, Shift + Enter for a new line"
+      },
+      {
+        "context": "error",
+        "text": "Lease.pdf is over 30 MB. Compress it or upload a smaller file."
+      },
+      {
+        "context": "label",
+        "text": "AI can make mistakes. Check important info.",
+        "note": "Keep the disclaimer short and persistent rather than a dismissible banner."
+      },
+      {
+        "context": "cta",
+        "text": "Start voice mode"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Send button morphing between mic, arrow and stop"
+      },
+      {
+        "preset": "standard",
+        "use": "Field height growing as lines are added"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Attachment tiles appearing above the text"
+      }
+    ]
+  },
+  "ai-message": {
+    "summary": "Renders an assistant reply as readable rich text under the user’s turn. Most important rule: user turns are bubbles, assistant turns run flat at full reading width (max ~70 characters) so long answers scan like a document.",
+    "anatomy": [
+      {
+        "part": "User bubble",
+        "spec": "Right-aligned, max 70–80% width, 18–20px radius, 10×14px padding"
+      },
+      {
+        "part": "Assistant mark",
+        "spec": "24–28px avatar or byline, 12px gap to text"
+      },
+      {
+        "part": "Body",
+        "spec": "16px / 1.6 line height (17pt iOS), headings 18–26px, 12–16px paragraph spacing"
+      },
+      {
+        "part": "Lists and tables",
+        "spec": "20–24px indent, 4–8px item gap; tables scroll horizontally"
+      },
+      {
+        "part": "Code block",
+        "spec": "Mono 13–14px, 12–16px padding, 8–12px radius, language label and Copy at top"
+      },
+      {
+        "part": "Action row",
+        "spec": "Copy, rate, regenerate at 32px icon buttons, 8px below the answer"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Reading width",
+        "web": "max 680–768px column",
+        "ios": "343pt (full width minus 16pt margins)",
+        "android": "Full width minus 16dp"
+      },
+      {
+        "property": "Body text",
+        "web": "16px / 24–26px",
+        "ios": "17pt",
+        "android": "16sp"
+      },
+      {
+        "property": "User bubble radius",
+        "web": "18px",
+        "ios": "20pt",
+        "android": "20dp with 6dp sender corner"
+      },
+      {
+        "property": "Turn spacing",
+        "web": "24–32px",
+        "ios": "20–24pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Code font",
+        "web": "13–14px",
+        "ios": "13–14pt SF Mono",
+        "android": "12–13sp"
+      },
+      {
+        "property": "Avatar / mark",
+        "web": "28px",
+        "ios": "24–28pt",
+        "android": "26dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Finished answer with action row; markdown fully rendered."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Thinking indicator in the answer slot until the first token, then streaming."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline red-tinted note in place of the answer (“Something went wrong”) with a Retry button; keep the user turn."
+      },
+      {
+        "state": "Stopped",
+        "guidance": "Partial answer stays with a small “Stopped” caption and Regenerate."
+      },
+      {
+        "state": "Hover / selection",
+        "guidance": "Action row fades in on hover (web) or stays visible on the latest answer; text is selectable."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Never render an empty bubble; if the model returns nothing, show the error state."
+      }
+    ],
+    "whenToUse": [
+      "Any assistant reply in a chat transcript",
+      "Answers with structure — steps, code, tables",
+      "Mixed short and long replies in one thread"
+    ],
+    "whenNotTo": [
+      "System notices (limits, errors) — use an inline banner",
+      "Persistent generated documents — use an artifact panel",
+      "Notifications between people — use a standard message bubble"
+    ],
+    "platforms": {
+      "apple": "Apple has no system assistant transcript beyond Siri cards; follow iMessage bubbles for the user and a flat 17pt body for replies, with SF Mono code.",
+      "google": "Gemini renders replies flat on the M3 surface with a sparkle mark, primary-container user bubbles and surface-container code wells.",
+      "shopify": "Sidekick replies render as Polaris text blocks with cards for suggested actions (e.g. “Create discount”) rather than free markdown."
+    },
+    "accessibility": [
+      "Mark up real headings, lists and tables so screen readers can navigate the answer.",
+      "Each turn is an article/listitem with an accessible name (“You said”, “Assistant said”).",
+      "Body text 4.5:1 minimum; code tokens 4.5:1 against the code well in both themes.",
+      "Code Copy buttons need a label naming the language (“Copy Python code”)."
+    ],
+    "copy": [
+      {
+        "context": "error",
+        "text": "Something went wrong while answering. Try again."
+      },
+      {
+        "context": "cta",
+        "text": "Regenerate"
+      },
+      {
+        "context": "success",
+        "text": "Copied"
+      },
+      {
+        "context": "label",
+        "text": "Stopped"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "New turn appearing in the transcript"
+      },
+      {
+        "preset": "standard-enter",
+        "use": "User bubble sliding in after send"
+      }
+    ],
+    "notes": {
+      "ai-message-ios-2": "For short replies an iMessage-style #E9E9EB bubble with 18–20pt corners, 17pt text and 12×16pt padding feels native; cap it at ~75% width and drop the bubble once answers include code or tables."
+    }
+  },
+  "ai-streaming": {
+    "summary": "Shows an answer while it is still being written and gives people a way to stop. Most important rule: the stop control appears where send was, and the layout never jumps as tokens arrive.",
+    "anatomy": [
+      {
+        "part": "Status line",
+        "spec": "Optional 13px shimmer label (“Reading 6 sources”) above the text"
+      },
+      {
+        "part": "Streamed text",
+        "spec": "Same 16px body as the final answer; newest 3–5 words fade in over ~150ms"
+      },
+      {
+        "part": "Caret",
+        "spec": "2px wide, line-height tall, accent colour, leads the text"
+      },
+      {
+        "part": "Stop control",
+        "spec": "Stop square in the send slot (32pt / 44dp) or a 34–36px pill centred above the composer"
+      },
+      {
+        "part": "Scroll anchor",
+        "spec": "Auto-follows the bottom until the user scrolls up; then a jump-to-bottom button appears"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Stop button",
+        "web": "32–36px (24px min target)",
+        "ios": "32pt in a 44pt target",
+        "android": "44–48dp; 56dp extended FAB variant"
+      },
+      {
+        "property": "Stop pill height",
+        "web": "34–36px",
+        "ios": "36pt capsule",
+        "android": "40dp"
+      },
+      {
+        "property": "Caret",
+        "web": "2px × 1em",
+        "ios": "2pt",
+        "android": "2dp"
+      },
+      {
+        "property": "Token fade",
+        "web": "120–200ms",
+        "ios": "150ms",
+        "android": "150ms"
+      },
+      {
+        "property": "Status label",
+        "web": "13px",
+        "ios": "13pt footnote",
+        "android": "12–14sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Waiting for first token",
+        "guidance": "Thinking indicator: pulsing dot, shimmer label and skeleton lines at the answer’s width."
+      },
+      {
+        "state": "Streaming",
+        "guidance": "Caret leads, newest words fade in, stop control visible, composer editable."
+      },
+      {
+        "state": "Tool work",
+        "guidance": "Status line names the current step (“Searching the web”) instead of a spinner."
+      },
+      {
+        "state": "Stopped",
+        "guidance": "Text freezes where it was, caret disappears, a “Stopped” caption and Regenerate appear."
+      },
+      {
+        "state": "Error mid-stream",
+        "guidance": "Keep the partial text, append an inline error with Retry; never wipe what was written."
+      },
+      {
+        "state": "Complete",
+        "guidance": "Caret fades out, action row appears, send returns; announce completion once."
+      }
+    ],
+    "whenToUse": [
+      "Any generated answer longer than a sentence or two",
+      "Agent runs where tool steps take seconds",
+      "Code or document generation people may want to interrupt"
+    ],
+    "whenNotTo": [
+      "Short deterministic results under ~300ms — render at once",
+      "Structured data people must act on atomically (forms, tables to approve) — show when complete",
+      "Background jobs — use a progress or Live Activity pattern"
+    ],
+    "platforms": {
+      "apple": "ChatGPT-style on iOS: the send arrow becomes a 32pt stop square inside the field and the nav subtitle reads “Writing…”; Apple Writing Tools stream into a glass panel.",
+      "google": "Gemini streams text on the surface and swaps send for a primary stop button; M3 Expressive allows a larger stop FAB.",
+      "shopify": "Sidekick streams replies in the side panel with a stop control; Polaris has no dedicated streaming component, so use a spinner-free text reveal plus a Stop button."
+    },
+    "accessibility": [
+      "Do not announce every token; use aria-live=\"polite\" for a single “Response complete” and set aria-busy=\"true\" on the answer while streaming.",
+      "Stop button labelled “Stop generating” and reachable by keyboard (Esc as shortcut).",
+      "Respect reduced motion: no token fades or shimmer, show text in chunks.",
+      "Don’t steal scroll position when a screen-reader or keyboard user has moved up."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Stop generating"
+      },
+      {
+        "context": "label",
+        "text": "Writing…"
+      },
+      {
+        "context": "label",
+        "text": "Reading 6 sources"
+      },
+      {
+        "context": "error",
+        "text": "The response was interrupted. Try again to continue."
+      },
+      {
+        "context": "label",
+        "text": "Stopped"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Newest tokens fading in behind the caret"
+      },
+      {
+        "preset": "shimmer",
+        "use": "Status line while tools run"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Send morphing into stop and back"
+      }
+    ],
+    "notes": {
+      "ai-streaming-web-2": "A 13px shimmering status line (“Reading 6 sources”, 1.6s loop) explains tool work, and the 32px send button turns into a stop square in place, so the composer never shifts by a pixel.",
+      "ai-streaming-web-3": "Glassy dark: a frosted 36px stop pill and composer (blur 24px, 12% white border) over an aurora mesh, with a 2px indigo #a5b4fc caret so the writing point is the brightest thing on screen.",
+      "ai-streaming-ios-2": "Liquid Glass: text streams onto a 24pt-radius glass card (blur 20px, saturate 180%) over the wallpaper; the controls are 44pt glass capsules and the stop button is the only filled element."
+    }
+  },
+  "ai-suggestions": {
+    "summary": "Starter prompts on an empty chat and follow-ups under an answer that show what the assistant can do. Most important rule: suggestions are concrete, runnable tasks (“Plan a 3-day trip to Lisbon”), never categories, and tapping one sends or fills the composer instantly.",
+    "anatomy": [
+      {
+        "part": "Section label",
+        "spec": "Optional 13px secondary label (“Try”, “Related”), 8–12px above the items"
+      },
+      {
+        "part": "Icon",
+        "spec": "16–20px glyph or emoji tinted per task type, 8–12px gap to text"
+      },
+      {
+        "part": "Prompt text",
+        "spec": "14–15px medium, 1–2 lines, concrete task"
+      },
+      {
+        "part": "Qualifier",
+        "spec": "13px secondary one-liner under the task on starter cards"
+      },
+      {
+        "part": "Affordance",
+        "spec": "Trailing + or ↗ 16px on follow-up rows; whole card/row is the target"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Starter card",
+        "web": "~80–96px tall, 12–16px padding, 12px radius, 2×2 grid with 12px gap",
+        "ios": "Horizontal scroll cards ~200×72pt, 12pt radius",
+        "android": "Cards 12dp radius or 32dp suggestion chips"
+      },
+      {
+        "property": "Follow-up chip/row",
+        "web": "32–36px chip or 40–44px full-width row",
+        "ios": "44pt row",
+        "android": "32dp chip in a 48dp target"
+      },
+      {
+        "property": "Count",
+        "web": "4 starters, 3–4 follow-ups",
+        "ios": "3–4",
+        "android": "3–4"
+      },
+      {
+        "property": "Text",
+        "web": "14–15px",
+        "ios": "15pt subheadline",
+        "android": "14sp label-large"
+      },
+      {
+        "property": "Gap",
+        "web": "8–12px",
+        "ios": "8pt",
+        "android": "8dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Shown on an empty chat or after a finished answer only."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Card background steps up one tone; row shows a subtle fill and the + darkens."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px focus ring around the whole card or chip."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Follow-ups appear after the answer completes; show 3 skeleton chips or nothing — never block the answer."
+      },
+      {
+        "state": "Empty",
+        "guidance": "If no good follow-ups exist, hide the section rather than showing generic ones."
+      },
+      {
+        "state": "Used",
+        "guidance": "Once sent, the suggestion row disappears; the prompt appears as the user turn."
+      }
+    ],
+    "whenToUse": [
+      "Empty chat where people don’t know what to ask",
+      "After an answer to suggest the obvious next step",
+      "Onboarding to a new capability (e.g. image generation)"
+    ],
+    "whenNotTo": [
+      "Mid-stream while the model is still answering",
+      "As navigation to other screens — use links or buttons",
+      "When you can’t make them specific — show a helpful placeholder instead"
+    ],
+    "platforms": {
+      "apple": "Apple Intelligence and Siri surface suggestions as capsules or list rows; in apps follow 44pt rows or horizontally scrolling cards with SF Symbols.",
+      "google": "Gemini uses starter cards with tinted icons on the empty state and M3 suggestion chips (32dp, 8dp corners) for follow-ups.",
+      "shopify": "Sidekick shows suggested prompts as Polaris buttons/cards tied to admin tasks (“Summarize last week’s sales”)."
+    },
+    "accessibility": [
+      "Each suggestion is a button whose accessible name is the full prompt text.",
+      "Group them in a list with a label (“Suggested prompts”) so screen readers announce the count.",
+      "Keep targets at least 44pt / 48dp / 24px and text at 4.5:1.",
+      "Don’t auto-send on focus; only on activation."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Plan a 3-day trip to Lisbon"
+      },
+      {
+        "context": "cta",
+        "text": "Summarize this PDF in 5 bullets"
+      },
+      {
+        "context": "label",
+        "text": "Related"
+      },
+      {
+        "context": "cta",
+        "text": "Make it shorter",
+        "note": "Follow-ups should read as the user’s next sentence, in their voice."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Follow-up chips appearing after the answer completes, staggered 30ms"
+      },
+      {
+        "preset": "fade",
+        "use": "Starter cards leaving once the first message is sent"
+      }
+    ],
+    "notes": {
+      "ai-suggestions-web-1": "Four 2×2 cards (12px radius, 16px padding, 12px gap), each with a 20px icon, a 15px concrete task and a 13px qualifier. Specific prompts (“Plan a 3-day trip to Lisbon”) teach capability better than categories.",
+      "ai-suggestions-web-3": "A “Related” list of 3–4 follow-ups under the answer, each a full-width 44px row with 1px dividers and a trailing 16px + ; the first row shows the hover fill."
+    }
+  },
+  "ai-model-picker": {
+    "summary": "Lets people choose which model or reasoning mode answers, with speed, depth and plan trade-offs explained. Most important rule: name options by intent (Fast, Thinking) with a one-line trade-off, and default to Auto so most people never need it.",
+    "anatomy": [
+      {
+        "part": "Trigger",
+        "spec": "Pill or text button with current model name + chevron, 32–36px tall"
+      },
+      {
+        "part": "Menu",
+        "spec": "260–320px wide popover or sheet, 8–12px radius, 4–8px padding"
+      },
+      {
+        "part": "Option row",
+        "spec": "Name 14–15px + 13px description, 48–56px tall, checkmark on current"
+      },
+      {
+        "part": "Gating badge",
+        "spec": "Small “Pro” / “Upgrade” tag 20px tall on locked rows"
+      },
+      {
+        "part": "Footer",
+        "spec": "Link to more models or settings, divider above"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Trigger height",
+        "web": "32–36px",
+        "ios": "44pt target",
+        "android": "40dp in a 48dp target"
+      },
+      {
+        "property": "Option row",
+        "web": "48–56px (two-line)",
+        "ios": "44pt+ menu rows",
+        "android": "56dp (two-line 72dp)"
+      },
+      {
+        "property": "Menu width",
+        "web": "280–320px",
+        "ios": "UIMenu 250pt / sheet full width",
+        "android": "112–280dp menu"
+      },
+      {
+        "property": "Menu radius",
+        "web": "12px",
+        "ios": "13pt (menu) / sheet 10pt+",
+        "android": "4dp menu (M3), 28dp sheet"
+      },
+      {
+        "property": "Description text",
+        "web": "13px",
+        "ios": "13pt footnote",
+        "android": "14sp body-medium"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Trigger shows current model; Auto is preselected for new users."
+      },
+      {
+        "state": "Open",
+        "guidance": "Current option checked; keyboard focus starts on it."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Row fill steps up; focus ring visible on keyboard navigation."
+      },
+      {
+        "state": "Disabled / gated",
+        "guidance": "Locked models stay visible with an Upgrade badge and explain the plan, rather than disappearing."
+      },
+      {
+        "state": "Limit reached",
+        "guidance": "Row shows “Available again at 4:00 PM” in secondary text; selecting it suggests the fallback."
+      },
+      {
+        "state": "Loading",
+        "guidance": "If the list is fetched, show 3 skeleton rows; keep the current choice usable."
+      }
+    ],
+    "whenToUse": [
+      "Products offering several models with real speed/quality/cost trade-offs",
+      "Switching reasoning depth per prompt",
+      "Exposing plan-gated capability"
+    ],
+    "whenNotTo": [
+      "A single model — remove the picker",
+      "Settings that apply account-wide — put them in settings",
+      "Choices people can’t understand — route automatically instead"
+    ],
+    "platforms": {
+      "apple": "No system pattern; use a pull-down UIMenu from a nav-bar title or a sheet with inset grouped rows and checkmarks.",
+      "google": "Gemini uses a dropdown from the title (“2.5 Flash / Pro”) in an M3 menu with two-line items; Google keeps names but adds descriptions.",
+      "shopify": "Shopify doesn’t expose model choice in Sidekick; for comparable plan-gated choices Polaris uses an ActionList in a Popover with badges."
+    },
+    "accessibility": [
+      "Trigger is a button with aria-haspopup and an accessible name including the current choice (“Model: Auto”).",
+      "Options use role=\"menuitemradio\" with aria-checked, or a radio group in a sheet.",
+      "Arrow keys move, Enter selects, Esc closes and returns focus to the trigger.",
+      "Don’t rely on badge colour alone for gating — include text (“Pro”)."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Auto — picks the best model for each message"
+      },
+      {
+        "context": "label",
+        "text": "Thinking — slower, better for hard problems"
+      },
+      {
+        "context": "helper",
+        "text": "Available on Pro"
+      },
+      {
+        "context": "error",
+        "text": "You’ve reached the Thinking limit. It resets at 4:00 PM."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Menu opening from the trigger"
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Menu closing after selection"
+      }
+    ],
+    "notes": {
+      "ai-model-picker-web-2": "Hides model names behind intent (Auto, Fast, Thinking, Pro): a 36px 4-segment control picks the mode and a detail card shows 5-step speed and depth meters (8px segments, 4px gap) so the trade-off is explicit."
+    }
+  },
+  "ai-citations": {
+    "summary": "Ties claims in an answer to their sources with numbered markers and source cards. Most important rule: every marker is clickable and points to a specific source people can preview without leaving the answer.",
+    "anatomy": [
+      {
+        "part": "Inline marker",
+        "spec": "Superscript number or 16–20px pill after the claim, 11–12px text"
+      },
+      {
+        "part": "Hover/tap preview",
+        "spec": "Popover 280–320px: favicon, title, domain, 2-line excerpt"
+      },
+      {
+        "part": "Source strip",
+        "spec": "Horizontal cards above or below the answer, ~160×64px, 8px gap"
+      },
+      {
+        "part": "Source card",
+        "spec": "16px favicon, 13–14px title (2 lines), 12px domain"
+      },
+      {
+        "part": "Sources count",
+        "spec": "“12 sources” button opening the full list or side panel"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Marker",
+        "web": "16–20px pill, 11px text (24px hit area)",
+        "ios": "Inline pill 18pt; tap target padded to 44pt",
+        "android": "18–20dp chip, 48dp touch area"
+      },
+      {
+        "property": "Source card",
+        "web": "~160×64px, 8–12px radius",
+        "ios": "~160×72pt, 12pt radius",
+        "android": "12dp radius cards"
+      },
+      {
+        "property": "Preview popover",
+        "web": "300px wide",
+        "ios": "Sheet medium detent",
+        "android": "Bottom sheet"
+      },
+      {
+        "property": "Favicon",
+        "web": "16px",
+        "ios": "16–20pt",
+        "android": "16–20dp"
+      },
+      {
+        "property": "Card text",
+        "web": "13px title / 12px domain",
+        "ios": "13pt / 12pt",
+        "android": "14sp / 12sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Markers render after the claim they support; source strip shows the top 3–4 plus “+N”."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Marker fills with accent; preview shows after ~300ms hover or on tap."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Marker gets a focus ring; Enter opens the preview."
+      },
+      {
+        "state": "Loading",
+        "guidance": "While searching, source cards appear as skeletons that fill in as each source is read."
+      },
+      {
+        "state": "Error",
+        "guidance": "Unreachable source shows “Couldn’t load preview” with the URL still openable."
+      },
+      {
+        "state": "Empty",
+        "guidance": "If the answer used no sources, say “Answered without web sources” rather than hiding the section silently."
+      }
+    ],
+    "whenToUse": [
+      "Answers grounded in web search or documents",
+      "Summaries of threads or files where claims must be checked",
+      "Research and enterprise search"
+    ],
+    "whenNotTo": [
+      "Creative writing with no sources",
+      "Pure code generation — link docs inline instead",
+      "Decorative “sources” not tied to specific claims"
+    ],
+    "platforms": {
+      "apple": "No native citation component; Safari summaries and Apple Intelligence link back to the source. Use tappable inline pills and a sheet for previews.",
+      "google": "AI Overviews and Gemini use source chips with favicons beside paragraphs and a sources panel; markers open the page.",
+      "shopify": "Sidekick links to the admin pages and reports it used; Polaris would use Links and a Card list rather than numbered markers."
+    },
+    "accessibility": [
+      "Markers are links with names like “Source 3: The Verge”, not just “3”.",
+      "Previews open on focus/activation, not hover only; Esc closes them.",
+      "Source list is a real list with the count announced.",
+      "Marker contrast at least 3:1 against body text background and 4.5:1 for the number."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "12 sources"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t load a preview. Open the page to read it."
+      },
+      {
+        "context": "empty",
+        "text": "Answered without web sources"
+      },
+      {
+        "context": "cta",
+        "text": "Show all sources"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Preview popover appearing"
+      },
+      {
+        "preset": "standard-enter",
+        "use": "Source cards arriving as each source is read"
+      }
+    ]
+  },
+  "ai-reasoning": {
+    "summary": "A collapsible summary of how the model reached its answer, visible live while it thinks. Most important rule: open while thinking, collapse to a one-line “Thought for Ns” once the answer starts, so reasoning never pushes the answer down.",
+    "anatomy": [
+      {
+        "part": "Header",
+        "spec": "13–14px label (“Thinking · 6s” / “Thought for 12s”) with a 16px chevron; whole row toggles"
+      },
+      {
+        "part": "Step rail",
+        "spec": "1–2px dotted or solid line at the left, 6–8px step dots, 12px indent"
+      },
+      {
+        "part": "Step text",
+        "spec": "13–14px secondary colour, 1.5 line height, 8px between steps"
+      },
+      {
+        "part": "Current step",
+        "spec": "Pulsing dot and caret while streaming"
+      },
+      {
+        "part": "Container",
+        "spec": "No card on web; optional 12–16px radius tinted block or glass card"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Header height",
+        "web": "28–32px (24px min target)",
+        "ios": "44pt row",
+        "android": "48dp"
+      },
+      {
+        "property": "Step text",
+        "web": "13–14px",
+        "ios": "15pt subheadline, secondary label",
+        "android": "14sp body-medium"
+      },
+      {
+        "property": "Max expanded height",
+        "web": "~240px then scroll",
+        "ios": "~6 steps then scroll",
+        "android": "~240dp then scroll"
+      },
+      {
+        "property": "Rail indent",
+        "web": "12–16px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Gap to answer",
+        "web": "12–16px",
+        "ios": "12pt",
+        "android": "12dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Thinking",
+        "guidance": "Shimmering header with live timer, steps stream in, newest step pulses."
+      },
+      {
+        "state": "Collapsed (done)",
+        "guidance": "“Thought for 12s” with chevron; answer starts directly below."
+      },
+      {
+        "state": "Expanded",
+        "guidance": "Full step list, finished steps in secondary colour."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Header gets a subtle fill and focus ring; chevron rotates 90–180°."
+      },
+      {
+        "state": "Error",
+        "guidance": "Header reads “Stopped thinking” with the reason; keep the steps so far."
+      },
+      {
+        "state": "Empty",
+        "guidance": "For fast answers with no reasoning, omit the block entirely."
+      }
+    ],
+    "whenToUse": [
+      "Reasoning models where waits exceed a few seconds",
+      "High-stakes answers where people want to audit the approach",
+      "Agent runs combining thinking and tools"
+    ],
+    "whenNotTo": [
+      "Instant answers — show nothing",
+      "Raw chain of thought that is noisy or unsafe — show a summary",
+      "Tool steps with real outputs — use a tool-call list"
+    ],
+    "platforms": {
+      "apple": "No system component; use a disclosure group (DisclosureGroup) with a secondary-label summary and SF Symbol chevron.",
+      "google": "Gemini shows a “Show thinking” expander above the answer with M3 body-medium text on surface.",
+      "shopify": "Sidekick shows brief progress steps rather than reasoning; Polaris would use a Collapsible under a text button."
+    },
+    "accessibility": [
+      "Header is a button with aria-expanded and aria-controls.",
+      "Don’t live-announce each step; announce “Thinking finished” once.",
+      "Reduced motion: replace shimmer and pulse with a static label and counting timer.",
+      "Secondary step text still meets 4.5:1."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Thinking…"
+      },
+      {
+        "context": "label",
+        "text": "Thought for 12s"
+      },
+      {
+        "context": "cta",
+        "text": "Show thinking"
+      },
+      {
+        "context": "error",
+        "text": "Stopped thinking. Try again or switch to a faster model."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "shimmer",
+        "use": "Header label while thinking"
+      },
+      {
+        "preset": "pulse",
+        "use": "Dot on the current step"
+      },
+      {
+        "preset": "emphasized",
+        "use": "Collapsing to the one-line summary when the answer starts"
+      }
+    ],
+    "notes": {
+      "ai-reasoning-web-3": "While thinking, a 13px shimmering “Thinking · 6s” header and a 1px dotted rail with 6px step dots grow; the current step pulses (1.2s) and streams with a 2px caret, then the block collapses to a 28px “Thought for Ns” row.",
+      "ai-reasoning-ios-3": "Liquid Glass: a 24pt-radius glass card (blur 20px) shows the live steps at 15pt with a purple brain glyph and shimmering “Thinking” header; the newest step pulses and the card collapses to a 44pt summary row."
+    }
+  },
+  "ai-tool-call": {
+    "summary": "Shows the actions an agent takes — search, read, run code — with live status and expandable output. Most important rule: every step stays in the list with a clear status, including failures, so people can trust and audit the result.",
+    "anatomy": [
+      {
+        "part": "Status icon",
+        "spec": "16px spinner, check, or red ×, aligned to the first text line"
+      },
+      {
+        "part": "Step label",
+        "spec": "13–14px verb phrase (“Searched the web”, “Ran analysis.py”), 8px from icon"
+      },
+      {
+        "part": "Meta",
+        "spec": "12px secondary: result count, duration (“2.1s”)"
+      },
+      {
+        "part": "Chevron",
+        "spec": "16px trailing, toggles output"
+      },
+      {
+        "part": "Output well",
+        "spec": "Mono 12–13px, 8–12px padding, 8px radius, max ~200px then scroll, indented to label column"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Step row",
+        "web": "28–32px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Status icon",
+        "web": "16px",
+        "ios": "17pt SF Symbol",
+        "android": "18–20dp"
+      },
+      {
+        "property": "Label text",
+        "web": "13–14px",
+        "ios": "15pt",
+        "android": "14sp"
+      },
+      {
+        "property": "Output font",
+        "web": "12–13px mono",
+        "ios": "13pt SF Mono",
+        "android": "12sp mono"
+      },
+      {
+        "property": "Output max height",
+        "web": "200px",
+        "ios": "~8 lines",
+        "android": "~200dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Pending",
+        "guidance": "Grey outline circle, label in tertiary colour."
+      },
+      {
+        "state": "Running",
+        "guidance": "Spinner, present-tense label (“Searching…”), elapsed time ticking."
+      },
+      {
+        "state": "Success",
+        "guidance": "Check, past-tense label with result count and duration."
+      },
+      {
+        "state": "Error",
+        "guidance": "Red × with a short reason (“not found”, “timed out”) and Retry if possible; never hidden."
+      },
+      {
+        "state": "Expanded",
+        "guidance": "Raw output in a mono well; long output truncated with “Show all”."
+      },
+      {
+        "state": "Needs approval",
+        "guidance": "Step pauses with Allow / Deny before sensitive actions."
+      }
+    ],
+    "whenToUse": [
+      "Agents that call tools, search or execute code",
+      "Any multi-second operation with distinct steps",
+      "Developer tools where raw output matters"
+    ],
+    "whenNotTo": [
+      "A single quick lookup — a one-line status is enough",
+      "Model reasoning without actions — use a reasoning disclosure",
+      "Plans not yet executed — use an agent task plan"
+    ],
+    "platforms": {
+      "apple": "No system pattern; use a list of rows with SF Symbols (checkmark.circle.fill, xmark.circle.fill) and DisclosureGroup for output.",
+      "google": "Gemini and Jules show tool steps as compact rows with progress indicators; M3 progress indicators and list items fit.",
+      "shopify": "Sidekick shows steps it took in the admin (“Looked up orders”) as plain text rows; Polaris would use Spinner and Icon with a Collapsible."
+    },
+    "accessibility": [
+      "Render steps as an ordered list; each status is conveyed by text, not icon colour alone.",
+      "Use aria-live=\"polite\" to announce step completions at a modest rate, not output content.",
+      "Expandable rows are buttons with aria-expanded.",
+      "Error red at 4.5:1 for text and paired with an icon."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Searched the web · 8 results"
+      },
+      {
+        "context": "label",
+        "text": "Running analysis.py…"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t open report.csv — file not found"
+      },
+      {
+        "context": "confirm",
+        "text": "Allow the agent to send this email?"
+      },
+      {
+        "context": "cta",
+        "text": "Show output"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "New steps appearing in the list"
+      },
+      {
+        "preset": "standard",
+        "use": "Expanding and collapsing output"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Spinner turning into a check"
+      }
+    ],
+    "notes": {
+      "ai-tool-call-web-2": "Any 32px step row expands into a 12px mono output well (12px padding, 8px radius, max 200px then scroll). Failures stay in the list with a red × and reason (“not found”) instead of disappearing, so people trust the result.",
+      "ai-tool-call-web-3": "Developer-console dark: a #0f1219 panel with 12px radius, a 16px indigo spinner and 12–13px mono output, command lines in sky blue and successes in green, all at ≥4.5:1 on the panel.",
+      "ai-tool-call-ios-2": "An expanded 44pt row shows its output in a systemGray6 13pt SF Mono well with 10pt corners and 12pt padding, indented ~28pt to the label column so the hierarchy stays clear."
+    }
+  },
+  "ai-response-actions": {
+    "summary": "The row of actions under an answer — copy, rate, regenerate, share, read aloud — and the feedback flow behind thumbs-down. Most important rule: keep it to 4–6 quiet icon buttons with tooltips, and make negative feedback a one-tap action with optional detail.",
+    "anatomy": [
+      {
+        "part": "Copy",
+        "spec": "Icon button, swaps to a check for ~2s after copying"
+      },
+      {
+        "part": "Thumbs up / down",
+        "spec": "Pair of icon buttons; the chosen one fills, the other hides or dims"
+      },
+      {
+        "part": "Regenerate",
+        "spec": "Icon or icon + model menu"
+      },
+      {
+        "part": "More",
+        "spec": "Overflow for share, read aloud, report"
+      },
+      {
+        "part": "Version stepper",
+        "spec": "‹ 2 / 3 › 12px text, appears after regenerating"
+      },
+      {
+        "part": "Feedback panel",
+        "spec": "Reason chips + optional text field + Send"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Icon button",
+        "web": "28–32px (24px min target), 16px icon",
+        "ios": "44pt target, 17pt symbol",
+        "android": "40dp button in 48dp target, 20–24dp icon"
+      },
+      {
+        "property": "Gap between actions",
+        "web": "2–4px",
+        "ios": "8pt",
+        "android": "4–8dp"
+      },
+      {
+        "property": "Offset below answer",
+        "web": "8px",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Feedback sheet",
+        "web": "Inline panel or 480px dialog",
+        "ios": "Large-detent sheet",
+        "android": "Bottom sheet, 28dp top corners"
+      },
+      {
+        "property": "Reason chip",
+        "web": "32px",
+        "ios": "44pt inset row",
+        "android": "32dp filter chip"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Always visible on the latest answer; on older answers show on hover (web) to reduce noise."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Icon button fill appears with a tooltip naming the action."
+      },
+      {
+        "state": "Copied",
+        "guidance": "Icon becomes a check and tooltip says “Copied” for ~2s."
+      },
+      {
+        "state": "Rated",
+        "guidance": "Selected thumb fills; thumbs-down opens optional reasons; a toast thanks them."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Read aloud shows a spinner then a stop icon while playing; regenerate disables actions until the new answer streams."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Hidden while streaming rather than shown disabled."
+      },
+      {
+        "state": "Error",
+        "guidance": "If feedback fails to send, toast “Couldn’t send feedback” with Retry."
+      }
+    ],
+    "whenToUse": [
+      "Under every finished assistant answer",
+      "Collecting quality signals for the model",
+      "Letting people reuse the answer elsewhere"
+    ],
+    "whenNotTo": [
+      "During streaming — show the stop control instead",
+      "System or error messages",
+      "Rare actions — put them in the overflow, not the row"
+    ],
+    "platforms": {
+      "apple": "Apple prefers a context menu (long-press) on the answer with Copy and Share; Writing Tools uses thumbs in its review bar. Feedback uses a large sheet with Cancel / Send.",
+      "google": "Gemini shows thumbs, regenerate (“Modify response”), share and copy as M3 standard icon buttons under each answer.",
+      "shopify": "Sidekick offers thumbs and copy under replies; Polaris uses plain icon Buttons with Tooltips and a Modal for detailed feedback."
+    },
+    "accessibility": [
+      "Each icon button has an accessible name (“Copy response”, “Good response”, “Bad response”) and aria-pressed for thumbs.",
+      "Tooltips appear on focus as well as hover.",
+      "Announce “Copied” through a polite live region.",
+      "Keep a 44pt / 48dp / 24px minimum target even when icons are 16px."
+    ],
+    "copy": [
+      {
+        "context": "success",
+        "text": "Copied"
+      },
+      {
+        "context": "label",
+        "text": "What went wrong?"
+      },
+      {
+        "context": "helper",
+        "text": "Optional — tell us more so we can improve"
+      },
+      {
+        "context": "success",
+        "text": "Thanks for the feedback"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t send feedback. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "Thumb filling when selected"
+      },
+      {
+        "preset": "fade",
+        "use": "Copy icon swapping to a check"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Feedback sheet rising"
+      }
+    ],
+    "notes": {
+      "ai-response-actions-ios-3": "Thumbs-down opens a large-detent sheet: a 56pt Cancel / Feedback / Send bar, an inset grouped checklist of reasons in 44pt rows with 10pt corners, then a details field. Send stays enabled because reasons are optional."
+    }
+  },
+  "ai-history": {
+    "summary": "The list of past conversations, grouped by recency, with pinned chats, projects and search. Most important rule: titles must be auto-generated and specific, and the list groups by Today / Yesterday / Previous 7 days so people find chats by when, not by scrolling.",
+    "anatomy": [
+      {
+        "part": "New chat",
+        "spec": "Primary row or button at top, 36–40px, with ⌘⇧O hint on web"
+      },
+      {
+        "part": "Search",
+        "spec": "Field or ⌘K trigger, 32–36px"
+      },
+      {
+        "part": "Pinned / Projects",
+        "spec": "Section of folders with 16px icons above recents"
+      },
+      {
+        "part": "Group header",
+        "spec": "12px semibold secondary label (“Today”), 16px top spacing"
+      },
+      {
+        "part": "Chat row",
+        "spec": "14px single-line title, truncated with ellipsis, overflow menu on hover"
+      },
+      {
+        "part": "Account footer",
+        "spec": "Avatar, name, plan at the bottom"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Sidebar width",
+        "web": "260–288px",
+        "ios": "Full-screen list or 320pt sidebar on iPad",
+        "android": "Navigation drawer 360dp max"
+      },
+      {
+        "property": "Row height",
+        "web": "32–36px",
+        "ios": "44pt",
+        "android": "56dp (drawer item)"
+      },
+      {
+        "property": "Title text",
+        "web": "14px",
+        "ios": "17pt body",
+        "android": "14sp label-large"
+      },
+      {
+        "property": "Group header",
+        "web": "12px",
+        "ios": "13pt footnote, uppercase optional",
+        "android": "14sp title-small"
+      },
+      {
+        "property": "Row radius",
+        "web": "8px",
+        "ios": "10pt (inset grouped)",
+        "android": "28dp (full pill indicator)"
+      },
+      {
+        "property": "Side padding",
+        "web": "8–12px",
+        "ios": "16pt",
+        "android": "12dp drawer, 16dp items"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Grouped by recency, current chat highlighted with a filled row."
+      },
+      {
+        "state": "Hover",
+        "guidance": "Row fill plus an overflow (⋯) for rename, pin, move to project, delete."
+      },
+      {
+        "state": "Renaming",
+        "guidance": "Title becomes an inline text field; Enter saves, Esc cancels."
+      },
+      {
+        "state": "Empty",
+        "guidance": "“No chats yet” with a New chat button; search empty: “No chats match ‘lisbon’”."
+      },
+      {
+        "state": "Loading",
+        "guidance": "8–10 skeleton rows at real title widths; load more on scroll."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline “Couldn’t load chats” with Retry; keep the composer usable."
+      },
+      {
+        "state": "Deleting",
+        "guidance": "Confirm dialog, then remove with an Undo toast."
+      }
+    ],
+    "whenToUse": [
+      "Any assistant where people return to past work",
+      "Organising chats into projects or folders",
+      "Cross-chat search"
+    ],
+    "whenNotTo": [
+      "Single-session tools (one-off generation) — skip history",
+      "Shared team documents — use a file browser",
+      "Showing history of one conversation’s edits — use versions"
+    ],
+    "platforms": {
+      "apple": "iOS uses a full-screen list with a large title, .searchable and swipe actions (Pin, Delete); iPad uses a sidebar split view.",
+      "google": "Gemini uses an M3 navigation drawer with Recent, pinned items and Gems; rows use the pill active indicator.",
+      "shopify": "Sidekick keeps a lightweight conversation list in its panel; Polaris would use a ResourceList with filters for larger histories."
+    },
+    "accessibility": [
+      "Sidebar is a nav landmark with a heading; groups use headings or list labels.",
+      "Current chat row has aria-current=\"page\".",
+      "Overflow actions reachable by keyboard, not hover only; provide a context-menu shortcut.",
+      "Truncated titles expose the full title via accessible name or tooltip."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "New chat"
+      },
+      {
+        "context": "empty",
+        "text": "No chats yet. Start one to see it here."
+      },
+      {
+        "context": "empty",
+        "text": "No chats match “lisbon”"
+      },
+      {
+        "context": "confirm",
+        "text": "Delete “Lisbon trip plan”? This can’t be undone.",
+        "note": "Name the chat so people know exactly what goes."
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t load your chats. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Sidebar or drawer opening"
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Deleted row collapsing"
+      }
+    ],
+    "notes": {
+      "ai-history-web-2": "A 640px ⌘K palette (12px radius) searching chats: 40px result rows grouped by date under 12px headers, the match highlighted in amber, ↵ on the current row and Esc to close (role=\"listbox\")."
+    }
+  },
+  "ai-thinking": {
+    "summary": "Signals that the model is working before or between answers. Most important rule: show something within ~100ms of sending and switch to elapsed time or steps after a few seconds, so a long wait never looks frozen.",
+    "anatomy": [
+      {
+        "part": "Indicator",
+        "spec": "Shimmering label, 3 pulsing 6–8px dots, 20–24px orb or sparkle spinner"
+      },
+      {
+        "part": "Label",
+        "spec": "13–15px (“Thinking…”, “Reasoning…”)"
+      },
+      {
+        "part": "Timer",
+        "spec": "12–13px mono or tabular digits, appears after ~2s"
+      },
+      {
+        "part": "Steps",
+        "spec": "Optional collapsible list of current activities"
+      },
+      {
+        "part": "Placement",
+        "spec": "In the answer slot, aligned with the assistant mark"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Dot size",
+        "web": "6–8px, 4px gap",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Orb / spinner",
+        "web": "20–24px inline, 120–200px hero (voice)",
+        "ios": "24pt inline",
+        "android": "24dp inline"
+      },
+      {
+        "property": "Label text",
+        "web": "14px",
+        "ios": "15pt",
+        "android": "14sp"
+      },
+      {
+        "property": "Shimmer loop",
+        "web": "1.4–1.8s linear",
+        "ios": "1.5s",
+        "android": "1.5s"
+      },
+      {
+        "property": "Show delay",
+        "web": "0–100ms after send",
+        "ios": "≤100ms",
+        "android": "≤100ms"
+      }
+    ],
+    "states": [
+      {
+        "state": "Waiting",
+        "guidance": "Indicator + “Thinking…” immediately after send."
+      },
+      {
+        "state": "Long wait (>3s)",
+        "guidance": "Add the elapsed timer or step names so progress is visible."
+      },
+      {
+        "state": "Tool work",
+        "guidance": "Label switches to the activity (“Searching the web”)."
+      },
+      {
+        "state": "Done",
+        "guidance": "Indicator collapses to “Thought for 12s” as the first token streams."
+      },
+      {
+        "state": "Error / timeout",
+        "guidance": "Replace with an inline error and Retry; never spin forever (timeout ~60s for chat)."
+      },
+      {
+        "state": "Reduced motion",
+        "guidance": "Static icon + text + counting timer, no shimmer or pulse."
+      }
+    ],
+    "whenToUse": [
+      "Between send and first token",
+      "Reasoning models with multi-second waits",
+      "Voice and system-level assistants (glow, orb)"
+    ],
+    "whenNotTo": [
+      "Determinate tasks with known progress — use a progress bar",
+      "Sub-300ms responses — no indicator",
+      "Page-level loading — use skeletons"
+    ],
+    "platforms": {
+      "apple": "Apple Intelligence and Siri use the screen-edge glow and an animated orb; in-app use a ProgressView or shimmering label in secondary colour.",
+      "google": "Gemini uses an animated gradient sparkle and shimmering text; M3 Expressive adds loading indicators with morphing shapes.",
+      "shopify": "Sidekick shows a sparkle animation with status text; Polaris otherwise uses Spinner (20/44px) and SkeletonBodyText."
+    },
+    "accessibility": [
+      "Set aria-busy on the answer region and announce “Thinking” once via a polite live region.",
+      "Honour prefers-reduced-motion: stop shimmer, pulse and glow.",
+      "Indicator text at 4.5:1; don’t use shimmer to fade text below 3:1 at its darkest.",
+      "Edge glows must not flash more than 3 times per second."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Thinking…"
+      },
+      {
+        "context": "label",
+        "text": "Thought for 12s"
+      },
+      {
+        "context": "label",
+        "text": "Searching the web"
+      },
+      {
+        "context": "error",
+        "text": "This is taking longer than usual. Keep waiting or try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "shimmer",
+        "use": "Light band sweeping across the label"
+      },
+      {
+        "preset": "pulse",
+        "use": "Dots or orb breathing"
+      },
+      {
+        "preset": "fade",
+        "use": "Indicator handing off to the first tokens"
+      }
+    ],
+    "notes": {
+      "ai-thinking-web-1": "A light band sweeps across a 14px “Thinking…” (1.6s linear loop) while a collapsible list of 13px steps shows what the model is doing; finished steps grey out, the running one gets a 14px spinner. Collapse to a 28px “Thought for 12s” row when the answer starts.",
+      "ai-thinking-web-3": "A 24px conic-gradient orb breathes (scale 0.96–1.04, 2.4s) beside a shimmering 14px “Reasoning…” label and a 12px mono timer on a glassy dark card. Use for long reasoning runs where a step list builds trust.",
+      "ai-thinking-ios-2": "An inset gradient glow ~8–12pt wide hugs the 55pt display corners while a 24pt-radius glass card shows the request; the glow, not a spinner, says the system is working without covering content."
+    }
+  },
+  "ai-voice": {
+    "summary": "A full-duplex voice conversation UI with a responsive orb or waveform and a live transcript. Most important rule: mute and end are always visible as large targets, and the visual reacts to who is speaking within ~100ms.",
+    "anatomy": [
+      {
+        "part": "Orb / waveform",
+        "spec": "120–240px hero that scales with input/output level"
+      },
+      {
+        "part": "State label",
+        "spec": "15–17px (“Listening”, “Speaking”, “Connecting…”)"
+      },
+      {
+        "part": "Live transcript",
+        "spec": "17–20px, last words at reduced opacity while being recognised"
+      },
+      {
+        "part": "Controls",
+        "spec": "Mute, captions/camera, end — 56–64px circles, end in red"
+      },
+      {
+        "part": "Recording indicator",
+        "spec": "System mic indicator plus an in-app red dot and timer"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Control button",
+        "web": "56px",
+        "ios": "60–64pt circles",
+        "android": "56–64dp"
+      },
+      {
+        "property": "Orb",
+        "web": "160–240px",
+        "ios": "~180pt",
+        "android": "~180dp"
+      },
+      {
+        "property": "Transcript text",
+        "web": "18–20px",
+        "ios": "17–20pt",
+        "android": "18sp"
+      },
+      {
+        "property": "Control spacing",
+        "web": "24px",
+        "ios": "24–32pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Bottom inset",
+        "web": "32px",
+        "ios": "34pt home indicator + 16pt",
+        "android": "24dp + nav bar"
+      }
+    ],
+    "states": [
+      {
+        "state": "Connecting",
+        "guidance": "Orb dims with a pulse and “Connecting…”; mute and end already active."
+      },
+      {
+        "state": "Listening",
+        "guidance": "Orb reacts to mic level; transcript shows recognised words, last ones at ~50% opacity."
+      },
+      {
+        "state": "Speaking",
+        "guidance": "Orb animates to the voice output; people can interrupt by speaking."
+      },
+      {
+        "state": "Muted",
+        "guidance": "Mute button filled, orb static, label “Muted”."
+      },
+      {
+        "state": "Error",
+        "guidance": "“Connection lost” with Reconnect; offer to continue in text with the transcript kept."
+      },
+      {
+        "state": "Permission denied",
+        "guidance": "Explain why the mic is needed and link to Settings."
+      },
+      {
+        "state": "Ended",
+        "guidance": "Return to chat with the transcript inserted as turns."
+      }
+    ],
+    "whenToUse": [
+      "Hands-free or on-the-go conversation",
+      "Language practice and accessibility needs",
+      "Quick dictation into the composer"
+    ],
+    "whenNotTo": [
+      "Sensitive contexts where speaking aloud is awkward — keep text first",
+      "Precise input like codes or emails — use text fields",
+      "Long structured answers — show them as text"
+    ],
+    "platforms": {
+      "apple": "Siri uses the edge glow and a bottom orb; dictation uses the mic in the keyboard and an animated waveform. Follow the system mic-in-use indicator.",
+      "google": "Gemini Live uses a full-screen gradient glow with Hold and End buttons at the bottom and an optional transcript.",
+      "shopify": "Shopify has no voice mode in admin or Sidekick; voice would rely on OS dictation into the text field."
+    },
+    "accessibility": [
+      "Mute and End have explicit labels and stay in the same place; End is not colour-only (icon + label).",
+      "Always offer live captions/transcript for deaf and hard-of-hearing users.",
+      "Reduced motion: replace the reacting orb with a simple level meter.",
+      "Announce state changes (Listening, Muted) to screen readers without talking over the assistant."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Listening"
+      },
+      {
+        "context": "label",
+        "text": "Muted"
+      },
+      {
+        "context": "error",
+        "text": "Connection lost. Reconnect or continue in chat."
+      },
+      {
+        "context": "helper",
+        "text": "Allow microphone access in Settings to use voice."
+      },
+      {
+        "context": "cta",
+        "text": "End"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-smooth",
+        "use": "Orb scaling with voice level"
+      },
+      {
+        "preset": "pulse",
+        "use": "Connecting state"
+      },
+      {
+        "preset": "emphasized-exit",
+        "use": "Closing voice mode back to chat"
+      }
+    ],
+    "notes": {
+      "ai-voice-web-3": "The composer becomes a 44–52px recording pill: 8px red dot, 13px tabular timer, live waveform bars (2px wide, 2px gap), with 32px cancel ✕ and send ↑. Transcribe live above so people can stop early.",
+      "ai-voice-ios-2": "Liquid Glass: an 8–12pt gradient glow traces the screen edge while a 24pt-radius glass card shows the 17pt transcript; a ~60pt orb sits where the home indicator would, keeping the Lock Screen visible underneath."
+    }
+  },
+  "ai-agent-plan": {
+    "summary": "Shows an agent’s plan as a checklist of done, running and pending steps, with approval gates and live views of what it’s doing. Most important rule: show the plan before acting and pause for approval on anything irreversible, with a Take over / Stop always one tap away.",
+    "anatomy": [
+      {
+        "part": "Plan header",
+        "spec": "Task title 15–17px, progress “3 of 7” and elapsed time"
+      },
+      {
+        "part": "Step list",
+        "spec": "Numbered rows: dashed circle pending, spinner running, check done; 13–14px text, 8px gap"
+      },
+      {
+        "part": "Live view",
+        "spec": "Optional browser/desktop preview 16:10 with a click ring on the cursor"
+      },
+      {
+        "part": "Approval gate",
+        "spec": "Card summarising the irreversible action with Deny / Approve"
+      },
+      {
+        "part": "Controls",
+        "spec": "Pause, Take over, Stop — always visible"
+      },
+      {
+        "part": "Scope footer",
+        "spec": "12px note of sandbox, accounts and permissions in use"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Step row",
+        "web": "32–40px",
+        "ios": "44pt",
+        "android": "48–56dp"
+      },
+      {
+        "property": "Step indicator",
+        "web": "18–20px circle",
+        "ios": "20pt",
+        "android": "20dp"
+      },
+      {
+        "property": "Approve / Deny",
+        "web": "36–40px buttons",
+        "ios": "50pt equal-width buttons",
+        "android": "40dp buttons, 48dp targets"
+      },
+      {
+        "property": "Live view",
+        "web": "~480px wide, 16:10, 8–12px radius",
+        "ios": "Full width, 12pt radius",
+        "android": "Full width, 12dp radius"
+      },
+      {
+        "property": "Live Activity",
+        "web": "—",
+        "ios": "Lock Screen up to 160pt tall; Dynamic Island compact ring",
+        "android": "Ongoing notification with progress"
+      }
+    ],
+    "states": [
+      {
+        "state": "Draft plan",
+        "guidance": "Pending steps with “Approve plan” primary and Edit secondary; nothing runs yet."
+      },
+      {
+        "state": "Running",
+        "guidance": "Current step tinted with spinner and timer; completed steps tick off with durations."
+      },
+      {
+        "state": "Awaiting approval",
+        "guidance": "Agent pauses, gate card shows exactly what will happen (amount, recipient); nothing proceeds without a tap."
+      },
+      {
+        "state": "Taken over",
+        "guidance": "Agent stops, the user controls the live view, “Resume agent” appears."
+      },
+      {
+        "state": "Error",
+        "guidance": "Failed step shows reason and options: Retry, Skip, or Take over."
+      },
+      {
+        "state": "Done",
+        "guidance": "Summary of what changed with links to results and an undo where possible."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Before a task: example tasks and the agent’s permissions."
+      }
+    ],
+    "whenToUse": [
+      "Multi-step autonomous tasks (browsing, coding, booking)",
+      "Any agent action with side effects",
+      "Long-running work people leave and return to"
+    ],
+    "whenNotTo": [
+      "Single tool calls — use a tool-call row",
+      "Pure Q&A — no plan needed",
+      "Deterministic workflows — use a stepper or wizard"
+    ],
+    "platforms": {
+      "apple": "Long-running tasks belong in a Live Activity with a Dynamic Island ring; confirmations follow HIG alerts/sheets with the confirming action trailing.",
+      "google": "Gemini agent mode and Project Mariner show a step list beside a live browser with Stop / Take control; Android uses ongoing notifications for progress.",
+      "shopify": "Sidekick proposes changes (e.g. a discount) as a preview card the merchant must confirm before it’s applied — Polaris primary/secondary Button pair."
+    },
+    "accessibility": [
+      "Plan is an ordered list; each step’s status is in text (“Step 3 of 7, running”).",
+      "Approval gates move focus to the gate and require an explicit action; no timeouts that auto-approve.",
+      "Stop / Take over reachable from anywhere by keyboard (Esc or a documented shortcut).",
+      "Live view needs a text equivalent of the current action for screen-reader users."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Approve plan"
+      },
+      {
+        "context": "confirm",
+        "text": "Pay €184.20 to TAP Air Portugal?",
+        "note": "State the exact amount and recipient; never “Continue?”."
+      },
+      {
+        "context": "label",
+        "text": "Agent is controlling this desktop"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t sign in to the booking site. Take over to continue."
+      },
+      {
+        "context": "success",
+        "text": "Done — 7 steps in 4m 12s"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Step indicator turning into a check"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Approval gate appearing"
+      },
+      {
+        "preset": "pulse",
+        "use": "Cursor click ring in the live view"
+      }
+    ],
+    "notes": {
+      "ai-agent-plan-web-1": "Show the plan before acting: 20px numbered dashed circles mark pending steps on 36px rows; a 36px “Approve plan ⌘↵” is primary and Edit secondary, and a 12px footer states the sandbox so people know the blast radius.",
+      "ai-agent-plan-web-2": "Operator-style: completed 32px rows tick off with 12px durations, the running row is tinted with a 16px spinner, and a ~480px 16:10 mini browser shows a 24px click ring where the agent acts. “Take over” hands control back instantly.",
+      "ai-agent-plan-web-3": "Glassy dark: the virtual desktop takes ~70% width with a 24px click ring on the cursor and a red 28px “Agent is controlling this desktop” label always visible; the right-hand step log uses 12px mono like a terminal.",
+      "ai-agent-plan-ios-1": "Long-running agents belong in a Live Activity (Lock Screen card up to 160pt tall): segmented progress, current step at 15pt and a timer, with a compact progress ring in the Dynamic Island.",
+      "ai-agent-plan-ios-3": "The agent pauses on irreversible actions and shows a receipt-style inset group (44pt rows, amount in 17pt semibold). Equal-width 50pt Deny/Approve buttons with Approve trailing per HIG."
+    }
+  },
+  "ai-image-grid": {
+    "summary": "Shows generated images as a 2×2 grid under the prompt with ratio chips and per-image actions. Most important rule: generation progress lives in the tiles themselves at the final aspect ratio, so the layout never shifts when images arrive.",
+    "anatomy": [
+      {
+        "part": "Prompt",
+        "spec": "User prompt echoed above, 14–15px, with Edit"
+      },
+      {
+        "part": "Ratio chips",
+        "spec": "1:1, 4:5, 16:9, 9:16 chips 28–32px"
+      },
+      {
+        "part": "Grid",
+        "spec": "2×2 tiles, 4–8px gap, 8–12px radius, fixed ratio"
+      },
+      {
+        "part": "Tile actions",
+        "spec": "On hover/tap: Vary, Upscale, Download 28–32px icon buttons"
+      },
+      {
+        "part": "In-progress tile",
+        "spec": "Blurred preview or shimmer with % progress"
+      },
+      {
+        "part": "Meta",
+        "spec": "Model, seed, 12px secondary"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Grid gap",
+        "web": "4–8px",
+        "ios": "4pt",
+        "android": "4–8dp"
+      },
+      {
+        "property": "Tile radius",
+        "web": "8–12px",
+        "ios": "12pt",
+        "android": "12dp"
+      },
+      {
+        "property": "Ratio chip",
+        "web": "28–32px",
+        "ios": "32pt capsule (44pt target)",
+        "android": "32dp chip"
+      },
+      {
+        "property": "Action button",
+        "web": "32px (24px min)",
+        "ios": "44pt",
+        "android": "48dp target"
+      },
+      {
+        "property": "Grid width",
+        "web": "max 512–640px",
+        "ios": "Full width minus 16pt",
+        "android": "Full width minus 16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Generating",
+        "guidance": "Tiles at final ratio show shimmer or a progressive blurred preview with %."
+      },
+      {
+        "state": "Done",
+        "guidance": "Images fade in; actions appear on hover (web) or tap (mobile)."
+      },
+      {
+        "state": "Hover / selected",
+        "guidance": "Tile gets a 2px accent ring and an action overlay with a 40% scrim."
+      },
+      {
+        "state": "Upscaling / varying",
+        "guidance": "Only the affected tile shows progress; others stay usable."
+      },
+      {
+        "state": "Error",
+        "guidance": "Failed tile shows the reason (e.g. content policy) and Retry; never an empty grey square."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Before the first prompt: example prompts with thumbnails."
+      }
+    ],
+    "whenToUse": [
+      "Image generation with several candidates",
+      "Choosing one output to refine",
+      "Comparing styles or ratios side by side"
+    ],
+    "whenNotTo": [
+      "A single edited image — show it full width",
+      "Galleries of saved assets — use a media grid/library",
+      "Text answers with one illustration — inline image"
+    ],
+    "platforms": {
+      "apple": "Image Playground shows one large result with swipeable variants and style chips rather than a 2×2 grid; use 12pt corners and context menus for Save/Share.",
+      "google": "Gemini/Imagen show a grid of results with download and edit on each; M3 uses filter chips for ratio.",
+      "shopify": "Shopify Magic’s image generator (product backgrounds) shows variants in a Polaris grid of thumbnails with a selected ring and Save."
+    },
+    "accessibility": [
+      "Each image has alt text derived from the prompt plus its index (“Variation 2 of 4: …”).",
+      "Tile actions are reachable by keyboard and have names (“Upscale image 2”).",
+      "Ratio chips are a single-select group with aria-pressed or radio semantics.",
+      "Announce generation complete once via a polite live region."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Generating 4 images…"
+      },
+      {
+        "context": "cta",
+        "text": "Upscale"
+      },
+      {
+        "context": "cta",
+        "text": "Make variations"
+      },
+      {
+        "context": "error",
+        "text": "This image couldn’t be generated because it may break our content policy. Try rewording the prompt."
+      },
+      {
+        "context": "success",
+        "text": "Saved to Downloads"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "shimmer",
+        "use": "Tiles while generating"
+      },
+      {
+        "preset": "fade",
+        "use": "Finished images replacing the placeholder"
+      },
+      {
+        "preset": "standard",
+        "use": "Grid recropping when the ratio changes"
+      }
+    ],
+    "notes": {
+      "ai-image-grid-web-2": "Images get the contrast they deserve on #111113 with 6px gaps and 8px corners. The 32px U1–U4 / V1–V4 buttons map 1:1 to tiles; the chosen tile’s buttons light up in the accent, and a 12px mono seed is shown for reproducibility.",
+      "ai-image-grid-ios-3": "A black-filled 32pt capsule marks the active ratio (4:5 for feeds) in a row of chips with 8pt gaps. The 4pt-gap grid recrops instantly (~250ms) so people see the change before regenerating."
+    }
+  },
+  "ai-inline-edit": {
+    "summary": "Edits selected text in place: a floating Ask AI menu of quick actions, then a diff preview with Accept / Reject. Most important rule: never overwrite the original until people accept, and show exactly what changed.",
+    "anatomy": [
+      {
+        "part": "Selection toolbar",
+        "spec": "Floating 32–36px bar 8px above the selection with Ask AI first"
+      },
+      {
+        "part": "Quick actions",
+        "spec": "Menu: Improve, Shorten, Fix grammar, Change tone — 32–36px rows"
+      },
+      {
+        "part": "Prompt field",
+        "spec": "Free-form “Describe your change” input, 36–40px"
+      },
+      {
+        "part": "Diff preview",
+        "spec": "Removed text struck in red tint, added in green/accent tint, word-level"
+      },
+      {
+        "part": "Decision bar",
+        "spec": "Accept (primary, ⌘↵), Reject (Esc), Retry; change count"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Toolbar height",
+        "web": "32–36px, 8px radius",
+        "ios": "Edit menu ~44pt",
+        "android": "Text selection toolbar 48dp"
+      },
+      {
+        "property": "Menu width",
+        "web": "220–280px",
+        "ios": "Writing Tools panel full width",
+        "android": "Bottom sheet"
+      },
+      {
+        "property": "Accept / Reject",
+        "web": "28–32px",
+        "ios": "44pt targets",
+        "android": "40dp buttons"
+      },
+      {
+        "property": "Diff highlight",
+        "web": "2px radius, ~15–20% tint",
+        "ios": "Yellow/red highlights",
+        "android": "Tonal error/primary containers"
+      },
+      {
+        "property": "Offset from selection",
+        "web": "8px",
+        "ios": "System",
+        "android": "System"
+      }
+    ],
+    "states": [
+      {
+        "state": "Selection",
+        "guidance": "Toolbar appears after the selection settles (~150ms), not on every caret move."
+      },
+      {
+        "state": "Menu open",
+        "guidance": "Quick actions listed with shortcuts; typing filters or becomes a custom instruction."
+      },
+      {
+        "state": "Generating",
+        "guidance": "Selection stays highlighted with a shimmer; Stop available."
+      },
+      {
+        "state": "Preview",
+        "guidance": "Inline diff with Accept / Reject; document is not yet changed."
+      },
+      {
+        "state": "Accepted",
+        "guidance": "Diff resolves into normal text; one undo step reverts it."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline note “Couldn’t rewrite this. Try again.” with the original untouched."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Hide Ask AI for read-only text or selections over the length limit, with a tooltip explaining why."
+      }
+    ],
+    "whenToUse": [
+      "Rewriting selected text in editors, email or code",
+      "Proofreading with reviewable changes",
+      "Code edits scoped to a hunk"
+    ],
+    "whenNotTo": [
+      "Generating a new long document — use chat or an artifact",
+      "Edits people can’t verify (huge rewrites) — show a full side-by-side",
+      "Fields with strict formats (dates, codes)"
+    ],
+    "platforms": {
+      "apple": "Writing Tools (Apple Intelligence): Proofread / Rewrite / tone from the edit menu or a glass panel; proofread changes are underlined and stepped through with Original / Done.",
+      "google": "Gemini in Docs and Gboard “Refine” offer a sheet with chips (Formalize, Shorten) and Insert vs Replace.",
+      "shopify": "Shopify Magic adds a sparkle button in Polaris text editors (product descriptions) that generates text with tone options and Keep / Discard."
+    },
+    "accessibility": [
+      "Ask AI is reachable from the keyboard (⌘K / ⌘J) and announced as a button.",
+      "Diffs use strikethrough and text marks, not colour alone; expose “deleted”/“inserted” via <del>/<ins>.",
+      "Focus moves to the decision bar after generation; Esc rejects and returns focus to the text.",
+      "Change counter (“1 of 3”) is announced when stepping."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Ask AI"
+      },
+      {
+        "context": "label",
+        "text": "Describe your change"
+      },
+      {
+        "context": "cta",
+        "text": "Accept"
+      },
+      {
+        "context": "cta",
+        "text": "Reject"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t rewrite this. Your text hasn’t changed."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Selection toolbar appearing"
+      },
+      {
+        "preset": "shimmer",
+        "use": "Selected text while generating"
+      },
+      {
+        "preset": "standard",
+        "use": "Diff resolving into the accepted text"
+      }
+    ],
+    "notes": {
+      "ai-inline-edit-web-3": "Cursor-style dark editor: a 40px inline prompt box with a 1px accent glow sits above the hunk; removed lines get a red ~15% tint, added lines green, with 28px Accept ⌘↵ / Reject buttons and +/- counts so big rewrites are obvious.",
+      "ai-inline-edit-ios-2": "A glass panel rises to ~60% height with 24pt corners: a 44pt “Describe your change” field, two Proofread / Rewrite tiles, then 44pt tone and format rows, matching the system Writing Tools layout.",
+      "ai-inline-edit-ios-3": "Changed words highlighted in yellow, removed words struck in red; a 44pt glass review bar steps through changes (‹ 1 of 3 ›) with Original to compare and Done to accept.",
+      "ai-inline-edit-android-2": "A bottom sheet with 28dp top corners: 32dp filter chips (Formalize selected), a diff preview on surface, thumbs + retry, and 40dp Insert (outlined) vs Replace (filled) buttons so people choose how the text lands."
+    }
+  },
+  "ai-summary": {
+    "summary": "A TL;DR card for a thread, meeting or document: 3–5 bullets with citations and an AI disclosure. Most important rule: every bullet links back to its source, and the card is labelled as AI-generated so people know to verify.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "16px sparkle + 13px “Summary” label in accent"
+      },
+      {
+        "part": "Bullets",
+        "spec": "3–5 items, 14–15px, 8px gap, each ≤2 lines"
+      },
+      {
+        "part": "Citation chips",
+        "spec": "16–18px numbered chips at the end of each bullet"
+      },
+      {
+        "part": "Footer",
+        "spec": "12px: source count, “Generated by AI · may be inaccurate”, thumbs"
+      },
+      {
+        "part": "Container",
+        "spec": "12–16px radius, 16px padding, faint accent wash or tonal container"
+      },
+      {
+        "part": "Dismiss / collapse",
+        "spec": "Trailing 24–32px icon button"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Padding",
+        "web": "16px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Radius",
+        "web": "12px",
+        "ios": "12–16pt (glass 24pt)",
+        "android": "12–16dp"
+      },
+      {
+        "property": "Bullet text",
+        "web": "14–15px / 1.5",
+        "ios": "15pt subheadline",
+        "android": "14sp body-medium"
+      },
+      {
+        "property": "Bullet count",
+        "web": "3–5",
+        "ios": "1 line (notification) to 3",
+        "android": "3"
+      },
+      {
+        "property": "Footer text",
+        "web": "12px",
+        "ios": "12pt caption",
+        "android": "12sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Loading",
+        "guidance": "Card frame with label and 3 skeleton lines; content below stays usable."
+      },
+      {
+        "state": "Default",
+        "guidance": "Bullets with citations, collapsed to 3 with “Show more” if longer."
+      },
+      {
+        "state": "Hover on citation",
+        "guidance": "Chip fills and the cited message highlights; click scrolls to it."
+      },
+      {
+        "state": "Stale",
+        "guidance": "If new messages arrive, show “3 new messages since summary · Refresh”."
+      },
+      {
+        "state": "Error",
+        "guidance": "“Couldn’t summarize this thread” with Retry; don’t leave an empty card."
+      },
+      {
+        "state": "Empty / too short",
+        "guidance": "Don’t offer a summary for content under ~5 messages or ~300 words."
+      },
+      {
+        "state": "Dismissed",
+        "guidance": "Card collapses to a small “Summarize” button."
+      }
+    ],
+    "whenToUse": [
+      "Long email threads, chats, meetings or documents",
+      "Catching up after being away",
+      "Notification stacks"
+    ],
+    "whenNotTo": [
+      "Short content people can read in seconds",
+      "Legal or financial text where paraphrase is risky — link to the source",
+      "Content you can’t cite back to"
+    ],
+    "platforms": {
+      "apple": "Apple Intelligence summarises notification stacks and Mail threads in one or two lines marked with a summary glyph, italicised in notifications.",
+      "google": "Gmail and Chat use a Gemini summary card with a sparkle, bullets and source links; Android notifications can show summaries.",
+      "shopify": "Shopify Magic summarises reviews and reports in a Polaris Card with a sparkle Badge and “Generated by Shopify Magic” disclosure."
+    },
+    "accessibility": [
+      "Card is a region with a heading (“AI summary”) so it can be skipped.",
+      "Citation chips are links with names like “Source: message from Ana, 9:14”.",
+      "Disclosure text at 4.5:1, not a low-contrast caption.",
+      "Don’t auto-expand or move focus when the summary loads."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Summary"
+      },
+      {
+        "context": "helper",
+        "text": "Generated by AI · may be inaccurate"
+      },
+      {
+        "context": "cta",
+        "text": "Jump to unread"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t summarize this thread. Try again."
+      },
+      {
+        "context": "label",
+        "text": "You missed 46 messages"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "shimmer",
+        "use": "Skeleton lines while summarising"
+      },
+      {
+        "preset": "standard-enter",
+        "use": "Card expanding into place above content"
+      }
+    ],
+    "notes": {
+      "ai-summary-web-1": "Pinned above the thread with a ~6% accent wash, 12px radius and 16px padding. 14px bullets carry 16px numbered citation chips that jump to the message; a 12px footer shows sources, the disclosure and feedback thumbs.",
+      "ai-summary-ios-1": "Apple Intelligence–style: one 15pt summary line replaces a stack of messages, marked by a quote glyph, in a glass notification with ~22pt corners; a second glass layer peeks ~8pt underneath to signal the stack.",
+      "ai-summary-android-3": "A dismissible secondary-container banner (16dp radius, 16dp padding) at the top of the chat: “You missed 46 messages”, 3 bullets at 14sp and a 40dp Jump to unread button; a gradient sparkle sets AI apart from people."
+    }
+  },
+  "ai-command-bar": {
+    "summary": "A ⌘K command palette whose first row turns the query into an AI question, followed by actions and recents. Most important rule: free text never dead-ends — “Ask AI: <query>” is always the first row, with exact command matches ranked right below.",
+    "anatomy": [
+      {
+        "part": "Query field",
+        "spec": "48–56px tall, 16–18px text, leading search/sparkle icon"
+      },
+      {
+        "part": "Ask AI row",
+        "spec": "First row, sparkle icon, “Ask AI: <query>”, Tab or ↵ hint"
+      },
+      {
+        "part": "Action groups",
+        "spec": "12px group headers, 36–44px rows with 16–20px icons and keycap shortcuts"
+      },
+      {
+        "part": "Recents",
+        "spec": "Last 3–5 commands when the query is empty"
+      },
+      {
+        "part": "Footer",
+        "spec": "32–40px with ↑↓ / ↵ / esc hints"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Palette width",
+        "web": "600–720px, ~20% from top",
+        "ios": "Full width (Spotlight) or medium-detent sheet",
+        "android": "Full-screen search view"
+      },
+      {
+        "property": "Query field",
+        "web": "52px",
+        "ios": "44pt capsule",
+        "android": "56dp search bar"
+      },
+      {
+        "property": "Result row",
+        "web": "40–44px",
+        "ios": "44–52pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Radius",
+        "web": "12–16px",
+        "ios": "Sheet 10pt+ / glass 24pt",
+        "android": "28dp search bar"
+      },
+      {
+        "property": "Keycap",
+        "web": "20px tall, 11–12px text",
+        "ios": "—",
+        "android": "—"
+      },
+      {
+        "property": "Max visible rows",
+        "web": "8–10 then scroll",
+        "ios": "Fill sheet",
+        "android": "Fill screen"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty query",
+        "guidance": "Recent commands and suggested actions; Ask AI row hidden or shows “Ask AI anything”."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Ask AI row with the query, then filtered actions with matches bolded."
+      },
+      {
+        "state": "Active row",
+        "guidance": "Filled highlight with ↵ hint; arrows move, mouse hover follows."
+      },
+      {
+        "state": "No matches",
+        "guidance": "Ask AI row stays, plus “No commands match ‘x’”."
+      },
+      {
+        "state": "AI answering",
+        "guidance": "Palette expands into an answer pane with streaming text and Esc to go back."
+      },
+      {
+        "state": "Error",
+        "guidance": "“Couldn’t reach the assistant” in the answer pane; commands still work."
+      }
+    ],
+    "whenToUse": [
+      "Power-user apps with many actions (editors, dev tools, admin)",
+      "Combining navigation, commands and AI in one entry",
+      "Keyboard-first workflows"
+    ],
+    "whenNotTo": [
+      "Apps with a handful of actions — use visible buttons",
+      "Primary navigation for novices — use visible nav",
+      "Mobile-first products without keyboards — use search or a sheet"
+    ],
+    "platforms": {
+      "apple": "Spotlight is the model: glass results over the wallpaper and, in iOS 26, a bottom search capsule; in apps, .searchable with suggestions.",
+      "google": "Android uses the M3 search bar expanding into a full-screen search view; Gemini overlays accept typed or spoken queries.",
+      "shopify": "Shopify admin’s search bar (⌘K) searches resources and settings and can hand off to Sidekick; Polaris uses a combobox-style results popover."
+    },
+    "accessibility": [
+      "Use the combobox pattern: input with role=\"combobox\", results role=\"listbox\", aria-activedescendant for the active row.",
+      "Announce result counts politely (“8 results”).",
+      "Esc closes and restores focus to where the palette opened.",
+      "Shortcut keycaps have text equivalents and the opener shortcut is documented."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Search or ask AI…"
+      },
+      {
+        "context": "cta",
+        "text": "Ask AI: “how do I export to CSV”"
+      },
+      {
+        "context": "empty",
+        "text": "No commands match “exprt”. Ask AI instead?"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t reach the assistant. Commands still work."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Palette scaling in from 0.98 with fade"
+      },
+      {
+        "preset": "instant",
+        "use": "Active row highlight moving on arrow keys"
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Palette closing"
+      }
+    ],
+    "notes": {
+      "ai-command-bar-web-1": "A 640px Raycast-style palette (12px radius): the first 44px row is always “Ask AI: <query>” with Tab to send; grouped actions show 20px keycap shortcuts, and a 36px footer teaches ↵ and ⌘K.",
+      "ai-command-bar-ios-1": "Spotlight-style glass results (24pt corners) over the wallpaper: the gradient sparkle row is first at 52pt, then app actions; the 44pt search capsule sits at the bottom above the keyboard (iOS 26 placement).",
+      "ai-command-bar-ios-2": "Large-title screen with inset grouped results (44pt rows, 10pt corners); Ask AI is a white row with a 28pt orb icon above recent searches, and a 44pt bottom glass search bar follows the iOS 26 tab-bar search pattern.",
+      "ai-command-bar-ios-3": "A medium-detent sheet with a 44pt prompt capsule, a 2×2 bento grid of colourful quick actions (~80pt tiles, 12pt gap, 16pt corners), then 44pt recent-command rows — good for “what can I do here?” discovery.",
+      "ai-command-bar-android-3": "Dark M3 tonal palette (#141218 surface, #d0bcff primary): a 56dp search bar with 28dp corners and 56dp rows; the AI row uses primary-container #4f378b so it reads as the default without a brighter accent."
+    }
+  },
+  "ai-attachments": {
+    "summary": "Files, images and links attached to a prompt as chips with upload progress, remove and clear errors. Most important rule: validate type and size before upload and explain exactly how to fix an unsupported file.",
+    "anatomy": [
+      {
+        "part": "Attach trigger",
+        "spec": "+ or paperclip icon button in the composer, 32–36px"
+      },
+      {
+        "part": "Attach menu",
+        "spec": "Photos, Camera, Files, Paste link — 36–44px rows"
+      },
+      {
+        "part": "File chip",
+        "spec": "36px type icon, name (truncated middle), size, 52–56px tall tile"
+      },
+      {
+        "part": "Image thumbnail",
+        "spec": "52–64px square, 8–12px radius"
+      },
+      {
+        "part": "Progress",
+        "spec": "Ring or bar over the tile while uploading"
+      },
+      {
+        "part": "Remove",
+        "spec": "20px × badge on the top-right corner, 24px+ hit area"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "File tile",
+        "web": "~200×56px, 12px radius",
+        "ios": "52pt thumbnails, 12pt radius",
+        "android": "56dp, 16dp radius"
+      },
+      {
+        "property": "Remove badge",
+        "web": "20px (24px target)",
+        "ios": "20pt badge, 44pt target",
+        "android": "20dp badge, 48dp target"
+      },
+      {
+        "property": "Gap between tiles",
+        "web": "8px",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Name text",
+        "web": "13px / 12px size",
+        "ios": "13pt",
+        "android": "14sp / 12sp"
+      },
+      {
+        "property": "Attach button",
+        "web": "32–36px",
+        "ios": "44pt",
+        "android": "48dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Uploading",
+        "guidance": "Progress ring with %; send waits or queues; remove cancels the upload."
+      },
+      {
+        "state": "Ready",
+        "guidance": "Tile shows type icon, name and size; remove badge visible."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Tile outline and preview on click; remove button focusable."
+      },
+      {
+        "state": "Error — unsupported",
+        "guidance": "Tile turns red-tinted with the reason and fix (“Export as PDF”); not sent."
+      },
+      {
+        "state": "Error — too large / limit",
+        "guidance": "State the limit (“Max 30 MB”, “Up to 10 files”) and keep the other files."
+      },
+      {
+        "state": "Drag over",
+        "guidance": "Composer or page shows a dashed drop zone “Drop files to attach”."
+      },
+      {
+        "state": "Empty",
+        "guidance": "No tray shown; attach trigger only."
+      }
+    ],
+    "whenToUse": [
+      "Prompts that reference documents, images or code",
+      "Multimodal assistants",
+      "Pasting links for the model to read"
+    ],
+    "whenNotTo": [
+      "Persistent file storage — use a files/knowledge panel",
+      "Large datasets — use a connector or import flow",
+      "Profile photos and single-image fields — use an image picker"
+    ],
+    "platforms": {
+      "apple": "Messages-style: + opens a menu or sheet (Photos, Camera, Files) and picks appear as thumbnails in the field; uses PHPicker and document picker.",
+      "google": "Gemini’s + opens an M3 menu (Camera, Gallery, Files, Drive) and attachments appear as 16dp-cornered tiles in the field.",
+      "shopify": "Polaris DropZone handles uploads with file-type and size validation and inline errors; Sidekick accepts images in its composer."
+    },
+    "accessibility": [
+      "Remove buttons are named per file (“Remove Lease-Alfama.pdf”).",
+      "Announce upload completion and errors through a polite live region.",
+      "Drag-and-drop always has a button alternative.",
+      "Error tiles pair red with an icon and text; text at 4.5:1."
+    ],
+    "copy": [
+      {
+        "context": "error",
+        "text": "Keynote files aren’t supported. Export as PDF and try again."
+      },
+      {
+        "context": "error",
+        "text": "This file is over 30 MB. Upload a smaller file."
+      },
+      {
+        "context": "label",
+        "text": "Drop files to attach"
+      },
+      {
+        "context": "helper",
+        "text": "Up to 10 files, 30 MB each"
+      },
+      {
+        "context": "cta",
+        "text": "Attach files"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Tile appearing in the tray"
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Tile removed and neighbours closing the gap"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Attach menu opening above the + button"
+      }
+    ],
+    "notes": {
+      "ai-attachments-ios-2": "Tapping the 44pt + rotates it into a ✕ and opens a glass menu (Photos, Camera, Files, Paste link) ~250pt wide anchored 8pt above it, UIMenu style with 44pt rows and trailing icons.",
+      "ai-attachments-ios-3": "Errors appear as a red-tinted glass banner (44pt, 16pt corners) above the composer and on the chip itself; say why and how to fix (“export as PDF”), never just “Upload failed”."
+    }
+  },
+  "ai-artifact": {
+    "summary": "Puts the generated document, code or app in its own panel beside the chat, with Preview/Code tabs, versions and Publish. Most important rule: the artifact is a persistent object with versions — follow-ups update it in place rather than reprinting it in the chat.",
+    "anatomy": [
+      {
+        "part": "Chat column",
+        "spec": "~400–480px on the left with the composer"
+      },
+      {
+        "part": "Panel header",
+        "spec": "48–56px: title, Preview/Code segmented tabs, version picker, Copy, Publish"
+      },
+      {
+        "part": "Content",
+        "spec": "Live preview or code editor, fills remaining width"
+      },
+      {
+        "part": "Version picker",
+        "spec": "‹ Version 2 of 3 › stepper or dropdown"
+      },
+      {
+        "part": "Chat card",
+        "spec": "In-transcript card with icon, title, “Version 2” and Open"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Split",
+        "web": "Chat 40% / panel 60% (min chat 360px)",
+        "ios": "No split; card → large sheet or full screen",
+        "android": "No split on phones; full-screen with tabs"
+      },
+      {
+        "property": "Header height",
+        "web": "48–56px",
+        "ios": "44pt nav bar",
+        "android": "64dp top app bar"
+      },
+      {
+        "property": "Tabs",
+        "web": "32px segmented control",
+        "ios": "32pt segmented control",
+        "android": "48dp tabs or segmented buttons 40dp"
+      },
+      {
+        "property": "Chat card",
+        "web": "~64–72px tall, 12px radius",
+        "ios": "~120pt with preview, 16pt radius",
+        "android": "12–16dp radius card"
+      },
+      {
+        "property": "Code font",
+        "web": "13px mono, 20px line",
+        "ios": "13pt SF Mono",
+        "android": "12–13sp mono"
+      }
+    ],
+    "states": [
+      {
+        "state": "Generating",
+        "guidance": "Panel opens immediately; code streams into the Code tab while Preview shows a loading state."
+      },
+      {
+        "state": "Preview",
+        "guidance": "Rendered result, interactive for apps; errors shown in an overlay."
+      },
+      {
+        "state": "Code",
+        "guidance": "Line-numbered editor with syntax colours and Copy."
+      },
+      {
+        "state": "Versioned",
+        "guidance": "Stepper shows previous versions; editing an old one forks from it."
+      },
+      {
+        "state": "Error",
+        "guidance": "Runtime error overlay with “Try fixing” that sends the error to the assistant."
+      },
+      {
+        "state": "Publishing",
+        "guidance": "Publish → spinner → shareable link with Copy and visibility setting."
+      },
+      {
+        "state": "Closed",
+        "guidance": "Chat returns to full width; the chat card reopens the panel."
+      }
+    ],
+    "whenToUse": [
+      "Generated content people will keep editing — documents, code, apps, diagrams",
+      "Outputs longer than a screen",
+      "Anything meant to be shared or published"
+    ],
+    "whenNotTo": [
+      "Short answers or snippets — keep them inline",
+      "Phones where a split can’t fit — use a card and full-screen sheet",
+      "One-off throwaway text"
+    ],
+    "platforms": {
+      "apple": "No split on iPhone: a chat card opens a large sheet or full-screen view with a segmented Preview/Code control; iPad can use a split view.",
+      "google": "Gemini Canvas opens the document or code beside the chat with Preview/Code toggles and a Share button.",
+      "shopify": "Sidekick previews generated content (e.g. a discount or report) in the admin page itself rather than a separate panel; Polaris uses a Page with primary Save."
+    },
+    "accessibility": [
+      "Panel is a labelled region; focus moves to it on open and back to the chat card on close.",
+      "Preview/Code are tabs with role=\"tablist\" and arrow-key navigation.",
+      "The resize handle between panes is keyboard-operable (role=\"separator\" with arrow keys).",
+      "Generated apps in the preview are sandboxed iframes with a title."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Publish"
+      },
+      {
+        "context": "label",
+        "text": "Version 2 of 3"
+      },
+      {
+        "context": "error",
+        "text": "This app hit an error while running. Try fixing it?"
+      },
+      {
+        "context": "success",
+        "text": "Published. Anyone with the link can view."
+      },
+      {
+        "context": "cta",
+        "text": "Open"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Panel sliding in from the right"
+      },
+      {
+        "preset": "standard",
+        "use": "Switching Preview and Code"
+      },
+      {
+        "preset": "emphasized-exit",
+        "use": "Closing the panel"
+      }
+    ],
+    "notes": {
+      "ai-artifact-web-2": "The Code tab flips the panel to a GitHub-dark editor (13px mono, 20px lines, 48px gutter with line numbers); the 32px Publish button inverts to stay visible, with Copy beside it.",
+      "ai-artifact-web-3": "Bento: the generated app renders live — a gradient hero tile plus four metric tiles on a 12px grid gap with 16px corners — so people judge the result, not the code.",
+      "ai-artifact-ios-1": "Phones have no room to split: show a ~120pt card with a faded live preview, 17pt title, “Version 2 of 2” and an Open button, 16pt corners; the glass composer stays for follow-ups.",
+      "ai-artifact-ios-2": "A large-detent sheet with 44pt glass close and Publish capsules, a 32pt segmented Preview/Code control, and a floating 44pt glass version stepper (‹ Version 2 of 3 ›).",
+      "ai-artifact-ios-3": "The artifact gets the whole screen; navigation, Publish and the version stepper float as 44pt glass capsules 16pt from the edges so the document reads edge to edge.",
+      "ai-artifact-android-3": "Dark tonal code view on #141218 with the same tabs and a 56dp FAB in primary-container #4f378b (16dp corners), anchored 16dp from the corner so muscle memory carries between tabs."
+    }
+  },
+  "ai-usage": {
+    "summary": "Quota meters, reset times, rate-limit banners and upgrade nudges for metered AI products. Most important rule: lead with what’s left and when it resets, and never block the page — degrade to a fallback model instead.",
+    "anatomy": [
+      {
+        "part": "Meter",
+        "spec": "4–8px bar, 4px radius, colour shifts at 80% and 100%"
+      },
+      {
+        "part": "Remaining label",
+        "spec": "“32 of 50 messages left” 14px, with reset time 12–13px"
+      },
+      {
+        "part": "Per-model rows",
+        "spec": "One meter per model/feature, 40–48px rows"
+      },
+      {
+        "part": "Rate-limit banner",
+        "spec": "Amber banner attached to the composer, 40–48px, with fallback action"
+      },
+      {
+        "part": "Upgrade nudge",
+        "spec": "Quiet footer link or button, not a modal"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Meter height",
+        "web": "6–8px",
+        "ios": "4pt (ProgressView)",
+        "android": "4dp linear indicator"
+      },
+      {
+        "property": "Row height",
+        "web": "40–48px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Banner",
+        "web": "44px, 8–12px radius",
+        "ios": "44pt+, 12pt radius",
+        "android": "Banner 52dp+ or Snackbar 48dp"
+      },
+      {
+        "property": "Warning threshold",
+        "web": "80% used",
+        "ios": "80%",
+        "android": "80%"
+      },
+      {
+        "property": "Label text",
+        "web": "14px / 12px meta",
+        "ios": "17pt / 13pt",
+        "android": "14sp / 12sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Plenty left",
+        "guidance": "Usage hidden from the main UI; visible in settings only."
+      },
+      {
+        "state": "Approaching limit (≥80%)",
+        "guidance": "Subtle inline note under the composer: “5 messages left until 4:00 PM”."
+      },
+      {
+        "state": "Limit reached",
+        "guidance": "Amber banner on the composer with fallback model first, then upgrade; exact return time."
+      },
+      {
+        "state": "Credits",
+        "guidance": "Balance with cost per action shown before expensive runs."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Meter skeleton; never show 0 while loading."
+      },
+      {
+        "state": "Error",
+        "guidance": "“Couldn’t load usage” with Retry; don’t block sending."
+      }
+    ],
+    "whenToUse": [
+      "Metered or credit-based AI features",
+      "Free tiers with message caps",
+      "Team admins monitoring spend"
+    ],
+    "whenNotTo": [
+      "Unlimited plans — don’t show meters",
+      "Interrupting work with modals before the limit hits",
+      "Pricing pages — use a plan comparison"
+    ],
+    "platforms": {
+      "apple": "No system quota pattern; iCloud storage uses a segmented bar with “X of Y used”. Use ProgressView and inset grouped rows in Settings.",
+      "google": "Google One and Gemini show storage/usage with M3 linear progress indicators and plan upgrade cards.",
+      "shopify": "Shopify admin shows plan usage and app billing with Polaris ProgressBar and Banner (warning tone) at thresholds."
+    },
+    "accessibility": [
+      "Meters use role=\"progressbar\" or <meter> with aria-valuenow/max and a text label.",
+      "Don’t rely on amber/red alone — include text (“Limit reached”).",
+      "Reset times in the viewer’s local time zone, written out (“4:00 PM”).",
+      "Banner announced politely once, not on every keystroke."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "32 of 50 messages left · resets at 4:00 PM"
+      },
+      {
+        "context": "error",
+        "text": "You’ve reached your limit for Pro. Switch to Fast or wait until 4:00 PM."
+      },
+      {
+        "context": "cta",
+        "text": "Continue with Fast"
+      },
+      {
+        "context": "cta",
+        "text": "Upgrade for more"
+      },
+      {
+        "context": "helper",
+        "text": "This run uses about 12 credits"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Meter filling to its value"
+      },
+      {
+        "preset": "standard-enter",
+        "use": "Rate-limit banner attaching to the composer"
+      }
+    ],
+    "notes": {
+      "ai-usage-web-1": "Lead with what’s left (“32 of 50 messages left”, 14px) and always show the reset time; 44px per-model rows with 6px meters (amber at 80%) explain why one model ran out, and the upgrade nudge is a quiet 13px footer, not a modal.",
+      "ai-usage-web-2": "When the limit hits, attach a 44px amber banner to the top of the composer (12px radius, no page block): explain, offer a fallback model as the first 32px button, and say exactly when access returns."
+    }
+  },
+  "otp-input": {
+    "summary": "Entry for a one-time verification code with autofill, resend timer and errors. Most important rule: support paste and OS autofill (autocomplete=\"one-time-code\" / oneTimeCode / SMS Retriever) so most people never type the code.",
+    "anatomy": [
+      {
+        "part": "Heading + destination",
+        "spec": "“Enter the code sent to •••• 4821”, 15–17px, with Change"
+      },
+      {
+        "part": "Code cells",
+        "spec": "6 cells 44–56px, 8px gap, or one field with letter-spaced mono slots"
+      },
+      {
+        "part": "Active cell",
+        "spec": "2px accent border and caret"
+      },
+      {
+        "part": "Message line",
+        "spec": "12–14px helper / error under the cells"
+      },
+      {
+        "part": "Resend",
+        "spec": "Text button with countdown “Resend in 0:30”"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Cell size",
+        "web": "44–48px wide × 52–56px tall",
+        "ios": "44–48 × 56pt",
+        "android": "48 × 56dp"
+      },
+      {
+        "property": "Cell gap",
+        "web": "8px (16px group gap for 3+3)",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Digit size",
+        "web": "24px tabular",
+        "ios": "24–28pt",
+        "android": "24sp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8px",
+        "ios": "10–12pt",
+        "android": "4dp outlined / 12dp"
+      },
+      {
+        "property": "Resend cooldown",
+        "web": "30–60s",
+        "ios": "30–60s",
+        "android": "30–60s"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "First cell focused, keyboard numeric; autofill suggestion shown above the keyboard."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Focus advances on each digit; backspace moves back; paste fills all cells."
+      },
+      {
+        "state": "Verifying",
+        "guidance": "Auto-submit on the last digit; cells disabled with a spinner or “Verifying…”."
+      },
+      {
+        "state": "Error",
+        "guidance": "All cells red with the message and attempts left; clear cells and refocus the first."
+      },
+      {
+        "state": "Expired",
+        "guidance": "“This code has expired” with Send a new code as primary."
+      },
+      {
+        "state": "Success",
+        "guidance": "Brief check state then continue; no extra confirm step."
+      },
+      {
+        "state": "Disabled / locked",
+        "guidance": "After too many attempts, say when they can try again."
+      }
+    ],
+    "whenToUse": [
+      "Two-factor sign-in and verification",
+      "Confirming phone or email ownership",
+      "Passwordless magic codes"
+    ],
+    "whenNotTo": [
+      "Long codes or recovery keys — use a single text field",
+      "Where a magic link or passkey is possible — prefer those",
+      "Passwords — use a password field"
+    ],
+    "platforms": {
+      "apple": "iOS offers codes from Messages and Mail above the keyboard when a field uses textContentType .oneTimeCode; most apps use one field or 6 cells.",
+      "google": "Android uses the SMS Retriever API (silent) or SMS User Consent sheet; Google sign-in uses a single “Enter code” outlined text field.",
+      "shopify": "Shop and Shopify checkout use 6-digit code cells for Shop Pay sign-in with auto-advance, paste support and a resend link."
+    },
+    "accessibility": [
+      "Prefer one input with autocomplete=\"one-time-code\" and inputmode=\"numeric\"; if using cells, label each (“Digit 1 of 6”) inside a labelled group.",
+      "Announce errors via aria-describedby and a live region; don’t rely on red borders alone.",
+      "Don’t time out the code too fast; WCAG 2.2.1 — warn and allow resend.",
+      "Digit contrast ≥4.5:1 including on glass or tinted backgrounds."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Enter the 6-digit code sent to •••• 4821"
+      },
+      {
+        "context": "error",
+        "text": "That code doesn’t match. 2 attempts left."
+      },
+      {
+        "context": "error",
+        "text": "This code has expired. Send a new one."
+      },
+      {
+        "context": "cta",
+        "text": "Resend code in 0:30"
+      },
+      {
+        "context": "helper",
+        "text": "Didn’t get it? Check your spam folder or use a different number."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "Cells shaking horizontally on a wrong code (skip for reduced motion)"
+      },
+      {
+        "preset": "instant",
+        "use": "Focus moving cell to cell"
+      },
+      {
+        "preset": "fade",
+        "use": "Success check replacing the cells"
+      }
+    ],
+    "notes": {
+      "otp-input-web-2": "Stripe-style 3–dash–3 grouping (44×52px cells, 8px gaps, 16px dash gap) halves the memory load. On a wrong code every cell turns red with a 3px soft ring and the 13px message states attempts left; cells clear and the first refocuses.",
+      "otp-input-web-3": "One 56px input with letter-spaced 24px monospace slots on a glassy card over an aurora mesh — autocomplete=\"one-time-code\" and paste work for free, unlike six separate inputs.",
+      "otp-input-ios-3": "iOS 26 Liquid Glass: translucent 48×56pt cells with 12pt corners and a floating 44pt “Paste Code” capsule over a vivid wallpaper, keyboard in dark glass. Keep digit contrast ≥4.5:1.",
+      "otp-input-android-2": "When you can’t use the Retriever hash, the SMS User Consent API shows a system bottom sheet; one tap on Allow pastes the code. Errors use the M3 error role with a 20dp icon and 12sp supporting text."
+    }
+  },
+  "password-field": {
+    "summary": "Secure entry with show/hide, strength feedback and requirement hints. Most important rule: let password managers work (correct autocomplete, no paste blocking) and tell people what’s missing as they type instead of rejecting on submit.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "14px above the field (“Password” / “New password”)"
+      },
+      {
+        "part": "Field",
+        "spec": "40–48px web, masked text, 16px to avoid iOS zoom"
+      },
+      {
+        "part": "Show/hide toggle",
+        "spec": "Trailing text button “Show” or 20–24px eye icon in a 44px target"
+      },
+      {
+        "part": "Strength meter",
+        "spec": "4 segments × 4px tall, 4px gaps, below the field"
+      },
+      {
+        "part": "Requirement list",
+        "spec": "12–13px items with check/dot icons, tick as met"
+      },
+      {
+        "part": "Caps Lock warning",
+        "spec": "Inline amber icon + text under the field"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "40–48px",
+        "ios": "44pt (or 50pt in onboarding)",
+        "android": "56dp"
+      },
+      {
+        "property": "Toggle target",
+        "web": "≥24px (44px on touch)",
+        "ios": "44pt",
+        "android": "48dp trailing icon"
+      },
+      {
+        "property": "Meter",
+        "web": "4 segments, 4px tall",
+        "ios": "4pt",
+        "android": "4dp"
+      },
+      {
+        "property": "Helper text",
+        "web": "12–13px",
+        "ios": "13pt footnote",
+        "android": "12sp supporting text"
+      },
+      {
+        "property": "Min length",
+        "web": "8+ (15 without MFA per NIST)",
+        "ios": "8+",
+        "android": "8+"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Requirements listed in neutral grey; no meter."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Accent border; password manager suggestion appears."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Meter updates per keystroke (debounced ~150ms), requirements tick off."
+      },
+      {
+        "state": "Revealed",
+        "guidance": "Plain text, toggle reads “Hide”; re-mask on submit."
+      },
+      {
+        "state": "Caps Lock on",
+        "guidance": "Amber inline warning while focused."
+      },
+      {
+        "state": "Error",
+        "guidance": "On submit: red border and specific message (“Add a number”); for sign-in, never reveal which credential was wrong."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Greyed with reason if a reset link is required."
+      }
+    ],
+    "whenToUse": [
+      "Sign-in and sign-up",
+      "Changing or resetting a password",
+      "Vault/unlock screens"
+    ],
+    "whenNotTo": [
+      "One-time codes — use an OTP input",
+      "Where passkeys or magic links are available — offer them first",
+      "Non-secret identifiers like PINs shown to others"
+    ],
+    "platforms": {
+      "apple": "Secure fields with textContentType .password / .newPassword trigger iCloud Keychain and Automatic Strong Passwords; rules can be declared with passwordrules.",
+      "google": "M3 outlined/filled text field with a trailing visibility toggle; Android autofill and Google Password Manager fill and generate passwords.",
+      "shopify": "Polaris TextField type=\"password\"; Shopify account sign-in is moving to passkeys and email codes with a password fallback."
+    },
+    "accessibility": [
+      "Toggle is a button with aria-pressed or a changing label (“Show password” / “Hide password”).",
+      "Requirements are linked via aria-describedby and their met state is in text, not colour alone.",
+      "Never block paste (WCAG 3.3.8 Accessible Authentication).",
+      "Strength meter exposes its level as text (“Strength: good”)."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "New password"
+      },
+      {
+        "context": "helper",
+        "text": "Use 12 or more characters. A passphrase works well."
+      },
+      {
+        "context": "error",
+        "text": "Add at least one number"
+      },
+      {
+        "context": "error",
+        "text": "Email or password is incorrect",
+        "note": "Don’t say which one — it leaks account existence."
+      },
+      {
+        "context": "helper",
+        "text": "Caps Lock is on"
+      },
+      {
+        "context": "success",
+        "text": "Strong password"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Meter segments filling and recolouring"
+      },
+      {
+        "preset": "fade",
+        "use": "Caps Lock warning appearing"
+      }
+    ],
+    "notes": {
+      "password-field-web-1": "A 4-segment meter (4px tall, 4px gaps) recoloured by zxcvbn score 0–4, plus 13px requirement checks that tick as you type; tell people what’s missing instead of rejecting on submit.",
+      "password-field-web-2": "Detect getModifierState(\"CapsLock\") on keydown and warn inline with a 16px amber icon + 13px text. A labelled “Show” text button inside the 44px field beats an icon-only eye for discoverability.",
+      "password-field-web-3": "Glassy dark, monochrome + one accent: a 12-tick meter (2px ticks), a 13px crack-time estimate and 24px requirement pills; the field uses 15px mono so l/1/I are distinguishable.",
+      "password-field-ios-1": "Set .textContentType(.newPassword) and iOS fills a yellow Strong Password with the system sheet; keep the 44pt field and don’t fight it with your own rules — publish them via passwordrules.",
+      "password-field-ios-3": "iOS 26 Liquid Glass: a 50pt capsule field, a 44pt round glass eye button, a Caps Lock pill and a Face ID fallback beside the 50pt primary Unlock."
+    }
+  },
+  "phone-input": {
+    "summary": "International phone entry with a country selector and as-you-type formatting. Most important rule: default the country from locale, accept any format people paste (spaces, +, dashes), and store E.164.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "14px above (“Phone number”)"
+      },
+      {
+        "part": "Country selector",
+        "spec": "Flag 20px + dial code + chevron, 72–96px wide, inside the field’s leading edge"
+      },
+      {
+        "part": "Number field",
+        "spec": "type=\"tel\", formatted as typed (e.g. “612 34 56 78”)"
+      },
+      {
+        "part": "Country list",
+        "spec": "Search on top, suggested countries, then A–Z; 36–44px rows"
+      },
+      {
+        "part": "Helper / error",
+        "spec": "12–13px below, why you need it or what’s wrong"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "40–48px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Country button",
+        "web": "~88px wide",
+        "ios": "44pt target",
+        "android": "48dp target"
+      },
+      {
+        "property": "List row",
+        "web": "36–40px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Flag",
+        "web": "20×15px",
+        "ios": "20–22pt emoji",
+        "android": "20–24dp"
+      },
+      {
+        "property": "Text size",
+        "web": "16px",
+        "ios": "17pt",
+        "android": "16sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Country preselected from locale/IP; placeholder shows a national example."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Numeric phone keypad; accent border."
+      },
+      {
+        "state": "Typing / paste",
+        "guidance": "Formats live; pasting “+44 …” switches the country automatically."
+      },
+      {
+        "state": "Country list open",
+        "guidance": "Search focused, current country checked, matches bolded."
+      },
+      {
+        "state": "No country match",
+        "guidance": "“No countries match ‘xyz’” in the list."
+      },
+      {
+        "state": "Error",
+        "guidance": "On blur: “Enter a valid UK mobile number” with example; don’t block typing."
+      },
+      {
+        "state": "Verifying",
+        "guidance": "If an OTP follows, disable the field and show progress on the button."
+      }
+    ],
+    "whenToUse": [
+      "Sign-up, 2FA and delivery contact",
+      "Any form serving more than one country",
+      "Checkout contact details"
+    ],
+    "whenNotTo": [
+      "Single-country products — a plain tel field with national formatting",
+      "Optional contact when email suffices",
+      "Phone numbers people only read — render as a link"
+    ],
+    "platforms": {
+      "apple": "No system phone picker; apps use a tel field with textContentType .telephoneNumber and a searchable country sheet with dial codes in secondary text.",
+      "google": "Android apps use an outlined field with a country prefix and libphonenumber formatting; Google sign-up uses a country dropdown plus number.",
+      "shopify": "Shopify checkout uses a phone field with a country-code selector and formats by locale; Polaris uses TextField type=\"tel\" with a connected Select."
+    },
+    "accessibility": [
+      "Country button has an accessible name with the current country (“Country: Portugal +351”).",
+      "Use autocomplete=\"tel\" and inputmode=\"tel\"; the field label stays visible.",
+      "Country list follows the combobox/listbox pattern with type-ahead.",
+      "Errors linked via aria-describedby and stated in text with an example."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Phone number"
+      },
+      {
+        "context": "helper",
+        "text": "We’ll text a code to confirm it’s you."
+      },
+      {
+        "context": "error",
+        "text": "Enter a valid Portuguese mobile number, like 912 345 678"
+      },
+      {
+        "context": "label",
+        "text": "Search countries"
+      },
+      {
+        "context": "empty",
+        "text": "No countries match “xyz”"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Country list or sheet opening"
+      },
+      {
+        "preset": "instant",
+        "use": "Formatting characters inserted while typing"
+      }
+    ],
+    "notes": {
+      "phone-input-web-2": "Type-to-filter list (~320px wide, 36px rows): matches bolded, dial code right-aligned in tabular figures, current selection checked. Put 2–3 likely countries (from IP/locale) first above a divider.",
+      "phone-input-ios-2": "A sheet with .searchable and 44pt rows: matches bolded, dial codes in secondary label, checkmark on the current country, with a sectioned A–Z index when not searching.",
+      "phone-input-ios-3": "iOS 26 Liquid Glass: a floating 50pt glass capsule with a nested 36pt country pill over a soft gradient, and the system number pad below."
+    }
+  },
+  "address-input": {
+    "summary": "Type-ahead address search that fills structured fields, with map confirmation and a manual-entry escape hatch. Most important rule: always offer “Enter address manually” — autocomplete misses new builds, rural and unit addresses.",
+    "anatomy": [
+      {
+        "part": "Search field",
+        "spec": "Leading pin/search icon, 40–56px, autocomplete=\"street-address\""
+      },
+      {
+        "part": "Suggestion list",
+        "spec": "Two-line rows: street (bold match) / locality, 48–56px"
+      },
+      {
+        "part": "Current location row",
+        "spec": "First row with location icon when permitted"
+      },
+      {
+        "part": "Manual entry",
+        "spec": "Last row after a divider: “Enter address manually”"
+      },
+      {
+        "part": "Structured fields",
+        "spec": "Street, apt/unit, city, postcode, country — filled on pick, editable"
+      },
+      {
+        "part": "Map confirm",
+        "spec": "Optional map with centred pin for delivery precision"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "40–48px",
+        "ios": "44pt (search 36pt)",
+        "android": "56dp"
+      },
+      {
+        "property": "Suggestion row",
+        "web": "48–56px two-line",
+        "ios": "44–56pt",
+        "android": "72dp two-line"
+      },
+      {
+        "property": "Max suggestions",
+        "web": "5",
+        "ios": "5–8",
+        "android": "5"
+      },
+      {
+        "property": "Debounce",
+        "web": "150–250ms",
+        "ios": "MKLocalSearchCompleter (system)",
+        "android": "200–300ms (Places)"
+      },
+      {
+        "property": "Text",
+        "web": "14–16px / 12–13px secondary",
+        "ios": "17pt / 15pt",
+        "android": "16sp / 14sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Placeholder “Start typing your address”; show current location and saved places."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Suggestions after 3 characters with typed part bolded; first row active."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Small spinner in the field; keep previous results to avoid flicker."
+      },
+      {
+        "state": "No results",
+        "guidance": "“No matches for ‘…’” and Enter address manually as the action."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Fields fill; focus moves to apartment/unit, which autocomplete can’t know."
+      },
+      {
+        "state": "Error",
+        "guidance": "Service failure falls back to manual fields silently with a short note."
+      },
+      {
+        "state": "Undeliverable",
+        "guidance": "Inline warning explaining why (outside delivery area) with Change."
+      }
+    ],
+    "whenToUse": [
+      "Checkout and delivery",
+      "Sign-up where a verified address matters",
+      "Location pickers for rides and maps"
+    ],
+    "whenNotTo": [
+      "City or country only — use a combobox or select",
+      "Countries your provider covers poorly — show manual fields first",
+      "Addresses people only display — use text"
+    ],
+    "platforms": {
+      "apple": "Maps-style search sheet with MKLocalSearchCompleter, Current Location first and highlighted ranges; Contacts AutoFill via textContentType .fullStreetAddress.",
+      "google": "Places Autocomplete with two-line predictions in an M3 exposed dropdown; Google Maps offers “Choose on map”.",
+      "shopify": "Shopify checkout uses address autocomplete on the Address line with a structured form (apartment, city, postcode, country) and validation that suggests corrections."
+    },
+    "accessibility": [
+      "Use the combobox pattern with aria-expanded and aria-activedescendant; announce result counts.",
+      "Structured fields keep visible labels and correct autocomplete tokens (address-line1, postal-code).",
+      "Map pin confirmation must have a text equivalent; never map-only.",
+      "Manual entry is reachable without the suggestion list."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Start typing your address"
+      },
+      {
+        "context": "cta",
+        "text": "Enter address manually"
+      },
+      {
+        "context": "empty",
+        "text": "No matches for “Rua do Alecrim 99”. Enter it manually instead."
+      },
+      {
+        "context": "helper",
+        "text": "Add an apartment or unit number if you have one"
+      },
+      {
+        "context": "error",
+        "text": "We don’t deliver to this postcode yet."
+      },
+      {
+        "context": "cta",
+        "text": "Use current location"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Suggestion list appearing"
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Map panning under the centred pin"
+      }
+    ],
+    "notes": {
+      "address-input-web-1": "Two-line 52px options (14px street / 12px locality) with the typed part bolded and a ↵ hint on the active row; always end with an “Enter address manually” row after a divider — autocomplete misses new builds and rural addresses.",
+      "address-input-web-3": "Bento grid with 12px gaps and 16px corners: query + top 3 matches, a live map tile with ETA, a vivid “Use current location” tile and saved places, all one click away.",
+      "address-input-ios-1": "Maps-style search sheet: Current Location first, then MKLocalSearchCompleter results in 44–56pt rows with highlighted ranges in bold; “Set Location on Map” handles places without an address.",
+      "address-input-ios-2": "iOS 26 Liquid Glass: a 44pt glass search capsule and a floating 24pt-radius glass card over the full-bleed map; the pin stays centred while the map moves under it.",
+      "address-input-ios-3": "Suggestions expand inside the section as 44pt rows right under the Street row so City/ZIP stay visible; picking one fills all three fields.",
+      "address-input-android-3": "Exposed dropdown under a 56dp outlined field with a 24dp leading pin; 72dp two-line items, and a divider before “Enter address manually”."
+    }
+  },
+  "combobox": {
+    "summary": "A searchable select: type to filter, keyboard navigation, highlighted matches and a Create option when nothing fits. Most important rule: follow the ARIA combobox pattern exactly — focus stays in the input while arrows move a virtual highlight.",
+    "anatomy": [
+      {
+        "part": "Input",
+        "spec": "Text field with trailing chevron, 36–40px web"
+      },
+      {
+        "part": "Selected values",
+        "spec": "Single value in the field, or 24px removable tags for multi-select"
+      },
+      {
+        "part": "Listbox",
+        "spec": "Popover 4–8px below, max ~8 rows (≈300px) then scroll"
+      },
+      {
+        "part": "Option",
+        "spec": "32–36px rows, bold match, optional colour dot or icon, check on selected"
+      },
+      {
+        "part": "Create row",
+        "spec": "Last, after a divider: “Create ‘<query>’” with + icon"
+      },
+      {
+        "part": "Empty state",
+        "spec": "“No results for ‘x’” with Create as default"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Input height",
+        "web": "36–40px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Option row",
+        "web": "32–36px",
+        "ios": "44pt",
+        "android": "48dp menu item"
+      },
+      {
+        "property": "List max height",
+        "web": "~300px (8 rows)",
+        "ios": "Sheet; ≤6 rows on glass panels",
+        "android": "Menu max ~5–6 items visible"
+      },
+      {
+        "property": "Popover radius",
+        "web": "8px",
+        "ios": "13pt",
+        "android": "4dp (M3 menu)"
+      },
+      {
+        "property": "Offset",
+        "web": "4px",
+        "ios": "8pt",
+        "android": "0–4dp"
+      },
+      {
+        "property": "Tag",
+        "web": "24px",
+        "ios": "28pt",
+        "android": "32dp input chip"
+      }
+    ],
+    "states": [
+      {
+        "state": "Closed",
+        "guidance": "Shows selected value(s) or placeholder."
+      },
+      {
+        "state": "Open",
+        "guidance": "All options or recents; current selection checked."
+      },
+      {
+        "state": "Filtering",
+        "guidance": "Matches bolded; first match highlighted so Enter picks it."
+      },
+      {
+        "state": "Hover / active",
+        "guidance": "Row fill; mouse and keyboard share one highlight."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Async options show a spinner row and keep old results until new ones arrive."
+      },
+      {
+        "state": "Empty",
+        "guidance": "“No results for ‘x’” with Create (Enter) or Ask AI as a secondary row."
+      },
+      {
+        "state": "Error",
+        "guidance": "“Couldn’t load options” row with Retry; input keeps the query."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Greyed with no chevron; tooltip explains why."
+      }
+    ],
+    "whenToUse": [
+      "Picking from more than ~10 options",
+      "Assigning labels, people or tags (multi-select)",
+      "Lists where people can add new values"
+    ],
+    "whenNotTo": [
+      "Fewer than ~7 options — use radio buttons or a select",
+      "Free text with no list — use a text field",
+      "Navigation — use a command palette or search"
+    ],
+    "platforms": {
+      "apple": "No combobox control; use a sheet with .searchable, bold match ranges and checkmarks, or a Picker. ContentUnavailableView.search handles no results.",
+      "google": "M3 exposed dropdown menu (ExposedDropdownMenuBox) with an editable field that filters as you type.",
+      "shopify": "Polaris Combobox with Listbox supports filtering, multi-select tags and an “Add” action — used for product tags and collections in admin."
+    },
+    "accessibility": [
+      "Input has role=\"combobox\", aria-expanded, aria-controls and aria-activedescendant; options are role=\"option\" with aria-selected.",
+      "Down opens, Up/Down move, Enter selects, Esc closes then clears; Tab leaves without selecting.",
+      "Announce result counts (“5 results available”) via a polite live region.",
+      "Create row is clearly labelled so it isn’t mistaken for an existing option."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Search labels"
+      },
+      {
+        "context": "cta",
+        "text": "Create “Q3 launch”"
+      },
+      {
+        "context": "empty",
+        "text": "No labels match “q3 lanch”"
+      },
+      {
+        "context": "error",
+        "text": "Couldn’t load labels. Try again."
+      },
+      {
+        "context": "helper",
+        "text": "Press Enter to create a new label"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Listbox opening"
+      },
+      {
+        "preset": "instant",
+        "use": "Highlight moving with arrow keys"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Tag appearing in a multi-select field"
+      }
+    ],
+    "notes": {
+      "combobox-web-1": "Linear-style: a 40px query on top, 32px rows with 8px colour dots and checkboxes for multi-assign, a keycap shortcut hint, and “Create new label” always last after a divider.",
+      "combobox-web-3": "The empty state echoes the query in a 14px line, makes Create the ↵ default on a 32px highlighted row, and offers “Ask AI” as a secondary row with its shortcut.",
+      "combobox-ios-1": "A sheet with .searchable filters 44pt rows; bold match ranges, a checkmark on the current pick, and a tinted plus.circle row to create from the query.",
+      "combobox-ios-2": "iOS 26 Liquid Glass: a 44pt glass search capsule and a 24pt-radius glass results panel floating over content; keep the list to ≤6 rows of 44pt so the glass stays legible.",
+      "combobox-ios-3": "ContentUnavailableView.search(text:) gives the standard “No Results for …” layout (large symbol, 17pt title); add a 44pt tinted capsule to create the missing item.",
+      "combobox-android-1": "ExposedDropdownMenuBox with a 56dp editable outlined field; 48dp options filter as you type with the match bolded and the selected item in secondary-container.",
+      "combobox-android-2": "Filled 56dp variant for dense forms; a 1dp divider separates matches from the 48dp “Add …” row so creation never looks like an existing option."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Design Playbook",
+  "id": "design-playbook-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:5180"],
+    "reasoning": "Reads the last component copied in your local Design Playbook app."
+  }
+}

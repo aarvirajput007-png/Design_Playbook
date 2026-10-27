@@ -1,0 +1,385 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Check, Copy } from 'lucide-react';
+import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
+import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput, KitHero } from '../styles/KitHero';
+import { copyForFigma, copyText } from '../lib/copy';
+import { useToast } from '../lib/toast';
+import { Toolbar, countLabel } from '../components/Toolbar';
+import { MultiSelect } from '../components/MultiSelect';
+import { FigmaIcon } from '../components/FigmaIcon';
+
+/** Load every kit's Google Fonts once. */
+function useKitFonts() {
+  useEffect(() => {
+    if (document.getElementById('kit-fonts')) return;
+    const l = document.createElement('link');
+    l.id = 'kit-fonts';
+    l.rel = 'stylesheet';
+    l.href = fontsUrl();
+    document.head.appendChild(l);
+  }, []);
+}
+
+/** The 1280×800 hero scaled to fit its box width. */
+function Scaled({ kit, onRoot }: { kit: Kit; onRoot?: (el: HTMLDivElement | null, scale: number) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth / HERO_W);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="relative w-full overflow-hidden" style={{ height: HERO_H * scale }}>
+      <div
+        ref={(el) => onRoot?.((el?.firstElementChild as HTMLDivElement) ?? null, scale)}
+        style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+      >
+        <KitHero kit={kit} />
+      </div>
+    </div>
+  );
+}
+
+function Swatch({ name, value, note, onCopy }: { name: string; value: string; note: string; onCopy: (v: string) => void }) {
+  return (
+    <button onClick={() => onCopy(value)} className="group flex items-center gap-3 rounded-xl p-2 text-left hover:bg-[#f5f4f1]" title={`Copy ${value}`}>
+      <span className="size-11 shrink-0 rounded-[10px] ring-1 ring-black/10" style={{ background: value }} />
+      <span className="flex min-w-0 flex-col">
+        <span className="text-[13px] font-medium">{name}</span>
+        <span className="truncate font-mono text-[11.5px] text-muted">{value}</span>
+        <span className="truncate text-[11.5px] text-muted">{note}</span>
+      </span>
+      <Copy size={12} className="ml-auto shrink-0 text-muted opacity-0 group-hover:opacity-100" />
+    </button>
+  );
+}
+
+const ROLE_NOTES: Record<keyof Kit['colors'], string> = {
+  bg: 'Page background',
+  surface: 'Cards, panels',
+  raised: 'Inputs, raised fills',
+  ink: 'Headings, body text',
+  muted: 'Secondary text',
+  border: 'Dividers, outlines',
+  primary: 'Primary action',
+  onPrimary: 'Text on primary',
+  accent: 'Highlights, badges',
+  glow: 'Gradients, glow',
+  success: 'Positive states',
+  danger: 'Errors, destructive',
+};
+
+function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
+  const toast = useToast();
+  const [fmt, setFmt] = useState<'css' | 'tw'>('css');
+  const hero = useRef<{ el: HTMLDivElement | null; scale: number }>({ el: null, scale: 1 });
+  const code = fmt === 'css' ? kitCss(kit) : kitTailwind(kit);
+  const k = kit;
+  const copy = async (v: string, what = v) => {
+    await copyText(v);
+    toast(`Copied ${what}`);
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onBack();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onBack]);
+
+  return (
+    <div className="flex flex-col">
+      <Toolbar
+        lead={
+          <button className="flex items-center gap-2 text-[13.5px] font-medium text-muted hover:text-ink" onClick={onBack}>
+            <ArrowLeft size={16} /> All styles
+          </button>
+        }
+      >
+        <button
+          className="btn h-9"
+          onClick={async () => {
+            const { el, scale } = hero.current;
+            if (!el) return;
+            await copyForFigma(el, scale, `${k.name} · landing`, 'web');
+            toast('Copied · press ⌘V in Figma to paste with auto layout');
+          }}
+        >
+          <FigmaIcon size={14} /> Copy page for Figma
+        </button>
+        <button className="btn btn-primary h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
+          <Copy size={14} /> Copy {fmt === 'css' ? 'CSS' : 'Tailwind'}
+        </button>
+      </Toolbar>
+
+      <div className="flex flex-col gap-10 p-6">
+        <header className="flex flex-wrap items-end gap-4">
+          <div className="min-w-0">
+            <div className="label-caps">{k.industry}</div>
+            <h1 className="mt-1 text-[32px] font-semibold tracking-[-0.02em]">{k.name}</h1>
+            <p className="mt-1 max-w-[640px] text-[15px] text-muted">{k.mood}</p>
+          </div>
+          <div className="ml-auto flex flex-wrap gap-1.5">
+            {k.tags.map((t) => (
+              <span key={t} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-medium ring-1 ring-line">
+                {t}
+              </span>
+            ))}
+          </div>
+        </header>
+
+        <div className="overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
+          <Scaled kit={k} onRoot={(el, scale) => (hero.current = { el, scale })} />
+        </div>
+
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          {/* type */}
+          <section className="min-w-0 rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+            <div className="label-caps mb-4">Typography</div>
+            <div className="grid gap-6 md:grid-cols-2">
+              {[
+                ['Display', k.fonts.display.family, k.fonts.display.weight, `${k.fonts.display.tracking}em tracking`],
+                ['Body', k.fonts.body.family, k.fonts.body.weight, '1.5 line height'],
+              ].map(([role, fam, w, meta]) => (
+                <button key={role as string} onClick={() => copy(`font-family: '${fam}'; font-weight: ${w};`, `${fam}`)} className="flex flex-col gap-2 rounded-xl p-3 text-left hover:bg-[#f7f7f5]">
+                  <span className="text-[12px] text-muted">{role as string}</span>
+                  <span style={{ fontFamily: `'${fam}'`, fontWeight: w as number, fontSize: 56, lineHeight: 1, letterSpacing: role === 'Display' ? `${k.fonts.display.tracking}em` : undefined }}>Aa</span>
+                  <span className="text-[14px] font-semibold">{fam as string}</span>
+                  <span className="text-[12px] text-muted">
+                    {w as number} · {meta as string}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5">
+              {[
+                [64, 'Hero'],
+                [40, 'H1'],
+                [28, 'H2'],
+                [20, 'H3'],
+              ].map(([size, label]) => (
+                <div key={label} className="flex items-baseline gap-4">
+                  <span className="w-16 shrink-0 font-mono text-[11.5px] text-muted">
+                    {label} {size}
+                  </span>
+                  <span
+                    className="truncate"
+                    style={{ fontFamily: `'${k.fonts.display.family}'`, fontWeight: k.fonts.display.weight, fontSize: size as number, lineHeight: 1.1, letterSpacing: `${k.fonts.display.tracking}em`, textTransform: k.fonts.display.upper ? 'uppercase' : undefined }}
+                  >
+                    {k.hero.headline}
+                  </span>
+                </div>
+              ))}
+              <p style={{ fontFamily: `'${k.fonts.body.family}'`, fontSize: 16, lineHeight: 1.6 }} className="text-[#3c3b37]">
+                Body 16 · {k.hero.sub}
+              </p>
+            </div>
+          </section>
+
+          {/* colour */}
+          <section className="rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+            <div className="label-caps mb-3">Colour</div>
+            <div className="mb-4 flex h-14 overflow-hidden rounded-xl ring-1 ring-black/10">
+              {(['bg', 'surface', 'primary', 'accent', 'glow', 'ink'] as const).map((r) => (
+                <span key={r} className="flex-1" style={{ background: k.colors[r] }} />
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-1">
+              {(Object.keys(k.colors) as (keyof Kit['colors'])[]).map((r) => (
+                <Swatch key={r} name={r} value={k.colors[r]} note={ROLE_NOTES[r]} onCopy={(v) => copy(v)} />
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* components in the kit */}
+        <section className="rounded-2xl p-8 ring-1 ring-black/[0.06]" style={{ background: k.colors.bg, fontFamily: `'${k.fonts.body.family}'` }}>
+          <div className="label-caps mb-5" style={{ color: k.colors.ink, opacity: 0.6 }}>
+            Components
+          </div>
+          <div className="grid gap-6 lg:grid-cols-3">
+            <KCard k={k} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <span style={{ color: k.colors.muted, fontSize: 13, fontWeight: 600 }}>Buttons</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <KButton k={k}>{k.hero.cta}</KButton>
+                <KButton k={k} kind="secondary">
+                  {k.hero.cta2}
+                </KButton>
+                <KButton k={k} kind="ghost" size="sm">
+                  Learn more
+                </KButton>
+              </div>
+              <span style={{ color: k.colors.muted, fontSize: 13, fontWeight: 600, marginTop: 6 }}>Badges</span>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <KBadge k={k}>New</KBadge>
+                <KBadge k={k} tone="success">
+                  <Check size={12} /> Active
+                </KBadge>
+                <KBadge k={k} tone="neutral">
+                  Draft
+                </KBadge>
+              </div>
+            </KCard>
+            <KCard k={k} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <KInput k={k} label="Email" placeholder="you@company.com" />
+              <KInput k={k} label="Name" value="Sam Rivera" />
+              <KButton k={k} style={{ width: '100%' }}>
+                {k.hero.cta}
+              </KButton>
+            </KCard>
+            <KCard k={k} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={{ color: k.colors.muted, fontSize: 13 }}>{k.hero.card.meta}</span>
+              <span style={{ fontFamily: `'${k.fonts.display.family}'`, fontWeight: k.fonts.display.weight, fontSize: 28, lineHeight: 1.1, color: k.colors.ink, letterSpacing: `${k.fonts.display.tracking}em` }}>{k.hero.card.title}</span>
+              <span style={{ color: k.colors.muted, fontSize: 15, lineHeight: 1.5 }}>{k.hero.card.body}</span>
+              <div style={{ display: 'flex', gap: 24, marginTop: 'auto', paddingTop: 10, borderTop: `1px solid ${k.colors.border}` }}>
+                {k.hero.stats.slice(0, 2).map(([v, l]) => (
+                  <span key={l} style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontWeight: 700, fontSize: 20, color: k.colors.ink }}>{v}</span>
+                    <span style={{ fontSize: 12.5, color: k.colors.muted }}>{l}</span>
+                  </span>
+                ))}
+              </div>
+            </KCard>
+          </div>
+        </section>
+
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          {/* shape, depth, spacing */}
+          <section className="rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+            <div className="label-caps mb-4">Shape, depth and spacing</div>
+            <div className="grid grid-cols-4 gap-4">
+              {(
+                [
+                  ['sm', k.radius.sm],
+                  ['md', k.radius.md],
+                  ['lg', k.radius.lg],
+                  ['button', k.radius.button],
+                ] as const
+              ).map(([n, r]) => (
+                <button key={n} onClick={() => copy(`${r}px`, `radius ${n}`)} className="flex flex-col items-center gap-2 rounded-xl p-2 hover:bg-[#f7f7f5]">
+                  <span className="size-14 border-2" style={{ borderRadius: Math.min(r, 28), borderColor: k.colors.primary, background: `color-mix(in srgb, ${k.colors.primary} 10%, white)` }} />
+                  <span className="text-[12px]">
+                    {n} · {r >= 999 ? 'pill' : `${r}px`}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-5">
+              <button onClick={() => copy(`box-shadow: ${k.shadow};`, 'shadow')} className="flex flex-col gap-2 rounded-xl p-3 text-left hover:bg-[#f7f7f5]">
+                <span className="grid h-20 place-items-center rounded-xl" style={{ background: k.colors.bg }}>
+                  <span className="h-10 w-24" style={{ background: k.colors.surface, borderRadius: k.radius.md, boxShadow: k.shadow === 'none' ? `0 0 0 1px ${k.colors.border}` : k.shadow }} />
+                </span>
+                <span className="text-[12px] text-muted">Shadow · {k.shadow === 'none' ? 'flat, hairline borders' : 'card elevation'}</span>
+              </button>
+              <div className="flex flex-col justify-center gap-2 p-3 text-[12.5px]">
+                {(
+                  [
+                    ['Section', k.spacing.section],
+                    ['Card padding', k.spacing.card],
+                    ['Gap', k.spacing.gap],
+                  ] as const
+                ).map(([l, v]) => (
+                  <span key={l} className="flex items-center gap-3">
+                    <span className="h-2.5 rounded-sm bg-[#f9a8d4]" style={{ width: v / 2 }} />
+                    <span className="text-muted">{l}</span>
+                    <span className="ml-auto font-mono">{v}px</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* export */}
+          <section className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[0.06]">
+            <div className="mb-3 flex items-center gap-3">
+              <span className="label-caps">Export</span>
+              <div className="seg-group ml-auto" role="tablist">
+                {(
+                  [
+                    ['css', 'CSS variables'],
+                    ['tw', 'Tailwind v4'],
+                  ] as const
+                ).map(([id, l]) => (
+                  <button key={id} role="tab" aria-selected={fmt === id} className="seg" data-active={fmt === id} onClick={() => setFmt(id)}>
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <pre className="max-h-[300px] flex-1 overflow-auto rounded-lg bg-[#1c1c1a] p-4 font-mono text-[11.5px] leading-relaxed text-[#e8e8e3]">{code}</pre>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Styles() {
+  useKitFonts();
+  const [open, setOpen] = useState<string | null>(() => window.location.hash.split('/')[2] ?? null);
+  const [query, setQuery] = useState('');
+  const [industries, setIndustries] = useState<string[]>([]);
+  const [mode, setMode] = useState<'all' | 'light' | 'dark'>('all');
+
+  useEffect(() => {
+    const on = () => setOpen(window.location.hash.split('/')[2] ?? null);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+
+  const options = useMemo(() => [...new Set(KITS.map((k) => k.industry))].map((i) => ({ value: i, label: i, count: KITS.filter((k) => k.industry === i).length })), []);
+  const q = query.trim().toLowerCase();
+  const visible = KITS.filter(
+    (k) =>
+      (mode === 'all' || k.mode === mode) &&
+      (!industries.length || industries.includes(k.industry)) &&
+      (!q || [k.name, k.mood, k.industry, k.fonts.display.family, k.fonts.body.family, ...k.tags].join(' ').toLowerCase().includes(q)),
+  );
+
+  const kit = KITS.find((k) => k.id === open);
+  if (kit) return <KitDetail kit={kit} onBack={() => (window.location.hash = '/styles')} />;
+
+  return (
+    <div className="flex flex-col">
+      <Toolbar search={{ value: query, onChange: setQuery, placeholder: 'Search styles, fonts, moods…', count: countLabel(visible.length, 'style') }}>
+        <div className="seg-group" role="tablist">
+          {(['all', 'light', 'dark'] as const).map((m) => (
+            <button key={m} role="tab" aria-selected={mode === m} className="seg capitalize" data-active={mode === m} onClick={() => setMode(m)}>
+              {m}
+            </button>
+          ))}
+        </div>
+        <MultiSelect label="Industry" options={options} selected={industries} onChange={setIndustries} align="right" />
+      </Toolbar>
+
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(440px,100%),1fr))] gap-x-6 gap-y-10 p-6">
+        {visible.map((k) => (
+          <a key={k.id} href={`#/styles/${k.id}`} className="group flex flex-col gap-3">
+            <div className="overflow-hidden rounded-2xl ring-1 ring-black/10 transition-shadow group-hover:shadow-[0_24px_48px_-24px_rgba(0,0,0,0.4)]">
+              <Scaled kit={k} />
+            </div>
+            <div className="flex items-start gap-3 px-1">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[15px] font-semibold tracking-[-0.01em]">{k.name}</h3>
+                <p className="mt-0.5 truncate text-[13px] text-muted">
+                  <span style={{ fontFamily: `'${k.fonts.display.family}'`, fontWeight: k.fonts.display.weight }} className="text-ink">
+                    {k.fonts.display.family}
+                  </span>{' '}
+                  + {k.fonts.body.family} · {k.industry}
+                </p>
+              </div>
+              <div className="flex shrink-0 overflow-hidden rounded-full ring-1 ring-black/10">
+                {(['bg', 'surface', 'primary', 'accent', 'ink'] as const).map((r) => (
+                  <span key={r} className="size-5" style={{ background: k.colors[r] }} />
+                ))}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}

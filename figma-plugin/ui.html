@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: 12px/1.45 Inter, system-ui, sans-serif;
+        color: var(--figma-color-text, #1a1a1a);
+        background: var(--figma-color-bg, #fff);
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        color: var(--figma-color-text-secondary, #666);
+      }
+      .drop {
+        border: 1px dashed var(--figma-color-border, #ccc);
+        border-radius: 8px;
+        padding: 14px;
+        text-align: center;
+        color: var(--figma-color-text-secondary, #666);
+      }
+      .drop.ok {
+        border-color: var(--figma-color-border-brand, #0d99ff);
+        color: var(--figma-color-text, #1a1a1a);
+      }
+      .err {
+        color: var(--figma-color-text-danger, #d92d20);
+      }
+      button {
+        height: 32px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--figma-color-bg-brand, #0d99ff);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Design Playbook</h1>
+    <p id="status">Looking for your last copied component…</p>
+    <div class="drop" id="drop">Or press ⌘V to paste a component copied with “Copy for Figma”.</div>
+    <button id="close" type="button">Close</button>
+    <script>
+      const PREFIX = 'PLAYBOOK_FIGMA:';
+      const status = document.getElementById('status');
+      const drop = document.getElementById('drop');
+      const send = (payload) => {
+        status.textContent = `Building “${payload.name}”…`;
+        status.className = '';
+        drop.className = 'drop ok';
+        parent.postMessage({ pluginMessage: { type: 'build', payload } }, '*');
+      };
+      const parse = (text) => {
+        const t = (text || '').trim();
+        if (t.startsWith(PREFIX)) return JSON.parse(t.slice(PREFIX.length));
+        const m = t.match(/<!--PLAYBOOK_FIGMA:([A-Za-z0-9+/=]+)-->/);
+        if (!m) throw new Error('Clipboard doesn’t contain a Design Playbook component. Use “Copy for Figma” in the app first.');
+        const bin = atob(m[1]);
+        return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+      };
+
+      // 1) the app also posts each copy to its local API, so running the plugin is enough
+      fetch('http://localhost:5180/api/figma/last')
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((d) => {
+          if (d && d.payload && Date.now() - d.at < 30 * 60 * 1000) send(d.payload);
+          else status.textContent = 'Copy a component with “Copy for Figma”, then run this plugin again.';
+        })
+        .catch(() => {
+          status.textContent = 'The Playbook app isn’t running, but you can still paste.';
+        });
+
+      // 2) paste works anywhere, without the app running
+      document.addEventListener('paste', (e) => {
+        try {
+          send(parse(e.clipboardData.getData('text/plain')));
+        } catch (err) {
+          status.textContent = err.message;
+          status.className = 'err';
+        }
+      });
+      window.onmessage = (e) => {
+        const m = e.data.pluginMessage;
+        if (m && m.type === 'error') {
+          status.textContent = m.message;
+          status.className = 'err';
+        }
+      };
+      document.getElementById('close').onclick = () => parent.postMessage({ pluginMessage: { type: 'close' } }, '*');
+    </script>
+  </body>
+</html>

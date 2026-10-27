@@ -1,0 +1,24 @@
+import { AppShell } from './layout/AppShell';
+import { useRoute } from './lib/route';
+import { Library } from './pages/Library';
+import { Icons } from './pages/Icons';
+import { Illustrations } from './pages/Illustrations';
+import { Styles } from './pages/Styles';
+import { CalculatorPage } from './pages/Calculator';
+import { Guidelines } from './pages/Guidelines';
+import { Discover } from './pages/Discover';
+
+export function App() {
+  const [page, navigate] = useRoute();
+  return (
+    <AppShell page={page} onNavigate={navigate}>
+      {page === 'library' && <Library />}
+      {page === 'icons' && <Icons />}
+      {page === 'illustrations' && <Illustrations />}
+      {page === 'styles' && <Styles />}
+      {page === 'calculator' && <CalculatorPage />}
+      {page === 'guidelines' && <Guidelines />}
+      {page === 'discover' && <Discover />}
+    </AppShell>
+  );
+}

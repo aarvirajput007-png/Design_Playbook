@@ -1,0 +1,3925 @@
+{
+ "slider": {
+  "summary": "Picks an approximate value or range from a continuous scale by dragging a thumb along a track. The rule that matters: use it only when the relative position matters more than the exact number, and pair it with a text input or live value label whenever precision counts.",
+  "anatomy": [
+   {
+    "part": "Label + value",
+    "spec": "Label above the track, current value right-aligned or in a tooltip; 14px web / 17pt iOS / 14sp label-large"
+   },
+   {
+    "part": "Inactive track",
+    "spec": "4–6px web, 4pt iOS, 16dp M3 Expressive; neutral fill, fully rounded"
+   },
+   {
+    "part": "Active track",
+    "spec": "Same height, accent / primary fill from min to the thumb"
+   },
+   {
+    "part": "Thumb / handle",
+    "spec": "20–24px circle web, 28pt white circle with shadow iOS, 4×44dp bar with 6dp gap M3 Expressive"
+   },
+   {
+    "part": "Value indicator",
+    "spec": "Tooltip or bubble 8px above the thumb, shown while dragging or focused"
+   },
+   {
+    "part": "Min / max labels or icons",
+    "spec": "12px secondary text or 16–20px icons at both ends, 8px from the track"
+   },
+   {
+    "part": "Tick marks / stops",
+    "spec": "Optional 4px dots at each discrete step; inverse colour on the active segment"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Track height",
+    "web": "4–6px",
+    "ios": "4pt",
+    "android": "16dp (M3 Expressive XS)"
+   },
+   {
+    "property": "Thumb",
+    "web": "20–24px circle",
+    "ios": "28pt circle",
+    "android": "4×44dp handle"
+   },
+   {
+    "property": "Touch target on thumb",
+    "web": "≥24×24px (44px on touch)",
+    "ios": "44×44pt",
+    "android": "48×48dp"
+   },
+   {
+    "property": "Component height incl. target",
+    "web": "40–44px",
+    "ios": "44pt",
+    "android": "48dp"
+   },
+   {
+    "property": "Gap thumb ↔ track",
+    "web": "0 (thumb overlaps)",
+    "ios": "0",
+    "android": "6dp each side"
+   },
+   {
+    "property": "Value label offset",
+    "web": "8px above thumb",
+    "ios": "8pt",
+    "android": "4dp above handle"
+   },
+   {
+    "property": "Minimum track length",
+    "web": "≥200px",
+    "ios": "≥ screen width − 32pt margins",
+    "android": "≥ 160dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Thumb at the current value, active track filled to it, value visible in a label or field."
+   },
+   {
+    "state": "Hover",
+    "guidance": "Web only: thumb grows a 8px translucent halo (8–12% accent); cursor becomes grab."
+   },
+   {
+    "state": "Dragging / pressed",
+    "guidance": "Thumb scales or the M3 handle narrows to 2dp; value tooltip appears and updates live; iOS volume-style tracks thicken."
+   },
+   {
+    "state": "Focus",
+    "guidance": "2px focus ring offset 2px around the thumb; arrow keys move one step, Page Up/Down move 10%, Home/End jump to limits."
+   },
+   {
+    "state": "Disabled",
+    "guidance": "Track and thumb at 38% opacity, no halo, value still readable; explain why near the control."
+   },
+   {
+    "state": "Loading",
+    "guidance": "When a slider drives a server result (price filter), keep the slider live and show a spinner or skeleton on the results, not on the slider."
+   },
+   {
+    "state": "Error / out of range",
+    "guidance": "A typed value outside min/max clamps to the nearest limit and shows helper text with the allowed range."
+   }
+  ],
+  "whenToUse": [
+   "Settings where people judge by feel: volume, brightness, zoom, playback speed.",
+   "Range filters (price, distance) where a histogram shows the distribution.",
+   "Values with clear visual feedback that updates live as the thumb moves."
+  ],
+  "whenNotTo": [
+   "Exact numbers like quantity or age — use a stepper or number field.",
+   "Fewer than 4 discrete options — use a segmented control or radio group.",
+   "Ranges spanning orders of magnitude (1 to 1,000,000) unless the scale is logarithmic; otherwise use min/max inputs.",
+   "Changes that are expensive to apply on every tick — commit on release or use a field with Apply."
+  ],
+  "platforms": {
+   "apple": "UISlider / SwiftUI Slider: 4pt track, 28pt white thumb, optional min/max SF Symbols; system apps (Music, Control Center) use thumbless tracks that thicken while dragging. Text Size is a stepped slider.",
+   "google": "M3 Expressive Slider and RangeSlider: tall 16dp+ tracks, a narrow 4×44dp handle with a 6dp gap, end stop dots and a value label while dragging; discrete sliders show stop dots per step.",
+   "shopify": "Polaris RangeSlider supports single and dual thumbs with prefix/suffix and an optional output label; in the admin it is usually paired with TextFields for exact min/max values in filters."
+  },
+  "accessibility": [
+   "Use role=\"slider\" (or native input type=range) with aria-valuemin, aria-valuemax, aria-valuenow and aria-valuetext for human units (“$120 per night”).",
+   "Every thumb needs its own accessible name: “Minimum price” and “Maximum price” on a range slider.",
+   "Support arrow keys (1 step), Page Up/Down (10%), Home/End; on iOS adjustable trait with swipe up/down.",
+   "Track vs background and thumb vs background need 3:1 contrast (WCAG 1.4.11); provide a non-drag alternative (input field or tap on track) per WCAG 2.5.7."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Price per night"
+   },
+   {
+    "context": "helper",
+    "text": "Drag or type a value between $10 and $1,000."
+   },
+   {
+    "context": "error",
+    "text": "Enter a maximum above the minimum price."
+   },
+   {
+    "context": "label",
+    "text": "Max: $1,000+",
+    "note": "Add + on the top stop when the range is open-ended so people know higher values are included."
+   },
+   {
+    "context": "helper",
+    "text": "Higher quality uses more data.",
+    "note": "Translate the value into its consequence rather than restating the number."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "instant",
+    "use": "Thumb halo and handle-width change on press."
+   },
+   {
+    "preset": "spring-snappy",
+    "use": "Snapping to the nearest stop on release in discrete sliders."
+   },
+   {
+    "preset": "standard-enter",
+    "use": "Value tooltip appearing above the thumb."
+   }
+  ],
+  "notes": {
+   "slider-web-1": "Two 24px thumbs over a ~60px-tall price histogram show where listings cluster; Min/Max pill inputs (40px tall) allow exact values. Bars outside the range drop to ~30% opacity grey.",
+   "slider-web-3": "Snaps to labelled stops (4px tick dots, 12px labels below); the caption under the track translates the value into its consequence, e.g. the price.",
+   "slider-ios-1": "Music-style: no thumb; the 7pt track grows to ~12pt while dragging, with 17pt speaker symbols at both ends. Use MPVolumeView for real system volume.",
+   "slider-ios-2": "Control Center volume/brightness: ~68pt-wide vertical pills with continuous corners that fill from the bottom; the 24pt glyph sits inside. Huge targets for one-handed, glanceable use.",
+   "slider-android-2": "RangeSlider with two 4×44dp handles and 6dp gaps; the inactive outer segments stay secondary-container. Both values are labelled in bubbles while dragging.",
+   "slider-android-3": "steps = 4 gives five positions; 4dp stop dots sit on the 16dp track and invert colour on the active segment."
+  }
+ },
+ "stepper": {
+  "summary": "Changes a small integer by one with − and + buttons, showing the value between them. The rule that matters: clamp at the limits by disabling the button (never silently ignore taps) and keep the value tappable or typeable when numbers can get large.",
+  "anatomy": [
+   {
+    "part": "Label",
+    "spec": "What is being counted, left of or above the control; 14–16px web / 17pt iOS"
+   },
+   {
+    "part": "Decrement button",
+    "spec": "− icon 16–20px in a 32–40px button; becomes a trash icon at 1 in cart contexts"
+   },
+   {
+    "part": "Value",
+    "spec": "Tabular numerals, centred, min-width for 2–3 digits (~32px)"
+   },
+   {
+    "part": "Increment button",
+    "spec": "+ icon, same size as decrement; disabled at max"
+   },
+   {
+    "part": "Container",
+    "spec": "Bordered group (1px) or tonal capsule with fully rounded or 8px corners"
+   },
+   {
+    "part": "Helper text",
+    "spec": "Optional limit or derived total below, 12–13px secondary"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Control height",
+    "web": "32–40px (36px default)",
+    "ios": "32pt (UIStepper 94×32pt)",
+    "android": "40dp"
+   },
+   {
+    "property": "Button touch target",
+    "web": "≥24px, 44px on touch",
+    "ios": "44×44pt (extend hit area)",
+    "android": "48×48dp"
+   },
+   {
+    "property": "Icon size",
+    "web": "16px",
+    "ios": "17pt SF Symbol",
+    "android": "24dp"
+   },
+   {
+    "property": "Value width",
+    "web": "32–48px",
+    "ios": "label outside the native stepper",
+    "android": "32–40dp"
+   },
+   {
+    "property": "Corner radius",
+    "web": "8px or full pill",
+    "ios": "8pt (native) / capsule",
+    "android": "full (20dp)"
+   },
+   {
+    "property": "Gap between rows (multi-stepper)",
+    "web": "16–24px with 1px dividers",
+    "ios": "44pt list rows",
+    "android": "56–72dp list items"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Both buttons enabled, value centred; the label states the unit (“2 copies”)."
+   },
+   {
+    "state": "Pressed",
+    "guidance": "Button shows a pressed fill (8–12% overlay); long-press auto-repeats after ~500ms, accelerating."
+   },
+   {
+    "state": "At limit",
+    "guidance": "The button at the limit is disabled (38–40% opacity) and announces why in helper text (“Max 8 per order”)."
+   },
+   {
+    "state": "Focus",
+    "guidance": "Each button is a separate tab stop with a 2px ring; or the whole group is one spinbutton responding to arrow keys."
+   },
+   {
+    "state": "Loading",
+    "guidance": "When the change syncs to a cart, update the number optimistically and show a small spinner on the total, not on the stepper."
+   },
+   {
+    "state": "Error",
+    "guidance": "If the server rejects (out of stock), revert the value and show inline text: “Only 3 left.”"
+   },
+   {
+    "state": "Empty / zero",
+    "guidance": "In commerce grids show an “Add” button instead of 0; it turns into the stepper in place after the first tap."
+   }
+  ],
+  "whenToUse": [
+   "Small counts that usually change by 1–5: cart quantity, guests, copies, servings.",
+   "When the current value and its limits matter at a glance.",
+   "Replacing an Add button in place after the first add, so the layout doesn’t reflow."
+  ],
+  "whenNotTo": [
+   "Large or arbitrary numbers (amounts, years) — use a number field.",
+   "Continuous values judged by feel — use a slider.",
+   "Choosing among named options — use a picker or segmented control."
+  ],
+  "platforms": {
+   "apple": "UIStepper / SwiftUI Stepper is a 94×32pt pair of − | + segments with no value inside; the label in the row carries the value (“2 Copies”). Commerce apps (Apple Store, Uber Eats) use custom capsules with a trash icon at 1.",
+   "google": "Material 3 has no stepper component; Google apps build it from outlined or tonal 40dp icon buttons around the count (Flights passenger picker) and disable the button at limits.",
+   "shopify": "Polaris TextField type=\"number\" provides spinner arrows with min/max/step; Shopify checkout and the cart use − / + quantity selectors around a typeable number field."
+  },
+  "accessibility": [
+   "Label buttons with the action and subject: aria-label=\"Decrease adults\" / \"Increase adults\", not just “minus”.",
+   "Announce the new value after each change via aria-live=\"polite\" or role=\"spinbutton\" with aria-valuenow/min/max.",
+   "Disabled limit buttons must use aria-disabled and keep 3:1 icon contrast in the enabled state.",
+   "On iOS expose the group as an adjustable element so swipe up/down changes the value."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Adults · Ages 13 or above"
+   },
+   {
+    "context": "helper",
+    "text": "Max 8 per order"
+   },
+   {
+    "context": "error",
+    "text": "Only 3 left in stock."
+   },
+   {
+    "context": "cta",
+    "text": "Add",
+    "note": "Use one short verb for the zero state so it can morph into the stepper without changing width."
+   },
+   {
+    "context": "confirm",
+    "text": "Remove from bag?",
+    "note": "Only ask when removing at 1 also deletes saved choices; otherwise remove and offer Undo."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "instant",
+    "use": "Press feedback on − and + buttons."
+   },
+   {
+    "preset": "spring-snappy",
+    "use": "Add button morphing into the stepper and the number rolling to its new value."
+   }
+  ],
+  "notes": {
+   "stepper-web-3": "40px number input with attached 40px − / + buttons sharing 1px borders; 12px helper text shows unit price and the running total.",
+   "stepper-ios-2": "A 94×32pt stepper drives live recalculation of ingredient quantities, the classic NYT Cooking / Paprika pattern; the servings count sits in a 17pt label beside it.",
+   "stepper-ios-3": "Grey ~32pt capsule with 17pt glyphs; a trash icon replaces minus when the count is 1 (one tap removes), as in Uber Eats and Apple Store bags.",
+   "stepper-android-3": "Blinkit/Zepto pattern: a ~32dp outlined ADD turns into a filled green stepper of the same width in place, so the product grid never reflows."
+  }
+ },
+ "tabs": {
+  "summary": "Switch between peer views of the same context without leaving the page. The rule that matters: tabs change content, never trigger actions, and the selected tab must be unmistakable through more than colour (indicator, weight or fill).",
+  "anatomy": [
+   {
+    "part": "Tab list container",
+    "spec": "Full-width row with a 1px bottom divider on web / M3 secondary tabs"
+   },
+   {
+    "part": "Tab",
+    "spec": "Label 14px medium web, 14sp title-small M3; 16–24px horizontal padding"
+   },
+   {
+    "part": "Icon (optional)",
+    "spec": "16px web inline before label, 24dp above label in M3 primary tabs"
+   },
+   {
+    "part": "Count / badge (optional)",
+    "spec": "Neutral pill 18–20px tall, 6px after the label"
+   },
+   {
+    "part": "Active indicator",
+    "spec": "2px web underline; 3dp rounded-top M3 primary (content width); 2dp full-width M3 secondary"
+   },
+   {
+    "part": "Panel",
+    "spec": "Content area below with 16–24px top spacing"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Tab height (text)",
+    "web": "40–48px",
+    "ios": "32pt segmented control",
+    "android": "48dp"
+   },
+   {
+    "property": "Tab height (icon + label)",
+    "web": "56–64px",
+    "ios": "n/a (use tab bar)",
+    "android": "64dp"
+   },
+   {
+    "property": "Indicator thickness",
+    "web": "2px",
+    "ios": "segment thumb fill",
+    "android": "3dp primary / 2dp secondary"
+   },
+   {
+    "property": "Horizontal padding",
+    "web": "12–16px",
+    "ios": "segments equal width",
+    "android": "16dp"
+   },
+   {
+    "property": "Min touch target",
+    "web": "24px (44px touch)",
+    "ios": "44pt",
+    "android": "48dp"
+   },
+   {
+    "property": "Scrollable leading inset",
+    "web": "16px",
+    "ios": "16pt",
+    "android": "52dp (scrollable row)"
+   },
+   {
+    "property": "Max tabs before scrolling",
+    "web": "5–7",
+    "ios": "5 segments",
+    "android": "4 fixed, more = scrollable"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default (unselected)",
+    "guidance": "Label in secondary colour (on-surface-variant), no indicator."
+   },
+   {
+    "state": "Hover",
+    "guidance": "Web: label darkens and a 4–8% fill or faint underline appears."
+   },
+   {
+    "state": "Selected",
+    "guidance": "Label in primary/on-surface, medium or semibold weight, indicator visible; panel shows that tab’s content."
+   },
+   {
+    "state": "Focus",
+    "guidance": "2px focus ring on the tab; Left/Right arrows move between tabs, Tab moves into the panel."
+   },
+   {
+    "state": "Disabled",
+    "guidance": "38% opacity, skipped by arrow keys only if it can never become available; prefer hiding unusable tabs."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Switch tab immediately and show a skeleton in the panel; never block the tab change on the fetch."
+   },
+   {
+    "state": "Empty",
+    "guidance": "Keep the tab and show an empty state in its panel (“No closed issues”) rather than hiding it, so the structure stays stable."
+   },
+   {
+    "state": "Error",
+    "guidance": "Show an inline error with Retry inside the panel; other tabs stay usable."
+   }
+  ],
+  "whenToUse": [
+   "2–6 peer views of the same object: Overview / Activity / Settings.",
+   "Filtering one dataset by time range or status where people compare views.",
+   "Organising long settings pages into sections that don’t need to be seen together."
+  ],
+  "whenNotTo": [
+   "Top-level app navigation on mobile — use a tab bar / navigation bar.",
+   "Sequential steps — use a stepper or wizard with progress.",
+   "Content people need to compare side by side — show it on one page.",
+   "Two mutually exclusive settings on a form — use a segmented control or radio group."
+  ],
+  "platforms": {
+   "apple": "iOS has no top tab component; use a segmented control (32pt) for 2–5 views of the same data, or a scrolling row of capsule chips as in Music and App Store. Top-level sections use the tab bar.",
+   "google": "M3 PrimaryTabRow (48dp text, 64dp icon+label, 3dp content-width indicator) under the top app bar; SecondaryTabRow (2dp full-width indicator) inside content; scrollable tabs when there are more than four.",
+   "shopify": "Polaris Tabs show saved views on index tables (All, Unfulfilled, Unpaid) with a selected fill, an overflow “More views” menu and the option to create/rename views."
+  },
+  "accessibility": [
+   "Use role=\"tablist\", role=\"tab\" with aria-selected and aria-controls, and role=\"tabpanel\" with aria-labelledby.",
+   "Roving tabindex: only the selected tab is in the Tab order; arrow keys move between tabs, Home/End jump.",
+   "Selected state must not rely on colour alone — add an indicator or weight change; indicator needs 3:1 contrast.",
+   "Counts in tabs need text equivalents: “Issues, 24 open”."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Overview"
+   },
+   {
+    "context": "label",
+    "text": "Unfulfilled (12)",
+    "note": "Use nouns for tab labels, 1–2 words, title the content not the action."
+   },
+   {
+    "context": "empty",
+    "text": "No archived projects yet. Archived projects appear here."
+   },
+   {
+    "context": "error",
+    "text": "Couldn’t load activity. Try again."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "standard",
+    "use": "Indicator sliding from the old tab to the new one."
+   },
+   {
+    "preset": "fade",
+    "use": "Panel content swapping in place."
+   }
+  ],
+  "notes": {
+   "tabs-web-2": "Compact 28–32px segmented pills inside a KPI card header, 2px inset thumb on a grey track with 8px corners; the tab changes the data, not the page.",
+   "tabs-web-3": "Linear-style vertical tabs, ~32px rows with 6px corners grouped under 12px section headers; the active item gets a grey fill rather than an underline.",
+   "tabs-ios-1": "Top tab bars are rare on iOS; Music and App Store use a horizontally scrolling row of ~34pt capsule chips with 8pt gaps and a 16pt leading inset that filters the content below.",
+   "tabs-ios-3": "The native choice for switching views of the same data: a 32pt segmented control with 16pt side margins, as in Health’s D / W / M / 6M / Y."
+  }
+ },
+ "tile": {
+  "summary": "A tappable card-sized block that launches an action or toggles a state, with the icon and label as the main content. The rule that matters: one tile = one action; state (on/off, selected) must read at a glance through fill change plus an icon or text cue.",
+  "anatomy": [
+   {
+    "part": "Container",
+    "spec": "Rounded rectangle, 12–24px / 20pt continuous / 16–24dp corners; tinted, filled or outlined"
+   },
+   {
+    "part": "Icon",
+    "spec": "20–28px glyph, top-left or centred; tinted by category or state"
+   },
+   {
+    "part": "Title",
+    "spec": "14–16px semibold / 15–17pt / title-medium, max 2 lines"
+   },
+   {
+    "part": "Supporting text / state",
+    "spec": "12–13px secondary: outcome or state (“On”, “3 devices”)"
+   },
+   {
+    "part": "Affordance",
+    "spec": "Arrow on hover, ⋯ edit button, or checkbox badge for selection"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Min tile size",
+    "web": "120×96px",
+    "ios": "≥ 64×64pt (CC toggles 64pt)",
+    "android": "72dp tall (large QS tile)"
+   },
+   {
+    "property": "Corner radius",
+    "web": "12px",
+    "ios": "20pt continuous",
+    "android": "16–24dp (QS pill fully rounded)"
+   },
+   {
+    "property": "Inner padding",
+    "web": "16px",
+    "ios": "12–16pt",
+    "android": "16dp"
+   },
+   {
+    "property": "Grid gap",
+    "web": "12–16px",
+    "ios": "12–16pt",
+    "android": "8–12dp"
+   },
+   {
+    "property": "Icon size",
+    "web": "20–24px",
+    "ios": "24–28pt",
+    "android": "24dp"
+   },
+   {
+    "property": "Selection ring",
+    "web": "2px accent",
+    "ios": "fill change",
+    "android": "fill + shape change"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default / off",
+    "guidance": "Neutral or translucent fill, icon in secondary colour, state text “Off” where it toggles."
+   },
+   {
+    "state": "Hover",
+    "guidance": "Web: raise with a shadow or 4% darker fill; reveal the arrow affordance."
+   },
+   {
+    "state": "Pressed",
+    "guidance": "Scale to ~97% with a pressed overlay; release triggers the action."
+   },
+   {
+    "state": "On / selected",
+    "guidance": "Opaque primary or white fill with coloured glyph, checkbox badge or 2px ring; state text changes too."
+   },
+   {
+    "state": "Focus",
+    "guidance": "2px focus ring outside the tile with 2px offset."
+   },
+   {
+    "state": "Disabled / unavailable",
+    "guidance": "38% opacity and supporting text explaining (“No response”, “Not available on Basic”)."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Toggling a remote device: show a small spinner in place of the state text until confirmed; revert with an error if it fails."
+   },
+   {
+    "state": "Error",
+    "guidance": "Red/critical supporting text such as “Not responding” and keep the tile tappable to retry."
+   }
+  ],
+  "whenToUse": [
+   "Dashboards of 3–6 primary next actions.",
+   "Device or feature toggles that people scan and flip quickly.",
+   "Visual multi-select in onboarding (pick interests or features)."
+  ],
+  "whenNotTo": [
+   "Long lists of similar items — use a list with rows.",
+   "Content previews with rich detail — use a card.",
+   "A single binary setting in a form — use a switch row."
+  ],
+  "platforms": {
+   "apple": "Control Center modules and 64pt round toggles, Shortcuts tiles with 20pt continuous corners and gradients, and Home accessory tiles that go opaque white when on.",
+   "google": "Android Quick Settings: large 72dp pill tiles (on = primary, off = surface-container-high), long-press opens settings; Google Home uses 24dp-corner device tiles tinted by type.",
+   "shopify": "Polaris has no tile component; the admin builds tiles from Card / Box with an icon and link (home setup guide, app blocks) and uses ChoiceList or selectable cards for multi-select."
+  },
+  "accessibility": [
+   "Toggle tiles use role=\"switch\" or aria-pressed; selectable tiles use role=\"checkbox\" with aria-checked.",
+   "The accessible name combines title and state: “Living room light, on”.",
+   "Tile fill vs page background needs 3:1 contrast when the fill is the only boundary; text inside needs 4.5:1.",
+   "Long-press alternatives (open settings) need a visible or menu equivalent for keyboard and switch users."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Create invoice"
+   },
+   {
+    "context": "helper",
+    "text": "Bill a customer in under a minute"
+   },
+   {
+    "context": "error",
+    "text": "Not responding",
+    "note": "Name the device state, not a generic error; keep it under 3 words to fit the tile."
+   },
+   {
+    "context": "empty",
+    "text": "Add a device to control it here."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "instant",
+    "use": "Pressed scale and fill overlay."
+   },
+   {
+    "preset": "spring-snappy",
+    "use": "Shape and colour morph when a toggle tile turns on."
+   },
+   {
+    "preset": "standard",
+    "use": "Hover elevation and arrow reveal."
+   }
+  ],
+  "notes": {
+   "tile-web-1": "Stripe-style dashboard tiles ~200×120px with 12px corners and 16px padding: 32px tinted icon, title, one-line outcome, arrow on hover. Four in a row with 16px gaps is the sweet spot.",
+   "tile-web-3": "One 2×2 hero tile with the primary action and 1×1 stat tiles around it on a 16px-gap grid; hierarchy comes from size, not colour.",
+   "tile-ios-3": "Home accessory tiles (~170×70pt, 20pt continuous corners): on tiles go opaque white with a coloured 28pt glyph; off tiles stay translucent so state reads at a glance.",
+   "tile-android-2": "Collapsed shade: six icon-only 48dp tiles in a row; active ones morph from circle to a 16dp-corner rounded square filled with primary."
+  }
+ },
+ "time-picker": {
+  "summary": "Lets people choose a time of day, either freely (wheel, dial, typed field) or from a list of available slots. The rule that matters: show only valid times when availability exists, and always state the time zone and 12/24-hour format the user expects.",
+  "anatomy": [
+   {
+    "part": "Label",
+    "spec": "“Start time”, 14px / 17pt / body-large"
+   },
+   {
+    "part": "Trigger / field",
+    "spec": "Shows the chosen time in the locale format; 40px web, 34pt compact pill iOS, 56dp text field M3"
+   },
+   {
+    "part": "Selector",
+    "spec": "Slot grid, wheel columns, clock dial (256dp) or segmented hh:mm input"
+   },
+   {
+    "part": "Period selector",
+    "spec": "AM/PM toggle or column; hidden in 24-hour locales"
+   },
+   {
+    "part": "Time zone",
+    "spec": "Always visible near slots, 12–13px secondary text"
+   },
+   {
+    "part": "Actions",
+    "spec": "Cancel / OK in M3 dialogs; Next/Confirm in booking flows"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Field / trigger height",
+    "web": "40px",
+    "ios": "34pt compact pill",
+    "android": "56dp"
+   },
+   {
+    "property": "Slot button",
+    "web": "40–48px tall, full column width",
+    "ios": "44pt",
+    "android": "48dp"
+   },
+   {
+    "property": "Wheel / dial",
+    "web": "n/a",
+    "ios": "216pt wheel, ~32pt rows",
+    "android": "256dp dial, 48dp selector"
+   },
+   {
+    "property": "Hour/minute boxes",
+    "web": "segments ~2ch each",
+    "ios": "wheel columns",
+    "android": "96×80dp, 57sp display-large"
+   },
+   {
+    "property": "Increment",
+    "web": "15 min default",
+    "ios": "1 min (minuteInterval configurable)",
+    "android": "1 min dial, 5-min labels"
+   },
+   {
+    "property": "Min target",
+    "web": "24px (44px touch)",
+    "ios": "44pt",
+    "android": "48dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Field shows a sensible default (next round 15 minutes or a placeholder “Select time”)."
+   },
+   {
+    "state": "Open / focused",
+    "guidance": "Selector visible, current value highlighted, field outlined in accent (2px / 2dp primary)."
+   },
+   {
+    "state": "Hover / pressed slot",
+    "guidance": "Slot gets an accent border or 8% fill; pressed fills fully."
+   },
+   {
+    "state": "Selected",
+    "guidance": "Slot fills with accent; booking flows reveal Next beside it."
+   },
+   {
+    "state": "Disabled / unavailable",
+    "guidance": "Booked slots are struck through or hidden; past times disabled with 38% opacity."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Show skeleton slot rows while availability loads; keep the date and time zone visible."
+   },
+   {
+    "state": "Empty",
+    "guidance": "No availability: say so and offer the next available date as a button."
+   },
+   {
+    "state": "Error",
+    "guidance": "Invalid typed time or end before start: red outline and inline text with the fix."
+   }
+  ],
+  "whenToUse": [
+   "Scheduling events, alarms, reminders or deliveries.",
+   "Booking from a limited set of slots — show them as a grid of buttons.",
+   "Setting an end time where showing duration avoids arithmetic."
+  ],
+  "whenNotTo": [
+   "Relative times (“in 2 hours”) — offer presets or a duration picker.",
+   "Durations — use a duration field or stepper, not a clock.",
+   "Desktop keyboard-heavy entry — prefer a typed field over a dial or wheel."
+  ],
+  "platforms": {
+   "apple": "SwiftUI DatePicker with .compact (pill that opens a popover wheel/graphical picker) in forms, or .wheel inline as in Clock’s Add Alarm; minuteInterval controls steps.",
+   "google": "M3 TimePicker dialog with a 256dp clock dial and 96×80dp hour/minute boxes, plus TimeInput for keyboard entry; a toggle switches between them; is24Hour adds an inner ring.",
+   "shopify": "Polaris has no dedicated time picker; the admin uses a Select or Combobox of 30-minute increments (e.g. scheduling a publish time) alongside a DatePicker, with the store’s time zone stated."
+  },
+  "accessibility": [
+   "Each segment of a typed field is a spinbutton with aria-valuetext (“9 hours”); wheels expose the adjustable trait on iOS.",
+   "Slot buttons announce full context: “Tuesday 14 March, 10:30 AM, available”.",
+   "Never rely on a dial alone — provide keyboard input (M3 TimeInput, native input type=time).",
+   "State the time zone in text, and respect the device’s 12/24-hour setting."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Start time"
+   },
+   {
+    "context": "helper",
+    "text": "Times shown in Central European Time (GMT+1)"
+   },
+   {
+    "context": "empty",
+    "text": "No times left on Friday. Next available: Monday 9:00 AM."
+   },
+   {
+    "context": "error",
+    "text": "End time must be after 10:00 AM."
+   },
+   {
+    "context": "cta",
+    "text": "Confirm 10:30 AM",
+    "note": "Repeat the chosen time in the button so people confirm what they actually picked."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "emphasized-enter",
+    "use": "Picker dialog or sheet opening."
+   },
+   {
+    "preset": "spring-snappy",
+    "use": "Dial selector moving to the tapped number; wheel settling on a row."
+   },
+   {
+    "preset": "standard",
+    "use": "Next button revealing beside the selected slot."
+   }
+  ],
+  "notes": {
+   "time-picker-web-1": "Calendly-style column of 48px slot buttons with 8px gaps; booked times are struck through. Selecting one splits it 50/50 with a Next button, and the time zone sits above in 13px text.",
+   "time-picker-web-2": "Google Calendar end-time list in 15-minute increments, ~32px rows, with the resulting duration (“1.5 hrs”) in secondary text beside each option.",
+   "time-picker-web-3": "40px segmented hh : mm AM field: type or use Up/Down arrows per segment; 28px preset chips below cover common picks.",
+   "time-picker-ios-1": "DatePicker(.wheel): 216pt tall with hour, minute and AM/PM columns, ~32pt rows and a grey selection band; rows above and below fade and curve.",
+   "time-picker-ios-2": "Health-style .compact time pills (~34pt tall, 6pt corners) right-aligned in 44pt grouped rows; the active pill turns accent and opens a wheel popover.",
+   "time-picker-ios-3": "Clock’s Add Alarm sheet with orange tint: 216pt wheel on top, then 44pt Repeat / Label / Sound rows and a Snooze switch in an inset grouped list.",
+   "time-picker-android-3": "is24Hour = true adds an inner ring (00, 13–23) inside the 256dp dial and drops AM/PM; 19:45 puts the 48dp selector on 19 on the inner ring."
+  }
+ },
+ "badge": {
+  "summary": "A small non-interactive label or counter that flags status, unread items or something new on another element. The rule that matters: badges inform, they don’t act — and every coloured status badge carries a word so meaning never depends on colour alone.",
+  "anatomy": [
+   {
+    "part": "Container",
+    "spec": "Pill/capsule; 20px tall status badge, 16–18px count badge, 6–8px dot"
+   },
+   {
+    "part": "Status dot / icon (optional)",
+    "spec": "6px dot or 12px icon, 4px before the text"
+   },
+   {
+    "part": "Label or count",
+    "spec": "11–12px medium text, tabular numerals; caps at 99+ / 999+"
+   },
+   {
+    "part": "Separation ring",
+    "spec": "2px ring in the surface colour when overlapping an icon or avatar"
+   },
+   {
+    "part": "Anchor",
+    "spec": "Host icon/avatar; badge offset to the top-end corner, inside the touch target"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Dot badge",
+    "web": "8px",
+    "ios": "~10pt",
+    "android": "6dp"
+   },
+   {
+    "property": "Count badge height",
+    "web": "16–18px",
+    "ios": "18pt (tab bar)",
+    "android": "16dp"
+   },
+   {
+    "property": "Status badge height",
+    "web": "20–22px",
+    "ios": "20–22pt capsule",
+    "android": "16–24dp"
+   },
+   {
+    "property": "Text size",
+    "web": "11–12px medium",
+    "ios": "13pt (tab bar) · 15–17pt (app icon)",
+    "android": "11sp label-small"
+   },
+   {
+    "property": "Horizontal padding",
+    "web": "6–8px",
+    "ios": "5–6pt",
+    "android": "4dp"
+   },
+   {
+    "property": "Max characters",
+    "web": "99+",
+    "ios": "99+ / 999+",
+    "android": "4 chars (999+)"
+   },
+   {
+    "property": "Corner radius",
+    "web": "full pill (6px for tag-style)",
+    "ios": "capsule",
+    "android": "full"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Visible only when there is something to report; count or word in the tone’s colour."
+   },
+   {
+    "state": "Zero / empty",
+    "guidance": "Hide count badges at 0 — never show “0”."
+   },
+   {
+    "state": "Overflow",
+    "guidance": "Cap at 99+ (web, iOS) or 999+ (M3); the exact number goes in the accessible label or a tooltip."
+   },
+   {
+    "state": "Updated",
+    "guidance": "When a count changes, update in place with a short scale bump; don’t flash or loop."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Don’t show a spinner in a badge; keep the last known value until the new one arrives."
+   },
+   {
+    "state": "Error / critical",
+    "guidance": "Critical tone (red) plus a word (“Payment failed”) or icon; reserve red for things needing action."
+   }
+  ],
+  "whenToUse": [
+   "Unread or pending counts that people act on (messages, approvals).",
+   "Object status in tables and lists: Paid, Fulfilled, Overdue.",
+   "Flagging a new feature or destination once, then removing it after it’s seen."
+  ],
+  "whenNotTo": [
+   "Anything clickable — use a chip or button.",
+   "Marketing nudges on app icons or tabs — users learn to ignore them.",
+   "Long text or explanations — use inline text or a banner.",
+   "Categorising content the user edits — use tags/input chips."
+  ],
+  "platforms": {
+   "apple": "Red capsule badges on app icons (SF numerals, no outline) and .badge(n) on tab items (18pt) and list rows; Settings shows a red count before the chevron. Apple reserves badges for actionable counts.",
+   "google": "M3 Badge: 6dp small dot for “new”, 16dp large badge up to 4 characters, error colour, anchored at the icon’s top-end in navigation bars, rails and app bars.",
+   "shopify": "Polaris Badge is central to the admin: tones (info, success, attention, warning, critical, new) and progress icons (complete / partial / incomplete) mark order payment and fulfilment status."
+  },
+  "accessibility": [
+   "Include the badge in the host’s accessible name: “Inbox, 3 unread” — a bare “3” is meaningless.",
+   "Status badges pair colour with text; text in the badge needs 4.5:1 against its tinted fill.",
+   "Announce count changes politely (aria-live=\"polite\") only when they matter, never on every poll.",
+   "Dot-only badges need a text alternative such as visually hidden “New”."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Unfulfilled"
+   },
+   {
+    "context": "label",
+    "text": "Payment pending"
+   },
+   {
+    "context": "label",
+    "text": "New",
+    "note": "Remove “New” after the user opens the feature or after ~30 days, whichever comes first."
+   },
+   {
+    "context": "helper",
+    "text": "3 unread messages",
+    "note": "Use as the accessible label/tooltip behind a visible “3”."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "spring-bouncy",
+    "use": "Badge appearing or count incrementing (small scale bump)."
+   },
+   {
+    "preset": "standard-exit",
+    "use": "Badge disappearing when cleared."
+   }
+  ],
+  "notes": {
+   "badge-ios-3": "iOS Settings pattern: a ~22pt red count capsule sits 8pt before the chevron in 44pt rows for pending actions, and a blue “NEW” capsule marks features people haven’t opened yet."
+  }
+ },
+ "carousel": {
+  "summary": "A horizontally scrolling set of cards or images where only some are in view. The rule that matters: always show that there is more (a peeking item, arrows or a page indicator), and never hide important content or the only call to action in slide 2+.",
+  "anatomy": [
+   {
+    "part": "Section header",
+    "spec": "Title + “See all” / chevron link or arrow buttons, 16–24px above items"
+   },
+   {
+    "part": "Viewport",
+    "spec": "Horizontally scrolling track with scroll-snap; 16px start padding aligned to page margin"
+   },
+   {
+    "part": "Item",
+    "spec": "Card or image, consistent aspect ratio, 12–28dp/pt corners"
+   },
+   {
+    "part": "Peek",
+    "spec": "Next item 12–40px visible at the edge to signal more"
+   },
+   {
+    "part": "Controls",
+    "spec": "Prev/next buttons 36–44px (web), hidden on touch"
+   },
+   {
+    "part": "Page indicator",
+    "spec": "Dots 6–8px with 8px spacing; active dot elongated or filled"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Item spacing",
+    "web": "12–16px",
+    "ios": "10–12pt",
+    "android": "8dp"
+   },
+   {
+    "property": "Edge inset",
+    "web": "16–24px",
+    "ios": "16–20pt",
+    "android": "16dp"
+   },
+   {
+    "property": "Peek width",
+    "web": "~0.5 item (2.5 in view)",
+    "ios": "12–20pt",
+    "android": "small item 40–56dp"
+   },
+   {
+    "property": "Item corner radius",
+    "web": "8–12px",
+    "ios": "10–20pt continuous",
+    "android": "28dp (extra-large)"
+   },
+   {
+    "property": "Arrow buttons",
+    "web": "36–40px circle",
+    "ios": "n/a (swipe)",
+    "android": "n/a (swipe)"
+   },
+   {
+    "property": "Page dots",
+    "web": "6–8px",
+    "ios": "7pt (UIPageControl)",
+    "android": "6–8dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "First item aligned to the page margin, next item peeking; prev arrow disabled at the start."
+   },
+   {
+    "state": "Hover",
+    "guidance": "Web: arrows appear or brighten; hovered card lifts; autoplay pauses."
+   },
+   {
+    "state": "Focus",
+    "guidance": "Arrow buttons and each item are focusable; focused off-screen items scroll into view."
+   },
+   {
+    "state": "End reached",
+    "guidance": "Next arrow disables; last item aligns to the trailing edge or ends with a “See all” card."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Show 2–3 skeleton cards at the real size so the row doesn’t collapse."
+   },
+   {
+    "state": "Empty",
+    "guidance": "Hide the whole section rather than show an empty shelf, unless the shelf is personal (“Recently viewed”) — then explain."
+   },
+   {
+    "state": "Error",
+    "guidance": "Single-image failures show a neutral placeholder; a failed row shows one line with Retry."
+   }
+  ],
+  "whenToUse": [
+   "Browsable shelves of comparable items (products, albums, apps).",
+   "Product or listing photos where one image at a time is fine.",
+   "Featured content on a home screen where variety beats completeness."
+  ],
+  "whenNotTo": [
+   "Critical information or the main message — users rarely see slide 2+; use a static hero.",
+   "Content people need to compare — use a grid or table.",
+   "Autoplaying hero banners — they reduce comprehension; if unavoidable, add pause and stop on interaction."
+  ],
+  "platforms": {
+   "apple": "Horizontal ScrollView shelves with .scrollTargetBehavior(.viewAligned) in Music and App Store (150pt squares, 10pt gaps), full-width Today cards with a 12pt peek, and paged photos with a page control.",
+   "google": "M3 carousels: multi-browse (large/medium/small, 28dp corners, 8dp spacing), uncontained (same size past the edge), hero (one large + peek) and full-screen.",
+   "shopify": "Polaris has no carousel for the admin; Shopify themes (Dawn) use a product media gallery with thumbnails and slider for product pages and collection sliders on mobile."
+  },
+  "accessibility": [
+   "Give the region role=\"region\" with aria-roledescription=\"carousel\" and a label; each slide aria-roledescription=\"slide\" and “3 of 8”.",
+   "Autoplay must pause on hover/focus and have a visible pause control (WCAG 2.2.2); respect prefers-reduced-motion.",
+   "Provide non-swipe controls (buttons) per WCAG 2.5.7, with labels “Next slide” / “Previous slide”.",
+   "Off-screen interactive items shouldn’t trap focus; let Tab move through visible items then out."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "See all"
+   },
+   {
+    "context": "label",
+    "text": "Next slide"
+   },
+   {
+    "context": "empty",
+    "text": "Items you view will show up here."
+   },
+   {
+    "context": "error",
+    "text": "Couldn’t load recommendations. Try again."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "spring-smooth",
+    "use": "Snap to the next item after a swipe or arrow press."
+   },
+   {
+    "preset": "standard",
+    "use": "Active page dot elongating."
+   },
+   {
+    "preset": "instant",
+    "use": "Arrow hover and press feedback."
+   }
+  ],
+  "notes": {
+   "carousel-ios-3": "Listing photos paged full-width one at a time with a white page control (7pt dots) ~12pt above the bottom edge; keep the 44pt favourite button reachable in the top corner.",
+   "carousel-android-2": "M3 hero carousel: one large item filling most of the width plus a small 40–56dp peek, 28dp corners and 8dp spacing; good for featured content on a detail screen.",
+   "carousel-android-3": "HorizontalUncontainedCarousel: same-size items (e.g. 186dp wide) with 8dp spacing that scroll past the screen edge; for galleries where every item should look equal."
+  }
+ },
+ "chip": {
+  "summary": "Compact pill-shaped elements that filter content, represent entered values, or suggest actions. The rule that matters: pick one chip type per job (filter, input, assist, suggestion) and make selected filter chips change shape or add a check, not just colour.",
+  "anatomy": [
+   {
+    "part": "Container",
+    "spec": "Pill or 8px/8dp-corner rectangle; outlined 1px or tonal fill"
+   },
+   {
+    "part": "Leading element",
+    "spec": "16–18px icon, 24px avatar, or check when selected"
+   },
+   {
+    "part": "Label",
+    "spec": "14px medium / 15pt / 14sp label-large, one line, ≤ 20–30 characters"
+   },
+   {
+    "part": "Trailing element",
+    "spec": "× remove (input chips), chevron (dropdown filter) 16–18px"
+   },
+   {
+    "part": "Chip group",
+    "spec": "Horizontal scroll row or wrapping set, 8px gaps"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Height",
+    "web": "28–36px",
+    "ios": "28–34pt capsule",
+    "android": "32dp"
+   },
+   {
+    "property": "Touch target",
+    "web": "≥24px (44px touch via padding)",
+    "ios": "44pt",
+    "android": "48dp"
+   },
+   {
+    "property": "Corner radius",
+    "web": "full pill / 8px",
+    "ios": "capsule",
+    "android": "8dp"
+   },
+   {
+    "property": "Horizontal padding",
+    "web": "12px (8px next to icon)",
+    "ios": "12pt",
+    "android": "16dp (8dp with icon)"
+   },
+   {
+    "property": "Icon / avatar",
+    "web": "16px icon · 20–24px avatar",
+    "ios": "15pt symbol",
+    "android": "18dp icon · 24dp avatar"
+   },
+   {
+    "property": "Gap between chips",
+    "web": "8px",
+    "ios": "8pt",
+    "android": "8dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Outlined (1px border) or tonal; label in on-surface."
+   },
+   {
+    "state": "Hover / pressed",
+    "guidance": "8% / 12% state overlay; cursor pointer on web."
+   },
+   {
+    "state": "Selected (filter)",
+    "guidance": "Tonal or dark fill plus a leading check or 2px border; label stays readable; × or count may appear."
+   },
+   {
+    "state": "Focus",
+    "guidance": "2px focus ring; in input fields Backspace on the focused chip removes it."
+   },
+   {
+    "state": "Disabled",
+    "guidance": "38% opacity, not focusable unless it must explain itself."
+   },
+   {
+    "state": "Error (input chip)",
+    "guidance": "Invalid value stays in place with a red outline and inline error under the field so it can be edited."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Filter results update after selection: keep chips responsive and show a skeleton or spinner on the result count/list."
+   },
+   {
+    "state": "Empty",
+    "guidance": "If a filter combination returns nothing, show “No results” plus a Clear filters action next to the chips."
+   }
+  ],
+  "whenToUse": [
+   "Quick filters above a list or results page.",
+   "Representing entered values (recipients, tags) inside a field.",
+   "Contextual suggestions or smart replies that act in one tap."
+  ],
+  "whenNotTo": [
+   "Primary actions — use a button.",
+   "Static status — use a badge.",
+   "Navigation between sections — use tabs or a nav bar.",
+   "More than ~10 filter options — use a filter sheet or dropdown."
+  ],
+  "platforms": {
+   "apple": "No generic chip component; iOS uses search tokens (.searchable tokens), capsule filter rows in Music and Mail, and tag capsules in Reminders and Files.",
+   "google": "M3 defines four chip types — assist, filter, input and suggestion — at 32dp tall with 8dp corners; selected filter chips gain a check and secondary-container fill.",
+   "shopify": "Polaris Tag represents removable values (product tags, customer tags), and IndexFilters shows applied filters as pills with a dropdown and ×."
+  },
+  "accessibility": [
+   "Filter chips are toggle buttons (aria-pressed) or checkboxes; single-choice chip rows are a radiogroup.",
+   "Remove buttons get a full label: “Remove Jane Doe”.",
+   "Selected state needs a non-colour cue (check, border weight); outlines need 3:1 contrast.",
+   "Announce result count changes after filtering with aria-live=\"polite\"."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Free cancellation"
+   },
+   {
+    "context": "cta",
+    "text": "Clear filters"
+   },
+   {
+    "context": "empty",
+    "text": "No stays match these filters. Remove one to see more."
+   },
+   {
+    "context": "error",
+    "text": "“jane@exmple” isn’t a valid email address."
+   },
+   {
+    "context": "label",
+    "text": "Summarise this thread",
+    "note": "Suggestion chips should read as the exact message or action that will happen."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "spring-snappy",
+    "use": "Check icon appearing and chip widening on select."
+   },
+   {
+    "preset": "standard-exit",
+    "use": "Removing an input chip."
+   },
+   {
+    "preset": "fade",
+    "use": "Results swapping after a filter change."
+   }
+  ],
+  "notes": {
+   "chip-web-3": "Outlined 32–36px suggestion chips below the composer with a coloured 16px icon and 8px gaps; clicking sends the text. Keep to 3–4 and under 30 characters.",
+   "chip-ios-1": ".searchable(text:tokens:): tokens are tinted ~24pt capsules inside the 36pt search field; the most recent one is selected (filled) so Delete removes it.",
+   "chip-android-3": "Assist chips (32dp, 18dp leading icon in primary, 1dp outline) act on the message; suggestion chips (32dp, 8dp corners) are smart replies aligned to the reply side with 8dp gaps."
+  }
+ },
+ "divider": {
+  "summary": "A thin line that separates or groups content. The rule that matters: use space first and dividers only when space alone can’t show grouping; inset dividers separate items within a group, full-bleed dividers end a group.",
+  "anatomy": [
+   {
+    "part": "Line",
+    "spec": "1px / 0.5pt hairline / 1dp in a low-contrast border colour"
+   },
+   {
+    "part": "Inset (optional)",
+    "spec": "Start offset to align with text: 16px, 59pt after a 29pt icon, 72dp after a 40dp avatar"
+   },
+   {
+    "part": "Label (optional)",
+    "spec": "“or”, date or “New” centred or inline, 12–13px, 12px gap each side"
+   },
+   {
+    "part": "Spacing",
+    "spec": "8–24px above and below depending on hierarchy"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Thickness",
+    "web": "1px",
+    "ios": "0.5pt (1 physical px)",
+    "android": "1dp"
+   },
+   {
+    "property": "Colour",
+    "web": "#eaecf0-ish border token",
+    "ios": "separator rgba(60,60,67,0.29)",
+    "android": "outline-variant"
+   },
+   {
+    "property": "List inset",
+    "web": "16px or to text column",
+    "ios": "16pt / 59pt with icon",
+    "android": "16dp / 72dp with avatar"
+   },
+   {
+    "property": "Middle-inset",
+    "web": "16px both sides",
+    "ios": "16pt both sides",
+    "android": "16dp both sides"
+   },
+   {
+    "property": "Vertical divider height",
+    "web": "16–24px in toolbars",
+    "ios": "~20pt",
+    "android": "24dp"
+   },
+   {
+    "property": "Section spacing",
+    "web": "16–24px",
+    "ios": "35pt grouped section gap",
+    "android": "8–16dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Static hairline; it’s decoration, not an interactive element."
+   },
+   {
+    "state": "Last row",
+    "guidance": "No separator after the last item in a grouped section — the container edge ends it."
+   },
+   {
+    "state": "Selected / pressed row",
+    "guidance": "Hide the separators adjacent to a highlighted row so the fill doesn’t look sliced."
+   },
+   {
+    "state": "Unread marker",
+    "guidance": "A coloured (red/accent) divider with “New” marks where unread content begins; remove once read."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Skeleton lists keep the same dividers and insets so nothing shifts when data arrives."
+   },
+   {
+    "state": "Empty",
+    "guidance": "No dividers in an empty list; show the empty state instead of a ruled blank area."
+   }
+  ],
+  "whenToUse": [
+   "Separating rows in dense lists and tables.",
+   "Splitting groups of actions in menus and toolbars.",
+   "Labelled breaks: “or” between sign-in methods, dates in a chat log."
+  ],
+  "whenNotTo": [
+   "Between cards or sections that already have space or a container — it adds noise.",
+   "To create emphasis — use headings and spacing.",
+   "Under every element in a form — use 16–24px spacing instead."
+  ],
+  "platforms": {
+   "apple": "UITableView/List separators are 0.5pt hairlines inset to the text (never under the icon), hidden after the last row; menus use hairlines within groups and 8pt gaps between groups.",
+   "google": "M3 HorizontalDivider/VerticalDivider: 1dp outline-variant, full-width, inset (start at text) or middle-inset (16dp both sides).",
+   "shopify": "Polaris Divider uses border tokens (border, border-secondary) and the admin leans on Card sections and spacing; ResourceList rows are separated by 1px borders."
+  },
+  "accessibility": [
+   "Decorative dividers get aria-hidden or role=\"separator\" only when they separate meaningful groups (e.g. menus).",
+   "Dividers don’t need 3:1 contrast if they’re not the only cue; if a divider is the only boundary of an input or group, it does.",
+   "Labelled dividers (“or”, dates) must be real text, read in order.",
+   "Don’t use horizontal rules (<hr>) purely for spacing — screen readers announce them."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "or"
+   },
+   {
+    "context": "label",
+    "text": "New messages"
+   },
+   {
+    "context": "label",
+    "text": "Today",
+    "note": "Use relative dates (Today, Yesterday) for 2 days, then weekday names, then full dates."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "standard-exit",
+    "use": "Fading out the “New” divider once messages are read."
+   }
+  ],
+  "notes": {
+   "divider-web-3": "Slack-style: a centred 24px date pill on a 1px line for each day, and a 1px red line with a right-aligned “New” label in 12px bold marking where unread messages begin."
+  }
+ },
+ "gallery": {
+  "summary": "A grid of photos or media for browsing, selecting and opening items. The rule that matters: keep the grid tight and the thumbnails consistent so the images do the talking; selection and metadata must not cover the image more than they need to.",
+  "anatomy": [
+   {
+    "part": "Section / date header",
+    "spec": "14px medium / 15pt semibold / 14sp title-small with optional location"
+   },
+   {
+    "part": "Grid",
+    "spec": "2–5 columns; 2pt/dp gaps for photo libraries, 8–16px for curated galleries"
+   },
+   {
+    "part": "Thumbnail",
+    "spec": "Square or fixed ratio (4:3, natural for masonry), object-fit cover"
+   },
+   {
+    "part": "Overlay metadata",
+    "spec": "Video duration, Live/favourite icons bottom corners on a subtle scrim"
+   },
+   {
+    "part": "Selection indicator",
+    "spec": "22–24px check badge bottom-right or numbered badge; item shrinks to ~88%"
+   },
+   {
+    "part": "Toolbar",
+    "spec": "Select / count / actions; appears in select mode"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Library grid columns",
+    "web": "auto-fill minmax(160–240px)",
+    "ios": "3 (pinch 1–13)",
+    "android": "4 (pinch to change)"
+   },
+   {
+    "property": "Library gap",
+    "web": "4–8px",
+    "ios": "2pt",
+    "android": "2dp"
+   },
+   {
+    "property": "Curated gallery gap",
+    "web": "8–16px",
+    "ios": "8–12pt",
+    "android": "8–16dp"
+   },
+   {
+    "property": "Corner radius",
+    "web": "8–12px (outer only for heroes)",
+    "ios": "0 library · 8pt albums",
+    "android": "0 library · 12–16dp albums"
+   },
+   {
+    "property": "Selection badge",
+    "web": "24px",
+    "ios": "22–24pt",
+    "android": "24dp"
+   },
+   {
+    "property": "Album cover columns",
+    "web": "3–5",
+    "ios": "2",
+    "android": "2"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Thumbnails only; metadata minimal so images dominate."
+   },
+   {
+    "state": "Hover",
+    "guidance": "Web: bottom/top scrim reveals title and actions (save, like, download)."
+   },
+   {
+    "state": "Pressed / focus",
+    "guidance": "Slight dim or scale; focus ring 2px inside the tile edge so neighbours aren’t covered."
+   },
+   {
+    "state": "Selecting",
+    "guidance": "Each selected item gets a check/numbered badge and a light wash or shrink; the toolbar shows the count and actions."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Grey placeholder tiles at final size (or dominant-colour/blurhash previews); images fade in as they decode."
+   },
+   {
+    "state": "Empty",
+    "guidance": "Explain what goes here and give the primary action (upload, take a photo)."
+   },
+   {
+    "state": "Error",
+    "guidance": "Broken images show a neutral icon tile; failed uploads show a retry badge on the tile."
+   }
+  ],
+  "whenToUse": [
+   "Browsing large personal media libraries.",
+   "Visual discovery where the image is the content (inspiration, listings, portfolios).",
+   "Selecting several photos to share or attach."
+  ],
+  "whenNotTo": [
+   "Files where name and metadata matter more than the preview — use a list.",
+   "A few images in a narrative — use inline figures or a carousel.",
+   "Comparing products on price and specs — use cards with text."
+  ],
+  "platforms": {
+   "apple": "Photos: edge-to-edge 3-column square grid with 2pt gaps, pinch to zoom, blue check badges in select mode, and two-column album covers with 8pt corners.",
+   "google": "Google Photos: 4-column grid with 2dp gaps and date headers; the Android photo picker shrinks selected items to 88% with an order badge; albums in two columns with 16dp corners.",
+   "shopify": "Polaris DropZone plus Thumbnail grids for product media; the admin media manager shows a grid with checkboxes for bulk actions and a primary “featured” first image."
+  },
+  "accessibility": [
+   "Every image needs alt text (or an aria-label from its title/date); decorative duplicates of the title use alt=\"\".",
+   "Grid is navigable with arrow keys (role=\"grid\") or as a list of links; selection state uses aria-selected or checkboxes.",
+   "Overlay text on photos needs a scrim to reach 4.5:1.",
+   "Hover-only actions must also appear on focus and be available on touch."
+  ],
+  "copy": [
+   {
+    "context": "empty",
+    "text": "No photos yet. Add photos to see them here."
+   },
+   {
+    "context": "cta",
+    "text": "Show all photos"
+   },
+   {
+    "context": "label",
+    "text": "12 selected"
+   },
+   {
+    "context": "error",
+    "text": "3 photos didn’t upload. Retry"
+   },
+   {
+    "context": "success",
+    "text": "Added to “Lisbon 2024”."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "fade",
+    "use": "Thumbnails fading in as they load."
+   },
+   {
+    "preset": "spring-snappy",
+    "use": "Selected items shrinking and badge appearing."
+   },
+   {
+    "preset": "emphasized",
+    "use": "Thumbnail expanding into the full-screen viewer."
+   }
+  ],
+  "notes": {
+   "gallery-web-3": "Dribbble-style 4:3 tiles with 8px corners on a 24–32px-gap grid, 24px author avatar and like count below; hover shows the title over a bottom scrim.",
+   "gallery-ios-2": "iOS Photos library: edge-to-edge grid with 2pt gaps under a scrim title, and a floating ~36pt Years / Months / All capsule control near the bottom."
+  }
+ },
+ "loading": {
+  "summary": "Spinners and progress bars that show work is happening when the wait is short or of unknown length. The rule that matters: say what’s loading and where. Use determinate progress when you know the length, and switch to a skeleton for content that takes longer than about 1s.",
+  "anatomy": [
+   {
+    "part": "Indicator",
+    "spec": "Circular spinner 16–48px, or linear bar 4px/4dp"
+   },
+   {
+    "part": "Track (optional)",
+    "spec": "Neutral track behind determinate progress; 4dp gap before the active segment in M3"
+   },
+   {
+    "part": "Label",
+    "spec": "Short status text, 13–15px secondary, 8px below or beside the spinner"
+   },
+   {
+    "part": "Host",
+    "spec": "Button, row, page or pull-to-refresh area that the indicator belongs to"
+   },
+   {
+    "part": "Cancel (optional)",
+    "spec": "Text button for long waits, 16px below the label"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Inline spinner",
+    "web": "16–20px",
+    "ios": "20pt (.medium)",
+    "android": "24dp"
+   },
+   {
+    "property": "Page spinner",
+    "web": "40–48px",
+    "ios": "37pt (.large)",
+    "android": "48dp"
+   },
+   {
+    "property": "Stroke width",
+    "web": "2–4px",
+    "ios": "8 spokes",
+    "android": "4dp, rounded caps"
+   },
+   {
+    "property": "Linear bar height",
+    "web": "4px",
+    "ios": "4pt (UIProgressView default)",
+    "android": "4dp"
+   },
+   {
+    "property": "Label gap",
+    "web": "8px",
+    "ios": "8pt",
+    "android": "8–16dp"
+   },
+   {
+    "property": "Show-delay threshold",
+    "web": "~300ms",
+    "ios": "~300ms",
+    "android": "~300ms"
+   }
+  ],
+  "states": [
+   {
+    "state": "Idle",
+    "guidance": "Nothing shown. Don’t render a spinner ‘just in case’."
+   },
+   {
+    "state": "Loading (short, under 1s)",
+    "guidance": "Delay showing the spinner by ~300ms so fast responses don’t flash it."
+   },
+   {
+    "state": "Loading (indeterminate)",
+    "guidance": "Spinner plus a specific label (“Uploading 3 photos…”). After ~1s on content areas, switch to a skeleton."
+   },
+   {
+    "state": "Loading (determinate)",
+    "guidance": "Progress bar or ring filled to the real percentage, with remaining time or count when it’s over 10s."
+   },
+   {
+    "state": "In a button",
+    "guidance": "Keep the button’s width, swap the label for spinner + “Saving…”, set aria-busy and block repeat taps."
+   },
+   {
+    "state": "Success",
+    "guidance": "Replace the spinner with a check for ~1s, or show the content directly."
+   },
+   {
+    "state": "Error",
+    "guidance": "Replace the spinner with an error icon, a plain-language reason and Retry. Never spin forever: time out after about 30s."
+   }
+  ],
+  "whenToUse": [
+   "Actions that take 0.3–3s: submitting a form, saving, refreshing.",
+   "Per-item progress in uploads or syncs, where each row has its own state.",
+   "Pull-to-refresh and loading more items at the end of a list."
+  ],
+  "whenNotTo": [
+   "Loading page or list content that takes longer than 1s. Use a skeleton.",
+   "Long operations of several minutes. Use determinate progress with a background notification.",
+   "Instant local actions. Use optimistic UI instead."
+  ],
+  "platforms": {
+   "apple": "UIActivityIndicatorView / SwiftUI ProgressView: .medium 20pt and .large 37pt spinners in the secondary label colour. UIRefreshControl handles pull to refresh, and a linear ProgressView shows determinate progress.",
+   "google": "M3 CircularProgressIndicator (48dp, 4dp stroke) and LinearProgressIndicator (4dp, with a gap and stop indicator for determinate progress). M3 Expressive adds a shape-morphing LoadingIndicator for waits under 5s.",
+   "shopify": "Polaris Spinner (small 20px, large 44px) and ProgressBar. Buttons take a loading prop that swaps the label for a spinner, and pages use SkeletonPage for initial loads."
+  },
+  "accessibility": [
+   "Mark the busy region with aria-busy=\"true\" and announce the start and end with role=\"status\" (“Loading orders”, then “Orders loaded”).",
+   "Spinners use role=\"progressbar\" with an aria-label. Determinate progress also sets aria-valuenow, min and max.",
+   "Under prefers-reduced-motion, slow or stop the rotation and keep the text label.",
+   "The indicator needs 3:1 contrast with its background."
+  ],
+  "copy": [
+   {
+    "context": "helper",
+    "text": "Uploading 3 of 8 photos…"
+   },
+   {
+    "context": "label",
+    "text": "Saving…",
+    "note": "Use the verb of the action in progress, not a generic “Loading”."
+   },
+   {
+    "context": "error",
+    "text": "This is taking longer than usual. Check your connection and try again."
+   },
+   {
+    "context": "success",
+    "text": "Saved"
+   },
+   {
+    "context": "cta",
+    "text": "Retry"
+   }
+  ],
+  "motion": [
+   {
+    "preset": "fade",
+    "use": "Spinner fading in after the 300ms delay, and out when content arrives."
+   },
+   {
+    "preset": "standard",
+    "use": "Determinate bar advancing to each new value."
+   }
+  ],
+  "notes": {
+   "loading-web-1": "Keep the button’s width (e.g. 120px), swap the label for a 16px spinner + “Processing…”, set aria-busy and disable it. Inline spinners pair with a specific message 8px away.",
+   "loading-web-3": "Each 56px file row shows its own state at the trailing edge: 20px spinner while uploading, check when done, Retry on error, and “Queued” in 13px secondary text for waiting items.",
+   "loading-ios-2": "UIRefreshControl: the 20pt spinner appears above the large title once the list is pulled about 60pt. Add .refreshable to the List."
+  }
+ },
+ "map-pin": {
+  "summary": "A marker that places a place, price or person on a map. The rule that matters: the selected pin must stand out by size and colour, and pin, list and card must stay in sync. Cluster pins when they would overlap.",
+  "anatomy": [
+   {
+    "part": "Pin body",
+    "spec": "Teardrop, balloon (42pt), capsule (28px price) or dot (22pt)"
+   },
+   {
+    "part": "Glyph / content",
+    "spec": "Category icon 16–20px, price label 13–14px bold, number or avatar"
+   },
+   {
+    "part": "Stroke / ring",
+    "spec": "2–3pt white ring so the pin reads on any map tile"
+   },
+   {
+    "part": "Tail / anchor",
+    "spec": "Point anchored on the exact coordinate; dots anchor at the centre"
+   },
+   {
+    "part": "Label (optional)",
+    "spec": "Place name beside or below the pin, 11–12px with a halo"
+   },
+   {
+    "part": "Selected card",
+    "spec": "Card or bottom sheet with details, opened from the selected pin"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Default pin",
+    "web": "28–32px tall capsule / teardrop",
+    "ios": "42pt marker balloon",
+    "android": "~40dp marker"
+   },
+   {
+    "property": "Collapsed / dot",
+    "web": "10–12px dot",
+    "ios": "22pt",
+    "android": "12–16dp"
+   },
+   {
+    "property": "Selected pin",
+    "web": "scale to 110–115%",
+    "ios": "42pt with glyph",
+    "android": "46dp"
+   },
+   {
+    "property": "User location dot",
+    "web": "16–20px",
+    "ios": "22pt with 3.5pt white ring",
+    "android": "~20dp blue dot"
+   },
+   {
+    "property": "Cluster circle",
+    "web": "32–48px by count",
+    "ios": "~40pt",
+    "android": "36 / 44 / 52dp"
+   },
+   {
+    "property": "Tap target",
+    "web": "≥24px (44px touch)",
+    "ios": "44pt",
+    "android": "48dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Pin at its coordinate with a white stroke. Labels show only at zoom levels where they fit."
+   },
+   {
+    "state": "Hover",
+    "guidance": "Web: the pin raises above its neighbours (z-index) and the matching list item highlights."
+   },
+   {
+    "state": "Selected",
+    "guidance": "Pin grows and turns dark or the brand colour, moves to the top layer and opens its card."
+   },
+   {
+    "state": "Visited",
+    "guidance": "Pins people have already opened turn grey so exploration progress is visible."
+   },
+   {
+    "state": "Clustered",
+    "guidance": "Overlapping pins merge into a count circle. Tapping it zooms to fit the cluster’s pins."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Keep existing pins while new results load, and show a small “Searching this area…” chip on the map."
+   },
+   {
+    "state": "Empty",
+    "guidance": "No results in view: a chip offers “Zoom out” or “Search a wider area”."
+   },
+   {
+    "state": "Error / location off",
+    "guidance": "If location is denied, hide the user dot and show a banner with a link to Settings."
+   }
+  ],
+  "whenToUse": [
+   "Results where location drives the choice: stays, stores, restaurants.",
+   "Showing where people or devices are.",
+   "Routes with an origin, a destination and stops."
+  ],
+  "whenNotTo": [
+   "A single address on a contact page. Use a static map image with a “Get directions” link.",
+   "Data where location doesn’t matter. Use a list.",
+   "Hundreds of points at once. Use clustering or a heatmap."
+  ],
+  "platforms": {
+   "apple": "MapKit Marker (42pt balloon with glyph, collapsing to a 22pt dot) and Annotation for custom views. The user location is a 22pt blue dot with an accuracy halo, and Find My uses avatar pins.",
+   "google": "Google Maps uses red teardrop pins and category dots. maps-compose provides Marker, MarkerComposable and Clustering, and a selected marker opens details in a bottom sheet.",
+   "shopify": "Polaris has no map component. Shopify uses maps in checkout pickup-point selection and store-locator themes, with numbered pins matched to a location list."
+  },
+  "accessibility": [
+   "Every map must have a list alternative with the same results. Never make the map the only way to choose.",
+   "Pins are buttons named with their content: “Casa Azul, $120 per night”.",
+   "Keyboard users can tab through pins in list order, and Enter opens the card.",
+   "Pin colour versus map tile needs 3:1 contrast. The white stroke helps on both light and dark tiles."
+  ],
+  "copy": [
+   {
+    "context": "cta",
+    "text": "Search this area"
+   },
+   {
+    "context": "empty",
+    "text": "No stays in this area. Zoom out to see more."
+   },
+   {
+    "context": "error",
+    "text": "Location is off. Turn it on in Settings to see places near you."
+   },
+   {
+    "context": "label",
+    "text": "You are here"
+   }
+  ],
+  "motion": [
+   {
+    "preset": "spring-bouncy",
+    "use": "Selected pin scaling up."
+   },
+   {
+    "preset": "emphasized-enter",
+    "use": "Place card or bottom sheet sliding in."
+   },
+   {
+    "preset": "pulse",
+    "use": "Accuracy halo around the live user location."
+   }
+  ],
+  "notes": {
+   "map-pin-web-2": "Google Maps-style: a ~27×43px red teardrop with a dark core and a 12px label beside it, 10px category dots for nearby places, and details in a card below.",
+   "map-pin-web-3": "28px numbered circle pins match a numbered list below. The selected store fills with the brand colour in both the pin and its row, and the pin scales to 115%.",
+   "map-pin-ios-3": "Find My-style: 40pt avatar pins with a 3pt white ring and a tail, names in a soft 11pt capsule below. Devices use a grey glyph.",
+   "map-pin-android-3": "Route polyline about 6dp wide in #1a73e8 with a darker 1dp casing, a 12dp origin dot, a destination teardrop and an ETA chip on the line."
+  }
+ },
+ "side-nav": {
+  "summary": "A vertical list of an app’s destinations along the side, often in sections. The rule that matters: the current location is always visible and highlighted, with top-level items first. Collapse to an icon rail or drawer on narrow screens, keeping labels available through tooltips.",
+  "anatomy": [
+   {
+    "part": "Header",
+    "spec": "Workspace or account switcher, 48–56px tall"
+   },
+   {
+    "part": "Search / primary action",
+    "spec": "Optional ⌘K trigger or compose button below the header"
+   },
+   {
+    "part": "Nav item",
+    "spec": "15–16px icon (web) / 20–24 (mobile), 13–14px label at weight 500 with an 8–10px gap, trailing count pill or shortcut hint"
+   },
+   {
+    "part": "Active indicator",
+    "spec": "Web: raised white pill (1px hairline + 1px shadow) or 7–8% accent tint; iOS filled/tinted row; M3 full-height secondary-container pill"
+   },
+   {
+    "part": "Section header",
+    "spec": "12px semibold secondary label, collapsible, 16–24px above the group"
+   },
+   {
+    "part": "Footer",
+    "spec": "Settings, help and the user, pinned to the bottom"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Expanded width",
+    "web": "240–280px",
+    "ios": "~320pt (iPad sidebar)",
+    "android": "up to 360dp drawer"
+   },
+   {
+    "property": "Collapsed rail",
+    "web": "56–64px",
+    "ios": "n/a (sidebar hides)",
+    "android": "80dp NavigationRail"
+   },
+   {
+    "property": "Item height",
+    "web": "28–32px (dense pro tools 28px)",
+    "ios": "44pt",
+    "android": "56dp (drawer)"
+   },
+   {
+    "property": "Icon size",
+    "web": "15–16px",
+    "ios": "SF Symbol ~20pt",
+    "android": "24dp"
+   },
+   {
+    "property": "Item corner radius",
+    "web": "6px",
+    "ios": "10pt",
+    "android": "full (28dp)"
+   },
+   {
+    "property": "Outer padding",
+    "web": "8–12px",
+    "ios": "16pt",
+    "android": "12dp (indicator inset)"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Secondary-colour icon and label, no fill."
+   },
+   {
+    "state": "Hover",
+    "guidance": "Web: 4–6% grey fill. Collapsed rail items show a tooltip with the label and shortcut."
+   },
+   {
+    "state": "Active",
+    "guidance": "Fill or tint, primary or bold label, filled icon variant; aria-current=\"page\"."
+   },
+   {
+    "state": "Focus",
+    "guidance": "2px focus ring inside the item. Arrow keys move through items when built as a tree."
+   },
+   {
+    "state": "Collapsed",
+    "guidance": "Icons only (40px buttons in a 60px rail), each with a tooltip; a section’s active child keeps its parent highlighted."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Skeleton rows for dynamic sections (projects, channels). Static items render immediately."
+   },
+   {
+    "state": "Empty section",
+    "guidance": "Inline “+ Add project” row rather than a blank header."
+   }
+  ],
+  "whenToUse": [
+   "Apps with more than 5 destinations or user-created ones (projects, channels).",
+   "Desktop and tablet layouts that have horizontal space to spare.",
+   "Products where people switch sections often and need a persistent map."
+  ],
+  "whenNotTo": [
+   "Phones with 3–5 sections. Use a tab bar.",
+   "Marketing sites. Use a top nav.",
+   "In-page sections of one document. Use a table of contents or tabs."
+  ],
+  "platforms": {
+   "apple": "On iPad and Mac, NavigationSplitView with .listStyle(.sidebar): 44pt rows, tinted SF Symbols, and collapsible sections in Mail, Music and Files. iPhone uses tab bars instead.",
+   "google": "M3 uses a NavigationRail (80dp) on medium screens and a navigation drawer (up to 360dp, 56dp items, full-height pill indicator) on expanded screens or as a modal drawer on phones.",
+   "shopify": "The Polaris Navigation is the Shopify admin sidebar: about 240px, sections for Orders, Products and Customers with sub-items that expand under the active parent, sales channels and apps below, and Settings pinned to the bottom."
+  },
+  "accessibility": [
+   "Wrap the sidebar in <nav aria-label=\"Main\">, and mark the active link aria-current=\"page\".",
+   "Collapsible sections use a button with aria-expanded. Collapsed rails keep accessible names on every icon.",
+   "A skip link to the main content lets keyboard users bypass the nav.",
+   "Active fill or text needs 3:1 against the sidebar background, with label text at 4.5:1."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Orders"
+   },
+   {
+    "context": "cta",
+    "text": "New project"
+   },
+   {
+    "context": "empty",
+    "text": "No favourites yet. Star a page to pin it here."
+   },
+   {
+    "context": "label",
+    "text": "Collapse sidebar",
+    "note": "Label the toggle by what it does now, and swap to “Expand sidebar” when collapsed."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "standard",
+    "use": "Sidebar collapsing to a rail and expanding."
+   },
+   {
+    "preset": "emphasized-enter",
+    "use": "Modal drawer sliding in on small screens."
+   },
+   {
+    "preset": "instant",
+    "use": "Hover and active fill changes."
+   }
+  ],
+  "notes": {
+   "side-nav-ios-2": "Apple Music sidebar: 44pt rows with 20pt SF Symbols. The selected row is tinted (about 15% brand red with red text), not filled, and library and playlists are collapsible sections.",
+   "side-nav-ios-3": "Files sidebar: 44pt rows for Locations and Favourites with 20pt SF Symbols, then colour tags drawn as 12pt dots in the same icon column, so the row anatomy stays consistent.",
+   "side-nav-android-3": "Photos-style drawer: 56dp destinations grouped under 14sp section headers with 16dp dividers between groups, and counts in label-large on the trailing side, 24dp from the edge."
+  }
+ },
+ "skeleton": {
+  "summary": "Grey placeholder shapes that match the real layout while content loads, so the page doesn’t jump when data arrives. The rule that matters: the skeleton must match the loaded layout exactly. Keep real chrome (headers, labels, navigation) and replace only the data.",
+  "anatomy": [
+   {
+    "part": "Real chrome",
+    "spec": "Page title, tabs, column headers and app bar stay live and usable"
+   },
+   {
+    "part": "Media bone",
+    "spec": "Avatar circle (40px / 50pt / 40dp) or thumbnail at the real size and radius"
+   },
+   {
+    "part": "Text bones",
+    "spec": "Line height of the real text (12–16px tall), 4px radius or fully rounded, varied widths (100% / 80% / 60%)"
+   },
+   {
+    "part": "Block bones",
+    "spec": "Cards, chart areas and buttons at their final dimensions"
+   },
+   {
+    "part": "Shimmer",
+    "spec": "Light band sweeping left to right over 1.5s, looping"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Bone colour",
+    "web": "#eaecf0 / neutral-100",
+    "ios": "systemGray5 (#e5e5ea)",
+    "android": "surface-container-highest"
+   },
+   {
+    "property": "Text bone height",
+    "web": "12–14px for 14–16px text",
+    "ios": "~13pt for 17pt text",
+    "android": "12–14dp"
+   },
+   {
+    "property": "Line gap",
+    "web": "8px",
+    "ios": "6–8pt",
+    "android": "8dp"
+   },
+   {
+    "property": "Avatar bone",
+    "web": "40px",
+    "ios": "40–50pt",
+    "android": "40dp"
+   },
+   {
+    "property": "List row height",
+    "web": "56–72px",
+    "ios": "44–76pt (match real)",
+    "android": "72dp (two-line)"
+   },
+   {
+    "property": "Shimmer cycle",
+    "web": "1.5s linear",
+    "ios": "1.5s",
+    "android": "1.5s"
+   }
+  ],
+  "states": [
+   {
+    "state": "Loading",
+    "guidance": "Bones shimmer in place of data. Show the number of rows that fits the viewport, not more."
+   },
+   {
+    "state": "Loaded",
+    "guidance": "Swap bones for content in place with a short fade, with zero layout shift."
+   },
+   {
+    "state": "Partial",
+    "guidance": "Load sections independently: render what has arrived and keep bones only where data is still pending."
+   },
+   {
+    "state": "Slow (over 10s)",
+    "guidance": "Add a line of text (“Still loading…”) so people know it hasn’t frozen."
+   },
+   {
+    "state": "Error",
+    "guidance": "Replace the bones with an inline error and Retry in the same area. Don’t leave shimmering bones forever."
+   },
+   {
+    "state": "Empty",
+    "guidance": "If the loaded result is empty, replace the bones with the empty state, not blank rows."
+   }
+  ],
+  "whenToUse": [
+   "Initial loads of lists, feeds, cards and dashboards that take more than about 1s.",
+   "Content with a predictable layout.",
+   "Navigating to a detail page whose structure is known before the data."
+  ],
+  "whenNotTo": [
+   "Waits under ~300ms. Show nothing.",
+   "Actions like saving or submitting. Use a spinner in the button.",
+   "Unknown or highly variable layouts. Use a centred spinner with a label."
+  ],
+  "platforms": {
+   "apple": "SwiftUI .redacted(reason: .placeholder) turns real views into placeholders automatically, so their sizes match. System apps mostly keep chrome and fade content in, adding a shimmer in some cases.",
+   "google": "Material has no skeleton component, but Google apps (YouTube, Play, Photos) use grey bones in the surface-container-highest colour that match the final cards, often with a shimmer.",
+   "shopify": "Polaris provides SkeletonPage, SkeletonBodyText, SkeletonDisplayText, SkeletonThumbnail and SkeletonTabs, used across the admin for first loads."
+  },
+  "accessibility": [
+   "Hide bones from assistive tech (aria-hidden) and put aria-busy=\"true\" on the loading container, with a visually hidden “Loading orders”.",
+   "Announce when content has loaded (role=\"status\") if loading took a noticeable time.",
+   "Under prefers-reduced-motion, stop the shimmer and keep static bones.",
+   "Keep real headings and labels in the DOM so screen reader users still get the page structure."
+  ],
+  "copy": [
+   {
+    "context": "helper",
+    "text": "Still loading your orders…"
+   },
+   {
+    "context": "error",
+    "text": "Couldn’t load this page. Check your connection and try again."
+   },
+   {
+    "context": "cta",
+    "text": "Try again"
+   }
+  ],
+  "motion": [
+   {
+    "preset": "shimmer",
+    "use": "Highlight band sweeping across the bones while loading."
+   },
+   {
+    "preset": "fade",
+    "use": "Real content replacing the bones."
+   }
+  ],
+  "notes": {
+   "skeleton-web-2": "Keep the real 40px column headers. Fill 56px rows with bones that match each cell: 32px avatar + 120px name line, a 20px-tall status pill and a right-aligned 64px amount.",
+   "skeleton-web-3": "Stat tiles keep their 13px labels while the 28px values and the chart bars become bones at final height, so nothing shifts (CLS 0) when the numbers arrive.",
+   "skeleton-ios-1": "SwiftUI .redacted(reason: .placeholder) with a 1.5s shimmer band. Bones use systemGray5 (#e5e5ea) with 4pt corners, and the 34pt large title stays real.",
+   "skeleton-ios-3": "Profile skeleton: an 80pt avatar circle, a 20pt name bone and three stat tiles whose numbers are bones while their 13pt labels stay readable, so the layout explains itself.",
+   "skeleton-android-3": "Detail page: a 16:9 hero bone, a 28dp title bone, three 32dp chip bones and 14dp paragraph lines. The 64dp top app bar stays real so back navigation works while loading."
+  }
+ },
+ "status-dot": {
+  "summary": "A small coloured dot that signals presence, health or a live state. The rule that matters: colour is never the only cue. Pair the dot with a word, a shape change (hollow, bar) or an accessible label, and keep the colour meanings consistent across the product.",
+  "anatomy": [
+   {
+    "part": "Dot",
+    "spec": "6–10px / 8pt / 8dp filled circle in a semantic colour"
+   },
+   {
+    "part": "Ring",
+    "spec": "2–3px ring in the surface colour when overlapping an avatar"
+   },
+   {
+    "part": "Shape modifier",
+    "spec": "Hollow for away or offline, bar for do-not-disturb, glow or pulse for live"
+   },
+   {
+    "part": "Label",
+    "spec": "Status word 12–14px, 6–8px after the dot"
+   },
+   {
+    "part": "Host",
+    "spec": "Avatar (bottom-right), list row, table cell or device icon"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Inline dot",
+    "web": "6–8px",
+    "ios": "8pt",
+    "android": "8dp"
+   },
+   {
+    "property": "Avatar presence dot",
+    "web": "10–12px on 32–40px avatar",
+    "ios": "~12pt on 40pt avatar",
+    "android": "10–12dp"
+   },
+   {
+    "property": "Ring",
+    "web": "2px",
+    "ios": "3pt",
+    "android": "2dp"
+   },
+   {
+    "property": "Dot-to-label gap",
+    "web": "6–8px",
+    "ios": "6pt",
+    "android": "8dp"
+   },
+   {
+    "property": "Status label",
+    "web": "12–14px",
+    "ios": "13–15pt",
+    "android": "14sp body-medium"
+   },
+   {
+    "property": "Pulse ring",
+    "web": "dot × 2.5 at 0 → 30% opacity",
+    "ios": "same",
+    "android": "same"
+   }
+  ],
+  "states": [
+   {
+    "state": "Healthy / online",
+    "guidance": "Green (#34c759 / success token) filled dot plus “Operational” or “Active”."
+   },
+   {
+    "state": "Warning / away",
+    "guidance": "Amber or hollow dot plus “Degraded” or “Away”."
+   },
+   {
+    "state": "Critical / busy",
+    "guidance": "Red dot, or a red dot with a bar for do-not-disturb, plus a word such as “Outage”."
+   },
+   {
+    "state": "Offline / unknown",
+    "guidance": "Grey hollow dot, or nothing where absence is the signal (“active now” lists)."
+   },
+   {
+    "state": "Live / in progress",
+    "guidance": "Pulsing or glowing dot (recording, deploying), stopping once the state settles."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Unknown state while fetching: a neutral grey dot with “Checking…” rather than a stale green."
+   },
+   {
+    "state": "Error",
+    "guidance": "If the status can’t be fetched, show “Status unavailable” in neutral. Never show a misleading green."
+   }
+  ],
+  "whenToUse": [
+   "Presence on avatars in chat and collaboration tools.",
+   "Health and status columns: services, deployments, devices, orders.",
+   "Live indicators for recording, streaming or syncing."
+  ],
+  "whenNotTo": [
+   "Unread counts. Use a badge.",
+   "Status that needs explanation or an action. Use a banner or a status badge with text.",
+   "More than 4–5 colour meanings in one view. People can’t remember them, so use labelled badges."
+  ],
+  "platforms": {
+   "apple": "Apple uses the green “active now” dot on avatars in some apps, the orange and green privacy indicators in the status bar for mic and camera, and 8pt dots with text in lists such as Bluetooth connection state.",
+   "google": "Google Chat shows presence badges at the avatar’s bottom-end with a ring in the surface colour. Google Home shows online/offline dots with status text, and M3 lists pair a dot with a coloured status word.",
+   "shopify": "Polaris expresses status through Badge with a progress dot icon (complete, partial, incomplete) and a tone, for example payment and fulfilment in the orders index. A bare dot is never used alone."
+  },
+  "accessibility": [
+   "Give every dot a text equivalent: a visible label, or an aria-label on the host (“Maya Chen, away”).",
+   "Use shape differences (filled, hollow, bar) as well as colour so colour-blind users can tell states apart.",
+   "The dot needs 3:1 contrast with its background, and the ring keeps it visible on top of avatars.",
+   "Pulsing dots respect prefers-reduced-motion and stay static."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "All systems operational"
+   },
+   {
+    "context": "label",
+    "text": "Degraded performance"
+   },
+   {
+    "context": "label",
+    "text": "Active now"
+   },
+   {
+    "context": "error",
+    "text": "Status unavailable"
+   },
+   {
+    "context": "helper",
+    "text": "Last checked 2 minutes ago",
+    "note": "Add a timestamp when status can go stale, so people know how current it is."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "pulse",
+    "use": "Live, recording and in-progress dots."
+   },
+   {
+    "preset": "standard",
+    "use": "Colour change when the state flips."
+   }
+  ],
+  "notes": {
+   "status-dot-web-2": "Statuspage: an 8px dot plus a 14px word per component. The worst state drives the 48px top banner, and a 30-day uptime bar of 3px-wide ticks shows the history.",
+   "status-dot-ios-2": "Voice Memos: a 10pt red dot with a soft pulsing ring next to REC. The system’s ~6pt orange mic privacy dot appears in the status bar while recording.",
+   "status-dot-android-1": "M3 list items (72dp two-line): an 8dp dot plus a coloured status word in 14sp supporting text, 8dp apart. The colour is never the only cue.",
+   "status-dot-android-2": "Google Chat: a ~12dp presence badge at the bottom-end of the 40dp avatar with a 2dp ring in the surface colour.",
+   "status-dot-android-3": "Google Home: 48dp rounded-square device icons with an 8dp online/offline dot at the corner and status text (“Offline”) in 14sp below."
+  }
+ },
+ "tab-bar": {
+  "summary": "Persistent bottom navigation between the 3–5 top-level sections of a mobile app. The rule that matters: tabs are destinations, not actions. Each one keeps its own navigation stack, and the bar stays visible on top-level screens.",
+  "anatomy": [
+   {
+    "part": "Container",
+    "spec": "Translucent material (iOS) or surface-container (M3), full width, above the safe area"
+   },
+   {
+    "part": "Destination",
+    "spec": "Equal-width slot with the icon above the label"
+   },
+   {
+    "part": "Icon",
+    "spec": "24px / 25pt SF Symbol / 24dp; filled when selected"
+   },
+   {
+    "part": "Label",
+    "spec": "10–12px / 10pt / 12sp label-medium, one word where possible"
+   },
+   {
+    "part": "Active indicator",
+    "spec": "Tint colour on iOS, a 64×32dp secondary-container pill in M3"
+   },
+   {
+    "part": "Badge",
+    "spec": "Red count or dot at the icon’s top-right"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Bar height",
+    "web": "56–64px + env(safe-area-inset-bottom)",
+    "ios": "49pt + 34pt home indicator",
+    "android": "80dp"
+   },
+   {
+    "property": "Destinations",
+    "web": "3–5",
+    "ios": "3–5",
+    "android": "3–5"
+   },
+   {
+    "property": "Icon size",
+    "web": "24px",
+    "ios": "~25pt",
+    "android": "24dp"
+   },
+   {
+    "property": "Label size",
+    "web": "11–12px",
+    "ios": "10pt",
+    "android": "12sp"
+   },
+   {
+    "property": "Active indicator",
+    "web": "colour + filled icon",
+    "ios": "tint + filled symbol",
+    "android": "64×32dp pill"
+   },
+   {
+    "property": "Min target",
+    "web": "44×44px",
+    "ios": "44pt",
+    "android": "48dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Unselected tabs have an outline icon and label in the secondary colour."
+   },
+   {
+    "state": "Selected",
+    "guidance": "Filled icon in the accent colour, plus the M3 pill; aria-current=\"page\"."
+   },
+   {
+    "state": "Pressed",
+    "guidance": "Ripple or highlight on press. Tapping the selected tab again pops to the root, then scrolls to top."
+   },
+   {
+    "state": "Focus",
+    "guidance": "2px focus ring around the slot on web, and focus outlines with a keyboard on Android."
+   },
+   {
+    "state": "Badged",
+    "guidance": "Count or dot on the icon for actionable unread items only."
+   },
+   {
+    "state": "Hidden",
+    "guidance": "Hide only on immersive or full-screen tasks (camera, compose). On iOS 26 it can minimise on scroll."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Switch tabs immediately and show the destination’s skeleton. The bar itself never shows a spinner."
+   },
+   {
+    "state": "Offline / error",
+    "guidance": "Keep the bar working and let each tab show its own offline or error state."
+   }
+  ],
+  "whenToUse": [
+   "Mobile apps with 3–5 equally important top-level sections.",
+   "When people switch sections often and need to keep their place in each.",
+   "Mobile web apps that behave like apps (PWAs) with clear sections."
+  ],
+  "whenNotTo": [
+   "More than 5 destinations. Use a drawer or a “More” tab sparingly.",
+   "Actions such as Compose or Upload. Use a FAB or toolbar button (a centre create button must look different from tabs).",
+   "Desktop layouts. Use a side nav or top nav.",
+   "Sub-views of one section. Use tabs or a segmented control."
+  ],
+  "platforms": {
+   "apple": "UITabBar / TabView: 49pt bar plus the home-indicator inset, 3–5 tabs with filled SF Symbols in the tint colour, and badges via .badge(). In iOS 26 it floats as a Liquid Glass capsule with a separate search tab.",
+   "google": "M3 NavigationBar: 80dp tall in surface-container with 3–5 destinations, a 64×32dp pill behind the active icon and 12sp labels. It becomes a NavigationRail on medium and wider screens.",
+   "shopify": "Polaris has no tab bar since the admin is desktop-first. The Shopify mobile app uses a bottom tab bar (Home, Orders, Products, Search, Store), and the Shop app does the same for buyers."
+  },
+  "accessibility": [
+   "Web: a <nav> with a list of links and aria-current=\"page\" on the current one, not role=\"tablist\", because these are destinations.",
+   "Every item keeps a text label, even when hidden visually, and the badge is included: “Inbox, 3 unread”.",
+   "Selected state uses a shape change (filled icon, pill), not colour alone, and icons need 3:1 contrast.",
+   "Respect Dynamic Type and large-content viewer on iOS (long-press shows a big label)."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Home"
+   },
+   {
+    "context": "label",
+    "text": "Orders"
+   },
+   {
+    "context": "label",
+    "text": "Search"
+   },
+   {
+    "context": "helper",
+    "text": "Inbox, 3 unread",
+    "note": "Accessible label for a badged tab. Visible labels stay one word."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "spring-snappy",
+    "use": "Active pill or indicator moving to the new tab."
+   },
+   {
+    "preset": "fade",
+    "use": "Swapping tab content in place, with no slide between tabs."
+   },
+   {
+    "preset": "standard",
+    "use": "Bar minimising or hiding on scroll."
+   }
+  ],
+  "notes": {
+   "tab-bar-web-2": "Social and creator apps put the primary verb in the middle slot as a raised 48–56px button, about 8px above the 60px bar. Keep it visually distinct from destinations so it doesn’t read as a tab.",
+   "tab-bar-ios-2": "In iOS 26 the tab bar floats as a ~62pt translucent glass capsule inset 16–20pt from the edges. Search becomes its own circle (Tab role: .search), and the bar can minimise on scroll.",
+   "tab-bar-ios-3": "Badge counts sit on the icon’s top-right as an 18pt system-red capsule. Use .badge(n) only for actionable unread items, never for marketing.",
+   "tab-bar-android-3": "alwaysShowLabel = false: unselected destinations show only a 24dp icon, centred vertically in the 80dp bar. This works for 4–5 well-known icons; keep labels when icons are ambiguous."
+  }
+ },
+ "toolbar": {
+  "summary": "A row of actions for the current document, selection or screen. The rule that matters: group actions by job, show only what applies right now, and disable unavailable items rather than removing them, so the layout never jumps.",
+  "anatomy": [
+   {
+    "part": "Container",
+    "spec": "Bar (bottom, top or inline) or floating pill; 40px web, 44pt iOS, 64–80dp M3"
+   },
+   {
+    "part": "Action group",
+    "spec": "Related icon buttons, 4–8px apart"
+   },
+   {
+    "part": "Group divider",
+    "spec": "1px vertical line 16–24px tall, 4–8px margins"
+   },
+   {
+    "part": "Icon button",
+    "spec": "20–24px icon in a 32–48px target; toggles show a pressed fill"
+   },
+   {
+    "part": "Status / count",
+    "spec": "Selection count or status text, 13px, first or in the middle"
+   },
+   {
+    "part": "Primary / overflow",
+    "spec": "One emphasised action (FAB, accent button) and a ⋯ overflow last"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Bar height",
+    "web": "40–48px",
+    "ios": "44pt + home-indicator inset",
+    "android": "80dp bottom app bar / 64dp floating"
+   },
+   {
+    "property": "Icon button target",
+    "web": "32–36px (≥24px)",
+    "ios": "44pt",
+    "android": "48dp"
+   },
+   {
+    "property": "Icon size",
+    "web": "16–20px",
+    "ios": "~22pt SF Symbol",
+    "android": "24dp"
+   },
+   {
+    "property": "Max visible actions",
+    "web": "7–10 grouped",
+    "ios": "5 evenly spaced",
+    "android": "4 + FAB"
+   },
+   {
+    "property": "Floating offset",
+    "web": "8px above the selection / 24px above the table",
+    "ios": "n/a",
+    "android": "16dp above content"
+   },
+   {
+    "property": "Corner radius (floating)",
+    "web": "8px or pill",
+    "ios": "capsule (iOS 26 glass)",
+    "android": "full (pill)"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Icons in the on-surface or secondary colour, each with a tooltip."
+   },
+   {
+    "state": "Hover / pressed",
+    "guidance": "8% / 12% overlay. Pressed toggles (Bold) keep a filled background and aria-pressed=\"true\"."
+   },
+   {
+    "state": "Focus",
+    "guidance": "One tab stop for the whole toolbar, with arrow keys moving between items (roving tabindex) and a 2px ring."
+   },
+   {
+    "state": "Disabled",
+    "guidance": "38% opacity and still in place, for example Forward with no history."
+   },
+   {
+    "state": "Contextual appear",
+    "guidance": "Bulk or selection toolbars appear only when something is selected, and announce the count."
+   },
+   {
+    "state": "Loading",
+    "guidance": "A running action (Export) shows a spinner in that button. The rest of the toolbar stays usable."
+   },
+   {
+    "state": "Error",
+    "guidance": "A failed action shows a toast or inline message with Retry; the toolbar doesn’t change."
+   }
+  ],
+  "whenToUse": [
+   "Editors (text, image, canvas) with frequent formatting actions.",
+   "Bulk actions on selected rows or items.",
+   "Screen-level actions on mobile that don’t fit in the nav bar (Mail, Safari)."
+  ],
+  "whenNotTo": [
+   "Navigation between sections. Use a tab bar or side nav.",
+   "One or two actions. Put them in the header or as buttons.",
+   "Rarely used actions. Put them in an overflow menu."
+  ],
+  "platforms": {
+   "apple": "UIToolbar / .toolbar with .bottomBar placement: 44pt plus the home inset, with evenly spaced 44pt targets (Safari, Mail) and .status placement for centred text. In iOS 26 items float as glass groups.",
+   "google": "M3 BottomAppBar (80dp, up to 4 actions plus a FAB) and the M3 Expressive floating toolbar (64dp pill, standard or vibrant colours) paired with a FAB. Google Docs uses a grouped top editor toolbar.",
+   "shopify": "Polaris IndexTable shows bulk actions in a bar when rows are selected (count, actions, then “More actions”). The rich-text editor uses a compact formatting toolbar."
+  },
+  "accessibility": [
+   "Use role=\"toolbar\" with an aria-label, roving tabindex and arrow-key navigation, so Tab enters and leaves it in one step.",
+   "Every icon button has an accessible name and a tooltip that includes its shortcut. Toggles use aria-pressed.",
+   "Contextual toolbars announce themselves through aria-live (“3 selected”) and must be reachable from the keyboard.",
+   "Icons need 3:1 contrast, and disabled items expose aria-disabled so they stay discoverable."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "3 selected"
+   },
+   {
+    "context": "label",
+    "text": "Bold (⌘B)"
+   },
+   {
+    "context": "confirm",
+    "text": "Delete 3 products? This can’t be undone."
+   },
+   {
+    "context": "success",
+    "text": "3 products archived. Undo"
+   }
+  ],
+  "motion": [
+   {
+    "preset": "standard-enter",
+    "use": "Selection and bulk toolbars appearing."
+   },
+   {
+    "preset": "standard-exit",
+    "use": "Contextual toolbar leaving when the selection clears."
+   },
+   {
+    "preset": "instant",
+    "use": "Toggle pressed state."
+   }
+  ],
+  "notes": {
+   "toolbar-ios-3": "Dark editing chrome: Cancel/Done in a 44pt nav bar (Done in yellow), 44pt round adjustment tools with the active value inside a 2pt ring, a tick dial and 13pt mode tabs at the bottom.",
+   "toolbar-android-3": "Vibrant colour scheme (primary-container) for the 64dp floating toolbar when it must stand out over imagery. The toggled tool gets a filled 48dp primary container."
+  }
+ },
+ "top-nav": {
+  "summary": "The bar at the top of a screen or site that shows where you are and the main ways out (back, sections, search, account). The rule that matters: the title or active link always tells people where they are, and on mobile the leading slot is back or menu, never a random action.",
+  "anatomy": [
+   {
+    "part": "Leading",
+    "spec": "Back chevron, menu or logo; 44pt / 48dp target"
+   },
+   {
+    "part": "Title / logo",
+    "spec": "17pt semibold centred (iOS), 22sp start-aligned (M3), logo on web"
+   },
+   {
+    "part": "Section links (web)",
+    "spec": "3–5 links of 14–15px, active one with a 2px underline"
+   },
+   {
+    "part": "Search",
+    "spec": "Field or ⌘K trigger, or an attached search bar under a large title"
+   },
+   {
+    "part": "Trailing actions",
+    "spec": "Up to 2–3 icons (notifications, cart) plus an avatar, overflow for the rest"
+   },
+   {
+    "part": "Primary CTA (marketing)",
+    "spec": "One high-contrast pill button at the far end"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Bar height",
+    "web": "56–64px (mobile 56px)",
+    "ios": "44pt (large title 96pt total)",
+    "android": "64dp (medium 112dp, large 152dp)"
+   },
+   {
+    "property": "Title size",
+    "web": "16–18px / logo 24–28px",
+    "ios": "17pt semibold · large 34pt bold",
+    "android": "22sp · medium 24sp · large 28sp"
+   },
+   {
+    "property": "Touch target",
+    "web": "44px",
+    "ios": "44pt",
+    "android": "48dp"
+   },
+   {
+    "property": "Side padding",
+    "web": "16–24px (max-width container)",
+    "ios": "16pt",
+    "android": "4dp + 48dp icon buttons"
+   },
+   {
+    "property": "Trailing actions",
+    "web": "2–4",
+    "ios": "1–2",
+    "android": "up to 3, then overflow"
+   },
+   {
+    "property": "Active indicator",
+    "web": "2px underline",
+    "ios": "n/a",
+    "android": "n/a"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "At the top of content: transparent (iOS 26, marketing over a hero) or the surface colour."
+   },
+   {
+    "state": "Scrolled",
+    "guidance": "Gains a background or material and a hairline. A large title collapses to inline, and M3 switches to surface-container."
+   },
+   {
+    "state": "Hover / focus",
+    "guidance": "Links underline or darken on hover. A 2px focus ring shows on every control."
+   },
+   {
+    "state": "Active link",
+    "guidance": "Underline or bold, with aria-current=\"page\"."
+   },
+   {
+    "state": "Search active",
+    "guidance": "Search expands to take over the bar or screen, with a Cancel/back to exit."
+   },
+   {
+    "state": "Loading",
+    "guidance": "The bar renders immediately. A 2–4px progress line under it can show page loading."
+   },
+   {
+    "state": "Offline / error",
+    "guidance": "An announcement bar sits above or below the header, never inside it."
+   }
+  ],
+  "whenToUse": [
+   "Every screen in a mobile app (title plus back), or every page on a site.",
+   "Sites and desktop apps with 3–7 top-level sections.",
+   "Holding global utilities: search, notifications, account."
+  ],
+  "whenNotTo": [
+   "More than 7 sections. Use a side nav or mega menu.",
+   "Primary mobile app navigation between sections. Use a tab bar.",
+   "Immersive media or camera screens. Hide it behind a tap."
+  ],
+  "platforms": {
+   "apple": "UINavigationBar: 44pt with a back chevron labelled with the previous title, a 17pt semibold centred title and text or icon buttons. Top-level screens use a 34pt large title that collapses on scroll, and iOS 26 floats glass buttons over the content.",
+   "google": "M3 top app bars: small (64dp, 22sp), center-aligned, medium (112dp, 24sp) and large (152dp, 28sp), which collapse on scroll and switch to surface-container when content scrolls beneath.",
+   "shopify": "The Shopify admin TopBar holds the store logo, a global search, notifications and the store/account menu. Polaris Page provides the page title bar with back link, title, badges and primary/secondary actions."
+  },
+  "accessibility": [
+   "Wrap the site links in <nav aria-label=\"Main\"> inside <header>, and mark the current link with aria-current=\"page\".",
+   "Back buttons say where they go (“Back to Orders”), and icon-only actions have accessible names.",
+   "Add a “Skip to content” link as the first focusable element.",
+   "The header can’t cover focused content when sticky (WCAG 2.4.11), so add scroll-padding-top equal to its height."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Back to Orders"
+   },
+   {
+    "context": "cta",
+    "text": "Start free trial"
+   },
+   {
+    "context": "label",
+    "text": "Search orders, products and customers"
+   },
+   {
+    "context": "label",
+    "text": "Sign in",
+    "note": "Keep Sign in quiet and the trial or primary CTA prominent. Never give two equal-weight buttons."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "standard",
+    "use": "Background appearing on scroll and large title collapsing."
+   },
+   {
+    "preset": "spring-smooth",
+    "use": "Title and back button transitioning during push navigation."
+   }
+  ],
+  "notes": {
+   "top-nav-web-2": "72–80px marketing nav, transparent over the hero: 4–5 15px links (dropdowns marked with a 12px chevron), a quiet “Sign in” and one high-contrast 40px pill CTA.",
+   "top-nav-ios-3": "iOS 26 bar buttons float as 44pt Liquid Glass circles and grouped capsules over edge-to-edge content. The bar has no background until content scrolls under it.",
+   "top-nav-android-2": "CenterAlignedTopAppBar (64dp) for the app’s home screen: one 48dp leading icon, a centred 22sp title and a single trailing action or 32dp avatar."
+  }
+ },
+ "action-sheet": {
+  "summary": "A modal list of choices about the current item that rises from the bottom edge. The rule that matters: title it with the subject, explain destructive consequences, and always offer a safe way out (Cancel, tap outside, swipe down).",
+  "anatomy": [
+   {
+    "part": "Scrim",
+    "spec": "32% black (M3), system dim (iOS)"
+   },
+   {
+    "part": "Header (optional)",
+    "spec": "Title of the subject plus a one-line consequence, 13pt secondary on iOS"
+   },
+   {
+    "part": "Drag handle",
+    "spec": "32×4dp (M3), 36×5pt grabber (iOS sheets)"
+   },
+   {
+    "part": "Action rows",
+    "spec": "Icon (20–24px) plus label; 50px web, 56–57pt iOS buttons, 56dp M3 items"
+   },
+   {
+    "part": "Destructive action",
+    "spec": "Red text, either first (when it’s the subject) or in its own last group"
+   },
+   {
+    "part": "Cancel",
+    "spec": "Separate bold button below (iOS), full-width Cancel (web), or tap outside (M3)"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Row height",
+    "web": "48–56px",
+    "ios": "57pt (20pt text)",
+    "android": "56dp"
+   },
+   {
+    "property": "Top corner radius",
+    "web": "16–18px",
+    "ios": "13pt (confirmationDialog)",
+    "android": "28dp"
+   },
+   {
+    "property": "Side inset",
+    "web": "0 (full) or 8px (inset style)",
+    "ios": "8pt",
+    "android": "0"
+   },
+   {
+    "property": "Max width",
+    "web": "~480–640px on wide screens",
+    "ios": "popover on iPad",
+    "android": "640dp"
+   },
+   {
+    "property": "Icon size",
+    "web": "20px",
+    "ios": "n/a in dialog / 20pt in menus",
+    "android": "24dp"
+   },
+   {
+    "property": "Max items",
+    "web": "~6",
+    "ios": "~6",
+    "android": "4–6 (scroll beyond)"
+   }
+  ],
+  "states": [
+   {
+    "state": "Open",
+    "guidance": "Slides up over a scrim, with focus moved to the first item or the title."
+   },
+   {
+    "state": "Pressed / hover",
+    "guidance": "Row highlight (system grey on iOS, 12% overlay on M3)."
+   },
+   {
+    "state": "Focus",
+    "guidance": "Focus is trapped in the sheet with a visible 2px ring. Escape closes it."
+   },
+   {
+    "state": "Disabled item",
+    "guidance": "38% opacity with a reason in secondary text, or omit it if it’s never available here."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Share sheets with slow targets show placeholders. Actions that take time close the sheet and show progress where the result appears."
+   },
+   {
+    "state": "Dismissed",
+    "guidance": "Cancel, tap on the scrim, swipe down or Escape. All of them are a no-op."
+   },
+   {
+    "state": "Error",
+    "guidance": "Errors from the chosen action show after the sheet closes, as a toast or inline, not inside the sheet."
+   }
+  ],
+  "whenToUse": [
+   "Choosing an action for an item on mobile: share, move, delete, report.",
+   "Confirming a destructive action triggered by a button.",
+   "A share fallback when navigator.share() isn’t available."
+  ],
+  "whenNotTo": [
+   "Desktop. Use a dropdown menu or popover anchored to the trigger.",
+   "Forms or multi-step input. Use a sheet or full-screen dialog.",
+   "A single yes/no with a lot of explanation. Use an alert dialog."
+  ],
+  "platforms": {
+   "apple": ".confirmationDialog: options in a 13pt-radius blurred container with destructive items in red and a separate bold Cancel, shown as a popover on iPad. ShareLink opens the system share sheet. Context menus are preferred for long-press actions.",
+   "google": "M3 ModalBottomSheet with a 32×4dp drag handle, 28dp top corners and 56dp list items over a 32% scrim. The Android sharesheet handles sharing with Direct Share targets.",
+   "shopify": "The admin is desktop-first and uses Polaris Popover with an ActionList for item actions and Modal for destructive confirmation. Shopify mobile apps use native action sheets."
+  },
+  "accessibility": [
+   "Use role=\"dialog\" with aria-modal and aria-labelledby pointing at the title. Return focus to the trigger on close.",
+   "Destructive options say what they destroy (“Delete 3 photos”), not just “Delete”, since colour alone isn’t enough.",
+   "Provide a visible Cancel or close button; a drag gesture alone isn’t accessible (WCAG 2.5.7).",
+   "Reduce or remove the slide under prefers-reduced-motion and use a fade instead."
+  ],
+  "copy": [
+   {
+    "context": "confirm",
+    "text": "Delete this conversation? It will be removed from all your devices."
+   },
+   {
+    "context": "cta",
+    "text": "Delete conversation"
+   },
+   {
+    "context": "label",
+    "text": "Cancel"
+   },
+   {
+    "context": "success",
+    "text": "Link copied"
+   },
+   {
+    "context": "confirm",
+    "text": "Leave “Weekend trip”? You won’t get new messages unless someone adds you back.",
+    "note": "Name the subject in the title and offer a softer option (Mute) beside the destructive one."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "emphasized-enter",
+    "use": "Sheet sliding up with the scrim fading in."
+   },
+   {
+    "preset": "emphasized-exit",
+    "use": "Sheet dismissing."
+   },
+   {
+    "preset": "spring-smooth",
+    "use": "Following the finger during a drag-to-dismiss and settling back."
+   }
+  ],
+  "notes": {
+   "action-sheet-web-2": "iOS-inspired inset cards 8px from the screen edges with 14px corners: title and consequence in 13px on top, a 56px red action first, then Cancel in a separate card 8px below.",
+   "action-sheet-web-3": "Use navigator.share() where it’s supported. The fallback shows 4 share targets as 56px circles and a 40px copy-link field with an inline Copy button.",
+   "action-sheet-ios-2": "System share sheet (ShareLink): an item preview header, AirDrop and people suggestions as ~60pt avatars, the app row, then actions as a 44pt grouped list.",
+   "action-sheet-ios-3": "Title the sheet with the subject in 13pt, put the 57pt red destructive option first, and keep a safe alternative (Mute) next to it above the separate Cancel.",
+   "action-sheet-android-2": "System sharesheet: a content preview with 32dp Copy/Edit chips, a row of Direct Share targets (48dp avatars with an app badge), then the app grid.",
+   "action-sheet-android-3": "No header when the context is obvious: long-press a conversation and act. Use 4–6 56dp items with 24dp icons in a modal bottom sheet."
+  }
+ },
+ "coach-marks": {
+  "summary": "Contextual hints that point at real UI to teach a feature where it lives. The rule that matters: show one tip at a time, at the moment it’s relevant, and make it dismissible for good. Tours of more than 3–5 steps get skipped.",
+  "anatomy": [
+   {
+    "part": "Target highlight",
+    "spec": "Cut-out or ring around the real control, 4–8px padding; optional dim at 50–72%"
+   },
+   {
+    "part": "Tip container",
+    "spec": "Popover or card 280–320px wide, 12px / 12dp corners, 16px padding"
+   },
+   {
+    "part": "Arrow",
+    "spec": "8–12px caret pointing at the target"
+   },
+   {
+    "part": "Content",
+    "spec": "Optional icon or illustration, title 15–16px semibold, 1–2 lines of body"
+   },
+   {
+    "part": "Progress",
+    "spec": "“Step 1 of 3” or dots, 12px secondary"
+   },
+   {
+    "part": "Actions",
+    "spec": "Skip or Got it (text) plus Next (primary); close × 24px"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Tip width",
+    "web": "280–320px",
+    "ios": "~300pt (TipView full width in lists)",
+    "android": "up to 320dp (rich tooltip)"
+   },
+   {
+    "property": "Corner radius",
+    "web": "12px",
+    "ios": "13–16pt",
+    "android": "12dp"
+   },
+   {
+    "property": "Padding",
+    "web": "16px",
+    "ios": "16pt",
+    "android": "16dp (12dp top)"
+   },
+   {
+    "property": "Gap to target",
+    "web": "8–12px",
+    "ios": "~8pt",
+    "android": "4–8dp"
+   },
+   {
+    "property": "Scrim (spotlight)",
+    "web": "50–72% black",
+    "ios": "~72% for onboarding",
+    "android": "32–60%"
+   },
+   {
+    "property": "Hotspot beacon",
+    "web": "12px dot + pulsing ring to 32px",
+    "ios": "n/a",
+    "android": "n/a"
+   },
+   {
+    "property": "Steps per tour",
+    "web": "3–5",
+    "ios": "1 tip at a time",
+    "android": "1–3"
+   }
+  ],
+  "states": [
+   {
+    "state": "Not eligible",
+    "guidance": "Hidden until its trigger (first visit, feature unused after X days). Never show on top of an error or another overlay."
+   },
+   {
+    "state": "Shown",
+    "guidance": "Tip anchored to the visible target, with the target still usable where possible."
+   },
+   {
+    "state": "Hover / focus on actions",
+    "guidance": "Standard button states. Focus moves to the tip when it opens if it’s modal."
+   },
+   {
+    "state": "Next / Back",
+    "guidance": "The highlight moves to the next target, scrolling it into view first."
+   },
+   {
+    "state": "Dismissed",
+    "guidance": "Got it, × or completing the action dismisses it permanently (persist per user, across devices)."
+   },
+   {
+    "state": "Target missing",
+    "guidance": "If the anchored element isn’t rendered (narrow layout, no permission), skip that step silently."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Wait for the target and layout to settle before showing a tip, so it doesn’t point at a moving element."
+   }
+  ],
+  "whenToUse": [
+   "Introducing a new or moved feature to existing users.",
+   "First-run guidance for 1–3 non-obvious, high-value controls.",
+   "Teaching a gesture or shortcut at the moment people would use it."
+  ],
+  "whenNotTo": [
+   "Explaining a confusing UI. Fix the UI or its labels instead.",
+   "Long product tours on first launch. Use contextual tips over time.",
+   "Essential instructions. Put them inline as helper text or an empty state.",
+   "Announcements unrelated to a specific control. Use a banner or “What’s new”."
+  ],
+  "platforms": {
+   "apple": "TipKit: TipView inline in content or .popoverTip anchored to a control, with rules and display frequency controlling when tips appear, and permanent invalidation once the action is taken. Apple avoids dimmed multi-step tours.",
+   "google": "M3 RichTooltip (persistent, with actions) anchored to the control. Google apps highlight new destinations with a “New” badge, and the legacy Material feature-discovery pattern expands a circle around a FAB.",
+   "shopify": "Polaris has no tour component. The admin teaches through the home setup guide checklist, Popover tips on new features and dismissible Banners with links."
+  },
+  "accessibility": [
+   "Non-modal tips use role=\"dialog\" (or status) without trapping focus. Modal spotlights trap focus and return it to the trigger.",
+   "Connect the tip to its target with aria-describedby, and make sure Escape dismisses it.",
+   "Never auto-advance on a timer, and stop the beacon pulse under prefers-reduced-motion.",
+   "Text in the tip needs 4.5:1, and a spotlight dim mustn’t hide content that screen readers still announce."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "New: Saved views"
+   },
+   {
+    "context": "helper",
+    "text": "Save filters as a view to get back to this list in one click."
+   },
+   {
+    "context": "cta",
+    "text": "Next"
+   },
+   {
+    "context": "cta",
+    "text": "Got it"
+   },
+   {
+    "context": "label",
+    "text": "Step 2 of 3"
+   },
+   {
+    "context": "cta",
+    "text": "Skip tour",
+    "note": "Always offer a skip on step 1; people who skip shouldn’t see the tour again."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "standard-enter",
+    "use": "Tip appearing near its target."
+   },
+   {
+    "preset": "emphasized",
+    "use": "Spotlight moving between targets."
+   },
+   {
+    "preset": "pulse",
+    "use": "Hotspot beacon inviting a click."
+   }
+  ],
+  "notes": {
+   "coach-marks-web-2": "Intercom/Appcues-style 320px popover with a 160px illustration, anchored 12px from the sidebar item it explains, with Back/Next and dot progress. Only a light 20% dim so the page stays readable.",
+   "coach-marks-web-3": "A 12px dot with a ring pulsing out to ~32px invites discovery without blocking work. The tip opens on click and “Got it” dismisses it for good.",
+   "coach-marks-ios-1": "TipView inline in content: a 16pt-padded card with ~13pt corners, a 32pt SF Symbol, a 17pt semibold title, a message, an optional action and a close button. TipKit handles frequency and never-show-again.",
+   "coach-marks-ios-2": ".popoverTip anchored to a 44pt toolbar button with a ~10pt arrow; no dimming, and tapping outside dismisses it. One tip at a time.",
+   "coach-marks-android-2": "Material feature-discovery pattern: a primary-coloured circle (~300dp) expands from the 56dp FAB, with a white halo around the FAB and two lines of copy (20sp title, 14sp body).",
+   "coach-marks-android-3": "Spotlight a navigation bar item when a new section ships, with a rich tooltip (12dp corners) pointing down 8dp above it and a 6dp “New” badge dot on the icon."
+  }
+ },
+ "drawer": {
+  "summary": "A panel that slides in from an edge to show navigation, details or filters without leaving the page. The rule that matters: it’s modal on small screens (scrim, focus trap, Escape and tap-out close) and only pushes content when there’s room. Footer actions stay pinned and visible.",
+  "anatomy": [
+   {
+    "part": "Scrim",
+    "spec": "32% black (M3), 40–50% on web; tap closes"
+   },
+   {
+    "part": "Panel",
+    "spec": "320–480px from the side, or a full-width sheet from the bottom on phones"
+   },
+   {
+    "part": "Header",
+    "spec": "Title, optional status, and a close × (44px / 48dp target), 56–64px tall"
+   },
+   {
+    "part": "Body",
+    "spec": "Scrolling content: nav items, fields or filter groups with 16–24px spacing"
+   },
+   {
+    "part": "Footer",
+    "spec": "Pinned actions (Reset / Show N results), 1px top border, 16px padding"
+   },
+   {
+    "part": "Drag handle (bottom sheets)",
+    "spec": "36×5pt (iOS) / 32×4dp (M3)"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Side width",
+    "web": "320–480px (nav ~80% vw on mobile)",
+    "ios": "sheet full width / iPad sidebar ~320pt",
+    "android": "up to 360dp (nav) / 256–400dp (side sheet)"
+   },
+   {
+    "property": "Corner radius",
+    "web": "0 or 12–16px on the open edge",
+    "ios": "~10pt sheet corners (system)",
+    "android": "16dp on the open edge (28dp bottom sheet)"
+   },
+   {
+    "property": "Header height",
+    "web": "56–64px",
+    "ios": "56pt nav bar in sheet",
+    "android": "64dp"
+   },
+   {
+    "property": "Item height (nav)",
+    "web": "40–48px",
+    "ios": "44pt",
+    "android": "56dp"
+   },
+   {
+    "property": "Body padding",
+    "web": "16–24px",
+    "ios": "16pt",
+    "android": "16–24dp"
+   },
+   {
+    "property": "Scrim",
+    "web": "40–50% black",
+    "ios": "system dim, scaled-back presenter",
+    "android": "32% black"
+   }
+  ],
+  "states": [
+   {
+    "state": "Closed",
+    "guidance": "Off-screen and inert (not focusable)."
+   },
+   {
+    "state": "Open",
+    "guidance": "Slides in, focus moves to the title or first control, and background scroll is locked."
+   },
+   {
+    "state": "Hover / focus",
+    "guidance": "Standard item states, with focus trapped inside while modal."
+   },
+   {
+    "state": "Dirty (forms, filters)",
+    "guidance": "Closing with unsaved edits asks for confirmation, or applies filters live and shows the result count."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Open immediately and show skeletons in the body; never delay the slide-in for the fetch."
+   },
+   {
+    "state": "Empty",
+    "guidance": "Detail drawers for items with no data show a short empty state with the next action."
+   },
+   {
+    "state": "Error",
+    "guidance": "Inline error and Retry in the body, with the close button still working."
+   }
+  ],
+  "whenToUse": [
+   "Item details from a list, keeping the list visible for context.",
+   "Filters on results pages, especially on mobile.",
+   "Navigation on mobile web or apps with too many sections for a tab bar."
+  ],
+  "whenNotTo": [
+   "Short confirmations. Use a dialog.",
+   "Primary navigation on desktop. Use a persistent side nav.",
+   "Long multi-step flows. Use a full page.",
+   "Stacking drawers on drawers. Navigate within one drawer instead."
+  ],
+  "platforms": {
+   "apple": "On iPhone, sheets replace drawers: .sheet with .medium and .large detents and a grabber. iOS 26 insets them as floating glass, and Maps keeps the background interactive. iPad uses NavigationSplitView sidebars.",
+   "google": "M3 ModalNavigationDrawer (up to 360dp, 16dp end corners, 56dp items), standard and modal side sheets for detail or filters on large screens, and bottom sheets on phones.",
+   "shopify": "The Polaris Sheet component is deprecated. The admin uses full pages, Modal and the App Bridge Modal for details, and the mobile admin uses a navigation drawer. Index filters appear in an inline bar rather than a drawer."
+  },
+  "accessibility": [
+   "Modal drawers use role=\"dialog\" with aria-modal and aria-labelledby, trap focus, close on Escape and return focus to the trigger.",
+   "The background is inert (inert attribute or aria-hidden) while the drawer is open.",
+   "Close × has an accessible name, and a drag to dismiss always has a button equivalent.",
+   "Respect prefers-reduced-motion by using a fade instead of the slide."
+  ],
+  "copy": [
+   {
+    "context": "cta",
+    "text": "Show 128 results"
+   },
+   {
+    "context": "cta",
+    "text": "Reset filters"
+   },
+   {
+    "context": "confirm",
+    "text": "Discard changes to this customer?"
+   },
+   {
+    "context": "empty",
+    "text": "No activity yet. Notes and updates will show here."
+   },
+   {
+    "context": "error",
+    "text": "Couldn’t load order details. Try again."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "emphasized-enter",
+    "use": "Drawer sliding in with the scrim fading."
+   },
+   {
+    "preset": "emphasized-exit",
+    "use": "Drawer dismissing."
+   },
+   {
+    "preset": "spring-smooth",
+    "use": "Bottom sheet following a drag and settling into a detent."
+   }
+  ],
+  "notes": {
+   "drawer-web-3": "A 400px right filters drawer: groups of checkboxes with counts, 36px size chips, a range slider, and one primary 48px “Show N results” button pinned in the footer.",
+   "drawer-ios-1": "On iPhone, sheets replace drawers: .sheet with the .large detent and ~10pt top corners while the screen behind scales back, with a 44pt nav bar holding Cancel / title / Add.",
+   "drawer-ios-2": "Maps-style place card at the .medium detent (about 50% height), inset ~8pt as a floating glass sheet in iOS 26. The map stays interactive behind it (.presentationBackgroundInteraction).",
+   "drawer-ios-3": "NavigationSplitView sidebar (~320pt): a 34pt large title, 44pt SF Symbol rows tinted with the accent, the selected row filled, and sections for secondary locations.",
+   "drawer-android-2": "A modal bottom sheet holding navigation destinations (28dp top corners, 32×4dp handle), reachable one-handed on tall phones. It uses the same 56dp item anatomy as the side drawer."
+  }
+ },
+ "fullscreen-overlay": {
+  "summary": "A focused layer that takes over the whole screen for media, scanning, complex input or a big moment. The rule that matters: there’s always one obvious way out (close or Done in a consistent corner), and the overlay holds a single task.",
+  "anatomy": [
+   {
+    "part": "Backdrop",
+    "spec": "Opaque surface, near-black for media (95–100%), or a camera preview"
+   },
+   {
+    "part": "Top bar",
+    "spec": "Close × or back (44pt / 48dp) leading, title or counter centred, primary action (Save/Done) trailing"
+   },
+   {
+    "part": "Content",
+    "spec": "Image contained, a form, a viewfinder or a celebration graphic"
+   },
+   {
+    "part": "Supporting text",
+    "spec": "Caption, summary or hint, 13–17px"
+   },
+   {
+    "part": "Bottom actions",
+    "spec": "Full-width primary button (50pt / 56dp) or a media toolbar"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Close target",
+    "web": "44px",
+    "ios": "44pt",
+    "android": "48dp"
+   },
+   {
+    "property": "Top bar height",
+    "web": "56–64px",
+    "ios": "44pt + status bar",
+    "android": "64dp"
+   },
+   {
+    "property": "Primary button",
+    "web": "48px full width (max 400px)",
+    "ios": "50pt",
+    "android": "56dp"
+   },
+   {
+    "property": "Side margins",
+    "web": "16–24px",
+    "ios": "16–20pt",
+    "android": "16–24dp"
+   },
+   {
+    "property": "Media backdrop",
+    "web": "rgba(0,0,0,0.95)",
+    "ios": "black",
+    "android": "black"
+   },
+   {
+    "property": "Hero graphic",
+    "web": "72–96px",
+    "ios": "~80pt",
+    "android": "112dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Open",
+    "guidance": "Covers the screen with focus on the close button or the first field. System bars are hidden for media where appropriate."
+   },
+   {
+    "state": "Chrome hidden",
+    "guidance": "Media viewers toggle the chrome on tap so people can see the full image."
+   },
+   {
+    "state": "Focus",
+    "guidance": "Focus is trapped inside. Escape closes, and arrow keys navigate media."
+   },
+   {
+    "state": "Dirty",
+    "guidance": "Full-screen dialogs with edits confirm before discarding when closed."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Show a spinner or blurred preview in the content area while the media loads; the close button works immediately."
+   },
+   {
+    "state": "Error",
+    "guidance": "Camera denied, failed image or failed save: say why and give the fix (“Allow camera access in Settings”), with close still visible."
+   },
+   {
+    "state": "Success",
+    "guidance": "A celebration shows the exact result (amount, recipient, time) and one primary Done."
+   }
+  ],
+  "whenToUse": [
+   "Viewing photos or video immersively.",
+   "Camera tasks: scanning QR codes, documents or cards.",
+   "Complex input on a phone that needs the whole screen (M3 full-screen dialog).",
+   "Terminal confirmations after payments or bookings."
+  ],
+  "whenNotTo": [
+   "Short confirmations or choices. Use a dialog or action sheet.",
+   "Content people need to compare with the page behind. Use a drawer or side sheet.",
+   "Desktop forms. Use a modal dialog or page.",
+   "Routine successes. Use a toast."
+  ],
+  "platforms": {
+   "apple": ".fullScreenCover for camera, onboarding and terminal confirmations (Apple Pay “Done” with a success haptic). The Photos viewer is an immersive black viewer with glass controls.",
+   "google": "M3 full-screen dialog (close ×, title, Save text button) for complex input on compact screens, the ML Kit document scanner and Google Photos’ immersive viewer.",
+   "shopify": "Polaris Modal supports a fullscreen size on small screens, and App Bridge offers max (full-screen) modals for app editing flows. Shopify checkout ends on a full-page thank-you rather than an overlay."
+  },
+  "accessibility": [
+   "Use role=\"dialog\" with aria-modal, trap focus, close on Escape and return focus to the trigger.",
+   "Media viewers: arrow keys and labelled buttons (“Next photo, 4 of 12”), with alt text announced for each image.",
+   "Success screens announce the result through role=\"status\" or VoiceOver focus on the title.",
+   "Confetti and big animations respect prefers-reduced-motion. Camera views provide a text or manual-entry alternative."
+  ],
+  "copy": [
+   {
+    "context": "success",
+    "text": "$42.50 sent to Maya"
+   },
+   {
+    "context": "cta",
+    "text": "Done"
+   },
+   {
+    "context": "helper",
+    "text": "Point your camera at a QR code"
+   },
+   {
+    "context": "error",
+    "text": "Camera access is off. Allow it in Settings to scan."
+   },
+   {
+    "context": "confirm",
+    "text": "Discard this event?"
+   }
+  ],
+  "motion": [
+   {
+    "preset": "emphasized-enter",
+    "use": "Overlay rising or expanding from its trigger."
+   },
+   {
+    "preset": "emphasized",
+    "use": "Thumbnail-to-viewer shared element transition."
+   },
+   {
+    "preset": "spring-bouncy",
+    "use": "Success check appearing."
+   }
+  ],
+  "notes": {
+   "fullscreen-overlay-web-1": "Lightbox on rgba(0,0,0,0.95): the image is contained within 90vh, a counter top-left, a 44px close top-right, 48px arrow buttons on the edges, and a 14px caption + credit below. Arrow keys and Escape work.",
+   "fullscreen-overlay-web-2": "An 80px check with a soft halo, a 24–28px plain-language title, the exact amount and recipient, a summary card, then one primary 48px Done. Confetti only for genuine wins.",
+   "fullscreen-overlay-web-3": "Search expands to fill the viewport: a 44px back arrow, a focused 48px field, recent searches, then highlighted matches and rich 56px suggestion rows.",
+   "fullscreen-overlay-ios-1": ".fullScreenCover for a terminal confirmation: card + check, a 48pt-ish bold amount, a “Done” title, a success haptic and a single 50pt prominent button.",
+   "fullscreen-overlay-ios-3": "Immersive black viewer: 44pt glass back/Edit buttons, a date title, a Live badge, a ~36pt filmstrip and glass action buttons (Share, Favourite, Info, Delete).",
+   "fullscreen-overlay-android-1": "M3 full-screen dialog for complex input on phones: a 64dp top bar with a 48dp close ×, a 22sp title and a “Save” text button top-right, then 56dp outlined fields with 16dp margins."
+  }
+ },
+ "tooltip": {
+  "summary": "A short label or explanation that appears next to a control on hover, focus or long-press. The rule that matters: tooltips only add to what’s already on screen. Never put essential information or the only label of a critical action in one, and show them on keyboard focus as well as hover.",
+  "anatomy": [
+   {
+    "part": "Trigger",
+    "spec": "Icon button, info icon or truncated text; the target itself"
+   },
+   {
+    "part": "Container",
+    "spec": "Plain: dark inverse surface, 4–6px / 4dp corners. Rich: light card with 12px / 12dp corners"
+   },
+   {
+    "part": "Arrow (optional)",
+    "spec": "6–8px caret centred on the trigger"
+   },
+   {
+    "part": "Text",
+    "spec": "Plain 12–13px / 12sp, one line. Rich: title-small subhead plus 2–3 lines of body"
+   },
+   {
+    "part": "Shortcut / action",
+    "spec": "<kbd> chips for shortcuts, or a text-button link in rich tooltips"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Plain height",
+    "web": "24–28px",
+    "ios": "~24pt (.help on iPadOS/Mac)",
+    "android": "24dp"
+   },
+   {
+    "property": "Padding",
+    "web": "4–6px × 8px",
+    "ios": "6×8pt",
+    "android": "4×8dp"
+   },
+   {
+    "property": "Max width",
+    "web": "240–320px",
+    "ios": "~300pt",
+    "android": "200dp plain / 320dp rich"
+   },
+   {
+    "property": "Offset from trigger",
+    "web": "8px",
+    "ios": "~8pt",
+    "android": "4dp"
+   },
+   {
+    "property": "Text size",
+    "web": "12–13px",
+    "ios": "13pt",
+    "android": "12sp body-small"
+   },
+   {
+    "property": "Show delay",
+    "web": "~300ms hover / 0 on focus",
+    "ios": "~1s hover",
+    "android": "on long-press"
+   },
+   {
+    "property": "Hide delay",
+    "web": "100–200ms (rich: stays while hovered)",
+    "ios": "on pointer exit",
+    "android": "~1.5s after release"
+   }
+  ],
+  "states": [
+   {
+    "state": "Hidden",
+    "guidance": "Nothing rendered until hover, focus or long-press."
+   },
+   {
+    "state": "Shown (hover)",
+    "guidance": "Appears after ~300ms. Moving between adjacent triggers swaps tooltips instantly without a new delay."
+   },
+   {
+    "state": "Shown (focus)",
+    "guidance": "Appears immediately on keyboard focus and stays until blur or Escape."
+   },
+   {
+    "state": "Rich, hovered",
+    "guidance": "Stays open while the pointer moves into it, so its link can be clicked (WCAG 1.4.13)."
+   },
+   {
+    "state": "Disabled trigger",
+    "guidance": "Wrap disabled buttons so the tooltip can still explain why (“Requires Admin role”)."
+   },
+   {
+    "state": "Collision",
+    "guidance": "Flip to the opposite side or shift along the axis so it never clips the viewport."
+   },
+   {
+    "state": "Loading",
+    "guidance": "Tooltips with fetched content (user cards) show a small skeleton line; plain tooltips never load."
+   }
+  ],
+  "whenToUse": [
+   "Labels for icon-only buttons.",
+   "Teaching keyboard shortcuts at the moment of use.",
+   "Short extra context behind an info icon, or the full text of a truncated value."
+  ],
+  "whenNotTo": [
+   "Essential instructions or errors. Use helper text or inline validation.",
+   "Interactive content such as forms. Use a popover.",
+   "Touch-first mobile UI where hover doesn’t exist. Show the label or use a sheet.",
+   "Repeating the visible label of a button."
+  ],
+  "platforms": {
+   "apple": "iOS has no tooltip; the closest are the edit menu over selections and map callouts. On iPadOS and Mac, .help(\"…\") shows a light tooltip on pointer hover and doubles as an accessibility hint.",
+   "google": "M3 PlainTooltip (inverse-surface, 4dp corners, 24dp, 12sp) on long-press of unlabelled icon buttons, and RichTooltip (surface-container, 12dp corners, title and action) for persistent explanations.",
+   "shopify": "Polaris Tooltip: a dark label shown on hover and focus, used for icon buttons and info icons across the admin, with an optional delay and a preferred position."
+  },
+  "accessibility": [
+   "The tooltip has role=\"tooltip\" and is linked to the trigger with aria-describedby, or aria-labelledby when it’s the only label.",
+   "It must be dismissable (Escape), hoverable and persistent per WCAG 1.4.13.",
+   "Show it on keyboard focus, not just mouse hover. Touch users need a visible label or tap-to-show alternative.",
+   "Text needs 4.5:1 on the tooltip background, and the container needs 3:1 against the page if it’s light-on-light."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Bold (⌘B)"
+   },
+   {
+    "context": "helper",
+    "text": "Your available balance after pending payouts."
+   },
+   {
+    "context": "label",
+    "text": "Copy link"
+   },
+   {
+    "context": "helper",
+    "text": "Only admins can delete projects.",
+    "note": "On disabled controls, say why it’s disabled and who can do it."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "standard-enter",
+    "use": "Tooltip fading and scaling in from 95%."
+   },
+   {
+    "preset": "standard-exit",
+    "use": "Tooltip hiding."
+   }
+  ],
+  "notes": {
+   "tooltip-web-2": "A 280–320px light card with 12px corners and 12–16px padding: a 14px semibold title, 2–3 lines of 13px explanation and a link, opened from a 16px info icon. It stays open while the pointer moves into it.",
+   "tooltip-web-3": "Name plus keyboard shortcut in 18–20px <kbd> chips (“Bold ⌘B”) in a 24–28px dark tooltip teaches power-user shortcuts at the moment of use.",
+   "tooltip-ios-1": "The system edit menu over a text selection: a ~36pt dark rounded bar with Copy | Look Up | Translate | Share separated by hairlines, plus a chevron for more. Extend it via editMenuForTextIn.",
+   "tooltip-ios-2": "Annotation callout: a ~13pt-corner bubble with a 17pt title, one line of 15pt context and a 44pt info button; the tail points at the pin.",
+   "tooltip-ios-3": ".help(\"…\") shows a small light 13pt tooltip after about 1s of trackpad or mouse hover on iPadOS, and doubles as an accessibility hint.",
+   "tooltip-android-3": "The floating text selection toolbar: a ~48dp surface pill with Cut, Copy, Paste, Select all and overflow, plus 22dp selection handles in the primary colour."
+  }
+ },
+ "logo": {
+  "summary": "Brand marks, wordmark lockups and app icons across sizes and platforms. The rule that matters: design for the smallest size first (16px favicon, 29pt icon). The mark must survive simplification, and every lockup has defined clear space and approved colour variants.",
+  "anatomy": [
+   {
+    "part": "Mark / symbol",
+    "spec": "Standalone glyph that works in a square at 16–1024px"
+   },
+   {
+    "part": "Wordmark",
+    "spec": "Logotype; mark height ≈ cap height × 1.3 in horizontal lockups"
+   },
+   {
+    "part": "Lockup",
+    "spec": "Horizontal, stacked or mark-only, with a fixed gap (≈ 0.5× mark height)"
+   },
+   {
+    "part": "Clear space",
+    "spec": "Minimum padding on all sides, usually the height of a key letterform"
+   },
+   {
+    "part": "Container (app icon)",
+    "spec": "Full-bleed square; the platform applies the mask (squircle, circle)"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Favicon / smallest",
+    "web": "16 / 32px + SVG",
+    "ios": "29pt (Settings) at 2×/3×",
+    "android": "24dp status/notification glyph"
+   },
+   {
+    "property": "Home screen icon",
+    "web": "180px apple-touch-icon, 192/512px PWA",
+    "ios": "60pt (180px at 3×)",
+    "android": "48dp launcher"
+   },
+   {
+    "property": "Source size",
+    "web": "SVG",
+    "ios": "1024×1024px",
+    "android": "512×512px Play Store"
+   },
+   {
+    "property": "Corner / mask",
+    "web": "your own radius (~22%)",
+    "ios": "system squircle (~22.37%)",
+    "android": "OEM mask on 108dp adaptive layers"
+   },
+   {
+    "property": "Safe zone",
+    "web": "~10% padding",
+    "ios": "keep detail away from the corners",
+    "android": "66dp of 108dp"
+   },
+   {
+    "property": "Header logo height",
+    "web": "24–32px",
+    "ios": "~28pt",
+    "android": "~24–32dp"
+   },
+   {
+    "property": "Logo cloud cap height",
+    "web": "~24px, greyscale",
+    "ios": "n/a",
+    "android": "n/a"
+   }
+  ],
+  "states": [
+   {
+    "state": "Default",
+    "guidance": "Primary full-colour lockup on the brand’s preferred background."
+   },
+   {
+    "state": "Reversed / dark mode",
+    "guidance": "Approved light variant on dark backgrounds; never just invert colours."
+   },
+   {
+    "state": "Small size",
+    "guidance": "Below 32px switch to the mark only with simplified detail and thicker strokes."
+   },
+   {
+    "state": "Hover (logo clouds, links)",
+    "guidance": "Greyscale logos may gain colour on hover. A header logo links home with a subtle focus ring."
+   },
+   {
+    "state": "Themed / tinted",
+    "guidance": "iOS Dark/Tinted/Clear and Android themed icons use dedicated monochrome layers."
+   },
+   {
+    "state": "Loading / missing",
+    "guidance": "Partner logo images that fail fall back to the company name as text, not a broken image."
+   }
+  ],
+  "whenToUse": [
+   "Identifying the product in headers, app icons, splash screens and emails.",
+   "Social proof (“Trusted by”) with partner permission.",
+   "Brand guidelines that need every approved lockup in one place."
+  ],
+  "whenNotTo": [
+   "As decoration repeated throughout the UI. Use one placement per view.",
+   "Text inside app icons. Use a single bold glyph.",
+   "Partner logos without permission or with unverified claims."
+  ],
+  "platforms": {
+   "apple": "App icons are a 1024px full-bleed source with the system squircle applied. Since iOS 18 provide Dark and Tinted variants, and iOS 26 adds Clear glass icons via Icon Composer. No text, one bold glyph.",
+   "google": "Adaptive icons use 108dp foreground and background layers with a 66dp safe zone, masked by the OEM. Android 13+ themed icons need a monochrome layer, and the Android 12 SplashScreen API centres the icon.",
+   "shopify": "Polaris has no logo component, but the admin shows each store’s logo and favicon from Settings › Brand, and the Shopify brand guidelines define clear space and lockups for the Shopify bag mark."
+  },
+  "accessibility": [
+   "The header logo is a link with alt or aria-label of the product name (“Acme home”), not “logo”.",
+   "Logo images in a logo cloud need alt text with each company name, or alt=\"\" if a text list repeats them.",
+   "Logos are exempt from text contrast rules, but the logo link’s focus indicator must meet 3:1.",
+   "Don’t animate the logo on load unless it respects prefers-reduced-motion."
+  ],
+  "copy": [
+   {
+    "context": "label",
+    "text": "Acme home"
+   },
+   {
+    "context": "label",
+    "text": "Trusted by 12,000+ teams",
+    "note": "State a number in the heading above a logo cloud rather than “leading companies”."
+   },
+   {
+    "context": "helper",
+    "text": "Upload an SVG or a PNG at least 512×512px."
+   },
+   {
+    "context": "error",
+    "text": "This image is 120×120px. Upload one at least 512×512px."
+   }
+  ],
+  "motion": [
+   {
+    "preset": "fade",
+    "use": "Logo cloud entries fading in, or a splash icon fading to the app."
+   },
+   {
+    "preset": "instant",
+    "use": "Colour appearing on hover in a greyscale logo cloud."
+   }
+  ],
+  "notes": {
+   "logo-web-2": "Show every approved lockup: horizontal primary (at least 24px tall), stacked for square spaces, reversed on the brand colour, and mark-only below 32px. Mark height ≈ cap height × 1.3, with clear space at least 50% of the mark height.",
+   "logo-ios-2": "Since iOS 18 provide Dark and Tinted variants of the 1024px icon (iOS 26 adds Clear glass via Icon Composer). Dark: glyph in the brand colour on near-black. Tinted: a greyscale layer that the system tints.",
+   "logo-android-2": "Android 13+ themed icons tint your monochrome layer (a 108dp vector, mark within the 66dp safe zone) with wallpaper colours. Provide <monochrome> or you fall back to full colour."
+  }
+ },
+ "photo": {
+  "summary": "How images are framed: aspect ratios, corners, captions, scrims and overlays. The rule that matters: reserve the aspect ratio before the image loads (no layout shift), crop with object-fit: cover to a ratio chosen for the job, and put text on a scrim so it stays legible on any photo.",
+  "anatomy": [
+   {
+    "part": "Frame",
+    "spec": "Fixed aspect ratio box (16:9, 4:5, 1:1, 4:3) with corner radius"
+   },
+   {
+    "part": "Image",
+    "spec": "object-fit: cover, with the focal point set for cropping"
+   },
+   {
+    "part": "Scrim",
+    "spec": "Bottom-up black gradient, ≈80% → 0 over half the height, behind overlaid text"
+   },
+   {
+    "part": "Overlay controls",
+    "spec": "Badges and buttons on small glass or solid pills, 8–12px from the edges"
+   },
+   {
+    "part": "Caption / credit",
+    "spec": "13–14px caption below with a bold lead-in; 11–12px credit"
+   }
+  ],
+  "sizes": [
+   {
+    "property": "Hero / video ratio",
+    "web": "16:9",
+    "ios": "16:9",
+    "android": "16:9"
+   },
+   {
+    "property": "Feed portrait ratio",
+    "web": "4:5 (max height in most feeds)",
+    "ios": "4:5",
+    "android": "4:5"
+   },
+   {
+    "property": "Grid ratio",
+    "web": "1:1",
+    "ios": "1:1 with 2pt gaps",
+    "android": "1:1 with 2dp gaps"
+   },
+   {
+    "property": "Corner radius",
+    "web": "8–16px",
+    "ios": "10–20pt continuous",
+    "android": "12–28dp (extra-large 28dp)"
+   },
+   {
+    "property": "Overlay inset",
+    "web": "8–12px",
+    "ios": "8–12pt",
+    "android": "8–16dp"
+   },
+   {
+    "property": "Caption gap",
+    "web": "8px below",
+    "ios": "6–8pt",
+    "android": "8dp"
+   }
+  ],
+  "states": [
+   {
+    "state": "Loading",
+    "guidance": "The frame keeps its ratio with a neutral or dominant-colour/blurhash placeholder; the image fades in when decoded."
+   },
+   {
+    "state": "Loaded",
+    "guidance": "Image fills the frame; overlays appear on their scrims."
+   },
+   {
+    "state": "Hover / pressed",
+    "guidance": "Slight zoom (scale 1.03) or dim on cards that open details; pressed scales to 0.97."
+   },
+   {
+    "state": "Selected",
+    "guidance": "Check badge plus a light wash or inset ring."
+   },
+   {
+    "state": "Error",
+    "guidance": "Neutral tile with an image icon and, where useful, “Image unavailable”; keep the frame size."
+   },
+   {
+    "state": "Empty",
+    "guidance": "Upload placeholder with an icon and “Add photo” at the same ratio as the final image."
+   }
+  ],
+  "whenToUse": [
+   "Imagery that is the content: listings, products, editorial and memories.",
+   "Cards where a photo plus scrimmed text sets the tone.",
+   "Any media frame where layout stability matters."
+  ],
+  "whenNotTo": [
+   "Decorative stock photos that don’t inform. Use whitespace or illustration.",
+   "Text-heavy messages over busy photos. Put text below the image.",
+   "Small icons or logos. Use SVG assets, not photos."
+  ],
+  "platforms": {
+   "apple": "Photos and App Store use continuous corners (.rect(cornerRadius:style: .continuous)), 2pt-gap square grids, Live badges on blurred chips and heavy display titles over scrims on memory cards.",
+   "google": "M3 uses extra-large 28dp corners for hero and multi-browse carousel items. Google Photos uses 2dp-gap grids, and image cards carry assist chips and FAB-style actions.",
+   "shopify": "Polaris Thumbnail (24 / 40 / 60 / 80px, 1:1 with an object-fit border) in the admin. Product media in themes uses fixed aspect ratios with srcset, lazy loading and alt text from the product media editor."
+  },
+  "accessibility": [
+   "Meaningful images need alt text that describes what matters in context. Decorative ones get alt=\"\".",
+   "Text over photos must reach 4.5:1, so use a scrim and test it on the lightest image.",
+   "Set width/height or aspect-ratio to avoid layout shift, and lazy-load below the fold.",
+   "Live Photos and video autoplay respect prefers-reduced-motion and need pause controls."
+  ],
+  "copy": [
+   {
+    "context": "empty",
+    "text": "Add a photo. JPG or PNG, at least 1200px wide."
+   },
+   {
+    "context": "error",
+    "text": "This photo couldn’t load."
+   },
+   {
+    "context": "helper",
+    "text": "Describe what’s in the photo for people using screen readers.",
+    "note": "Helper text for the alt text field in upload forms."
+   },
+   {
+    "context": "label",
+    "text": "Photo: Ana Ruiz"
+   }
+  ],
+  "motion": [
+   {
+    "preset": "fade",
+    "use": "Image fading in over its placeholder."
+   },
+   {
+    "preset": "instant",
+    "use": "Hover zoom and press scale on photo cards."
+   },
+   {
+    "preset": "emphasized",
+    "use": "Photo expanding into a full-screen viewer."
+   }
+  ],
+  "notes": {
+   "photo-web-1": "Pick ratios by job: 16:9 heroes and video (e.g. 1200×675px), 4:5 portrait feed (1080×1350px, the max height in most feeds), 1:1 grids. Use aspect-ratio plus object-fit: cover to keep layout shift at 0.",
+   "photo-web-2": "<figure> with a 16:9 image and 8px corners, a 11px credit chip 8px from the corner, and a 14px <figcaption> 8px below: a bold lead-in, then context.",
+   "photo-ios-1": "Live badge top-left on a ~22pt blurred chip 8pt from the edges, a filled heart for Favourites, and a place/date overlay with a soft text shadow. Continuous 12pt corners (.rect(cornerRadius:style: .continuous)).",
+   "photo-ios-2": "Photos memory card with 20pt continuous corners: a heavy ~28pt display title over a bottom scrim, an 13pt eyebrow and date, and a 44pt glass play button."
+  }
+ }
+}

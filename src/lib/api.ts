@@ -1,0 +1,33 @@
+import type { PatternLogic, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, UxLaw } from '../types';
+
+async function json<T>(res: Response): Promise<T> {
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  return res.json() as Promise<T>;
+}
+
+const send = (method: string, body?: unknown): RequestInit => ({
+  method,
+  headers: { 'content-type': 'application/json' },
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+export const api = {
+  library: () => fetch('/api/library').then(json<LibraryItem[]>),
+  saveItem: (item: LibraryItem) => fetch(`/api/library/${item.id}`, send('PUT', item)).then(json<LibraryItem>),
+  icons: () => fetch('/api/icons').then(json<IconEntry[]>),
+  uxLaws: () => fetch('/api/ux-laws').then(json<UxLaw[]>),
+  discover: (refresh = false) => fetch(`/api/discover${refresh ? '?refresh=1' : ''}`).then(json<DiscoverResponse>),
+  saved: () => fetch('/api/discover/saved').then(json<DiscoverEntry[]>),
+  save: (e: Partial<DiscoverEntry>) => fetch('/api/discover/saved', send('POST', e)).then(json<DiscoverEntry>),
+  logic: () => fetch('/api/logic').then(json<Record<string, PatternLogic>>),
+  assets: () => fetch('/api/assets').then(json<AssetLibrary>),
+  assetUrl: (a: Asset) => `/api/assets/file/${a.file}`,
+  createFolder: (name: string) => fetch('/api/assets/folders', send('POST', { name })).then(json<AssetFolder>),
+  renameFolder: (id: string, name: string) => fetch(`/api/assets/folders/${id}`, send('PATCH', { name })).then(json<AssetFolder>),
+  deleteFolder: (id: string) => fetch(`/api/assets/folders/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
+  upload: (file: File, folderId: string | null) =>
+    fetch(`/api/assets/upload?name=${encodeURIComponent(file.name)}${folderId ? `&folder=${folderId}` : ''}`, { method: 'POST', headers: { 'content-type': file.type }, body: file }).then(json<Asset>),
+  updateAsset: (id: string, patch: { name?: string; folderId?: string | null }) => fetch(`/api/assets/${id}`, send('PATCH', patch)).then(json<Asset>),
+  deleteAsset: (id: string) => fetch(`/api/assets/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
+  unsave: (id: string) => fetch(`/api/discover/saved/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
+};

@@ -1,0 +1,3988 @@
+{
+  "multi-select": {
+    "summary": "Lets people pick several values from a known set while seeing every choice they've made. The rule: selections stay visible as removable tags in the field — never hide them behind a '3 selected' count unless space forces it.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "14px/500 web, 13pt footnote section header iOS, 12sp body-small M3; 4–8px above field"
+      },
+      {
+        "part": "Field with tags",
+        "spec": "min 40px web / 56dp M3; tags 24px tall, 4px gap, wrap to new rows, field grows"
+      },
+      {
+        "part": "Tag",
+        "spec": "24px pill, 8px side padding, 12–13px label, 16px × remove (24px hit area)"
+      },
+      {
+        "part": "Search input",
+        "spec": "inline after last tag, min 80px wide, placeholder hidden once tags exist"
+      },
+      {
+        "part": "Option list",
+        "spec": "36px web rows / 44pt iOS / 48dp M3, 16px checkbox or trailing checkmark, max ~8 rows then scroll"
+      },
+      {
+        "part": "Group header",
+        "spec": "12px/600 uppercase-free label, 8px top padding"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field min height",
+        "web": "40px",
+        "ios": "44pt row",
+        "android": "56dp"
+      },
+      {
+        "property": "Tag height",
+        "web": "24px",
+        "ios": "28pt capsule",
+        "android": "32dp (input chip)"
+      },
+      {
+        "property": "Tag remove target",
+        "web": "24×24px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Option row",
+        "web": "32–36px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Menu max height",
+        "web": "~320px (8 rows)",
+        "ios": "sheet, medium detent",
+        "android": "~280dp then scroll"
+      },
+      {
+        "property": "Tag gap",
+        "web": "4px",
+        "ios": "6pt",
+        "android": "8dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Placeholder 'Select…' in placeholder colour; chevron on the trailing edge."
+      },
+      {
+        "state": "Focused / open",
+        "guidance": "2px focus ring; menu opens below with search active and current selections checked."
+      },
+      {
+        "state": "Hover / pressed option",
+        "guidance": "Row gets 4–8% tint; pressing toggles the check without closing the menu."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "38–40% opacity, tags not removable, no menu."
+      },
+      {
+        "state": "Empty results",
+        "guidance": "'No matches for “xyz”' row, plus 'Create “xyz”' when creation is allowed."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Spinner row or 3 skeleton rows while async options load; keep typed query."
+      },
+      {
+        "state": "Error",
+        "guidance": "Red border and message below: e.g. 'Choose at least 1 label' or 'Max 5 reviewers'."
+      }
+    ],
+    "whenToUse": [
+      "Picking 2+ values from 5–100+ options (labels, assignees, recipients)",
+      "When people need to see and edit their selections in place",
+      "Searchable sets where scanning a checkbox list would be too long"
+    ],
+    "whenNotTo": [
+      "Fewer than ~6 options — show a checkbox group",
+      "Single choice — use a select or radio group",
+      "Filtering a results list — use filter chips",
+      "Free-form keywords with no fixed set — use a tag input"
+    ],
+    "platforms": {
+      "apple": "No native multi-select field; iOS uses a pushed List with trailing checkmarks or Mail-style token fields for recipients. macOS uses token fields.",
+      "google": "M3 uses input chips inside a text field plus a menu, or filter chips; Gmail's recipient field tokenises contacts as chips.",
+      "shopify": "Polaris Combobox with Listbox and Tag components for multi-select (e.g. product tags, collections), selections shown as removable tags below the field."
+    },
+    "accessibility": [
+      "Use role=combobox with aria-multiselectable listbox; each option aria-selected",
+      "Each tag's remove button needs a label like 'Remove Design'; Backspace on empty input removes the last tag",
+      "Announce count changes via a polite live region ('3 selected')",
+      "Keep focus in the input while toggling options; Esc closes and returns focus to the field"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Labels"
+      },
+      {
+        "context": "helper",
+        "text": "Choose up to 5. Type to search or create a new one."
+      },
+      {
+        "context": "empty",
+        "text": "No labels match “billing”",
+        "note": "Echo the query so people know what was searched."
+      },
+      {
+        "context": "cta",
+        "text": "Create “billing”"
+      },
+      {
+        "context": "error",
+        "text": "Choose at least one reviewer to request a review"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Menu opens below the field"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Tag pops in when an option is selected"
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Tag collapses out when removed"
+      }
+    ],
+    "notes": {
+      "multi-select-web-2": "Notion-style coloured pills: 20–22px option pills with 6px side padding double as tags; 16px drag handles reorder and ⋯ edits colour. “Select an option or create one” teaches the model in one line.",
+      "multi-select-web-3": "AI-native people picker: a sparkle “Suggested” group (3–5 people from file activity) above the directory; 24px avatar tags with 20px faces keep who’s-in obvious at a glance.",
+      "multi-select-ios-1": "List(selection:) style: 44pt rows, tap toggles a trailing checkmark in tint colour; selections echo as 28pt tinted capsules above the list so you see choices without scrolling.",
+      "multi-select-ios-2": "Mail To: field: 44pt row with ~24pt tinted tokens, caret continues after them, contacts suggest below in 44pt rows with bold matches; the 22pt ⊕ button opens the contact picker.",
+      "multi-select-ios-3": "iOS 26 Liquid Glass: 32pt glass capsule tokens and grouped sections with 26pt corners over a soft gradient; 44pt round glass close and tinted confirm in the toolbar."
+    }
+  },
+  "file-upload": {
+    "summary": "Adds files by drag-and-drop, click or system picker and tracks each one to done. The rule: every file gets its own row with progress and a recoverable error — never fail a batch silently.",
+    "anatomy": [
+      {
+        "part": "Drop zone",
+        "spec": "min 120–160px tall web, 1.5–2px dashed border, 8–12px radius, centred 24px icon"
+      },
+      {
+        "part": "Prompt + action",
+        "spec": "'Drag files here or browse' 14px; browse is a link/button, 40px"
+      },
+      {
+        "part": "Constraints line",
+        "spec": "12–13px secondary: types and max size (e.g. PNG, JPG up to 10 MB)"
+      },
+      {
+        "part": "File row",
+        "spec": "48–56px: 32–40px thumb/icon, name + size, 12px gap"
+      },
+      {
+        "part": "Progress bar",
+        "spec": "4px tall, full row width, determinate % and time/size remaining"
+      },
+      {
+        "part": "Row action",
+        "spec": "24px icon button (cancel / retry / remove), 44pt touch target on mobile"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Drop zone height",
+        "web": "120–200px",
+        "ios": "n/a (picker menu)",
+        "android": "n/a (picker sheet)"
+      },
+      {
+        "property": "File row height",
+        "web": "48–56px",
+        "ios": "60pt with thumb",
+        "android": "72dp two-line"
+      },
+      {
+        "property": "Thumbnail",
+        "web": "40×40px, 6px radius",
+        "ios": "44×44pt, 8pt radius",
+        "android": "40dp / 56dp"
+      },
+      {
+        "property": "Progress bar",
+        "web": "4px",
+        "ios": "4pt (ProgressView)",
+        "android": "4dp linear indicator"
+      },
+      {
+        "property": "Action target",
+        "web": "24×24px min, 32px typical",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Dashed border",
+        "web": "1.5–2px, 8px radius",
+        "ios": "—",
+        "android": "—"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default / empty",
+        "guidance": "Drop zone with icon, prompt, browse action and the accepted types + max size."
+      },
+      {
+        "state": "Drag over",
+        "guidance": "Border turns solid primary, 4–8% primary fill, copy changes to 'Drop to upload'."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Whole zone (or browse button) shows a 2px focus ring; Enter/Space opens the picker."
+      },
+      {
+        "state": "Uploading",
+        "guidance": "Row shows determinate progress, percent or '2.1 of 8 MB', and a cancel action."
+      },
+      {
+        "state": "Success",
+        "guidance": "Green check replaces progress, size shown, remove action available."
+      },
+      {
+        "state": "Error",
+        "guidance": "Row turns red-tinted with the specific reason and Retry; other files continue."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Zone at 40% opacity, no drag highlight, picker won't open (e.g. limit reached: say so)."
+      }
+    ],
+    "whenToUse": [
+      "Attaching documents or images to a form, message or record",
+      "Bulk importing several files where per-file status matters",
+      "Replacing an avatar or product image (single-file variant)"
+    ],
+    "whenNotTo": [
+      "Pasting a link — use a URL field",
+      "Choosing from files already in the product — use a media library picker",
+      "Capturing a photo on mobile as the only path — open the camera directly"
+    ],
+    "platforms": {
+      "apple": "No drop zone on iOS: an attachment menu offers Photo Library (PHPicker), Camera, Files (fileImporter) and Scan Documents; progress shows inline in the message or a ProgressView.",
+      "google": "Android uses the Photo Picker and system file chooser; Google Drive shows an upload panel with per-file progress, cancel and retry in the corner.",
+      "shopify": "Polaris DropZone with file type/size hints, used for product media; uploaded thumbnails appear in a grid with progress and error banners per file."
+    },
+    "accessibility": [
+      "Drop zone must have a keyboard-reachable button/input; drag-and-drop is never the only path",
+      "Label the input with accepted types and size limit (aria-describedby)",
+      "Announce upload completion and errors via aria-live polite; progressbar needs aria-valuenow",
+      "Retry/remove buttons are labelled with the filename: 'Retry invoice.pdf'"
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "Drag files here or browse",
+        "note": "Put 'browse' on the actionable link so the verb is clickable."
+      },
+      {
+        "context": "helper",
+        "text": "PDF, PNG or JPG, up to 10 MB each"
+      },
+      {
+        "context": "error",
+        "text": "invoice.pdf is 14 MB. Files must be 10 MB or smaller."
+      },
+      {
+        "context": "error",
+        "text": "Upload interrupted. Check your connection and retry."
+      },
+      {
+        "context": "success",
+        "text": "3 files uploaded"
+      },
+      {
+        "context": "cta",
+        "text": "Add files"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Drag-over highlight on the drop zone"
+      },
+      {
+        "preset": "standard",
+        "use": "Progress bar fill and row height changes"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Success check replacing the progress bar"
+      }
+    ],
+    "notes": {
+      "file-upload-web-3": "Bento gallery: the cover photo spans 2×2 cells, the rest are square thumbs on an 8px gap with 28px ring progress overlays and a red-tinted error tile; an “Add” tile ends the grid.",
+      "file-upload-ios-1": "Liquid Glass attachment menu: 44pt rows for Photo Library, Camera, Files and Scan Documents (PHPicker, UIImagePicker, fileImporter, VisionKit). Attached rows show a 44pt thumb + size with a red remove.",
+      "file-upload-ios-3": "Photos picker: 3–4 column grid with numbered selection badges (~22pt), glass toolbar capsules and a floating glass progress bar (4pt track) reading “Uploading 3 of 5” with Pause."
+    }
+  },
+  "textarea": {
+    "summary": "Multi-line free text for comments, feedback and descriptions. The rule: size it for the expected answer (3–5 visible lines), let it grow, and show limits before people hit them — never truncate what they typed.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "14px/500 web, 4–8px above the field"
+      },
+      {
+        "part": "Field",
+        "spec": "min 3 lines (~80–96px at 14px/20px line height), 12px padding, 1px border, 6–8px radius"
+      },
+      {
+        "part": "Placeholder",
+        "spec": "example of a good answer, placeholder colour ≥4.5:1 if it carries meaning (prefer helper text)"
+      },
+      {
+        "part": "Resize / auto-grow",
+        "spec": "grows to ~6–10 lines then scrolls; optional 12px resize grip"
+      },
+      {
+        "part": "Helper / error text",
+        "spec": "12–13px, 4px below field, leading edge"
+      },
+      {
+        "part": "Character counter",
+        "spec": "12px tabular figures, trailing edge, appears near the limit (e.g. last 20%)"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Min height",
+        "web": "80–96px (3 lines)",
+        "ios": "~3 lines (TextField axis: .vertical)",
+        "android": "~112dp multi-line field"
+      },
+      {
+        "property": "Body text",
+        "web": "14–16px / 20–24px line height",
+        "ios": "17pt",
+        "android": "16sp body-large"
+      },
+      {
+        "property": "Padding",
+        "web": "8–12px",
+        "ios": "16pt row insets",
+        "android": "16dp horizontal"
+      },
+      {
+        "property": "Max auto-grow",
+        "web": "~240px then scroll",
+        "ios": "lineLimit(5...10)",
+        "android": "maxLines 6–8"
+      },
+      {
+        "property": "Corner radius",
+        "web": "6–8px",
+        "ios": "10pt grouped section",
+        "android": "4dp (filled top) / 4dp outlined"
+      },
+      {
+        "property": "Mobile font floor",
+        "web": "16px (prevents iOS zoom)",
+        "ios": "17pt",
+        "android": "16sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default / empty",
+        "guidance": "Label, empty field with placeholder, helper text below."
+      },
+      {
+        "state": "Hover",
+        "guidance": "Border darkens one step."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px primary border or ring; counter appears if near a limit."
+      },
+      {
+        "state": "Near limit",
+        "guidance": "Counter shows remaining ('20 left') in secondary colour."
+      },
+      {
+        "state": "Error / over limit",
+        "guidance": "Keep all text, red border, counter red '524/500', message names the fix; submit disabled."
+      },
+      {
+        "state": "Disabled / read-only",
+        "guidance": "Disabled: 40% opacity, not focusable. Read-only: no border emphasis, still selectable and focusable."
+      },
+      {
+        "state": "Loading (AI assist / save)",
+        "guidance": "Inline spinner on the action, field stays editable or shows 'Saving…'."
+      }
+    ],
+    "whenToUse": [
+      "Answers longer than one sentence: reviews, feedback, descriptions, notes",
+      "Comments and messages where line breaks matter",
+      "Fields with a soft or hard character limit that people should see"
+    ],
+    "whenNotTo": [
+      "Short single values (name, title) — use a text field",
+      "Formatted content with headings or links — use a rich-text editor",
+      "Structured data like addresses — use separate fields"
+    ],
+    "platforms": {
+      "apple": "SwiftUI TextField(axis: .vertical) or TextEditor in a grouped Form section, auto-growing with lineLimit; counters live in the section footer (App Store review, Messages composer).",
+      "google": "M3 multi-line filled or outlined text field with supporting text and a trailing character counter ('120/500'); Gmail/Chat composers auto-grow.",
+      "shopify": "Polaris TextField with multiline={n} and showCharacterCount/maxLength, used for product descriptions in simple forms and notes on orders."
+    },
+    "accessibility": [
+      "Use a real <textarea> with a visible <label>; don't rely on placeholder as label",
+      "Link helper, counter and error via aria-describedby; set aria-invalid on error",
+      "Announce the counter only at thresholds (e.g. 20 left, over limit) via polite live region, not on every keystroke",
+      "Use 16px+ on mobile web to avoid iOS focus zoom; don't trap Tab — Tab must leave the field"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Tell us what happened"
+      },
+      {
+        "context": "helper",
+        "text": "Include steps to reproduce if you can. Max 500 characters."
+      },
+      {
+        "context": "error",
+        "text": "Shorten your review to 500 characters to post it (24 over)",
+        "note": "Name the fix and the gap; never truncate their text."
+      },
+      {
+        "context": "cta",
+        "text": "Post review"
+      },
+      {
+        "context": "success",
+        "text": "Thanks — your feedback was sent"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Auto-grow height change as lines are added"
+      },
+      {
+        "preset": "fade",
+        "use": "Counter and error text appearing"
+      }
+    ],
+    "notes": {
+      "textarea-web-2": "Comment composer: 32px Markdown toolbar with 28px icon buttons and an opt-in AI “Improve” chip; inline code and @mentions render live, starts at ~3 lines (80px) and ⌘↵ submits. GitHub/Linear pattern.",
+      "textarea-web-3": "Over the limit: keep the text, show a red 12px counter “524/500”, a message naming the fix, and disable submit until it’s back under — never truncate silently.",
+      "textarea-ios-1": "TextField(axis: .vertical) with lineLimit(5...) grows inside a grouped section (16pt insets, 10pt corners); the 13pt footer shows remaining characters like Messages.",
+      "textarea-ios-2": "App Store Write a Review: 5 tappable stars (~32pt), a single-line 44pt title row, then a full-height 17pt body with placeholder and a quiet 13pt counter at the bottom.",
+      "textarea-ios-3": "iOS 26 Liquid Glass composer: a floating glass capsule (~36pt min) that auto-grows to ~6 lines, with a 36pt glass + button and tinted 30pt send."
+    }
+  },
+  "amount-input": {
+    "summary": "Large-format money entry for send, pay, transfer and top-up flows. The rule: the amount is the hero (34–64pt), the currency is unambiguous, and the available balance sits right under it so errors are prevented, not reported.",
+    "anatomy": [
+      {
+        "part": "Context header",
+        "spec": "payee avatar 40–56px + name, or 'From' account; 16px below top bar"
+      },
+      {
+        "part": "Currency selector",
+        "spec": "32–36px capsule with flag/code and chevron, above or beside the amount"
+      },
+      {
+        "part": "Amount display",
+        "spec": "48–64px tabular figures, symbol at ~50% size, auto-shrinks to fit width"
+      },
+      {
+        "part": "Balance / hint line",
+        "spec": "13–14px secondary, 8px below amount; turns red when exceeded"
+      },
+      {
+        "part": "Quick amounts",
+        "spec": "32–36px chips, 8px gap (e.g. 10 / 20 / 50 / Max)"
+      },
+      {
+        "part": "Keypad + CTA",
+        "spec": "system decimal pad or custom 3×4 grid of 56–64px keys; full-width 50pt/56dp CTA"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Amount text",
+        "web": "40–56px",
+        "ios": "48–64pt (largeTitle scaled)",
+        "android": "57–64sp display"
+      },
+      {
+        "property": "Currency chip",
+        "web": "32px",
+        "ios": "36pt capsule",
+        "android": "32dp assist chip"
+      },
+      {
+        "property": "Keypad key",
+        "web": "56px",
+        "ios": "~64pt row height",
+        "android": "56–64dp"
+      },
+      {
+        "property": "CTA height",
+        "web": "48px",
+        "ios": "50pt",
+        "android": "56dp (M) / 40dp"
+      },
+      {
+        "property": "Form-field variant",
+        "web": "40px with prefix",
+        "ios": "44pt row",
+        "android": "56dp outlined field"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px (44px touch)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "'0' or '$0' in placeholder colour, CTA disabled, balance shown."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Digits fill from the left with live grouping separators; max 2 decimals enforced."
+      },
+      {
+        "state": "Focus (web/form)",
+        "guidance": "2px focus ring on the field; numeric inputmode keyboard."
+      },
+      {
+        "state": "Over balance / limit",
+        "guidance": "Amount and hint turn red: 'Exceeds your balance of $240.18'; CTA disabled."
+      },
+      {
+        "state": "Below minimum",
+        "guidance": "Hint states the minimum: 'Minimum is $1.00'."
+      },
+      {
+        "state": "Loading (FX rate / fees)",
+        "guidance": "Converted value shows a shimmer; CTA waits for a fresh quote."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Amount locked (e.g. invoice total) in secondary colour with a lock or 'Fixed amount' note."
+      }
+    ],
+    "whenToUse": [
+      "Sending, requesting or paying money as the main task of the screen",
+      "Top-ups, withdrawals and tips where amount is the key decision",
+      "Currency conversion with a live rate"
+    ],
+    "whenNotTo": [
+      "Price fields inside long forms — use a standard currency text field",
+      "Picking from fixed plans or tiers — use radio cards",
+      "Quantities of items — use a stepper"
+    ],
+    "platforms": {
+      "apple": "Apple Cash/Wallet uses a giant centred amount with − / + steppers and a custom keypad; forms use a TextField with .decimalPad keyboard and the locale currency format.",
+      "google": "Google Pay/Wallet shows a 64sp amount under the payee, 'Add a note' pill and Gboard decimal pad; forms use an outlined field with prefix/suffix text.",
+      "shopify": "Polaris TextField type=currency with prefix '$' and suffix currency code for prices, refunds and discounts; checkout tip uses preset percentage buttons plus a custom amount."
+    },
+    "accessibility": [
+      "Use inputmode=decimal and a label naming the currency ('Amount in USD'); symbol isn't enough",
+      "Read the formatted amount ('$1,250.00'), not individual digits; announce over-balance errors politely",
+      "Custom keypad keys need labels ('Delete', 'Decimal point') and 44pt/48dp targets",
+      "Error colour isn't the only signal — add text and an icon; red on white ≥4.5:1"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Amount"
+      },
+      {
+        "context": "helper",
+        "text": "Available balance: $240.18"
+      },
+      {
+        "context": "error",
+        "text": "That's more than your balance of $240.18"
+      },
+      {
+        "context": "error",
+        "text": "Enter at least $1.00"
+      },
+      {
+        "context": "cta",
+        "text": "Send $50.00",
+        "note": "Echo the amount in the CTA so the final tap confirms it."
+      },
+      {
+        "context": "success",
+        "text": "$50.00 sent to Maya"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Digit entry and amount resizing"
+      },
+      {
+        "preset": "emphasized",
+        "use": "Horizontal shake on invalid key (skip with reduced motion)"
+      },
+      {
+        "preset": "fade",
+        "use": "Hint switching to error"
+      }
+    ],
+    "notes": {
+      "amount-input-ios-2": "Liquid Glass exchange: 36pt glass currency capsule and 32pt quick-amount chips on an aurora backdrop, dark glass keypad with ~64pt rows and a decimal key. Over-balance turns the 56pt number red.",
+      "amount-input-android-1": "Google Pay pattern: 56dp payee avatar and name above a 64sp amount, a 32dp “Add a note” pill and a 56dp tonal next FAB; Gboard decimal pad underneath.",
+      "amount-input-android-3": "For forms: 56dp outlined field with symbol prefix and a currency suffix-dropdown; 12sp supporting text shows the balance and becomes the error when exceeded."
+    }
+  },
+  "signature-pad": {
+    "summary": "Captures an e-signature by drawing, typing or reusing a saved one, always paired with consent text. The rule: always offer a typed alternative — drawing alone excludes keyboard, screen-reader and motor-impaired signers.",
+    "anatomy": [
+      {
+        "part": "Mode tabs",
+        "spec": "Draw / Type / Upload segmented control, 32–36px"
+      },
+      {
+        "part": "Canvas",
+        "spec": "min 120–160px tall web, ~3:1 ratio, 8–12px radius, 1px border or tonal fill"
+      },
+      {
+        "part": "Signing line + ×",
+        "spec": "1px baseline at ~70% height, 16–24px from sides, small × or 'Sign here' hint"
+      },
+      {
+        "part": "Stroke",
+        "spec": "2–3px ink, pressure-smoothed, near-black or blue"
+      },
+      {
+        "part": "Clear / undo",
+        "spec": "24px icon or text button in canvas corner, 44pt touch target"
+      },
+      {
+        "part": "Consent + CTA",
+        "spec": "checkbox with 13–14px legal text, then 40–48px primary 'Sign' button"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Canvas height",
+        "web": "140–200px",
+        "ios": "~200pt or full-screen landscape",
+        "android": "~200dp or full-screen"
+      },
+      {
+        "property": "Stroke width",
+        "web": "2–3px",
+        "ios": "2–3pt",
+        "android": "2–3dp"
+      },
+      {
+        "property": "Typed preview",
+        "web": "32–40px script",
+        "ios": "34pt script",
+        "android": "36sp script"
+      },
+      {
+        "property": "Clear/undo target",
+        "web": "32px (24px min)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "CTA height",
+        "web": "40–48px",
+        "ios": "50pt",
+        "android": "40dp / 56dp"
+      },
+      {
+        "property": "Side padding",
+        "web": "16–24px",
+        "ios": "16pt",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Canvas shows a faint 'Sign here' hint and baseline; CTA disabled."
+      },
+      {
+        "state": "Drawing",
+        "guidance": "Hint fades on first stroke; undo and clear become enabled."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Canvas and tabs get a 2px focus ring; keyboard users are directed to Type."
+      },
+      {
+        "state": "Signed / ready",
+        "guidance": "CTA enabled once a signature exists and consent is checked."
+      },
+      {
+        "state": "Error",
+        "guidance": "'Add your signature' or 'Agree to the terms to sign' below the canvas; canvas border red."
+      },
+      {
+        "state": "Loading",
+        "guidance": "After Sign, button shows a spinner 'Signing…'; canvas locked."
+      },
+      {
+        "state": "Success",
+        "guidance": "Signature locks into the document field with a timestamp and 'Signed' badge."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Canvas greyed with reason: 'Waiting for Alex to sign first'."
+      }
+    ],
+    "whenToUse": [
+      "Contracts, waivers, consent and delivery confirmation needing a signature",
+      "Document flows (place signature into a PDF field)",
+      "In-person signing on a tablet at a counter"
+    ],
+    "whenNotTo": [
+      "Low-stakes agreement — a checkbox 'I agree' is enough",
+      "Identity verification — use a passkey or ID check, not a drawing",
+      "When typed full name is legally sufficient — skip the canvas entirely"
+    ],
+    "platforms": {
+      "apple": "Preview and Markup offer a Signatures popover with saved signatures, Add/Remove and drawing via trackpad, camera or finger; PencilKit supplies smoothed ink.",
+      "google": "No M3 component; Google Docs eSignature lets signers draw or type their name in a dialog, with a Clear action and fields outlined in the doc.",
+      "shopify": "No Polaris signature component; Shopify relies on checkbox consent at checkout and apps for waivers. Use a typed name + checkbox where possible."
+    },
+    "accessibility": [
+      "Provide Type mode as a full alternative; canvas alone fails keyboard access (WCAG 2.1.1)",
+      "Give the canvas role=img with aria-label and an announced status ('Signature added')",
+      "Consent checkbox is a real labelled checkbox, not merged into the button",
+      "Canvas border and baseline ≥3:1 non-text contrast"
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "Draw your signature with your mouse or finger, or type it instead"
+      },
+      {
+        "context": "label",
+        "text": "I agree that this is my legal signature"
+      },
+      {
+        "context": "cta",
+        "text": "Sign document"
+      },
+      {
+        "context": "error",
+        "text": "Add your signature to continue"
+      },
+      {
+        "context": "success",
+        "text": "Signed on 27 Oct 2026 at 14:32"
+      },
+      {
+        "context": "confirm",
+        "text": "Clear your signature and start again?"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "'Sign here' hint fading on first stroke"
+      },
+      {
+        "preset": "standard",
+        "use": "Switching Draw/Type/Upload panels"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Signature settling into the document field"
+      }
+    ],
+    "notes": {
+      "signature-pad-web-3": "Monochrome UI with one vivid accent and a 40–48px heading. The empty canvas (~160px) teaches input methods; the consent checkbox gates the 48px round CTA.",
+      "signature-pad-ios-2": "Liquid Glass ink toolbar: floating 44pt glass capsule with undo/redo, 3 ink colours and Type, 44pt round glass close and tinted confirm; ruled lines every ~40pt keep strokes level.",
+      "signature-pad-ios-3": "Markup pattern: saved signatures (~60pt previews) in a blurred popover anchored to the toolbar, plus Add or Remove and Type Signature; the target field gets a 2pt tint outline.",
+      "signature-pad-android-3": "Type mode: 56dp outlined name field, a 36sp script preview on a tonal surface and 32dp filter chips to pick a style — the accessible alternative to drawing."
+    }
+  },
+  "toggle-group": {
+    "summary": "A row of related toggle buttons that share a border: single-select for mutually exclusive modes (view, alignment), multi-select for independent on/off marks (bold, weekdays). The rule: selected state must read without colour — use a filled background plus a check or weight change.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "1px outline, 6–8px radius web / full radius M3 segmented, or tonal track"
+      },
+      {
+        "part": "Segment",
+        "spec": "equal width or hug-content, 32–40px tall, 12–16px side padding"
+      },
+      {
+        "part": "Icon / label",
+        "spec": "16–20px icon, 14px/500 label, 8px gap"
+      },
+      {
+        "part": "Selected indicator",
+        "spec": "filled or tonal background, optional 18px leading check (M3)"
+      },
+      {
+        "part": "Divider",
+        "spec": "1px between segments (outlined style) or 2–4px gaps (connected M3 Expressive)"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Height",
+        "web": "32–36px",
+        "ios": "32pt (segmented control) / 28pt small",
+        "android": "40dp (segmented) / 32–56dp button group"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px (44px touch)",
+        "ios": "44×44pt hit area",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Segment count",
+        "web": "2–5",
+        "ios": "2–5",
+        "android": "2–5"
+      },
+      {
+        "property": "Corner radius",
+        "web": "6–8px outer",
+        "ios": "~8–9pt (capsule on iOS 26)",
+        "android": "full (20dp)"
+      },
+      {
+        "property": "Icon size",
+        "web": "16px",
+        "ios": "17pt SF Symbol",
+        "android": "18dp"
+      },
+      {
+        "property": "Inner gap",
+        "web": "0 (shared border) or 2px",
+        "ios": "0",
+        "android": "2dp connected"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Unselected segments: transparent with label in on-surface colour."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "4–8% tint overlay; pressed 10–12%."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Filled/tonal background, label weight up or check icon; single-select always keeps one on."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring around the focused segment only."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Whole group or single segment at 38–40% opacity; selection still visible."
+      },
+      {
+        "state": "Mixed (multi-select)",
+        "guidance": "For a text selection with mixed formatting, show the toggle in an indeterminate/half state or unselected."
+      }
+    ],
+    "whenToUse": [
+      "Switching between 2–5 views of the same content (list/grid, day/week/month)",
+      "Formatting toggles in editors (bold, italic, alignment)",
+      "Selecting days or short options where all choices should be visible"
+    ],
+    "whenNotTo": [
+      "Navigating between pages — use tabs",
+      "More than 5 options or long labels — use a select or radio list",
+      "A single on/off setting — use a switch",
+      "Actions that don't persist a state — use a button group of plain buttons"
+    ],
+    "platforms": {
+      "apple": "UISegmentedControl / Picker(.segmented) for single-select, 32pt tall with a sliding thumb; toolbar toggles for formatting in Notes/Pages.",
+      "google": "M3 segmented buttons (40dp, full radius, check on selected) and M3 Expressive connected button groups that morph shape on press.",
+      "shopify": "Polaris ButtonGroup with variant='segmented' and pressed buttons for view switching, e.g. in index filters and the rich-text editor."
+    },
+    "accessibility": [
+      "Single-select: role=radiogroup with role=radio and arrow-key navigation, or tablist when switching panels",
+      "Multi-select: each button aria-pressed=true/false; group has a label",
+      "Icon-only segments need aria-label and a tooltip",
+      "Selected vs unselected contrast ≥3:1 and not colour-only (check, fill or weight)"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "View"
+      },
+      {
+        "context": "label",
+        "text": "List · Board · Calendar",
+        "note": "Use nouns for views, keep each label 1 word so segments stay equal width."
+      },
+      {
+        "context": "helper",
+        "text": "Repeats on Mon, Wed and Fri"
+      },
+      {
+        "context": "error",
+        "text": "Pick at least one day"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Selected thumb sliding between segments"
+      },
+      {
+        "preset": "standard",
+        "use": "Check icon appearing and label shifting"
+      }
+    ],
+    "notes": {}
+  },
+  "inline-edit": {
+    "summary": "Edits a single value in place without opening a form — titles, names, cells. The rule: the read state must hint editability (hover border or pencil) and the edit state must keep the exact same position and size, with Enter to save and Esc to cancel.",
+    "anatomy": [
+      {
+        "part": "Read value",
+        "spec": "text at its normal size; on hover a 1px border or 4–8% fill with 4–8px padding appears"
+      },
+      {
+        "part": "Edit affordance",
+        "spec": "16px pencil icon on hover/focus, 8px after text (always visible on touch)"
+      },
+      {
+        "part": "Edit field",
+        "spec": "same font and box as read state, 1–2px primary border, 6px radius"
+      },
+      {
+        "part": "Save / cancel",
+        "spec": "24–28px icon buttons (✓ / ×) adjacent, or rely on Enter/Esc with blur-save"
+      },
+      {
+        "part": "Status",
+        "spec": "12px inline 'Saving…' / 'Saved' or error text 4px below"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "matches text line + 8px (e.g. 32px for 14px text)",
+        "ios": "44pt row",
+        "android": "56dp filled field / 64dp app bar"
+      },
+      {
+        "property": "Hover padding",
+        "web": "4–8px",
+        "ios": "—",
+        "android": "—"
+      },
+      {
+        "property": "Action buttons",
+        "web": "24–28px (24px min)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Pencil icon",
+        "web": "14–16px",
+        "ios": "17pt SF Symbol",
+        "android": "24dp"
+      },
+      {
+        "property": "Counter",
+        "web": "12px",
+        "ios": "13pt",
+        "android": "12sp supporting text"
+      }
+    ],
+    "states": [
+      {
+        "state": "Read",
+        "guidance": "Plain value; no border until hover or focus."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Subtle border or fill and pencil icon; cursor text; focus ring 2px when tabbed."
+      },
+      {
+        "state": "Editing",
+        "guidance": "Field with value selected (or caret at end), Enter saves, Esc cancels and restores."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Placeholder like 'Add a title' in placeholder colour, still clickable."
+      },
+      {
+        "state": "Saving",
+        "guidance": "Field read-only with small spinner or 'Saving…'; optimistic update preferred."
+      },
+      {
+        "state": "Error",
+        "guidance": "Stay in edit mode, red border, message: 'Title can't be empty'; value not lost."
+      },
+      {
+        "state": "Disabled / no permission",
+        "guidance": "No hover affordance; tooltip 'Only owners can rename'."
+      }
+    ],
+    "whenToUse": [
+      "Renaming items, titles and labels where context matters",
+      "Quick edits in tables and detail pages with one field at a time",
+      "Frequently edited values where a modal would be overkill"
+    ],
+    "whenNotTo": [
+      "Editing several related fields together — use a form or edit mode",
+      "Changes needing review or confirmation (price, permissions) — use a dialog",
+      "Values with complex validation or pickers — use a dedicated edit view"
+    ],
+    "platforms": {
+      "apple": "Files/Finder rename makes the name an editable label with the base name pre-selected (extension excluded); Reminders and Notes edit text in place with Done in the toolbar.",
+      "google": "Docs/Keep make the document title in the top app bar an editable field; Sheets cells edit in place with Enter/Esc. M3 has no dedicated inline-edit component.",
+      "shopify": "Admin uses inline editing in bulk editor tables and click-to-edit titles; Polaris recommends save bars ('Unsaved changes') for multi-field edits."
+    },
+    "accessibility": [
+      "Read state is a button ('Edit title: Q3 plan') or the input is always present but styled; never a click-only div",
+      "Move focus into the field on edit and back to the trigger on save/cancel",
+      "Announce 'Saved' or errors through a polite live region",
+      "Esc must cancel without losing other page state; provide visible save/cancel for touch and screen-reader users"
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "Add a title"
+      },
+      {
+        "context": "helper",
+        "text": "Press Enter to save, Esc to cancel"
+      },
+      {
+        "context": "error",
+        "text": "Title can't be empty"
+      },
+      {
+        "context": "success",
+        "text": "Saved"
+      },
+      {
+        "context": "label",
+        "text": "Rename"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "instant",
+        "use": "Read ↔ edit swap (no layout shift)"
+      },
+      {
+        "preset": "fade",
+        "use": "Saved confirmation fading out after ~2s"
+      }
+    ],
+    "notes": {
+      "inline-edit-web-3": "AI rewrite in place: the original is struck through while the suggestion streams in with a 2px caret; 28px tone chips refine it. Label output “AI-generated” and require Accept before saving.",
+      "inline-edit-ios-1": "Files rename: the name becomes an editable 13pt label under the thumbnail with the base name pre-selected and the extension excluded, plus the system edit menu.",
+      "inline-edit-android-2": "Docs/Keep pattern: the title in the 64dp top app bar becomes a filled field with a 2dp active indicator; a 12sp counter (24/60) warns before the limit. A 24dp check replaces the back arrow while editing."
+    }
+  },
+  "fieldset": {
+    "summary": "Groups related fields under a legend and description so long forms and settings read as chunks. The rule: group by meaning (what / when / who), not by field type — and keep each section short enough to scan (≤5–7 fields).",
+    "anatomy": [
+      {
+        "part": "Legend / title",
+        "spec": "16px/600 web, 13pt uppercase-free footnote header iOS, 14sp title-small M3"
+      },
+      {
+        "part": "Description",
+        "spec": "14px secondary, max ~60ch, 4px below title"
+      },
+      {
+        "part": "Fields",
+        "spec": "16px vertical gap web; 44pt rows iOS; 16–24dp M3"
+      },
+      {
+        "part": "Container",
+        "spec": "optional card: 1px border, 8–12px radius, 24px padding web; 10pt-corner grouped section iOS"
+      },
+      {
+        "part": "Footer",
+        "spec": "optional bar, 48–56px, help text left + section Save right"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Section gap",
+        "web": "32–48px",
+        "ios": "35pt between grouped sections",
+        "android": "24–32dp"
+      },
+      {
+        "property": "Field gap",
+        "web": "16–24px",
+        "ios": "0 (0.5pt separators, 44pt rows)",
+        "android": "16dp"
+      },
+      {
+        "property": "Container padding",
+        "web": "20–24px",
+        "ios": "16pt insets",
+        "android": "16dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–12px",
+        "ios": "10pt (26pt on iOS 26)",
+        "android": "12dp"
+      },
+      {
+        "property": "Header text",
+        "web": "16px / 600",
+        "ios": "13pt footnote",
+        "android": "14sp title-small"
+      },
+      {
+        "property": "Footer text",
+        "web": "13–14px",
+        "ios": "13pt footnote",
+        "android": "12sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Legend, description and fields visible; footer Save disabled until a change."
+      },
+      {
+        "state": "Dirty",
+        "guidance": "Section Save enabled; optional 'Unsaved changes' note in footer."
+      },
+      {
+        "state": "Saving",
+        "guidance": "Save button spinner; fields read-only."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline field errors plus a section-level message if the save failed."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Entire group dimmed via fieldset disabled, with the reason in the description (e.g. 'Upgrade to edit')."
+      },
+      {
+        "state": "Collapsed (optional)",
+        "guidance": "Advanced sections collapse to a header with chevron and summary of values."
+      }
+    ],
+    "whenToUse": [
+      "Long forms and settings pages with 8+ fields",
+      "Grouping fields that share a purpose (Billing address, Notifications)",
+      "Radio and checkbox groups that need a shared question"
+    ],
+    "whenNotTo": [
+      "Forms with 1–4 fields — a group header adds noise",
+      "Sequential tasks — use a stepper/wizard",
+      "Unrelated settings — split into separate pages"
+    ],
+    "platforms": {
+      "apple": "Grouped inset Form sections with a footnote header and footer explaining the setting (Settings, Calendar New Event); sections group by meaning.",
+      "google": "M3 has no fieldset component; Android Settings uses preference categories with a coloured title-small header and dividers; Google Account uses cards per section.",
+      "shopify": "Polaris Layout.AnnotatedSection / Card with a title and description per section in admin settings; a contextual save bar handles saving."
+    },
+    "accessibility": [
+      "Use <fieldset> + <legend> (or role=group with aria-labelledby) so the group name is read with each field",
+      "Radio/checkbox groups must be in a fieldset with the question as legend",
+      "Link section descriptions with aria-describedby",
+      "Keep DOM order matching visual order; section headers as h2/h3 in settings pages"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Billing address"
+      },
+      {
+        "context": "helper",
+        "text": "Used on invoices and receipts. Changes apply to the next bill."
+      },
+      {
+        "context": "cta",
+        "text": "Save"
+      },
+      {
+        "context": "success",
+        "text": "Billing address updated"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't save this section. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Collapsing and expanding advanced sections"
+      },
+      {
+        "preset": "fade",
+        "use": "Footer 'Saved' confirmation"
+      }
+    ],
+    "notes": {
+      "fieldset-web-2": "Vercel-style card section: 24px padding, 20px title + 14px description, one 40px input, and a 56px #fafafa footer bar holding help text and the section’s own Save. Each card saves independently.",
+      "fieldset-ios-2": "Calendar’s add sheet: 44pt rows grouped by meaning (what / when / extras) with 35pt gaps. Date and time are ~34pt compact pills; the edited value turns accent. Pop-up menus use the ↕ chevron."
+    }
+  },
+  "validation-summary": {
+    "summary": "Tells people what went wrong with a submission and how to fix it: an error summary at the top that links to each field, plus inline errors at each field. The rule: every message names the field and the fix, and focus moves to the summary on failed submit.",
+    "anatomy": [
+      {
+        "part": "Summary container",
+        "spec": "error-tinted banner, 4px left border or icon, 8px radius, 16px padding"
+      },
+      {
+        "part": "Heading",
+        "spec": "16px/600 'Fix 2 errors to continue', receives focus"
+      },
+      {
+        "part": "Error links",
+        "spec": "14px list, each link jumps to and focuses its field"
+      },
+      {
+        "part": "Field error",
+        "spec": "12–14px error text with 16px icon, 4px below field; field border 2px error"
+      },
+      {
+        "part": "Success state",
+        "spec": "green check per valid field or a success banner/toast"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Banner padding",
+        "web": "16px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Error text",
+        "web": "12–14px",
+        "ios": "13pt footnote",
+        "android": "12sp supporting text"
+      },
+      {
+        "property": "Error icon",
+        "web": "16px",
+        "ios": "17pt exclamationmark.circle",
+        "android": "24dp trailing error icon"
+      },
+      {
+        "property": "Field error border",
+        "web": "1–2px",
+        "ios": "—",
+        "android": "2dp outline when focused"
+      },
+      {
+        "property": "Error/text gap",
+        "web": "4px",
+        "ios": "6pt",
+        "android": "4dp"
+      },
+      {
+        "property": "Toast duration (success)",
+        "web": "4–6s",
+        "ios": "~3s",
+        "android": "4s (snackbar short)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "No errors shown; helper text under fields."
+      },
+      {
+        "state": "Field error (on blur)",
+        "guidance": "Validate on blur, not keystroke; error text + icon under the field."
+      },
+      {
+        "state": "Submit with errors",
+        "guidance": "Summary appears at top with count and links; focus moves to its heading; fields show inline errors."
+      },
+      {
+        "state": "Fixing",
+        "guidance": "Errors clear as soon as the field becomes valid; summary updates count."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Submit shows spinner; server-side errors map back to fields when returned."
+      },
+      {
+        "state": "Server/unknown error",
+        "guidance": "Banner without field links: 'Something went wrong on our side. Your changes are kept — try again.'"
+      },
+      {
+        "state": "Success",
+        "guidance": "Confirmation banner or toast; optional green ticks on fields."
+      }
+    ],
+    "whenToUse": [
+      "Forms with 4+ fields or errors that may be off-screen after submit",
+      "Server-side validation that returns several problems at once",
+      "Checkout and account forms where missing one error blocks progress"
+    ],
+    "whenNotTo": [
+      "Single-field forms — inline error is enough",
+      "Real-time format help — use helper text and live rule lists",
+      "System outages unrelated to input — use a page-level banner"
+    ],
+    "platforms": {
+      "apple": "iOS forms show alert or tinted banner for summary errors, red section footers with the fix and an exclamation glyph in the row; Save often stays enabled.",
+      "google": "M3 text fields turn label, outline and supporting text error red with a trailing error icon; Google forms scroll to and focus the first invalid field.",
+      "shopify": "Polaris Banner tone=critical lists errors with links to fields at the top of the page; fields use InlineError, and checkout shows inline field errors."
+    },
+    "accessibility": [
+      "Summary gets role=alert or receives focus (tabindex=-1) on submit",
+      "Links in the summary move focus into the field, not just scroll",
+      "Fields set aria-invalid=true and aria-describedby pointing to the error text",
+      "Don't use colour alone — pair red with an icon and text; error text ≥4.5:1"
+    ],
+    "copy": [
+      {
+        "context": "error",
+        "text": "Fix 2 errors to continue",
+        "note": "Count the errors so people know when they're done."
+      },
+      {
+        "context": "error",
+        "text": "Enter an email address like name@example.com"
+      },
+      {
+        "context": "error",
+        "text": "Card number is 15 digits; it should be 16"
+      },
+      {
+        "context": "helper",
+        "text": "Password needs 8+ characters, including a number"
+      },
+      {
+        "context": "success",
+        "text": "Profile updated"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Summary banner sliding in at the top"
+      },
+      {
+        "preset": "fade",
+        "use": "Inline errors appearing and clearing"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Success toast"
+      }
+    ],
+    "notes": {
+      "validation-summary-web-2": "Validate on blur, not on keystroke: 12–14px errors sit 4px under the field with a 16px icon (not colour alone), valid fields get a green tick, and password rules tick off live. Disable submit only when the form clearly can’t pass.",
+      "validation-summary-web-3": "AI pre-submit check: an assistant reviews the form before submit, lists issues as numbered citations and offers 28px one-tap fix chips. Disclose that it is AI and never block submission on its opinion.",
+      "validation-summary-ios-1": "iOS form validation: a tinted banner (16pt padding, 12pt corners) summarises at the top, each 13pt section footer turns red with the specific fix, and an exclamation glyph sits in the 44pt row. Save stays enabled so people can retry.",
+      "validation-summary-ios-3": "Liquid Glass success: each row shows a green check and a floating ~44pt glass capsule confirms (“Profile updated”), auto-dismissing in 3s. No modal needed for success.",
+      "validation-summary-android-2": "M3 error state: label, 2dp outline and 12sp supporting text all turn error red with a 24dp trailing icon; keep the hint text when valid so the layout doesn’t jump. Announce errors with a live region."
+    }
+  },
+  "mentions-input": {
+    "summary": "A composer that suggests people, channels, agents or files after a trigger character (@, #) and inserts them as atomic tokens. The rule: the suggestion list follows the caret, keyboard-first (↑↓, Enter/Tab, Esc), and the author can see who will be notified before posting.",
+    "anatomy": [
+      {
+        "part": "Composer",
+        "spec": "min 40px / 1 line, auto-grows to ~6–8 lines, 12px padding"
+      },
+      {
+        "part": "Trigger + query",
+        "spec": "'@ma' typed inline; query highlighted until resolved"
+      },
+      {
+        "part": "Suggestion popover",
+        "spec": "anchored to caret, 240–320px wide, max 5–8 rows of 36–40px, 8px radius, elevation 2"
+      },
+      {
+        "part": "Suggestion row",
+        "spec": "24px avatar, name with matched prefix bold, secondary role/handle, presence dot 8px"
+      },
+      {
+        "part": "Mention token",
+        "spec": "inline pill, 2–4px horizontal padding, 4px radius, tinted bg; atomic delete"
+      },
+      {
+        "part": "Keyboard hint footer",
+        "spec": "11–12px '↑↓ to navigate · ↵ to select · esc to dismiss'"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Suggestion row",
+        "web": "32–40px",
+        "ios": "QuickType bar 44pt / list 44pt",
+        "android": "48–56dp"
+      },
+      {
+        "property": "Avatar",
+        "web": "20–24px",
+        "ios": "28pt",
+        "android": "24–40dp"
+      },
+      {
+        "property": "Popover width",
+        "web": "240–320px",
+        "ios": "full width strip",
+        "android": "composer width"
+      },
+      {
+        "property": "Max visible rows",
+        "web": "5–8",
+        "ios": "3 in QuickType",
+        "android": "4–5"
+      },
+      {
+        "property": "Token radius",
+        "web": "4px",
+        "ios": "4–6pt",
+        "android": "4dp"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Idle",
+        "guidance": "Plain composer with placeholder 'Message #design'."
+      },
+      {
+        "state": "Triggered / filtering",
+        "guidance": "Popover opens on '@', first match highlighted, list filters per keystroke."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Remote directory search shows a spinner row after ~300ms; local matches stay visible."
+      },
+      {
+        "state": "No results",
+        "guidance": "'No one matches “zed”' row; Esc or space closes and leaves plain text."
+      },
+      {
+        "state": "Inserted",
+        "guidance": "Query replaced by a token followed by a space; caret after it."
+      },
+      {
+        "state": "Notification warning",
+        "guidance": "Above send: 'Priya isn't in this channel. Invite them?' or '@channel will notify 48 people'."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Composer read-only with reason ('You can't post in this channel')."
+      }
+    ],
+    "whenToUse": [
+      "Comments, chats and docs where people need to be notified",
+      "Referencing channels, files, issues or AI agents inline",
+      "Assigning or looping in someone without leaving the text"
+    ],
+    "whenNotTo": [
+      "Picking recipients for a form field — use a multi-select or token field",
+      "Plain hashtags with no linked entity — use a tag input",
+      "Search boxes — use autocomplete/combobox"
+    ],
+    "platforms": {
+      "apple": "Messages group chats suggest people in the QuickType bar after typing a name or @, inserting a blue token; Notes supports @mentions in shared notes.",
+      "google": "Google Docs and Chat open a caret-anchored menu after @ listing people, files and dates (smart chips); Android uses a dropdown under the composer.",
+      "shopify": "Admin timeline comments support @mentions of staff with a dropdown list; Polaris doesn't ship a mentions component, so it's built on Autocomplete/Listbox."
+    },
+    "accessibility": [
+      "Composer is role=combobox (or textbox with aria-autocomplete=list) with aria-activedescendant pointing at the highlighted option",
+      "Announce result count ('5 people found') in a polite live region",
+      "Tokens read as their name and type ('Mention, Maya Chen'); Backspace removes the whole token",
+      "Don't steal Enter when no popover is open; Esc closes without clearing text"
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "No one matches “zed”"
+      },
+      {
+        "context": "helper",
+        "text": "Type @ to mention someone or # for a channel"
+      },
+      {
+        "context": "confirm",
+        "text": "Priya isn't in #design. Invite her, or post without notifying?",
+        "note": "Offer both paths; don't silently fail to notify."
+      },
+      {
+        "context": "label",
+        "text": "Agents"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load people. Keep typing to mention by name."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Suggestion popover appearing at the caret"
+      },
+      {
+        "preset": "instant",
+        "use": "Highlight moving between rows"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Token settling in after insert"
+      }
+    ],
+    "notes": {
+      "mentions-input-web-1": "Slack pattern: typing “@ma” opens a listbox above the caret (~300px wide, 36px rows, 20px avatars), matching prefix in bold, 8px presence dots and role as secondary text. ↑↓ moves, Tab/↵ inserts, Esc closes — listed in a 12px footer hint.",
+      "mentions-input-web-2": "Mentions become atomic pills (4px radius, 2px padding) — Delete removes the whole token — with tinted backgrounds; #channels use a different hue. Tell the author who will be notified before they post.",
+      "mentions-input-web-3": "AI-native @ menu: agents get a 24px sparkle avatar and a 12px capability hint, grouped above people; files sit last with 16px type icons.",
+      "mentions-input-ios-1": "Messages group chats: “@Pri” fills the 44pt QuickType bar with up to 3 matching people (avatar + first name), so the composer stays uncovered. One tap inserts a blue token."
+    }
+  },
+  "rich-text": {
+    "summary": "Formatted editing for docs, descriptions and notes via toolbar, keyboard shortcuts, markdown shortcuts and slash commands. The rule: formatting must be reachable three ways (toolbar, shortcut, '/' or markdown) and the toolbar must reflect the current selection's state.",
+    "anatomy": [
+      {
+        "part": "Toolbar",
+        "spec": "36–44px tall, 28–32px icon buttons with 4px gaps, grouped by dividers; sticky or bubble on selection"
+      },
+      {
+        "part": "Editing surface",
+        "spec": "16px body / 1.5–1.6 line height, max ~70ch, 16–24px padding"
+      },
+      {
+        "part": "Block handle",
+        "spec": "16–20px ⋮⋮ drag handle + '+' in left gutter on hover, 24px gutter"
+      },
+      {
+        "part": "Slash menu",
+        "spec": "caret-anchored, 280–320px wide, 40–48px rows with 20px icon + name + hint"
+      },
+      {
+        "part": "Bubble menu",
+        "spec": "appears above selection, 32–36px tall, 8px radius"
+      },
+      {
+        "part": "Status",
+        "spec": "12px 'Saved' / word count in footer"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Toolbar height",
+        "web": "36–44px",
+        "ios": "44pt (keyboard accessory)",
+        "android": "48dp"
+      },
+      {
+        "property": "Toolbar button",
+        "web": "28–32px (24px min)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Body text",
+        "web": "16px / 1.5",
+        "ios": "17pt",
+        "android": "16sp"
+      },
+      {
+        "property": "Measure",
+        "web": "60–75ch",
+        "ios": "readable content guide",
+        "android": "~600dp max on tablets"
+      },
+      {
+        "property": "Slash menu row",
+        "web": "40–48px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Heading sizes",
+        "web": "H1 28–32 / H2 22–24 / H3 18–20px",
+        "ios": "Title 28pt / Heading 22pt",
+        "android": "28sp / 22sp / 16sp titles"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Placeholder 'Write something, or press / for commands' on the first empty block."
+      },
+      {
+        "state": "Focus / typing",
+        "guidance": "Caret visible, toolbar active states reflect the selection (B pressed when bold)."
+      },
+      {
+        "state": "Selection",
+        "guidance": "Bubble menu with B/I/link/AI above the selection."
+      },
+      {
+        "state": "Disabled / read-only",
+        "guidance": "Toolbar hidden or disabled; text selectable and copyable."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton lines while content loads; AI generation streams with a caret into a marked block."
+      },
+      {
+        "state": "Saving / offline",
+        "guidance": "'Saving…' → 'Saved'; offline: 'Offline — changes will sync'."
+      },
+      {
+        "state": "Error",
+        "guidance": "Paste/upload failures inline ('Image too large — max 10 MB'); content never discarded."
+      }
+    ],
+    "whenToUse": [
+      "Long-form content: docs, articles, product descriptions, emails",
+      "Notes and comments where headings, lists or links help structure",
+      "Content that must carry formatting to another surface (email, storefront)"
+    ],
+    "whenNotTo": [
+      "Short plain answers — use a textarea",
+      "Code — use a code editor with syntax highlighting",
+      "Strictly structured data — use form fields",
+      "Untrusted public input where formatting invites abuse — limit to markdown"
+    ],
+    "platforms": {
+      "apple": "Notes and Mail use a keyboard-accessory 'Aa' format panel (styles, B/I/U, lists); iOS 18+ TextEditor supports AttributedString; Writing Tools appear on selection.",
+      "google": "Docs uses a dense top toolbar with a bubble on selection and @/ menus; Keep shows formatting as chips; M3 has no editor component.",
+      "shopify": "Admin product descriptions use a rich-text editor with a compact toolbar (text style, B/I/U, lists, alignment, link, media, HTML view toggle)."
+    },
+    "accessibility": [
+      "Toolbar is role=toolbar with roving tabindex; buttons use aria-pressed for toggles",
+      "Editing surface is contenteditable with role=textbox aria-multiline=true and a label",
+      "Every toolbar action has a keyboard shortcut shown in its tooltip (⌘B)",
+      "Don't trap Tab inside the editor without an escape (Esc then Tab, or Ctrl+M)"
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "Write something, or press / for commands"
+      },
+      {
+        "context": "helper",
+        "text": "Markdown works: # for headings, - for lists, ** for bold"
+      },
+      {
+        "context": "label",
+        "text": "Ask AI"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't paste that image. Images must be under 10 MB."
+      },
+      {
+        "context": "success",
+        "text": "Saved"
+      },
+      {
+        "context": "confirm",
+        "text": "Insert AI suggestion?",
+        "note": "AI text should be explicitly inserted, never auto-applied."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Slash and bubble menus appearing"
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Block reordering by drag"
+      },
+      {
+        "preset": "shimmer",
+        "use": "AI block while streaming"
+      }
+    ],
+    "notes": {
+      "rich-text-web-3": "AI-native: selecting text shows a 36px bubble menu led by “Ask AI”; the continuation streams into a tinted block with a 2px caret and must be inserted explicitly (⌘↵) or discarded.",
+      "rich-text-android-3": "Keep-style: formatting is a row of 32dp filter chips over the note colour (H1, H2, Normal, B, I, U); the active style shows an 18dp check. Chips scroll horizontally on narrow screens."
+    }
+  },
+  "tag-input": {
+    "summary": "Free-form keyword entry that turns typed text into removable chips, with suggestions from existing tags. The rule: commit on Enter or comma, de-duplicate case-insensitively, and suggest existing tags first so the taxonomy doesn't fragment.",
+    "anatomy": [
+      {
+        "part": "Label + limit",
+        "spec": "14px/500 label, trailing 12px counter '3/5'"
+      },
+      {
+        "part": "Field",
+        "spec": "min 40px web / 56dp M3, wraps chips onto rows, 8px padding"
+      },
+      {
+        "part": "Chip",
+        "spec": "24–28px tall, 8px side padding, 13px label, 16px × remove (24px hit area)"
+      },
+      {
+        "part": "Text entry",
+        "spec": "inline after the last chip, min 80px"
+      },
+      {
+        "part": "Suggestions",
+        "spec": "dropdown 32–40px rows or suggestion chips below field, 'Create “x”' last"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field min height",
+        "web": "40px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Chip height",
+        "web": "24–28px",
+        "ios": "28–32pt",
+        "android": "32dp input chip"
+      },
+      {
+        "property": "Chip gap",
+        "web": "4–8px",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Remove target",
+        "web": "24×24px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Chip radius",
+        "web": "4–12px (pill)",
+        "ios": "capsule",
+        "android": "8dp"
+      },
+      {
+        "property": "Max tag length",
+        "web": "~30–40 chars",
+        "ios": "same",
+        "android": "same"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Placeholder 'Add tags'; suggestions show popular tags on focus."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring; suggestion list opens."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Filter suggestions; Enter/comma/Tab commits; Backspace on empty input selects then removes last chip."
+      },
+      {
+        "state": "Duplicate",
+        "guidance": "Existing chip flashes instead of adding a second copy."
+      },
+      {
+        "state": "Limit reached",
+        "guidance": "Counter '5/5', input disabled with 'Remove a tag to add another'."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Suggestions show a spinner row while fetching."
+      },
+      {
+        "state": "Error",
+        "guidance": "Invalid characters or length: 'Tags can't contain commas' under field, typed text kept."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Chips shown without remove buttons at 40% opacity."
+      }
+    ],
+    "whenToUse": [
+      "Open-ended labels: product tags, keywords, topics, skills",
+      "Emails or values typed freely and validated individually",
+      "Taxonomies that grow with use"
+    ],
+    "whenNotTo": [
+      "Choosing from a fixed list — use a multi-select",
+      "Filtering results — use filter chips",
+      "One value — use a text field"
+    ],
+    "platforms": {
+      "apple": "Photos keywords and Mail recipients use token fields; SwiftUI has no native tag field, so apps compose chips in a flow layout above a TextField.",
+      "google": "M3 input chips in a text field (with avatar or icon and × remove); Gmail labels and Play Console tags follow this.",
+      "shopify": "Product tags in admin use a combobox: type to search existing tags, 'Add' creates new, chosen tags appear as removable Polaris Tags below."
+    },
+    "accessibility": [
+      "Input labelled with purpose and limit; chips in a list with each remove button labelled 'Remove tag: summer'",
+      "Announce additions/removals ('summer added, 3 of 5') via live region",
+      "Arrow keys move between chips; Delete/Backspace removes focused chip and returns focus to input",
+      "Chip text ≥4.5:1 against its tint; don't encode meaning with colour alone"
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "Add tags to help people find this"
+      },
+      {
+        "context": "helper",
+        "text": "Press Enter or comma to add. Up to 5 tags."
+      },
+      {
+        "context": "cta",
+        "text": "Create “summer-sale”"
+      },
+      {
+        "context": "error",
+        "text": "You can add up to 5 tags. Remove one to add another."
+      },
+      {
+        "context": "label",
+        "text": "Suggested"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Chip appearing on commit"
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Chip collapsing on remove"
+      },
+      {
+        "preset": "pulse",
+        "use": "Existing chip flash on duplicate"
+      }
+    ],
+    "notes": {
+      "tag-input-web-3": "AI-suggested tags: 28px dashed sparkle chips under the field (one tap to accept) while a 12px 4/5 counter shows the limit. Suggestions never auto-apply.",
+      "tag-input-ios-3": "Liquid Glass keywords: a frosted medium-detent sheet over the photo holds 32pt keyword capsules with 18pt clear-circle remove buttons and translucent suggestion chips."
+    }
+  },
+  "card-input": {
+    "summary": "Collects payment card details (number, expiry, CVC, postcode) with brand detection, alongside express wallets. The rule: offer Apple Pay / Google Pay / Shop Pay first, then format and validate the card fields live with autocomplete attributes so autofill and wallets do the typing.",
+    "anatomy": [
+      {
+        "part": "Express wallets",
+        "spec": "full-width 44–48px wallet buttons, 8–12px gap, then 'Or pay with card' divider"
+      },
+      {
+        "part": "Card number",
+        "spec": "40–48px field, grouped 4-4-4-4 (Amex 4-6-5), trailing brand badges 24×16px"
+      },
+      {
+        "part": "Expiry + CVC",
+        "spec": "paired 50/50 row, 'MM / YY' and 3–4 digits with ⓘ hint"
+      },
+      {
+        "part": "Postcode / country",
+        "spec": "shown only when required by the processor (AVS)"
+      },
+      {
+        "part": "Error text",
+        "spec": "13px error under the row with 16px icon"
+      },
+      {
+        "part": "Pay CTA",
+        "spec": "full-width 48px web / 50pt iOS / 56dp, label includes total"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "40–48px",
+        "ios": "44pt rows",
+        "android": "56dp outlined"
+      },
+      {
+        "property": "Brand badge",
+        "web": "24×16px",
+        "ios": "~32×20pt",
+        "android": "32×20dp"
+      },
+      {
+        "property": "Wallet button",
+        "web": "44–48px",
+        "ios": "44–50pt (Apple Pay min 30pt)",
+        "android": "48dp (Google Pay)"
+      },
+      {
+        "property": "Field gap",
+        "web": "12px",
+        "ios": "0 (separators)",
+        "android": "16dp"
+      },
+      {
+        "property": "Text",
+        "web": "16px (prevents iOS zoom)",
+        "ios": "17pt",
+        "android": "16sp"
+      },
+      {
+        "property": "Pay CTA",
+        "web": "48px",
+        "ios": "50pt",
+        "android": "56dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default / empty",
+        "guidance": "Wallets on top; card fields with placeholders '1234 1234 1234 1234', 'MM / YY', 'CVC'; all brand badges shown."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Auto-format spaces, detect brand after 1–4 digits and dim other badges; auto-advance to expiry when the number is valid."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring on the focused segment; numeric keyboard (inputmode=numeric)."
+      },
+      {
+        "state": "Error",
+        "guidance": "Validate on blur: 'Your card number is incomplete', 'Your card has expired'; field red with icon."
+      },
+      {
+        "state": "Processing",
+        "guidance": "CTA spinner 'Processing…', fields locked; never allow double submit."
+      },
+      {
+        "state": "Declined",
+        "guidance": "Banner: 'Your card was declined. Try another card or contact your bank.' Fields kept except CVC."
+      },
+      {
+        "state": "3-D Secure",
+        "guidance": "Bank challenge in a modal/iframe; on return show processing again."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Fields greyed when another method is selected."
+      }
+    ],
+    "whenToUse": [
+      "Checkout, subscriptions and adding a payment method",
+      "Saving a card for future use (with explicit consent checkbox)",
+      "Any card payment where wallets aren't available to the buyer"
+    ],
+    "whenNotTo": [
+      "Building raw card fields yourself — use the processor's hosted fields (Stripe, Adyen) for PCI scope",
+      "In-app purchase of digital goods on iOS/Android — use StoreKit / Play Billing",
+      "When a wallet covers the user — don't force card entry"
+    ],
+    "platforms": {
+      "apple": "Apple Pay button first (PKPaymentButton), then a card form with .creditCardNumber content type so iOS can scan/autofill from Keychain; Wallet's add-card flow uses camera scanning.",
+      "google": "Google Pay button first, then M3 outlined fields with leading card icon, brand detection, paired MM/YY + CVC and numeric keyboard; Chrome autofill handles saved cards.",
+      "shopify": "Checkout shows Shop Pay, Apple Pay, Google Pay as express buttons, then a 'Credit card' section with card number (lock icon), expiry, security code with ⓘ, name on card, and 'Use shipping address as billing'."
+    },
+    "accessibility": [
+      "Each segment has its own visible label (not placeholder-only) and autocomplete: cc-number, cc-exp, cc-csc, cc-name, postal-code",
+      "Errors use aria-invalid and aria-describedby; announce declines in role=alert",
+      "Decorative card previews are aria-hidden",
+      "Don't block paste; don't split the number into 4 separate inputs"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Card number"
+      },
+      {
+        "context": "helper",
+        "text": "The 3 digits on the back of your card",
+        "note": "For Amex: 4 digits on the front."
+      },
+      {
+        "context": "error",
+        "text": "Your card has expired. Check the date or use another card."
+      },
+      {
+        "context": "error",
+        "text": "Your card was declined. Try another card or contact your bank."
+      },
+      {
+        "context": "cta",
+        "text": "Pay $48.00"
+      },
+      {
+        "context": "success",
+        "text": "Payment received. Receipt sent to maya@example.com"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Brand badge swap on detection"
+      },
+      {
+        "preset": "standard",
+        "use": "Number collapsing to •••• 4242 in single-line mode"
+      },
+      {
+        "preset": "emphasized",
+        "use": "Shake on decline (respect reduced motion)"
+      }
+    ],
+    "notes": {
+      "card-input-web-1": "Stripe Elements pattern: 48px express wallet buttons first, an “Or pay with card” divider, then one bordered element (44px number row, 50/50 expiry/CVC row) with 24×16px network badges that dim to the detected brand.",
+      "card-input-web-2": "Single-row 40–44px input: once the number is valid it collapses to •••• 4242 and focus jumps to MM/YY. An expired date is flagged inline in red 13px text with a specific message.",
+      "card-input-web-3": "Live card preview (~340×214px, the 85.6×54mm card ratio) on a mesh gradient fills in as you type above standard 44px fields. Purely decorative: aria-hidden, keep the labelled inputs.",
+      "card-input-android-1": "Google Pay button (48dp) first, then 56dp M3 outlined fields: card number with a 24dp leading card icon and detected-brand badge, MM/YY + CVC paired with 16dp gap, postcode last. Numeric keyboard throughout."
+    }
+  },
+  "keypad": {
+    "summary": "An on-screen numeric pad for passcodes, PINs and amounts on lock screens, POS terminals and kiosks. The rule: use the system number pad wherever one exists; draw a custom pad only when there's no keyboard (POS, kiosk, lock screen) and make keys 64pt+ with clear delete and feedback.",
+    "anatomy": [
+      {
+        "part": "Prompt",
+        "spec": "17–20pt title ('Enter passcode'), 8pt above dots"
+      },
+      {
+        "part": "Entry indicator",
+        "spec": "4–6 dots of ~13pt with 24pt spacing; filled = entered"
+      },
+      {
+        "part": "Key grid",
+        "spec": "3×4 grid; iOS lock screen 78pt circular keys with ~28pt spacing; digit 36pt + letters 10pt"
+      },
+      {
+        "part": "Bottom row",
+        "spec": "Emergency / 0 / Delete (or Cancel), delete bottom-right"
+      },
+      {
+        "part": "Message",
+        "spec": "13–15pt error or lockout text below dots"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Key size",
+        "web": "56–64px",
+        "ios": "78pt circles (lock screen) / ~54pt rows (system pad)",
+        "android": "~64–72dp"
+      },
+      {
+        "property": "Key spacing",
+        "web": "12–16px",
+        "ios": "~15pt vertical, ~28pt horizontal",
+        "android": "16dp"
+      },
+      {
+        "property": "Digit size",
+        "web": "24–28px",
+        "ios": "36pt",
+        "android": "32–36sp"
+      },
+      {
+        "property": "Dots",
+        "web": "12–14px",
+        "ios": "~13pt",
+        "android": "12–16dp"
+      },
+      {
+        "property": "Min target",
+        "web": "44px (touch)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "PIN length",
+        "web": "4–6",
+        "ios": "6 default (4 or alphanumeric option)",
+        "android": "4–16 (PIN)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "All dots hollow; Cancel shown in place of Delete."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "Key highlights instantly (≤50ms) with lighter fill; optional haptic tick."
+      },
+      {
+        "state": "Entering",
+        "guidance": "Dots fill one by one; Delete replaces Cancel."
+      },
+      {
+        "state": "Verifying (loading)",
+        "guidance": "Brief pause; dots stay filled, input blocked."
+      },
+      {
+        "state": "Error",
+        "guidance": "Dots shake horizontally and clear; 'Wrong passcode. Try again.'"
+      },
+      {
+        "state": "Locked out",
+        "guidance": "Keys disabled with 'Try again in 1 minute' countdown after repeated failures."
+      },
+      {
+        "state": "Success",
+        "guidance": "Pad dismisses or proceeds; no lingering confirmation."
+      }
+    ],
+    "whenToUse": [
+      "Device or app lock screens and PIN confirmation",
+      "POS terminals and kiosks without a hardware keyboard",
+      "Amount entry where a custom layout (00, decimal) speeds input"
+    ],
+    "whenNotTo": [
+      "Normal numeric form fields — use the system keypad via inputmode=numeric",
+      "Desktop web — let people type with the keyboard",
+      "Passwords that should be alphanumeric — use a secure text field"
+    ],
+    "platforms": {
+      "apple": "Lock screen draws 78pt circular glass keys with letters under digits; in-app flows (Set Passcode) use the system number pad, never a custom one. Wrong entries shake the dots.",
+      "google": "Android lock screen uses a large PIN pad with ~64dp keys, Enter key, and a 'Wrong PIN' message; apps rely on the numeric IME (inputType=numberPassword).",
+      "shopify": "Shopify POS uses a full-height custom keypad for amounts and staff PIN login, with large keys sized for counter use and a clear Delete."
+    },
+    "accessibility": [
+      "Each key is a button labelled with its digit (and letters if shown); Delete labelled 'Delete'",
+      "Announce dot count changes ('3 of 6 digits entered') without speaking the digits",
+      "Support hardware keyboard digits and Backspace",
+      "Pair the shake with text; skip shake under reduced motion"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Enter passcode"
+      },
+      {
+        "context": "error",
+        "text": "Wrong passcode. Try again."
+      },
+      {
+        "context": "error",
+        "text": "Too many attempts. Try again in 1 minute."
+      },
+      {
+        "context": "helper",
+        "text": "Use a 6-digit code you don't use anywhere else"
+      },
+      {
+        "context": "confirm",
+        "text": "Re-enter your new passcode"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "instant",
+        "use": "Key press highlight"
+      },
+      {
+        "preset": "emphasized",
+        "use": "Dot row shake on wrong code"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Dot filling"
+      }
+    ],
+    "notes": {
+      "keypad-ios-2": "Settings → Face ID & Passcode: a light screen with six ~13pt dots and “Passcode Options”, using the system number pad (~54pt rows, letters under digits, delete bottom-right). Never draw a custom pad here.",
+      "keypad-ios-3": "After a wrong entry the dots fill red and the row shakes ~10pt side to side for ~0.4s; the message says what happened and, after repeated tries, how long to wait."
+    }
+  },
+  "emoji-picker": {
+    "summary": "Finds and inserts emoji via search, categories, recents and skin tones, plus quick reaction bars on messages. The rule: put search and recents first — most people reuse a handful of emoji — and remember skin-tone choices per emoji.",
+    "anatomy": [
+      {
+        "part": "Search field",
+        "spec": "32–36px pill at top, autofocus on desktop"
+      },
+      {
+        "part": "Recents / frequent",
+        "spec": "first row(s) of the grid, 1–2 rows"
+      },
+      {
+        "part": "Emoji grid",
+        "spec": "8–9 columns of 32–40px cells with 24–28px glyphs"
+      },
+      {
+        "part": "Category tabs",
+        "spec": "20px icons in a row, active one highlighted"
+      },
+      {
+        "part": "Skin-tone selector",
+        "spec": "long-press popover of 6 tones, 36–40px cells"
+      },
+      {
+        "part": "Preview footer",
+        "spec": "optional: hovered emoji 32px + ':shortcode:'"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Picker size",
+        "web": "~340×420px",
+        "ios": "keyboard height (~260–300pt)",
+        "android": "keyboard height"
+      },
+      {
+        "property": "Cell",
+        "web": "32–36px",
+        "ios": "~40pt",
+        "android": "~44dp"
+      },
+      {
+        "property": "Glyph",
+        "web": "22–28px",
+        "ios": "~32pt",
+        "android": "28sp"
+      },
+      {
+        "property": "Columns",
+        "web": "8–9",
+        "ios": "~8 (horizontal scroll)",
+        "android": "8"
+      },
+      {
+        "property": "Reaction bar item",
+        "web": "32px",
+        "ios": "~36pt in glass capsule",
+        "android": "40dp"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Recents first, then categories; current category tab highlighted as you scroll."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Cell gets a rounded 8px tinted background; preview footer updates."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring on the cell; arrow keys move in the grid."
+      },
+      {
+        "state": "Searching",
+        "guidance": "Grid replaced by results ranked by keyword match."
+      },
+      {
+        "state": "No results",
+        "guidance": "'No emoji found for “lizzard”' with a neutral glyph."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Grid of placeholder circles while the sprite/font loads."
+      },
+      {
+        "state": "Skin tone",
+        "guidance": "Long-press shows 6 variants; choice becomes default for that emoji."
+      },
+      {
+        "state": "Empty recents",
+        "guidance": "Hide the Recents section instead of showing an empty row."
+      }
+    ],
+    "whenToUse": [
+      "Chat and comment composers",
+      "Reactions on messages, posts and comments (quick bar + 'more')",
+      "Choosing an icon/emoji for a page, status or channel"
+    ],
+    "whenNotTo": [
+      "Choosing UI icons — use an icon picker",
+      "Ratings or sentiment surveys — use a defined scale",
+      "Mobile text fields — rely on the system emoji keyboard"
+    ],
+    "platforms": {
+      "apple": "System emoji keyboard with search, horizontal-scrolling categories and skin-tone callouts; Messages Tapback shows a capsule of reactions (plus any emoji in iOS 18+) above the lifted bubble.",
+      "google": "Gboard emoji panel with pill search, recents merged into the grid and category tabs; Google Chat/Messages show a quick reaction bar with a '+' to open the full picker.",
+      "shopify": "Not a core admin pattern; Shopify Inbox relies on the OS emoji keyboard. Polaris has no emoji picker."
+    },
+    "accessibility": [
+      "Grid uses role=grid (or listbox) with arrow-key navigation and roving tabindex",
+      "Each emoji has its CLDR name as label ('thumbs up: medium skin tone')",
+      "Search field labelled 'Search emoji'; announce result count",
+      "Reaction buttons expose aria-pressed and counts ('Thumbs up, 3 reactions, you reacted')"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Search emoji"
+      },
+      {
+        "context": "empty",
+        "text": "No emoji found for “lizzard”"
+      },
+      {
+        "context": "label",
+        "text": "Frequently used"
+      },
+      {
+        "context": "helper",
+        "text": "Press and hold to choose a skin tone"
+      },
+      {
+        "context": "cta",
+        "text": "Add reaction"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Picker or reaction bar opening"
+      },
+      {
+        "preset": "spring-bouncy",
+        "use": "Reaction pop when applied"
+      },
+      {
+        "preset": "standard",
+        "use": "Category scroll and tab indicator"
+      }
+    ],
+    "notes": {
+      "emoji-picker-web-3": "Glassy dark picker (~340×420px) over an aurora gradient; long-press opens a skin-tone popover with six 36px variants. Remember the chosen tone per emoji.",
+      "emoji-picker-ios-2": "Messages tapback: a floating ~44pt glass capsule of 6 reactions plus any-emoji above the lifted bubble, with a glass action menu below and the chat blurred behind.",
+      "emoji-picker-ios-3": "Long-pressing a people emoji on the keyboard shows a white callout with all six skin tones in ~40pt cells; the last choice becomes the default for that emoji.",
+      "emoji-picker-android-1": "Gboard pattern: a 40dp pill search field, recents merged into the grid, 8-up 28sp glyphs and category tabs with a secondary-container pill marking the current category."
+    }
+  },
+  "product-card": {
+    "summary": "A commerce tile that sells a product at a glance: image, name, price, and just enough signal (rating, colours, badge) to earn the tap. The rule: the image does the selling — keep a consistent aspect ratio across the grid and never let secondary actions compete with tapping the card.",
+    "anatomy": [
+      {
+        "part": "Image",
+        "spec": "consistent ratio (1:1 or 4:5), 8–12px radius, product on neutral bg"
+      },
+      {
+        "part": "Badge",
+        "spec": "20–24px pill top-left, 8px inset ('New', '−20%')"
+      },
+      {
+        "part": "Wishlist toggle",
+        "spec": "20–24px heart in a 32–40px circle top-right, 8px inset (44pt target)"
+      },
+      {
+        "part": "Swatches",
+        "spec": "12–16px dots, 4–6px gap, '+3' overflow"
+      },
+      {
+        "part": "Title",
+        "spec": "14–15px/500, max 2 lines with ellipsis, 8–12px below image"
+      },
+      {
+        "part": "Price + rating",
+        "spec": "14–16px/600 price; sale price with struck original; 12px stars + count"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Card width (grid)",
+        "web": "200–280px (2–4 cols)",
+        "ios": "2 cols, 16pt margins, 8–12pt gutter",
+        "android": "2 cols, 16dp margins, 8dp gutter"
+      },
+      {
+        "property": "Image ratio",
+        "web": "1:1 or 4:5",
+        "ios": "1:1 or 4:5",
+        "android": "1:1 or 4:5"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–12px",
+        "ios": "12pt continuous",
+        "android": "12dp (M3 card)"
+      },
+      {
+        "property": "Title",
+        "web": "14px",
+        "ios": "15pt subheadline",
+        "android": "14sp title-small"
+      },
+      {
+        "property": "Price",
+        "web": "16px / 600",
+        "ios": "17pt semibold",
+        "android": "16sp"
+      },
+      {
+        "property": "Wishlist target",
+        "web": "32px (24px min)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Image, title, price; rating and swatches if useful."
+      },
+      {
+        "state": "Hover (web)",
+        "guidance": "Second image or subtle zoom (1.03); quick-add may appear at the bottom of the image."
+      },
+      {
+        "state": "Pressed / focus",
+        "guidance": "Card opens PDP; whole card is one link with a visible 2px focus ring."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton: image block at the final ratio, two text bars, no layout shift."
+      },
+      {
+        "state": "Sold out",
+        "guidance": "Image at ~60% opacity, 'Sold out' badge, price kept, 'Notify me' instead of quick-add."
+      },
+      {
+        "state": "Wishlisted",
+        "guidance": "Heart filled in accent; toast 'Saved to wishlist' with View."
+      },
+      {
+        "state": "Image error",
+        "guidance": "Neutral placeholder with product icon, same ratio."
+      }
+    ],
+    "whenToUse": [
+      "Product grids on category, search and collection pages",
+      "Recommendation carousels ('You may also like')",
+      "Wishlist and recently viewed lists"
+    ],
+    "whenNotTo": [
+      "Comparing specs across products — use a comparison table",
+      "Cart lines — use a cart item row",
+      "Single hero product — use a full PDP or feature banner"
+    ],
+    "platforms": {
+      "apple": "Apple Store app uses large image-led tiles with name, price and 'New' eyebrow in orange; no ratings or hearts. HIG favours images that fill the card and simple text below.",
+      "google": "Google Shopping cards show image, title, price, store and rating with a heart; M3 elevated/filled cards with 12dp corners.",
+      "shopify": "Dawn and Horizon themes' product cards: image (optional second image on hover), title, price with compare-at, sale/sold-out badges, swatches and optional quick add."
+    },
+    "accessibility": [
+      "Make the whole card a single link (title as link text, stretched) — avoid nested interactive traps; heart and quick-add are separate buttons",
+      "Image alt describes the product, not 'product image'; decorative second image is alt=''",
+      "Sale prices read both: 'Sale price $39, regular price $59' (visually hidden text)",
+      "Badges and price text ≥4.5:1; heart button aria-pressed with label 'Save Linen shirt'"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Sold out"
+      },
+      {
+        "context": "cta",
+        "text": "Notify me when it's back"
+      },
+      {
+        "context": "success",
+        "text": "Saved to wishlist"
+      },
+      {
+        "context": "label",
+        "text": "Only 3 left",
+        "note": "Show only when true — fake scarcity erodes trust."
+      },
+      {
+        "context": "empty",
+        "text": "No products match these filters. Try removing a filter."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Hover image swap or zoom"
+      },
+      {
+        "preset": "spring-bouncy",
+        "use": "Heart fill on wishlist"
+      },
+      {
+        "preset": "shimmer",
+        "use": "Skeleton while loading"
+      }
+    ],
+    "notes": {}
+  },
+  "pricing-table": {
+    "summary": "Compares plans so people can pick one with confidence: billing toggle, 2–4 plans, a recommended plan, feature lists and an enterprise/sales route. The rule: make the difference between adjacent plans obvious in one line each, and show the real price for the chosen period (incl. 'billed yearly').",
+    "anatomy": [
+      {
+        "part": "Billing toggle",
+        "spec": "segmented Monthly/Yearly, 36–40px, savings badge ('Save 20%')"
+      },
+      {
+        "part": "Plan card",
+        "spec": "24–32px padding, 12–16px radius, equal heights; recommended plan with 2px accent border + 'Most popular' badge"
+      },
+      {
+        "part": "Plan name + pitch",
+        "spec": "18–20px/600 name, 14px one-line 'for whom'"
+      },
+      {
+        "part": "Price",
+        "spec": "36–48px figures, 14px '/month, billed yearly'"
+      },
+      {
+        "part": "CTA",
+        "spec": "full-width 40–48px; filled only on recommended plan"
+      },
+      {
+        "part": "Feature list",
+        "spec": "14px rows, 16px check icons, 8–12px row gap; 'Everything in Pro, plus:'"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Plans per row",
+        "web": "2–4 (stack under ~768px)",
+        "ios": "1 (list or carousel)",
+        "android": "1 (stacked cards)"
+      },
+      {
+        "property": "Card padding",
+        "web": "24–32px",
+        "ios": "16pt",
+        "android": "16–24dp"
+      },
+      {
+        "property": "Price size",
+        "web": "36–48px",
+        "ios": "34pt large title",
+        "android": "36–45sp display"
+      },
+      {
+        "property": "CTA height",
+        "web": "40–48px",
+        "ios": "50pt",
+        "android": "40dp / 56dp"
+      },
+      {
+        "property": "Toggle",
+        "web": "36–40px",
+        "ios": "32pt segmented",
+        "android": "40dp segmented"
+      },
+      {
+        "property": "Corner radius",
+        "web": "12–16px",
+        "ios": "10pt grouped / 16pt cards",
+        "android": "12–16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Recommended plan highlighted; billing defaults to yearly only if prices show the monthly equivalent clearly."
+      },
+      {
+        "state": "Toggle change",
+        "guidance": "Prices animate to the new period; savings badge on yearly."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Card border darkens; CTA has 2px focus ring."
+      },
+      {
+        "state": "Current plan",
+        "guidance": "'Current plan' disabled button/badge on the user's plan; others say Upgrade/Downgrade."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Price skeletons while localized pricing/tax loads; don't flash wrong currency."
+      },
+      {
+        "state": "Error",
+        "guidance": "'Couldn't load prices. Refresh to try again.' with retry."
+      },
+      {
+        "state": "Selected (mobile)",
+        "guidance": "Selected plan expands with features and the CTA; others collapse to name + price."
+      }
+    ],
+    "whenToUse": [
+      "Marketing pricing pages and in-app upgrade screens",
+      "Paywalls for subscriptions with 2–4 tiers",
+      "Plan changes in billing settings"
+    ],
+    "whenNotTo": [
+      "One plan — use a single price card with features",
+      "Usage-based pricing — use a calculator/estimator",
+      "Detailed feature comparison of 20+ rows — add a full comparison table below"
+    ],
+    "platforms": {
+      "apple": "Subscriptions use StoreKit's SubscriptionStoreView: plans as selectable rows with the period and price per Apple's rules (price, duration, and trial terms clear); Settings-style lists for plan management.",
+      "google": "Google One shows plan cards with a segmented monthly/yearly toggle, the recommended plan highlighted and full-width filled button; Play Billing handles purchase.",
+      "shopify": "Shopify's pricing page shows plan cards with monthly/yearly toggle (yearly saves 25%), 'Most popular' highlight and 'Compare plans' table; Polaris admin uses cards with Badge for the current plan."
+    },
+    "accessibility": [
+      "Billing toggle is a radiogroup/segmented control with a label; price changes announced politely",
+      "Each plan is a heading-led region; recommended status in text, not only colour/border",
+      "Check/cross icons have text equivalents ('Included'/'Not included')",
+      "Keep CTAs unique: 'Choose Pro', not three 'Get started' buttons"
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Start 14-day free trial"
+      },
+      {
+        "context": "label",
+        "text": "Most popular"
+      },
+      {
+        "context": "helper",
+        "text": "$16/month, billed $192 yearly. Cancel anytime.",
+        "note": "Always state the total billed amount for yearly plans."
+      },
+      {
+        "context": "cta",
+        "text": "Talk to sales"
+      },
+      {
+        "context": "label",
+        "text": "Current plan"
+      },
+      {
+        "context": "confirm",
+        "text": "Switch to Basic? You'll lose access to custom domains at the end of this billing period."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Billing toggle thumb"
+      },
+      {
+        "preset": "standard",
+        "use": "Price number transition between periods"
+      },
+      {
+        "preset": "emphasized",
+        "use": "Mobile plan card expanding"
+      }
+    ],
+    "notes": {
+      "pricing-table-web-2": "Monochrome + one accent: plans as a radio list (64px rows) on near-black; only the chosen plan expands and uses electric lime for its 40px price, 2px ring and 48px CTA. Works best on dark marketing pages.",
+      "pricing-table-ios-2": "Settings-style plans: 44pt inset grouped rows with a checkmark on the current choice and a 32pt segmented Monthly/Yearly control above; included features listed in a second group. Familiar, accessible, no custom chrome.",
+      "pricing-table-android-1": "M3 40dp segmented button for billing period; plans as 12dp-corner cards where the selected one expands on primary-container with features and a full-width 40dp filled button. Enterprise is a text button, not a card."
+    }
+  },
+  "cart-item": {
+    "summary": "A line in a cart or bag: thumbnail, name, variant, quantity, price and remove/save. The rule: every line must make its variant and line total unambiguous, and quantity changes and removals must be instantly reversible.",
+    "anatomy": [
+      {
+        "part": "Thumbnail",
+        "spec": "64–96px square, 8px radius, links to PDP"
+      },
+      {
+        "part": "Title + variant",
+        "spec": "14–16px/500 name, 13–14px secondary 'Size M · Sage'"
+      },
+      {
+        "part": "Quantity stepper",
+        "spec": "32–36px tall, − value +, 32px buttons; or qty dropdown"
+      },
+      {
+        "part": "Price",
+        "spec": "14–16px/600 line total, trailing; unit price secondary when qty > 1"
+      },
+      {
+        "part": "Actions",
+        "spec": "13–14px text buttons 'Remove' / 'Save for later', or swipe on mobile"
+      },
+      {
+        "part": "Status",
+        "spec": "12–13px 'Only 2 left' / 'Ships in 3–5 days'"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Row padding",
+        "web": "16–24px vertical",
+        "ios": "12–16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Thumbnail",
+        "web": "80–96px",
+        "ios": "64–80pt",
+        "android": "72–80dp"
+      },
+      {
+        "property": "Stepper height",
+        "web": "32–36px",
+        "ios": "32pt (UIStepper 94×32pt)",
+        "android": "40dp"
+      },
+      {
+        "property": "Stepper buttons",
+        "web": "32px (24px min)",
+        "ios": "44×44pt hit area",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Price",
+        "web": "16px / 600",
+        "ios": "17pt semibold",
+        "android": "16sp"
+      },
+      {
+        "property": "Divider",
+        "web": "1px",
+        "ios": "0.5pt hairline",
+        "android": "1dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Line with qty and line total; subtotal updates elsewhere."
+      },
+      {
+        "state": "Updating",
+        "guidance": "Line total shows a spinner/shimmer; stepper disabled until the cart re-prices (optimistic preferred)."
+      },
+      {
+        "state": "Qty 1",
+        "guidance": "− turns into a trash icon or is disabled; remove still available."
+      },
+      {
+        "state": "Removed",
+        "guidance": "Row collapses with 'Removed Linen shirt. Undo' toast or inline undo for ~5s."
+      },
+      {
+        "state": "Low/no stock",
+        "guidance": "'Only 2 left' warning; out of stock: line greyed, excluded from total, 'Remove' or 'Save for later'."
+      },
+      {
+        "state": "Error",
+        "guidance": "'Couldn't update quantity. Try again.' inline; qty reverts."
+      },
+      {
+        "state": "Empty cart",
+        "guidance": "'Your cart is empty' with Continue shopping and recently viewed."
+      }
+    ],
+    "whenToUse": [
+      "Cart and bag pages, mini-cart drawers",
+      "Order review before payment (read-only variant)",
+      "Saved-for-later and wishlist lists with move-to-cart"
+    ],
+    "whenNotTo": [
+      "Browsing products — use product cards",
+      "Order history — use an order row with status",
+      "Single-item buy now — skip the cart and go to checkout"
+    ],
+    "platforms": {
+      "apple": "Apple Store bag: large thumbnail, name, qty picker menu and price with a 'Remove' text button; HIG trailing swipe actions with full-height red Delete.",
+      "google": "Google Store cart uses thumbnail, variant, qty dropdown and Remove text button; M3 SwipeToDismissBox with Snackbar + Undo on mobile.",
+      "shopify": "Dawn cart: thumbnail, title, variant options, quantity selector with trash icon and line price; checkout order summary shows thumbnail with a quantity badge and line price."
+    },
+    "accessibility": [
+      "Stepper buttons labelled 'Increase quantity of Linen shirt'; value readable as an input with label",
+      "Announce quantity and subtotal changes via polite live region",
+      "Remove buttons include product name; provide Undo instead of a confirm dialog",
+      "Swipe actions must have a visible button alternative"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Save for later"
+      },
+      {
+        "context": "success",
+        "text": "Removed Linen shirt",
+        "note": "Pair with an Undo action."
+      },
+      {
+        "context": "error",
+        "text": "Only 2 left — we updated your quantity"
+      },
+      {
+        "context": "empty",
+        "text": "Your cart is empty"
+      },
+      {
+        "context": "cta",
+        "text": "Continue shopping"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-exit",
+        "use": "Row collapsing on remove"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Quantity number change"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Undo snackbar/toast"
+      }
+    ],
+    "notes": {
+      "cart-item-web-2": "Full cart line: 96px thumbnail, 12px brand eyebrow, 8px low-stock dot, 36px quantity dropdown, 14px “Save for later” and red “Remove” text buttons, plus an inline gift option. Keep destructive actions as text, never the primary button.",
+      "cart-item-web-3": "AI cross-sell: a tinted panel (16px padding) with a sparkle header explains why items match and offers 32px one-tap adds; disclose that suggestions are AI-generated. Stepper turns into a trash icon at qty 1.",
+      "cart-item-ios-2": "Trailing swipe actions per HIG: full-height (~80pt row) Delete in systemRed, a secondary “Save” in orange. Keep the full swipe destructive only with an Undo afterwards.",
+      "cart-item-android-2": "SwipeToDismissBox revealing error-container with a 24dp delete icon and label; confirm with a Snackbar (4s) + Undo rather than a dialog."
+    }
+  },
+  "order-summary": {
+    "summary": "The money breakdown before payment — items, subtotal, shipping, tax, discounts and total — next to the place-order action. The rule: no surprises: every fee is itemised before the final step and the total uses the largest, boldest figure on the panel.",
+    "anatomy": [
+      {
+        "part": "Item list",
+        "spec": "48–64px thumbnails with quantity badge, name, variant, line price; collapsible after 3–4 items"
+      },
+      {
+        "part": "Discount field",
+        "spec": "40–48px field + Apply (see promo code)"
+      },
+      {
+        "part": "Breakdown rows",
+        "spec": "14px label left / value right, 8–12px row gap, tabular figures"
+      },
+      {
+        "part": "Total",
+        "spec": "18–24px/700 with currency code, 1px divider above, 16px top padding"
+      },
+      {
+        "part": "Delivery estimate",
+        "spec": "13–14px 'Arrives Thu, 30 Oct'"
+      },
+      {
+        "part": "Place order CTA",
+        "spec": "full-width 48–56px; label includes total"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Panel width",
+        "web": "360–420px sticky sidebar (desktop)",
+        "ios": "full width section",
+        "android": "full width card"
+      },
+      {
+        "property": "Row text",
+        "web": "14px",
+        "ios": "15–17pt",
+        "android": "14sp"
+      },
+      {
+        "property": "Total text",
+        "web": "20–24px / 700",
+        "ios": "20–22pt bold",
+        "android": "22sp title-large"
+      },
+      {
+        "property": "Thumbnail",
+        "web": "64px with 20px qty badge",
+        "ios": "56–64pt",
+        "android": "56dp"
+      },
+      {
+        "property": "CTA height",
+        "web": "48–56px",
+        "ios": "50pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Panel padding",
+        "web": "24px",
+        "ios": "16pt",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "All lines with values; shipping 'Calculated at next step' until address known."
+      },
+      {
+        "state": "Recalculating",
+        "guidance": "Affected values shimmer when address, shipping or code changes; CTA disabled briefly."
+      },
+      {
+        "state": "Discount applied",
+        "guidance": "Discount row in success colour with code name and −amount."
+      },
+      {
+        "state": "Error",
+        "guidance": "'Shipping isn't available to this address' or price changed banner: 'Prices updated since you added items'."
+      },
+      {
+        "state": "Collapsed (mobile)",
+        "guidance": "Bar 'Show order summary ▾' with total always visible."
+      },
+      {
+        "state": "Placing order",
+        "guidance": "CTA spinner 'Placing order…', panel locked."
+      },
+      {
+        "state": "Free shipping",
+        "guidance": "Show 'Free' rather than $0.00; optionally 'You saved $6'."
+      }
+    ],
+    "whenToUse": [
+      "Checkout pages and payment steps",
+      "Cart pages (pre-checkout totals)",
+      "Order confirmation and receipts (read-only)"
+    ],
+    "whenNotTo": [
+      "Comparing plans — use a pricing table",
+      "Invoices with many line items and accounting needs — use a table",
+      "Mid-browse — a mini-cart count is enough"
+    ],
+    "platforms": {
+      "apple": "Apple Pay sheet itemises Subtotal, Shipping, Tax and a bold 'Pay Company' total; the Apple Store app shows a grouped summary with total and estimated delivery above the CTA.",
+      "google": "Google Pay payment sheet shows line items and total; Google Store checkout uses a right-side summary card with subtotal, shipping, tax and estimated total.",
+      "shopify": "Checkout's order summary: thumbnails with quantity badges, discount code field, Subtotal, Shipping, Estimated taxes and a large Total with currency code; collapses to 'Show order summary' on mobile."
+    },
+    "accessibility": [
+      "Use a definition list or table so label/value pairs are read together",
+      "Announce total changes after recalculation (polite live region)",
+      "Collapsible summary toggle has aria-expanded and states the total in its label",
+      "Don't rely on green alone for discounts — prefix with − and say 'Discount'"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Estimated taxes"
+      },
+      {
+        "context": "helper",
+        "text": "Shipping calculated at next step"
+      },
+      {
+        "context": "cta",
+        "text": "Pay $86.40"
+      },
+      {
+        "context": "error",
+        "text": "Prices changed since you added these items. Review your order before paying."
+      },
+      {
+        "context": "success",
+        "text": "Order placed — #10482. Confirmation sent to maya@example.com"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Summary expanding/collapsing on mobile"
+      },
+      {
+        "preset": "shimmer",
+        "use": "Values recalculating"
+      },
+      {
+        "preset": "fade",
+        "use": "Total value updating"
+      }
+    ],
+    "notes": {
+      "order-summary-web-3": "Mobile-web checkout: a 56px “Show order summary ▾” bar with the total (18px bold) always visible, expanding to 64px item rows, a discount field and the breakdown. Saves a full screen of scroll before payment."
+    }
+  },
+  "payment-methods": {
+    "summary": "Lets people choose how to pay — saved cards, wallets, UPI, bank — with a clear default and a way to add one. The rule: one tap to pick, the default preselected, and enough identifying detail (brand, last 4, expiry) to tell methods apart.",
+    "anatomy": [
+      {
+        "part": "Method row / tile",
+        "spec": "56–64px row: 32×20–24px brand logo, 'Visa •••• 4242', 13px 'Expires 08/27'"
+      },
+      {
+        "part": "Selection control",
+        "spec": "20–24px radio or checkmark, trailing or leading"
+      },
+      {
+        "part": "Default badge",
+        "spec": "20px pill 'Default'"
+      },
+      {
+        "part": "Expanded form",
+        "spec": "selected method reveals its fields/info under the row"
+      },
+      {
+        "part": "Add method",
+        "spec": "row with + icon 'Add payment method', 44–56px"
+      },
+      {
+        "part": "Manage",
+        "spec": "overflow menu: Make default, Edit, Remove"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Row height",
+        "web": "56–64px",
+        "ios": "44–60pt",
+        "android": "56–72dp"
+      },
+      {
+        "property": "Brand logo",
+        "web": "32×20px",
+        "ios": "~36×24pt",
+        "android": "40×24dp"
+      },
+      {
+        "property": "Radio",
+        "web": "20px (24px target min)",
+        "ios": "checkmark 17pt, 44pt row",
+        "android": "20dp in 48dp target"
+      },
+      {
+        "property": "Wallet button",
+        "web": "44–48px",
+        "ios": "44–50pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–12px",
+        "ios": "10pt grouped",
+        "android": "12dp"
+      },
+      {
+        "property": "Group gap",
+        "web": "8–12px",
+        "ios": "0 (separators)",
+        "android": "8dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Default method preselected; others selectable."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Row border darkens; 2px ring on focused option."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Accent border/radio filled; row expands with any extra fields (CVC re-entry, UPI ID)."
+      },
+      {
+        "state": "Expired / unavailable",
+        "guidance": "Row dimmed with 'Expired 03/24 · Update'; not selectable."
+      },
+      {
+        "state": "Empty",
+        "guidance": "No saved methods: show wallets and the add-card form directly."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton rows while saved methods load."
+      },
+      {
+        "state": "Error",
+        "guidance": "'This card was declined. Choose another method.' on the row; keep selection on a valid method."
+      }
+    ],
+    "whenToUse": [
+      "Checkout with saved or multiple payment options",
+      "Account billing settings to manage cards",
+      "Regional checkouts (UPI, iDEAL, Klarna) alongside cards"
+    ],
+    "whenNotTo": [
+      "Single method only — show the card input directly",
+      "Choosing a subscription plan — use a pricing table",
+      "Payouts/bank linking — use a dedicated bank flow"
+    ],
+    "platforms": {
+      "apple": "Apple Pay sheet lists Wallet cards with the default first and a chevron to change; Settings → Wallet & Apple Pay uses grouped lists with card art and 'Default Card'.",
+      "google": "Google Pay/Play uses a list of methods with logo, last 4 and radio, plus 'Add payment method'; M3 radio list items at 56dp.",
+      "shopify": "Checkout shows payment options as a bordered radio group (Credit card, PayPal, Shop Pay Installments…), the selected one expanding its fields; admin billing lists cards with Default badge."
+    },
+    "accessibility": [
+      "Use a radiogroup with a legend 'Payment method'; each option label includes brand, last 4 and expiry",
+      "Logos have alt text or the brand is in the visible label",
+      "Expanded fields follow the selected radio in DOM order",
+      "Remove actions ask for confirmation or offer Undo; label includes the card ('Remove Visa ending 4242')"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Visa ending in 4242"
+      },
+      {
+        "context": "cta",
+        "text": "Add payment method"
+      },
+      {
+        "context": "error",
+        "text": "This card expired in 03/24. Update it or choose another method."
+      },
+      {
+        "context": "confirm",
+        "text": "Remove Visa ending in 4242? You can add it again later."
+      },
+      {
+        "context": "success",
+        "text": "Mastercard ending in 1881 is now your default"
+      },
+      {
+        "context": "empty",
+        "text": "No saved payment methods yet"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Selected method expanding its fields"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Radio selection"
+      },
+      {
+        "preset": "shimmer",
+        "use": "Saved methods loading"
+      }
+    ],
+    "notes": {
+      "payment-methods-web-2": "Payment Element pattern: 56–64px method tabs (Card, Apple Pay, Google Pay, UPI) above an inline card form with 44px fields. Show accepted networks (24×16px badges) inside the number field and auto-format with spaces every 4 digits.",
+      "payment-methods-web-3": "Tactile mesh card art: the default card rendered at the 85.6×54mm ratio (~320×200px) as a glossy object with chip and soft inner highlight; other methods sit in a 2-column bento with 12px gaps below.",
+      "payment-methods-android-2": "India checkout: 64dp UPI app tiles (fictional apps) for intent payments, then a 56dp outlined “UPI ID” field with Verify and a success supporting line; other methods collapse into a 56dp-row tonal list."
+    }
+  },
+  "promo-code": {
+    "summary": "Enter, validate and remove discount codes at checkout. The rule: keep it collapsed behind a quiet link so shoppers without a code don't leave to hunt for one — and when a code fails, keep what they typed and say exactly why.",
+    "anatomy": [
+      {
+        "part": "Trigger link",
+        "spec": "14px text link 'Have a promo code?' or collapsed row"
+      },
+      {
+        "part": "Field",
+        "spec": "40–48px text field, uppercase-insensitive, 'Discount code or gift card'"
+      },
+      {
+        "part": "Apply button",
+        "spec": "secondary, 40–48px, same height as field, 8px gap; disabled until text entered"
+      },
+      {
+        "part": "Error / helper",
+        "spec": "13px below field with 16px icon"
+      },
+      {
+        "part": "Applied chip",
+        "spec": "24–28px tag with tag icon, code, × remove; saving shown in totals"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "40–48px",
+        "ios": "44pt row",
+        "android": "56dp"
+      },
+      {
+        "property": "Apply button",
+        "web": "40–48px, matches field",
+        "ios": "trailing text button in row",
+        "android": "40dp text/tonal button"
+      },
+      {
+        "property": "Applied chip",
+        "web": "24–28px",
+        "ios": "28pt capsule",
+        "android": "32dp input chip"
+      },
+      {
+        "property": "Remove target",
+        "web": "24×24px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Error text",
+        "web": "13px",
+        "ios": "13pt footer",
+        "android": "12sp"
+      },
+      {
+        "property": "Field gap",
+        "web": "8px",
+        "ios": "—",
+        "android": "8dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Collapsed",
+        "guidance": "Quiet link only; expands inline on tap."
+      },
+      {
+        "state": "Empty / focus",
+        "guidance": "Field focused, Apply disabled until 1+ character."
+      },
+      {
+        "state": "Validating",
+        "guidance": "Apply shows spinner; field read-only."
+      },
+      {
+        "state": "Error",
+        "guidance": "Keep the code, red border, specific reason: expired, minimum spend, not valid for these items."
+      },
+      {
+        "state": "Applied",
+        "guidance": "Chip with code and ×; discount row in totals repeats code and −amount."
+      },
+      {
+        "state": "Removed",
+        "guidance": "Chip disappears, totals recalc; field returns empty."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "If codes can't stack: 'Only one code per order' and field hidden after one applied."
+      }
+    ],
+    "whenToUse": [
+      "Checkout and cart when discounts or gift cards exist",
+      "Subscription sign-up with coupon support",
+      "Order editing where codes can be applied post-purchase"
+    ],
+    "whenNotTo": [
+      "Automatic discounts — just show the saving in totals",
+      "Prominently on the first checkout step — it drives coupon hunting",
+      "Referral credits tied to the account — apply automatically"
+    ],
+    "platforms": {
+      "apple": "Apple doesn't promote codes in Apple Pay; App Store uses 'Redeem Gift Card or Code' as a separate screen. iOS apps use an inset text-field row with errors in the group footer, never an alert.",
+      "google": "Google Play has 'Redeem code' in payment methods; web checkouts use an M3 outlined field with a trailing Apply text button and supporting text for errors.",
+      "shopify": "Checkout puts 'Discount code or gift card' + Apply in the order summary; applied codes show as tags with ×, and the Discount line repeats the code."
+    },
+    "accessibility": [
+      "Field has a visible label; Apply button associated by proximity and clear name",
+      "Errors linked via aria-describedby and announced; success announced 'Code SAVE10 applied, you save $8'",
+      "Applied chip remove button labelled 'Remove code SAVE10'",
+      "Don't auto-submit on blur — let people correct typos"
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Have a promo code?"
+      },
+      {
+        "context": "label",
+        "text": "Discount code or gift card"
+      },
+      {
+        "context": "error",
+        "text": "SAVE10 expired on 1 Oct",
+        "note": "Say why it failed; keep the typed code in the field."
+      },
+      {
+        "context": "error",
+        "text": "Spend $50 or more to use WELCOME15 — you're $12 away"
+      },
+      {
+        "context": "success",
+        "text": "SAVE10 applied — you save $8.00"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Field expanding from the link"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Applied chip appearing"
+      },
+      {
+        "preset": "fade",
+        "use": "Error text appearing"
+      }
+    ],
+    "notes": {
+      "promo-code-web-1": "Baymard: hide the field behind a 14px link so shoppers without a code don’t leave to search. On error keep the typed code, ring the 44px field in red and say why; once applied show a 28px removable chip with the saving.",
+      "promo-code-web-2": "Shopify checkout: 48px field + Apply side by side with 8px gap (accent focus ring), applied codes as 28px tag chips with ×, and the discount line repeats the code so the saving is traceable.",
+      "promo-code-web-3": "AI best-offer: the assistant compares available codes and auto-applies the best, showing up to 2–3 runner-ups and a timestamp in 12px. Always let people enter their own code.",
+      "promo-code-ios-1": "44pt inset grouped text-field row with a clear button and a trailing “Apply”; the error lives in the 13pt group footer in systemRed with an icon, never in an alert.",
+      "promo-code-ios-2": "Applied code as a 28pt green capsule with an × inside, saving trailing in the same 44pt row; repeat it in the totals. “Add Another Code” only if codes stack."
+    }
+  },
+  "order-tracking": {
+    "summary": "Shows where an order is now — a step timeline from ordered to delivered with timestamps, carrier details, ETA and (for last-mile) a live map. The rule: lead with the answer — the ETA or current status in the largest type — and put the history underneath.",
+    "anatomy": [
+      {
+        "part": "Status header",
+        "spec": "24–34px ETA or status ('Arriving today, 2–4 pm'), 14px order number below"
+      },
+      {
+        "part": "Progress track",
+        "spec": "4–5 steps (Ordered, Shipped, Out for delivery, Delivered); 4px bar or 12–16px step dots, labels 12–13px"
+      },
+      {
+        "part": "Event timeline",
+        "spec": "rows with 8–12px dot, 14px event, 12–13px time + location; newest first"
+      },
+      {
+        "part": "Map (last-mile)",
+        "spec": "16:9 or ~200px tall, 12px radius, route + live courier pin"
+      },
+      {
+        "part": "Carrier / courier row",
+        "spec": "40px avatar or logo, tracking number with copy, 40–48px message/call buttons"
+      },
+      {
+        "part": "Help action",
+        "spec": "'Get help with this order' text link at the end"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "ETA text",
+        "web": "24–32px / 700",
+        "ios": "28–34pt title/large title",
+        "android": "36–45sp display (Expressive)"
+      },
+      {
+        "property": "Step dot",
+        "web": "12–16px",
+        "ios": "~22pt badges",
+        "android": "16–24dp"
+      },
+      {
+        "property": "Progress bar",
+        "web": "4–6px",
+        "ios": "4pt",
+        "android": "4dp (wavy indicator in Expressive)"
+      },
+      {
+        "property": "Timeline row",
+        "web": "48–56px",
+        "ios": "44pt+",
+        "android": "56–72dp"
+      },
+      {
+        "property": "Map height",
+        "web": "200–280px",
+        "ios": "~200pt",
+        "android": "~200dp"
+      },
+      {
+        "property": "Action buttons",
+        "web": "40px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Ordered / processing",
+        "guidance": "First step active: 'Preparing your order' with expected ship date."
+      },
+      {
+        "state": "In transit",
+        "guidance": "Current step highlighted, ETA range, latest scan event at top."
+      },
+      {
+        "state": "Out for delivery",
+        "guidance": "Map and courier row appear; ETA narrows to a time window."
+      },
+      {
+        "state": "Delivered",
+        "guidance": "All steps complete, delivery time and photo/location if available, 'Report a problem'."
+      },
+      {
+        "state": "Delayed / exception",
+        "guidance": "Amber status 'Delayed — now arriving Fri' with reason; failed delivery says what happens next."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton header and 3 timeline rows; map placeholder."
+      },
+      {
+        "state": "No tracking yet",
+        "guidance": "'Tracking will appear once your order ships (usually within 1–2 days)'."
+      },
+      {
+        "state": "Error",
+        "guidance": "'Couldn't reach the carrier. Showing last update from 9:14 am.'"
+      }
+    ],
+    "whenToUse": [
+      "Post-purchase order status pages and emails",
+      "Food/ride last-mile tracking with live position",
+      "Returns and refunds progress"
+    ],
+    "whenNotTo": [
+      "Multi-step forms — use a stepper",
+      "Generic background jobs — use a progress indicator or status badge",
+      "Long order history lists — use a list with status badges and link to tracking"
+    ],
+    "platforms": {
+      "apple": "Apple Store order status uses a grouped list with step badges and times plus a Carrier group; Live Activities (Dynamic Island + Lock Screen) show active deliveries, ended on delivery. Wallet tracks orders from Apple Pay merchants.",
+      "google": "Google order tracking in Gmail/Shopping shows a step bar and carrier link; Android 16 Live Updates promote active deliveries as progress-centric notifications with milestones.",
+      "shopify": "Shop app and Shopify's order status page show a step timeline (Confirmed, On its way, Out for delivery, Delivered), map, carrier tracking number and 'Track with Shop'."
+    },
+    "accessibility": [
+      "Progress track uses an ordered list with aria-current='step' on the current status",
+      "ETA/status announced as text, not only map or colour",
+      "Map is supplementary — provide the address/location in text; pin animation respects reduced motion",
+      "Live updates use polite live regions, rate-limited (not every GPS tick)"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Arriving today, 2–4 pm"
+      },
+      {
+        "context": "helper",
+        "text": "Tracking will appear once your order ships, usually within 1–2 days"
+      },
+      {
+        "context": "error",
+        "text": "Delayed by the carrier — now arriving Friday, 31 Oct"
+      },
+      {
+        "context": "success",
+        "text": "Delivered at 2:41 pm · Left at front door"
+      },
+      {
+        "context": "cta",
+        "text": "Get help with this order"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized",
+        "use": "Progress advancing to a new step"
+      },
+      {
+        "preset": "pulse",
+        "use": "Live courier pin / current step indicator"
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Map camera following the route"
+      }
+    ],
+    "notes": {
+      "order-tracking-web-2": "Last-mile: a ~240px map snippet first (route drawn to the courier’s live position), then a segmented 4-step bar (4px) with 12px labels and a 56px driver row with 40px message/call buttons — DoorDash/Uber-style.",
+      "order-tracking-web-3": "Bento tracker: an accent ETA tile with 48px+ time, a live map tile, a full-width step tile and two small detail tiles on a 12–16px gap. Each tile answers one question.",
+      "order-tracking-ios-2": "Live Activities: a compact Dynamic Island with minutes left and a Lock Screen card (max 160pt tall) with a 4-step progress track. Update via push; end the activity on delivery.",
+      "order-tracking-ios-3": "Apple Store-style: product + ETA header, a Shipment group with ~22pt coloured step badges and times in 44pt rows, and a Carrier group with a website link. Familiar and VoiceOver-friendly.",
+      "order-tracking-android-2": "M3 Expressive: a 45sp ETA on primary-container with the wavy linear progress indicator; steps as a grouped list (56dp rows) where the current step’s 40dp icon morphs to a rounded square.",
+      "order-tracking-android-3": "Android 16 Live Updates: segmented progress with milestone dots and a tracker icon, ETA as the trailing chip, max two actions. Promote only for active deliveries."
+    }
+  },
+  "review-summary": {
+    "summary": "Ratings at a glance — average, count, distribution and the most useful reviews — so shoppers can judge quality without reading everything. The rule: always show the review count next to the average, and let each distribution bar filter the reviews.",
+    "anatomy": [
+      {
+        "part": "Average",
+        "spec": "32–48px number with 16–20px stars beside, '4.6 out of 5'"
+      },
+      {
+        "part": "Count",
+        "spec": "14px 'Based on 1,284 reviews'"
+      },
+      {
+        "part": "Distribution",
+        "spec": "5 rows: '5★' label, 8px bar (radius full), % or count; rows 20–24px"
+      },
+      {
+        "part": "AI summary (optional)",
+        "spec": "card with 2–3 sentences, pros/cons chips, 'AI-generated from N reviews'"
+      },
+      {
+        "part": "Highlighted reviews",
+        "spec": "14–16px body, stars, author, date, 'Verified purchase', helpful count"
+      },
+      {
+        "part": "Actions",
+        "spec": "'Write a review' secondary button, 'See all reviews' link, sort/filter"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Average number",
+        "web": "40–48px / 700",
+        "ios": "34–48pt (App Store 'out of 5')",
+        "android": "45–57sp display"
+      },
+      {
+        "property": "Stars (summary)",
+        "web": "16–20px",
+        "ios": "~12–16pt",
+        "android": "16–20dp"
+      },
+      {
+        "property": "Distribution bar",
+        "web": "6–8px tall",
+        "ios": "~4pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Bar row",
+        "web": "20–24px (clickable 24px+)",
+        "ios": "~12pt rows (non-interactive)",
+        "android": "24dp"
+      },
+      {
+        "property": "Review body",
+        "web": "14–16px",
+        "ios": "15–17pt",
+        "android": "14–16sp"
+      },
+      {
+        "property": "Card padding",
+        "web": "16–24px",
+        "ios": "16pt",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Average, count, distribution, 2–3 top reviews."
+      },
+      {
+        "state": "Hover / focus bar",
+        "guidance": "Bar row highlights; click filters reviews to that rating with a removable chip."
+      },
+      {
+        "state": "Filtered",
+        "guidance": "'Showing 84 three-star reviews · Clear'."
+      },
+      {
+        "state": "Empty",
+        "guidance": "No reviews: hide stars entirely, show 'No reviews yet' and 'Be the first to review'."
+      },
+      {
+        "state": "Few reviews",
+        "guidance": "Under ~5 reviews, skip the AI summary and distribution; show the reviews themselves."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton for average, 5 bar rows and 2 review cards."
+      },
+      {
+        "state": "Error",
+        "guidance": "'Reviews couldn't load. Try again.' with retry; never show 0 stars by mistake."
+      }
+    ],
+    "whenToUse": [
+      "Product detail pages and app/store listings",
+      "Service and venue pages (restaurants, hotels)",
+      "Anywhere social proof informs a purchase decision"
+    ],
+    "whenNotTo": [
+      "Collecting a rating — use a rating input",
+      "Internal satisfaction scores — use a metric/stat card",
+      "Product grids — show only a compact star + count"
+    ],
+    "platforms": {
+      "apple": "App Store 'Ratings & Reviews': large average 'out of 5', a 5-row distribution and count, then horizontally scrolling review cards with developer responses; 'Tap to Rate' and 'Write a Review'.",
+      "google": "Play Store shows the average, star distribution bars and count, plus 'Was this review helpful?'; Google Maps adds topic chips mentioned in reviews; Gemini-generated summaries are labelled.",
+      "shopify": "Shopify Product Reviews/Judge.me-style blocks show average stars, count, histogram that filters, photo reviews; Shop app adds AI 'review highlights'."
+    },
+    "accessibility": [
+      "Star ratings expose text: '4.6 out of 5 stars, 1,284 reviews' (role=img with aria-label)",
+      "Distribution bars are buttons/links labelled '5 stars, 72% of reviews, filter'",
+      "AI summaries carry a visible disclosure; pros/cons chips aren't colour-only (icons + text)",
+      "Bar colour ≥3:1 against track"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "4.6 out of 5 · 1,284 reviews"
+      },
+      {
+        "context": "empty",
+        "text": "No reviews yet. Be the first to share what you think."
+      },
+      {
+        "context": "helper",
+        "text": "AI-generated from 1,284 reviews",
+        "note": "Disclose AI summaries and link to the source reviews."
+      },
+      {
+        "context": "cta",
+        "text": "Write a review"
+      },
+      {
+        "context": "error",
+        "text": "Reviews couldn't load. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Distribution bars filling on first view"
+      },
+      {
+        "preset": "shimmer",
+        "use": "AI summary and reviews loading"
+      },
+      {
+        "preset": "fade",
+        "use": "Filtered review list swap"
+      }
+    ],
+    "notes": {
+      "review-summary-web-2": "AI summary card: 1px gradient border, 16–20px padding, sparkle header, 2–3 sentences at 14–16px, 28px pros/cons chips in green/amber and a 12px “AI-generated from N reviews” disclosure.",
+      "review-summary-web-3": "Photo-first reviews: a 5-up strip of ~80px square customer photos (8px radius, 8px gap) with a “+N” overflow tile above a review that includes its own photos.",
+      "review-summary-android-2": "AI summary card: soft tonal gradient, 16dp padding and 12–16dp corners, sparkle header, a 16sp summary and 32dp assist chips with thumbs-up / alert icons; include a 12sp AI disclosure line."
+    }
+  },
+  "variant-selector": {
+    "summary": "Picks colour, size or configuration on a product page. The rule: show every option in place (don't hide sold-out sizes), mark unavailable ones clearly with a reason, and update image, price and stock the moment a variant is chosen.",
+    "anatomy": [
+      {
+        "part": "Option label + value",
+        "spec": "14px/600 'Colour: Sage' — selected value echoed in the label"
+      },
+      {
+        "part": "Colour swatches",
+        "spec": "32–40px circles, 8px gap, 2px ring with 2px offset when selected"
+      },
+      {
+        "part": "Size tiles",
+        "spec": "44–48px tall, min 48px wide, 8px radius, 8px gap; selected = 2px dark border or fill"
+      },
+      {
+        "part": "Unavailable option",
+        "spec": "dimmed ~40% with diagonal strike, still focusable, 'Notify me'"
+      },
+      {
+        "part": "Stock / fit hint",
+        "spec": "13px 'Only 2 left in M' or 'Runs small — size up', 'Size guide' link"
+      },
+      {
+        "part": "Price delta (config)",
+        "spec": "13px '+ $200' on tiles, not the total"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Swatch",
+        "web": "32–40px",
+        "ios": "~36–44pt (44pt target)",
+        "android": "40dp (48dp target)"
+      },
+      {
+        "property": "Size tile height",
+        "web": "44–48px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Tile min width",
+        "web": "48px",
+        "ios": "52pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Gap",
+        "web": "8px",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Selected ring",
+        "web": "2px + 2px offset",
+        "ios": "2pt",
+        "android": "2dp"
+      },
+      {
+        "property": "Label text",
+        "web": "14px",
+        "ios": "15pt",
+        "android": "14sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "First available or most popular variant preselected only for colour; size starts unselected if fit matters."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Border darkens; 2px focus ring; tooltip shows colour name on swatches."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Strong border/fill + label echo; image gallery jumps to that colour; price updates."
+      },
+      {
+        "state": "Sold out",
+        "guidance": "Dimmed with strike, 'Sold out' on hover/announce; selecting shows 'Notify me when available'."
+      },
+      {
+        "state": "Low stock",
+        "guidance": "'Only 2 left' in warning colour for the selected variant."
+      },
+      {
+        "state": "Error",
+        "guidance": "Add to bag without size: 'Select a size' under the size row, row outlined, scroll into view."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Availability for the new colour shimmers briefly; tiles not interactive until resolved."
+      }
+    ],
+    "whenToUse": [
+      "Product pages with colour, size, material or capacity options",
+      "Configurators where options change price",
+      "Quick-add sheets from a product grid"
+    ],
+    "whenNotTo": [
+      "More than ~12 options (e.g. 40 paint colours) — use a dropdown or searchable picker",
+      "Quantities — use a stepper",
+      "Plan selection — use a pricing table"
+    ],
+    "platforms": {
+      "apple": "Apple Store configurator uses large selectable tiles for finish and capacity with price deltas; apps push a picker list with a checkmark per row; HIG pickers/menus for long lists.",
+      "google": "Google Store shows colour swatches with the name in the label and storage tiles with price; M3 suggests filter/choice chips or segmented buttons for few options.",
+      "shopify": "Dawn variant picker offers 'pills' (buttons) or dropdown per option, swatches since 2024, crossed-out unavailable combinations and the selected value next to the option name."
+    },
+    "accessibility": [
+      "Each option group is a radiogroup with a legend ('Size'); swatches are radios labelled by colour name, not hex",
+      "Sold-out options remain discoverable: aria-disabled or label suffix ', sold out'",
+      "Selected state uses border/check, not only colour (WCAG 1.4.1); swatch outline ≥3:1 against bg",
+      "Announce price/stock changes after selection via polite live region"
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Colour: Sage"
+      },
+      {
+        "context": "error",
+        "text": "Select a size"
+      },
+      {
+        "context": "helper",
+        "text": "Runs small — we recommend sizing up"
+      },
+      {
+        "context": "cta",
+        "text": "Notify me when M is back"
+      },
+      {
+        "context": "label",
+        "text": "Only 2 left in M",
+        "note": "Show stock warnings only below a real threshold (e.g. ≤5)."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Selection ring moving to the chosen option"
+      },
+      {
+        "preset": "fade",
+        "use": "Gallery image swap on colour change"
+      },
+      {
+        "preset": "standard",
+        "use": "Price update"
+      }
+    ],
+    "notes": {
+      "variant-selector-web-2": "Electronics configurator: 32px finish swatches with a subtle sheen and 64–80px capacity tiles that show the price difference (+ $200), not the total. Unavailable options stay in place at ~40% opacity with a reason.",
+      "variant-selector-ios-3": "Navigation-pushed picker: one 44pt row per size with a checkmark for the selection; sold-out rows dimmed with a “Notify Me” bell and stock notes trail in orange 15pt. Fit Guide as its own group."
+    }
+  },
+  "add-to-bag": {
+    "summary": "The primary buy action and its confirmation: the button, a sticky buy bar on mobile, the 'added' feedback and express checkout. The rule: confirm every add without blocking the page — show what was added and offer two clear next steps (View bag / Checkout).",
+    "anatomy": [
+      {
+        "part": "Primary button",
+        "spec": "full-width 48–56px, 8–12px radius or pill, 16px/600 label 'Add to bag'"
+      },
+      {
+        "part": "Express checkout",
+        "spec": "brand wallet buttons 44–48px below, branded colours (Apple Pay black, Shop Pay purple)"
+      },
+      {
+        "part": "Sticky buy bar (mobile)",
+        "spec": "64–80px bar + safe area: price + button, appears once the main button scrolls out"
+      },
+      {
+        "part": "Confirmation",
+        "spec": "popover/sheet/snackbar: check icon, 48–64px thumbnail, name, variant, bag subtotal"
+      },
+      {
+        "part": "Next actions",
+        "spec": "'View bag' secondary + 'Checkout' primary, 40–48px"
+      },
+      {
+        "part": "Bag badge",
+        "spec": "16–20px count badge on bag icon that bumps"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Button height",
+        "web": "48–56px",
+        "ios": "50pt",
+        "android": "56dp (M) / extended FAB 56dp"
+      },
+      {
+        "property": "Sticky bar",
+        "web": "64–72px",
+        "ios": "~60pt + safe area",
+        "android": "80dp"
+      },
+      {
+        "property": "Express button",
+        "web": "44–48px",
+        "ios": "44–50pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Confirm thumbnail",
+        "web": "48–64px",
+        "ios": "60pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Badge",
+        "web": "16–20px",
+        "ios": "~18pt",
+        "android": "16dp (large badge)"
+      },
+      {
+        "property": "Auto-dismiss",
+        "web": "~5–6s (pausable on hover)",
+        "ios": "manual (sheet)",
+        "android": "4–10s snackbar"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "'Add to bag' enabled once required variants are chosen (or validate on tap)."
+      },
+      {
+        "state": "Missing variant",
+        "guidance": "On tap: scroll to size row with 'Select a size'; don't silently disable."
+      },
+      {
+        "state": "Hover / pressed / focus",
+        "guidance": "Darken 8–12%; 2px focus ring with 2px offset."
+      },
+      {
+        "state": "Adding (loading)",
+        "guidance": "Spinner in the button, width fixed; prevent double taps."
+      },
+      {
+        "state": "Added (success)",
+        "guidance": "Button briefly shows ✓ 'Added' (~1.5s), badge bumps, confirmation with View bag / Checkout."
+      },
+      {
+        "state": "Sold out",
+        "guidance": "Button becomes 'Sold out' disabled + 'Notify me' secondary."
+      },
+      {
+        "state": "Error",
+        "guidance": "'Couldn't add to bag. Try again.' inline under button; or 'Only 1 left — we added 1'."
+      }
+    ],
+    "whenToUse": [
+      "Product pages and quick-add from product cards",
+      "Bundles and 'complete the look' add-ons",
+      "Mobile PDPs with long content (sticky buy bar)"
+    ],
+    "whenNotTo": [
+      "Subscriptions and single-item checkout — use 'Buy now'/'Subscribe' straight to checkout",
+      "Requests for quote or booking — use 'Request quote' / 'Book' flows",
+      "Confirming with a blocking modal — use a non-blocking popover/snackbar"
+    ],
+    "platforms": {
+      "apple": "Apple Store app: large 'Add to Bag' button, then a medium-detent sheet confirming the add with Review Bag / Continue; Apple Pay button sits alongside per HIG (system black/white styles only). Haptic .success on add.",
+      "google": "Google Store uses a filled 'Add to cart' and a snackbar/sheet confirmation with 'View cart'; M3 favours snackbars for reversible confirmations and extended FABs for primary buy actions.",
+      "shopify": "Dawn product form: 'Add to cart' with dynamic checkout buttons (Shop Pay, Apple Pay, Google Pay) below, then a cart drawer or popup notification ('Item added to your cart' with View cart / Check out)."
+    },
+    "accessibility": [
+      "Confirmation uses role=status (not alert or a focus-stealing modal); focus stays on the button unless a sheet opens",
+      "Button label includes the action only; announce 'Added Linen shirt, size M to bag. Bag subtotal $68'",
+      "Sticky bar must not cover focused content; respect safe areas",
+      "Express wallet buttons keep their brand labels ('Buy with Apple Pay')"
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Add to bag"
+      },
+      {
+        "context": "success",
+        "text": "Added to bag",
+        "note": "Pair with 'View bag' and 'Checkout' — two clear next steps."
+      },
+      {
+        "context": "error",
+        "text": "Select a size to add this to your bag"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't add to bag. Check your connection and try again."
+      },
+      {
+        "context": "label",
+        "text": "Sold out"
+      },
+      {
+        "context": "cta",
+        "text": "Checkout · $68.00"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "Bag badge bump on add"
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Confirmation popover/sheet/snackbar"
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Button morphing to ✓ Added"
+      }
+    ],
+    "notes": {
+      "add-to-bag-web-2": "Confirmation popover (~360px wide) anchored to the bag icon with role=\"status\": 20px green check, 64px item thumb, bag subtotal and two 40px next steps — View bag / Checkout. Auto-dismiss after ~6s; never block the page.",
+      "add-to-bag-web-3": "Monochrome buy box with one vivid accent: 52px black Add to bag, then a fictional “hop Pay” express button (48px) in brand purple, a 13px BNPL line and reassurance row. Express buttons must look like their brand, not your theme.",
+      "add-to-bag-ios-2": "Medium-detent sheet confirms the add with a green check, lists the bag (new item first, bold, 60pt thumbs) and offers 50pt Check Out / Continue Shopping. Haptic .success on present.",
+      "add-to-bag-android-2": "Confirm with an M3 snackbar (“Added to bag” + View bag, ~4s) and morph the 56dp extended FAB to a check “Added” state; no dialogs for a reversible action."
+    }
+  }
+}

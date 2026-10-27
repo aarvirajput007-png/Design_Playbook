@@ -1,0 +1,4011 @@
+{
+  "button": {
+    "summary": "Triggers an action in place: submit, save, create, confirm. One filled primary per view; everything else steps down in emphasis (tonal, outlined, text) so the next step is never ambiguous.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "40px web / 50pt iOS large / 40dp M3; radius 8px web, 12pt continuous iOS, full (20dp) M3"
+      },
+      {
+        "part": "Leading icon (optional)",
+        "spec": "16–20px (18dp M3), 8px gap to label"
+      },
+      {
+        "part": "Label",
+        "spec": "14px/600 web, 17pt semibold iOS, 14sp medium +0.1 tracking M3; verb-first, sentence case"
+      },
+      {
+        "part": "Trailing icon (optional)",
+        "spec": "16–20px chevron/arrow for forward progress, 8px gap"
+      },
+      {
+        "part": "Horizontal padding",
+        "spec": "16px web, 20pt iOS, 24dp M3 (16dp with icon on leading side)"
+      },
+      {
+        "part": "Focus ring",
+        "spec": "2px ring, 2px offset, ≥3:1 against the adjacent background"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Default height",
+        "web": "36–40px",
+        "ios": "34pt regular / 50pt large",
+        "android": "40dp (M3 S)"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px (WCAG 2.2), 44px for touch",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "6–8px",
+        "ios": "12pt continuous or capsule",
+        "android": "Full (20dp at 40dp)"
+      },
+      {
+        "property": "Horizontal padding",
+        "web": "16px",
+        "ios": "20pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Label size",
+        "web": "14px / 600",
+        "ios": "17pt semibold",
+        "android": "14sp medium"
+      },
+      {
+        "property": "Gap between paired buttons",
+        "web": "8–12px",
+        "ios": "8pt stacked",
+        "android": "8dp"
+      },
+      {
+        "property": "Expressive size scale",
+        "web": "32 / 40 / 48px",
+        "ios": "small 28 / regular 34 / large 50pt",
+        "android": "XS 32 / S 40 / M 56 / L 96 / XL 136dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Filled primary in brand colour; label contrast ≥4.5:1 on the fill."
+      },
+      {
+        "state": "Hover",
+        "guidance": "Darken fill ~8% (M3 8% state layer); cursor pointer. No size change."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "12% state layer (M3) / 0.97 scale or dimmed highlight on iOS; fires on release."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Visible 2px focus ring offset 2px; never remove outline without replacement."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "38% opacity content / 12% container (M3). Prefer keeping it enabled and explaining what is missing on press."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Keep width fixed, swap label for a 16px spinner or append it, set aria-busy and block double submit."
+      },
+      {
+        "state": "Error",
+        "guidance": "Button itself stays neutral; show the error near the cause (field or banner) and return focus there."
+      }
+    ],
+    "whenToUse": [
+      "To commit or start an action on the current screen (Save, Publish, Pay).",
+      "For the single primary step in a form, dialog or empty state.",
+      "Paired with a lower-emphasis secondary when there is a real alternative (Cancel, Skip)."
+    ],
+    "whenNotTo": [
+      "Navigating to another page — use a link; it supports open-in-new-tab and reads correctly to screen readers.",
+      "Binary settings that apply instantly — use a switch.",
+      "More than two equal actions in a row — use a menu or a segmented control.",
+      "Floating, screen-level create actions on Android — use a FAB."
+    ],
+    "platforms": {
+      "apple": "SwiftUI .borderedProminent / .bordered / .plain with .controlSize; large prominent buttons are 50pt with 17pt semibold labels, typically pinned above the home indicator in onboarding.",
+      "google": "M3 has five types in descending emphasis: filled, tonal, elevated, outlined, text; 40dp tall, fully rounded, with M3 Expressive adding XS–XL sizes and square/round shape morphing on press.",
+      "shopify": "Polaris Button with variant primary/secondary/tertiary/plain and tone critical; admin pages place one primary action top-right in the page header, secondary actions in an overflow."
+    },
+    "accessibility": [
+      "Use a native <button> (or role=button with Enter and Space handling); links that look like buttons must still be <a>.",
+      "Label contrast ≥4.5:1; the container edge against the page ≥3:1 when it is the only affordance.",
+      "Icon-only buttons need an accessible name (aria-label) that matches the tooltip text.",
+      "Loading: set aria-busy=\"true\" and announce completion via a polite live region."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Create account",
+        "note": "Verb + noun: says exactly what happens."
+      },
+      {
+        "context": "cta",
+        "text": "Save changes"
+      },
+      {
+        "context": "confirm",
+        "text": "Delete project",
+        "note": "Repeat the action from the dialog title, never just 'OK'."
+      },
+      {
+        "context": "label",
+        "text": "Saving…"
+      },
+      {
+        "context": "success",
+        "text": "Saved"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't save. Check your connection and try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Press scale (0.97) and release on touch."
+      },
+      {
+        "preset": "instant",
+        "use": "Hover colour change on desktop."
+      },
+      {
+        "preset": "fade",
+        "use": "Cross-fading label to spinner while loading."
+      }
+    ],
+    "notes": {
+      "button-web-2": "Single decisive action for narrow forms: 320px full width, 44px tall, 10px radius, 15px/600 label; the 16px trailing arrow 8px after the label implies forward progress.",
+      "button-ios-2": "Onboarding footer: 50pt filled primary (17pt semibold) over a plain text secondary, 8pt apart, 16pt side margins above the safe area.",
+      "button-ios-3": "Secondary emphasis (.bordered): 44pt capsule (22pt radius) with tinted 10–15% fill and 17pt tint-colour label; good for inline actions like \"Add\".",
+      "button-android-2": "Tonal button: 40dp, full radius, 24dp padding (16dp on the icon side), 18dp icon with 8dp gap on secondary-container — lower than filled, higher than outlined."
+    }
+  },
+  "text-input": {
+    "summary": "Collects short free-form text. The label must stay visible after typing — never rely on placeholder alone — and errors appear inline under the field, in words, not just colour.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "14px/500 web, 6px above field; 13pt secondary iOS; M3 floating label 16→12sp inside the field"
+      },
+      {
+        "part": "Container",
+        "spec": "40px web, 44pt iOS, 56dp M3; 1px border (#D0D5DD) or filled background"
+      },
+      {
+        "part": "Leading icon (optional)",
+        "spec": "16–20px, 8–12px gap to text, secondary colour"
+      },
+      {
+        "part": "Input text / placeholder",
+        "spec": "14–16px web (16px on mobile web to avoid iOS zoom), 17pt iOS, 16sp M3"
+      },
+      {
+        "part": "Trailing action (optional)",
+        "spec": "Clear, show-password or unit; 24px icon inside a 44px/48dp target"
+      },
+      {
+        "part": "Helper / error text",
+        "spec": "12–13px, 6px below field (4dp M3, 16dp start padding); swaps to error text in error state"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "40px (36px dense)",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Horizontal padding",
+        "web": "12px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "6–8px",
+        "ios": "10pt grouped / 12pt standalone",
+        "android": "4dp outlined, 4dp top filled"
+      },
+      {
+        "property": "Text size",
+        "web": "14–16px",
+        "ios": "17pt",
+        "android": "16sp"
+      },
+      {
+        "property": "Label to field",
+        "web": "6px",
+        "ios": "4–8pt",
+        "android": "In-container floating (12sp)"
+      },
+      {
+        "property": "Field-to-field spacing",
+        "web": "16–20px",
+        "ios": "Grouped rows, 0.33pt separators",
+        "android": "16–24dp"
+      },
+      {
+        "property": "Focus indicator",
+        "web": "2px ring, ≥3:1",
+        "ios": "Tint caret only",
+        "android": "2dp outline / 2dp active indicator"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Label + optional placeholder showing format (\"you@company.com\"); placeholder text ≥4.5:1 if it carries meaning."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Accent border thickens to 2px or a 3px ring appears; caret visible; helper text stays."
+      },
+      {
+        "state": "Filled",
+        "guidance": "Value in primary text colour; clear (×) affordance on search-like fields."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Muted fill, 38% text (M3); prefer read-only with selectable text when the value matters."
+      },
+      {
+        "state": "Error",
+        "guidance": "Validate on blur, not per keystroke. Red border + icon + specific message replacing helper text; keep the value."
+      },
+      {
+        "state": "Loading",
+        "guidance": "For async checks (username taken) show a 16px trailing spinner, then a check or the error."
+      }
+    ],
+    "whenToUse": [
+      "Short free-form answers: name, email, amount, search term.",
+      "Values with an expected format, paired with the right input type and autocomplete.",
+      "When the set of possible answers is too large to list."
+    ],
+    "whenNotTo": [
+      "Choosing from fewer than ~7 known options — use radio buttons or a select.",
+      "Multi-line content — use a textarea that grows.",
+      "Dates — use a date picker or segmented date inputs.",
+      "Yes/no answers — use a checkbox or switch."
+    ],
+    "platforms": {
+      "apple": "TextField inside a Form renders as a 44pt borderless row on the grouped background; labels are often the placeholder, so add a section header or footer for context. Use textContentType for AutoFill.",
+      "google": "M3 offers filled (higher emphasis) and outlined text fields, both 56dp with a floating label, supporting text 4dp below and character counter on the end.",
+      "shopify": "Polaris TextField: 36px tall with label above, helpText below, inline error with a critical icon, prefix/suffix slots for currency and units."
+    },
+    "accessibility": [
+      "Associate a visible <label for> with every field; placeholder is not a label.",
+      "Link helper and error text with aria-describedby; set aria-invalid=\"true\" on error.",
+      "Use correct type, inputmode and autocomplete (email, one-time-code, postal-code) to get the right keyboard and autofill.",
+      "Error must be conveyed with text and an icon, not colour alone; border contrast ≥3:1."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Work email"
+      },
+      {
+        "context": "helper",
+        "text": "We'll send a verification link to this address."
+      },
+      {
+        "context": "error",
+        "text": "Enter an email address like name@company.com",
+        "note": "Tell people how to fix it, not that they failed."
+      },
+      {
+        "context": "error",
+        "text": "Use at least 8 characters."
+      },
+      {
+        "context": "helper",
+        "text": "Optional"
+      },
+      {
+        "context": "success",
+        "text": "Username is available"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Floating label moving from placeholder position to top (150–200ms)."
+      },
+      {
+        "preset": "fade",
+        "use": "Helper text swapping to error text."
+      }
+    ],
+    "notes": {
+      "text-input-web-1": "Top-aligned labels are the fastest to scan (Baymard / Penzo eye-tracking): 14px label 6px above a 40px field, 12px padding, 8px radius, 13px helper below.",
+      "text-input-web-2": "Focused field: 44px tall, 10px radius, 20px leading icon with 14px padding; the 2px accent border plus 3px ring must have 3:1 contrast against the background.",
+      "text-input-web-3": "Inline, specific error 6px under the 40px field: red border, 16px alert icon and 13px message — never colour alone.",
+      "text-input-ios-2": "Floating label in a 56pt, 12pt-radius field: label shrinks from 17pt to 12–13pt and sits at the top, saving a separate label row.",
+      "text-input-ios-3": "Underline style: 13pt label 4pt above 17pt text on a 44pt row with a 1pt bottom rule; keep the label so it is not placeholder-only.",
+      "text-input-android-2": "M3 filled field: 56dp, 4dp top corners, surface-container-highest fill; active indicator grows from 1dp to 2dp in primary on focus.",
+      "text-input-android-3": "M3 outlined error: outline goes 2dp error colour, label and supporting text (12sp, 4dp below) turn error too, with a trailing error icon."
+    }
+  },
+  "dropdown": {
+    "summary": "A trigger that opens a menu to pick one option from a short list. Use it when space is tight and the options don't need comparison; the trigger always shows the current value.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "14px/500 above the trigger, 6px gap (M3: floating inside)"
+      },
+      {
+        "part": "Trigger",
+        "spec": "40px web / 44pt iOS row / 56dp M3; shows current value, 12–16px padding"
+      },
+      {
+        "part": "Chevron",
+        "spec": "16px chevron-down (or up-down on iOS), 8px from value, rotates 180° when open"
+      },
+      {
+        "part": "Menu surface",
+        "spec": "8–10px radius web, 13pt iOS, 4dp M3; 4px inner padding web; shadow-lg; 4–8px below trigger"
+      },
+      {
+        "part": "Options",
+        "spec": "32–36px rows web, 44pt iOS, 48dp M3; 8–12px horizontal padding"
+      },
+      {
+        "part": "Selected indicator",
+        "spec": "16px check trailing (web) or leading (iOS); tinted row background"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Trigger height",
+        "web": "40px (32px compact)",
+        "ios": "44pt row (36pt toolbar)",
+        "android": "56dp field (32dp chip)"
+      },
+      {
+        "property": "Option row height",
+        "web": "32–36px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Menu radius",
+        "web": "8–10px",
+        "ios": "13pt",
+        "android": "4dp"
+      },
+      {
+        "property": "Menu min / max width",
+        "web": "Trigger width / 320px",
+        "ios": "250pt typical",
+        "android": "112–280dp"
+      },
+      {
+        "property": "Max visible options",
+        "web": "~8 before scroll (≈300px)",
+        "ios": "Scrolls beyond screen",
+        "android": "Scrolls; keep ≤ 7"
+      },
+      {
+        "property": "Offset from trigger",
+        "web": "4px",
+        "ios": "Anchored by system",
+        "android": "0–4dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Closed",
+        "guidance": "Shows the selected value; if none, a muted placeholder like \"Select a country\"."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Trigger border darkens; option rows get a 4–8% tinted background."
+      },
+      {
+        "state": "Open",
+        "guidance": "Chevron rotates; menu appears with focus on the selected option; Esc closes and returns focus."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring on trigger; arrow keys move between options, type-ahead jumps by letter."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Muted trigger, no chevron interaction; explain why in helper text."
+      },
+      {
+        "state": "Loading",
+        "guidance": "For async options show a 16px spinner row \"Loading…\" inside the menu."
+      },
+      {
+        "state": "Empty / error",
+        "guidance": "\"No options available\" row; on validation error red border and message under the trigger."
+      }
+    ],
+    "whenToUse": [
+      "Choosing one value from 5–15 options in a form where space is limited.",
+      "Sort and filter controls in toolbars (compact 32px trigger).",
+      "When the default is usually right and people rarely change it."
+    ],
+    "whenNotTo": [
+      "2–5 options that benefit from comparison — use radio buttons or segmented controls.",
+      "More than ~15 options — use a searchable combobox.",
+      "Actions (Edit, Delete) — use a menu button, not a select.",
+      "Multi-select — use checkboxes or a multi-select combobox with chips."
+    ],
+    "platforms": {
+      "apple": "Picker with .menu style or a pull-down Menu: 13pt-radius menu, 44pt rows, checkmark on the selected item; in Forms the value sits trailing on a 44pt row.",
+      "google": "M3 exposed dropdown menu on a 56dp outlined or filled text field; menu has 4dp corners and 48dp items, aligned to the field width.",
+      "shopify": "Polaris Select is a native <select> (36px) for simple lists; Combobox + Listbox when options need search or rich content."
+    },
+    "accessibility": [
+      "Prefer native <select>; custom ones need role=combobox/listbox, aria-expanded and aria-activedescendant.",
+      "Support Enter/Space to open, arrows to move, Home/End, type-ahead and Esc to close with focus back on the trigger.",
+      "The selected value must be part of the trigger's accessible name (\"Country, India\").",
+      "Option targets ≥24px tall on web, 44pt / 48dp on touch."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Country or region"
+      },
+      {
+        "context": "helper",
+        "text": "Select a country",
+        "note": "Placeholder starts with a verb so it reads as an instruction."
+      },
+      {
+        "context": "empty",
+        "text": "No options available"
+      },
+      {
+        "context": "error",
+        "text": "Choose a plan to continue."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Menu scaling from 95% and fading in from the trigger edge."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Menu closing after selection."
+      },
+      {
+        "preset": "standard",
+        "use": "Chevron rotation."
+      }
+    ],
+    "notes": {
+      "dropdown-web-3": "Closed resting state: 40px trigger, 12px padding, 8px radius; the 16px chevron sits 12px from the right edge to communicate affordance.",
+      "dropdown-ios-2": "Form row: 44pt tall, 16pt insets, label leading and value trailing in secondary colour with an up-down chevron; tapping opens a menu.",
+      "dropdown-ios-3": "Compact toolbar menu: 36pt capsule (18pt radius) tinted trigger, 12pt padding, opening a 13pt-radius menu.",
+      "dropdown-android-2": "M3 filled variant: 56dp field on surface-container-highest with 4dp top corners and an active indicator; menu items 48dp."
+    }
+  },
+  "toggle": {
+    "summary": "An on/off control that takes effect immediately, like a light switch. If the change needs a Save button to apply, it is a checkbox, not a switch.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "14–16px web, 17pt iOS, 16sp M3; describes the setting when on"
+      },
+      {
+        "part": "Description (optional)",
+        "spec": "13–14px secondary, 2–4px under the label; states the consequence"
+      },
+      {
+        "part": "Track",
+        "spec": "36×20px web, 51×31pt iOS, 52×32dp M3; full radius"
+      },
+      {
+        "part": "Thumb",
+        "spec": "16px web (2px inset), 27pt iOS, M3 16dp off → 24dp on (28dp pressed)"
+      },
+      {
+        "part": "Thumb icon (optional)",
+        "spec": "M3 16dp check/close inside the thumb"
+      },
+      {
+        "part": "Row",
+        "spec": "Whole row is the target: 44pt iOS / 56dp M3 / 40px+ web"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Track",
+        "web": "36×20px (44×24 large, 28×16 compact)",
+        "ios": "51×31pt",
+        "android": "52×32dp"
+      },
+      {
+        "property": "Thumb",
+        "web": "16px",
+        "ios": "27pt",
+        "android": "16dp off / 24dp on / 28dp pressed"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px; 44px row on touch",
+        "ios": "44pt row",
+        "android": "48dp"
+      },
+      {
+        "property": "Row height",
+        "web": "40–56px",
+        "ios": "44pt",
+        "android": "56dp (72dp two-line)"
+      },
+      {
+        "property": "On colour",
+        "web": "Brand / success",
+        "ios": "System green #34C759",
+        "android": "Primary"
+      },
+      {
+        "property": "Gap label → switch",
+        "web": "12–16px",
+        "ios": "Trailing, 16pt inset",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Off",
+        "guidance": "Neutral track (#E9E9EB iOS, outlined surface-container-highest M3); M3 thumb 16dp outline colour."
+      },
+      {
+        "state": "On",
+        "guidance": "Filled track in on colour, thumb slides to the end; change applies instantly."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "M3 40dp state layer around thumb; iOS thumb stretches while held."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px focus ring around the track."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "38% opacity; explain why (\"Managed by your organisation\")."
+      },
+      {
+        "state": "Loading",
+        "guidance": "If the server must confirm, flip optimistically and show a small spinner; revert on failure."
+      },
+      {
+        "state": "Error",
+        "guidance": "Revert to previous state and show a toast: \"Couldn't turn on alerts. Try again.\""
+      }
+    ],
+    "whenToUse": [
+      "Settings that apply instantly: notifications, dark mode, Wi‑Fi.",
+      "Enabling or disabling a feature in a settings list.",
+      "Independent binary options where state is more important than action."
+    ],
+    "whenNotTo": [
+      "In forms submitted with a button — use a checkbox.",
+      "Choosing between two named options (Monthly / Yearly) — use a segmented control or radios.",
+      "Consent or agreement — use a checkbox.",
+      "Actions with side effects needing confirmation — use a button."
+    ],
+    "platforms": {
+      "apple": "Toggle / UISwitch: fixed 51×31pt, green by default (tint only for brand reasons), trailing in a 44pt Settings row; label describes the on-state.",
+      "google": "M3 Switch: 52×32dp track, thumb grows 16→24dp when on, optional check icon; placed trailing in 56dp list items.",
+      "shopify": "Polaris has no standalone switch in forms; admin uses Checkbox for settings saved with a contextual save bar, and badge + button (Turn on/Turn off) patterns for feature state."
+    },
+    "accessibility": [
+      "Use role=\"switch\" with aria-checked (or <input type=checkbox role=switch>); Space toggles.",
+      "Label the switch by its setting name; do not change the label with state (\"Notifications\", not \"Turn off notifications\").",
+      "Do not rely on colour alone for on/off; thumb position plus optional icon carries state. Track vs background ≥3:1.",
+      "Make the entire row clickable and announce the result."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Product updates"
+      },
+      {
+        "context": "helper",
+        "text": "News about features and improvements. Sent about once a month."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't update this setting. Try again."
+      },
+      {
+        "context": "helper",
+        "text": "Managed by your organisation",
+        "note": "Explains a disabled switch instead of leaving people guessing."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Thumb travel and M3 thumb growth on toggle."
+      },
+      {
+        "preset": "standard",
+        "use": "Track colour cross-fade."
+      }
+    ],
+    "notes": {
+      "toggle-web-1": "36×20px switch with 16px thumb (2px inset) trailing a 14px label and 13px description 4px below; the description explains the consequence and the switch applies immediately.",
+      "toggle-web-2": "Settings page switch: 44×24px track, 20px thumb, rows 20px apart so each row clears the 44px touch target.",
+      "toggle-web-3": "Compact 28×16px switch with 12px thumb and 13px label for dense tables and toolbars; keep the whole label clickable to reach 24px target size.",
+      "toggle-ios-2": "51×31pt switch tinted with .tint(); keep system green (#34C759) for system-like settings and use brand colour only for app-specific features.",
+      "toggle-android-2": "M3 switch 52×32dp with a 16dp check icon in the 24dp on-thumb; the icon makes state readable without colour.",
+      "toggle-android-3": "Android Settings-style rows: 56dp one-line (72dp with summary), 16dp side padding, switch trailing; the whole row toggles."
+    }
+  },
+  "checkbox": {
+    "summary": "Selects zero, one or many independent options, or confirms consent. Changes take effect on submit; consent boxes start unchecked.",
+    "anatomy": [
+      {
+        "part": "Box",
+        "spec": "16–18px web (4–5px radius), 18dp M3 (2dp radius, 2dp stroke); iOS uses 22pt circles"
+      },
+      {
+        "part": "Checkmark / indeterminate dash",
+        "spec": "White glyph on accent fill, ~2px stroke"
+      },
+      {
+        "part": "Label",
+        "spec": "14px web, 17pt iOS, 16sp M3; 8px (web) / 12pt / 16dp gap from box"
+      },
+      {
+        "part": "Description (optional)",
+        "spec": "13px secondary text aligned with label start"
+      },
+      {
+        "part": "Hit area",
+        "spec": "Whole label clickable; 48dp M3 target, 44pt row iOS"
+      },
+      {
+        "part": "Group legend",
+        "spec": "Fieldset legend 14px/600, 12px above first option"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Box size",
+        "web": "16–18px",
+        "ios": "22pt circle (custom)",
+        "android": "18dp"
+      },
+      {
+        "property": "Touch target",
+        "web": "24px min; 44px on touch",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "4px",
+        "ios": "Full (circle)",
+        "android": "2dp"
+      },
+      {
+        "property": "Box → label gap",
+        "web": "8px",
+        "ios": "12pt",
+        "android": "16dp (in 48dp target)"
+      },
+      {
+        "property": "Row spacing",
+        "web": "8–12px",
+        "ios": "44pt rows",
+        "android": "48–56dp rows"
+      },
+      {
+        "property": "Stroke",
+        "web": "1.5px #D0D5DD",
+        "ios": "1.5pt #C7C7CC",
+        "android": "2dp on-surface-variant"
+      }
+    ],
+    "states": [
+      {
+        "state": "Unchecked",
+        "guidance": "Empty box with ≥3:1 border contrast."
+      },
+      {
+        "state": "Checked",
+        "guidance": "Accent fill with white check."
+      },
+      {
+        "state": "Indeterminate",
+        "guidance": "Parent of a partly selected group shows a dash; clicking selects all."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Border darkens; M3 40dp circular state layer (8% hover, 12% pressed)."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring around the box (or the whole row for card checkboxes)."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "38% opacity, label too; explain why nearby."
+      },
+      {
+        "state": "Error",
+        "guidance": "Required consent left unchecked: red box border plus message under the group, e.g. \"Accept the terms to continue.\""
+      }
+    ],
+    "whenToUse": [
+      "Multi-select filters and lists.",
+      "Explicit consent and opt-ins (unchecked by default).",
+      "A single independent option submitted with a form (Remember me).",
+      "Bulk selection in tables."
+    ],
+    "whenNotTo": [
+      "Settings that apply immediately — use a switch.",
+      "Mutually exclusive options — use radio buttons.",
+      "More than ~10 options — use a searchable multi-select.",
+      "Triggering an action — use a button."
+    ],
+    "platforms": {
+      "apple": "iOS has no native checkbox; use circular checks (Reminders, Mail edit mode), a trailing checkmark in lists, or Toggle. macOS has Toggle(.checkbox).",
+      "google": "M3 Checkbox: 18dp box, 2dp corners, 2dp stroke inside a 48dp target; supports indeterminate and error colour.",
+      "shopify": "Polaris Checkbox with label, helpText and error props; used for settings saved via the contextual save bar and for IndexTable bulk selection."
+    },
+    "accessibility": [
+      "Use native <input type=checkbox> with a <label>; group with fieldset/legend.",
+      "Indeterminate: set aria-checked=\"mixed\" (or the .indeterminate property).",
+      "Box border ≥3:1 against the background; checkmark ≥3:1 against the fill.",
+      "Space toggles; the full label must be clickable."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "I agree to the Terms of Service and Privacy Policy"
+      },
+      {
+        "context": "label",
+        "text": "Send me product tips (optional)",
+        "note": "Marketing consent kept separate from terms."
+      },
+      {
+        "context": "label",
+        "text": "Remember me for 30 days"
+      },
+      {
+        "context": "error",
+        "text": "Accept the terms to create your account."
+      },
+      {
+        "context": "helper",
+        "text": "Select all that apply"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Check glyph drawing in / box fill."
+      },
+      {
+        "preset": "instant",
+        "use": "Hover border change."
+      }
+    ],
+    "notes": {
+      "checkbox-web-1": "18px boxes with 5px radius, 8–12px gap to 14px labels; terms and marketing are separate boxes and both start unchecked (GDPR).",
+      "checkbox-web-2": "Sidebar filter: 16px boxes, 4px radius, 8px gap and 10px between rows; keep the whole row clickable to reach 24px+ targets.",
+      "checkbox-web-3": "Single 16px checkbox with 8px gap and 14px label, 16px below the login form fields and above the submit button.",
+      "checkbox-ios-1": "iOS has no native checkbox; 22pt circular checks with 12pt gap to 17pt text (Reminders/Mail) read as native.",
+      "checkbox-ios-2": "Signup consent: 22pt circle, 10pt gap, 15pt label with linked terms; starts unchecked and the row is at least 44pt.",
+      "checkbox-ios-3": "Square 20pt checks with 6pt radius and 12pt gap when parity with web matters more than native feel; keep 44pt rows.",
+      "checkbox-android-2": "M3 filter list: 18dp boxes in 48dp targets, 16dp to the 16sp label, 56dp rows.",
+      "checkbox-android-3": "Single opt-in under login: 18dp box, 2dp stroke, 16dp gap to a 16sp \"Keep me signed in\" label; unchecked by default."
+    }
+  },
+  "table": {
+    "summary": "Shows structured records for comparison across columns. Align numbers right with tabular figures and text left, keep the header sticky, and match row height to the job: 48px to read, 36px to operate.",
+    "anatomy": [
+      {
+        "part": "Toolbar (optional)",
+        "spec": "Search, filters and bulk actions, 12–16px above the table"
+      },
+      {
+        "part": "Header row",
+        "spec": "40–44px web, 56dp M3; 12px/600 secondary text, sticky, sort arrow 12–14px"
+      },
+      {
+        "part": "Selection column (optional)",
+        "spec": "16–18px checkbox in a 40–48px wide column"
+      },
+      {
+        "part": "Body rows",
+        "spec": "48px comfortable / 36–40px dense web, 52dp M3; 1px divider #EAECF0"
+      },
+      {
+        "part": "Cells",
+        "spec": "16px horizontal padding (12px dense); numbers right-aligned with tabular-nums"
+      },
+      {
+        "part": "Status pill",
+        "spec": "22–24px tall, 8px padding, 12px/500 text, tone fill"
+      },
+      {
+        "part": "Footer / pagination",
+        "spec": "48–56px with range \"1–25 of 312\" and prev/next"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Row height",
+        "web": "48px (36px dense)",
+        "ios": "44pt",
+        "android": "52dp"
+      },
+      {
+        "property": "Header height",
+        "web": "40–44px",
+        "ios": "32–36pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Cell padding",
+        "web": "16px (12px dense)",
+        "ios": "12–16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Body text",
+        "web": "14px",
+        "ios": "15–17pt",
+        "android": "14sp"
+      },
+      {
+        "property": "Container radius",
+        "web": "8–12px",
+        "ios": "10pt",
+        "android": "12dp"
+      },
+      {
+        "property": "Checkbox column",
+        "web": "40–48px",
+        "ios": "Edit mode circles 22pt",
+        "android": "48dp target"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Header and rows with dividers or zebra; numeric columns right-aligned."
+      },
+      {
+        "state": "Hover",
+        "guidance": "Row background ~2–4% tint; reveal row actions on the right."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Checkbox checked, row tinted with accent 8%, bulk-action bar replaces the toolbar with \"3 selected\"."
+      },
+      {
+        "state": "Sorted",
+        "guidance": "Active column shows an up/down arrow and aria-sort; others show the arrow only on hover."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Keep headers, render 5–10 shimmer rows matching the row height; no full-page spinner."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Keep headers; one centred message in the body with the action that adds data, or \"No results\" + Clear filters when filtered."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline banner above the rows: \"Couldn't load campaigns\" with Retry; keep previously loaded data if any."
+      }
+    ],
+    "whenToUse": [
+      "Comparing many records across the same attributes (spend, status, owner).",
+      "Ops screens needing sort, filter and bulk actions.",
+      "Data people scan by column rather than read row by row."
+    ],
+    "whenNotTo": [
+      "On phones with more than 2–3 columns — use a list of rows or cards.",
+      "Fewer than ~4 records with rich content — use cards.",
+      "Pure layout — never use tables for page layout.",
+      "Key-value details of one record — use a description list."
+    ],
+    "platforms": {
+      "apple": "SwiftUI Table on iPad/Mac with sortable column headers; on iPhone tables collapse to a List of 44pt rows showing the first column plus a secondary value.",
+      "google": "M3 data tables (Material 2 spec still used): 56dp header, 52dp rows, 16dp cell padding, checkbox column for selection; Google admin consoles use dense 40–48dp rows.",
+      "shopify": "Polaris IndexTable for resource lists: sticky header, bulk-selection checkboxes with a bulk action bar, condensed to a list on small screens; DataTable for read-only reports with totals row."
+    },
+    "accessibility": [
+      "Use semantic <table>, <th scope=col> and a <caption> or aria-label; never div grids without grid roles.",
+      "Sortable headers are buttons with aria-sort on the <th>.",
+      "Row checkboxes need labels like \"Select Olivia Rhye\"; the header checkbox \"Select all\".",
+      "Do not encode status with colour alone — pill text carries the meaning."
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "No campaigns yet. Create one to start tracking spend."
+      },
+      {
+        "context": "empty",
+        "text": "No results match these filters.",
+        "note": "Pair with a Clear filters button."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load campaigns. Retry"
+      },
+      {
+        "context": "label",
+        "text": "3 selected"
+      },
+      {
+        "context": "confirm",
+        "text": "Archive 3 campaigns?"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "shimmer",
+        "use": "Skeleton rows while loading."
+      },
+      {
+        "preset": "standard",
+        "use": "Bulk action bar sliding in when rows are selected."
+      },
+      {
+        "preset": "fade",
+        "use": "Rows appearing after a filter change."
+      }
+    ],
+    "notes": {
+      "table-web-3": "Borderless reporting table inside a card: 52px rows, 40px white header, 20px cell padding, no outer border; only 1px row dividers separate data.",
+      "table-ios-1": "On iPhone keep 2–3 columns: 44pt rows, 32pt header on #F2F2F7, 12pt cell padding, 15pt text; move the rest to a detail view.",
+      "table-ios-2": "SwiftUI Table on regular width: 44pt rows with alternating backgrounds, 36pt sortable headers, 16pt padding, 10pt container radius.",
+      "table-ios-3": "Inset grouped: 48pt rows in a 12pt-radius section with 16pt insets and a 36pt header; separators inset from the leading text edge.",
+      "table-android-2": "Dense M3 table: 40dp rows, 44dp header, 12dp cell padding, 18dp checkboxes in 48dp targets for bulk actions.",
+      "table-android-3": "Compact mobile: 48dp rows, 40dp header, 12dp padding, 12dp radius; show name and one value, move the rest to the row detail."
+    }
+  },
+  "card": {
+    "summary": "A contained surface grouping one subject's media, text and action. Use one card per entity, keep a single primary action, and choose border or shadow — not both.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "12–16px radius web, 12dp M3, 12–20pt continuous iOS; 1px border or shadow-sm"
+      },
+      {
+        "part": "Media",
+        "spec": "Full-bleed top (16:9 or 140–180px) or inset with inner radius = outer − padding"
+      },
+      {
+        "part": "Eyebrow (optional)",
+        "spec": "12px/600 uppercase or tinted label, 4–8px above title"
+      },
+      {
+        "part": "Title",
+        "spec": "16–18px/600 web, 17pt semibold iOS, title-medium/large M3"
+      },
+      {
+        "part": "Body",
+        "spec": "14px secondary, 2–3 lines max, 4–8px under the title"
+      },
+      {
+        "part": "Action",
+        "spec": "One link or button, 12–16px below body"
+      },
+      {
+        "part": "Padding",
+        "spec": "16px web / 16pt iOS / 16dp M3 (20–24px for stat cards)"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Padding",
+        "web": "16–24px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "12px",
+        "ios": "12pt (grouped) – 20pt (App Store)",
+        "android": "12dp"
+      },
+      {
+        "property": "Gap between cards",
+        "web": "16–24px",
+        "ios": "16–20pt",
+        "android": "8–16dp"
+      },
+      {
+        "property": "Internal gap",
+        "web": "8–12px",
+        "ios": "4–8pt",
+        "android": "8–12dp"
+      },
+      {
+        "property": "Border / elevation",
+        "web": "1px #EAECF0 or shadow-sm",
+        "ios": "No border, system grouped background",
+        "android": "Elevated 1dp / outlined 1dp / filled"
+      },
+      {
+        "property": "Title size",
+        "web": "16px",
+        "ios": "17pt",
+        "android": "16sp (title-medium)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Static surface; content in clear hierarchy."
+      },
+      {
+        "state": "Hover",
+        "guidance": "If the whole card is clickable: shadow increases one step or border darkens; never move layout."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "M3 12% state layer; iOS dims to ~0.95 scale or highlight."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring around the whole card when the card is a single link."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton with media block and two text lines at final sizes."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Card stays with a one-line empty message and action (\"No data yet · Connect source\")."
+      },
+      {
+        "state": "Error",
+        "guidance": "Card-level inline message with Retry; don't break the grid."
+      }
+    ],
+    "whenToUse": [
+      "Browsable collections of heterogeneous items (articles, products, places).",
+      "Dashboard widgets and KPI summaries.",
+      "Grouping a section of settings on a grouped background."
+    ],
+    "whenNotTo": [
+      "Homogeneous lists people scan quickly — use list rows or a table.",
+      "Wrapping every section of a page — cards in cards add noise; use spacing and headings.",
+      "A single long-form piece of content — use the page itself."
+    ],
+    "platforms": {
+      "apple": "No generic card control; App Store and Fitness use 20pt continuous-corner cards without borders, Settings uses inset grouped sections (10–12pt radius) on the grouped background.",
+      "google": "M3 cards: elevated, filled and outlined, 12dp corners, 16dp padding; one primary action, the whole card can be clickable.",
+      "shopify": "Polaris Card (now LegacyCard → Card) groups related admin content: 16px padding (12px on small), 12px radius, sections separated by dividers."
+    },
+    "accessibility": [
+      "Clickable card: wrap the title in the link and stretch its hit area with a pseudo-element, rather than making the whole card a button containing other controls.",
+      "Media needs alt text unless decorative.",
+      "Border or shadow edge ≥3:1 is not required, but text contrast ≥4.5:1 on the card surface is.",
+      "Keep reading order: title before metadata, even if the eyebrow is visually above."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Read guide"
+      },
+      {
+        "context": "empty",
+        "text": "No activity yet this week."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load this report. Retry"
+      },
+      {
+        "context": "label",
+        "text": "New"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-smooth",
+        "use": "Card expanding into detail (shared element)."
+      },
+      {
+        "preset": "standard",
+        "use": "Hover elevation change."
+      },
+      {
+        "preset": "shimmer",
+        "use": "Loading skeleton."
+      }
+    ],
+    "notes": {
+      "card-web-2": "Inset media: 12px padding, 16px outer radius, so the image radius is 16 − 12/2 ≈ 10px; 120px image, 12px gap to text keeps corners concentric.",
+      "card-web-3": "Text-only stat card: 20px padding, 12px radius, 12px eyebrow, 24–28px/600 figure and 14px body 8px apart; for KPI and settings summaries.",
+      "card-ios-2": "Settings-like card on the grouped background: 16pt padding, 12pt radius, no border, 17pt title over 15pt secondary with 4pt gap.",
+      "card-android-2": "M3 outlined card: 1dp outline-variant border, 12dp corners, 16dp padding; for lists of equal-weight items.",
+      "card-android-3": "M3 filled card on surface-container-highest, 12dp corners, 12dp padding with inset 100dp media; lowest emphasis, no elevation."
+    }
+  },
+  "list-row": {
+    "summary": "A full-width row that navigates or toggles, used for settings, menus and contacts. The whole row is the target, and the trailing element tells people what tapping will do (chevron navigates, switch toggles, value opens a picker).",
+    "anatomy": [
+      {
+        "part": "Leading element",
+        "spec": "Icon tile 29pt iOS / 24dp icon M3 / 32–40px avatar; 12–16px gap to text"
+      },
+      {
+        "part": "Title",
+        "spec": "14–15px/500 web, 17pt iOS, 16sp M3"
+      },
+      {
+        "part": "Subtitle (optional)",
+        "spec": "13px secondary web, 15pt iOS, 14sp M3; one line, truncate"
+      },
+      {
+        "part": "Trailing",
+        "spec": "Chevron 13pt/16px, value text, switch or overflow; 16px from the edge"
+      },
+      {
+        "part": "Divider",
+        "spec": "0.33pt iOS inset to text start; 1px web; M3 optional"
+      },
+      {
+        "part": "Row padding",
+        "spec": "16px / 16pt / 16dp horizontal"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "One-line height",
+        "web": "44–48px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Two-line height",
+        "web": "56–64px",
+        "ios": "~60pt (with subtitle)",
+        "android": "72dp"
+      },
+      {
+        "property": "Three-line height",
+        "web": "72–80px",
+        "ios": "Self-sizing",
+        "android": "88dp"
+      },
+      {
+        "property": "Leading size",
+        "web": "32–40px",
+        "ios": "29pt icon tile, 40pt avatar",
+        "android": "24dp icon, 40dp avatar"
+      },
+      {
+        "property": "Horizontal padding",
+        "web": "16px",
+        "ios": "16pt (+16pt inset group margin)",
+        "android": "16dp"
+      },
+      {
+        "property": "Leading-to-text gap",
+        "web": "12px",
+        "ios": "12–16pt",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Title, optional subtitle, trailing affordance."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Row background highlight (#D1D1D6 flash on iOS, 12% state layer M3)."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Inset 2px focus ring on the row."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Checkmark trailing (iOS) or tinted background (M3 secondary-container)."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Title at 38% opacity; no chevron action."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Value area shows a small spinner or a shimmer bar; keep row height."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Section with no rows shows a single muted row: \"No team members yet\" + Invite."
+      }
+    ],
+    "whenToUse": [
+      "Settings and menus that drill into detail.",
+      "Lists of people, files or devices.",
+      "Rows combining a label with an inline control (switch, value)."
+    ],
+    "whenNotTo": [
+      "Comparing multiple attributes — use a table.",
+      "Visual, browsable content — use cards or a grid.",
+      "A single action — use a button."
+    ],
+    "platforms": {
+      "apple": "List with .insetGrouped style: 44pt rows, 29pt rounded-square icon tiles, 10pt section corners, separators inset to the text, chevron for navigation and trailing secondary value.",
+      "google": "M3 list items: 56/72/88dp for one/two/three lines, 16dp padding, leading icon 24dp or avatar 40dp, trailing icon, checkbox, switch or supporting text.",
+      "shopify": "Polaris ResourceList / ResourceItem: media (avatar/thumbnail) leading, name and details, shortcut actions on hover; in admin settings, a grid of settings items with icon and description."
+    },
+    "accessibility": [
+      "Make the whole row one control (a link or button); nested controls like switches should be the row's single control.",
+      "Group rows in a list (<ul> / role=list) with a heading for the section.",
+      "Trailing value must be included in the accessible name (\"Wi-Fi, Home network\").",
+      "Row height ≥44pt / 48dp for touch."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Notifications"
+      },
+      {
+        "context": "helper",
+        "text": "Email and push"
+      },
+      {
+        "context": "empty",
+        "text": "No devices connected"
+      },
+      {
+        "context": "cta",
+        "text": "Invite people"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "instant",
+        "use": "Row press highlight."
+      },
+      {
+        "preset": "emphasized",
+        "use": "Push transition into the detail screen."
+      }
+    ],
+    "notes": {
+      "list-row-web-2": "People list: 60px rows, 40px avatar with 12px gap, 14px name over 13px role, 32px overflow button trailing 16px from the edge.",
+      "list-row-web-3": "Dense text-only menu: 44px rows, 16px padding, 14px labels with a 16px trailing chevron.",
+      "list-row-ios-2": "Contacts-style rows: 40pt avatar, 12pt gap, 17pt name over 15pt subtitle in an inset grouped section with 16pt insets.",
+      "list-row-ios-3": "Grouped switch rows: 44pt tall, 16pt insets, 17pt label and a 51×31pt switch trailing; the row itself doesn't highlight.",
+      "list-row-android-3": "Quick-settings rows: 56dp one-line, 16dp padding, 16sp label and a 52×32dp switch trailing; the whole row toggles."
+    }
+  },
+  "modal": {
+    "summary": "Interrupts the flow to confirm a consequential decision or capture a short task. The title states the action, the body the consequence, and the primary button repeats the verb — never \"OK\".",
+    "anatomy": [
+      {
+        "part": "Scrim",
+        "spec": "Black 32–50% overlay; click outside closes only non-destructive dialogs"
+      },
+      {
+        "part": "Icon (optional)",
+        "spec": "24dp M3 hero icon or 40–48px tinted circle web, centred above title"
+      },
+      {
+        "part": "Title",
+        "spec": "18px/600 web, 17pt semibold iOS alert, 24sp headline-small M3"
+      },
+      {
+        "part": "Body",
+        "spec": "14px secondary web, 13pt iOS alert, 14sp M3; 8–16px below title"
+      },
+      {
+        "part": "Actions",
+        "spec": "Right-aligned 8px apart (web), 24dp above bottom edge (M3), full-width 44pt buttons in iOS alerts"
+      },
+      {
+        "part": "Container",
+        "spec": "400–480px wide, 24px padding, 12–16px radius web; 270pt / 14pt radius iOS alert; 280–560dp, 28dp radius M3"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Width",
+        "web": "400px (sm) / 560px (md)",
+        "ios": "270pt alert",
+        "android": "280–560dp (312dp typical)"
+      },
+      {
+        "property": "Padding",
+        "web": "24px",
+        "ios": "16–20pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "12–16px",
+        "ios": "14pt alert",
+        "android": "28dp"
+      },
+      {
+        "property": "Button height",
+        "web": "40px",
+        "ios": "44pt",
+        "android": "40dp"
+      },
+      {
+        "property": "Title size",
+        "web": "18px",
+        "ios": "17pt semibold",
+        "android": "24sp"
+      },
+      {
+        "property": "Scrim",
+        "web": "rgba(16,24,40,0.5)",
+        "ios": "System dimming ~20–40%",
+        "android": "Scrim 32%"
+      }
+    ],
+    "states": [
+      {
+        "state": "Open",
+        "guidance": "Focus moves to the first focusable element (or the least destructive button for destructive dialogs); background inert."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Buttons follow button states; scrim does not react."
+      },
+      {
+        "state": "Loading",
+        "guidance": "After the primary is pressed, show a spinner in it and disable both buttons until done; don't close early."
+      },
+      {
+        "state": "Error",
+        "guidance": "Keep the dialog open with an inline error above the actions: \"Couldn't delete. Try again.\""
+      },
+      {
+        "state": "Disabled primary",
+        "guidance": "Only for type-to-confirm dialogs; explain what's needed in the helper."
+      },
+      {
+        "state": "Dismiss",
+        "guidance": "Esc and Cancel close it; return focus to the element that opened it."
+      }
+    ],
+    "whenToUse": [
+      "Confirming destructive or irreversible actions (delete, publish, charge).",
+      "Short, focused tasks of 1–3 fields that must finish before continuing.",
+      "Critical information that requires acknowledgement."
+    ],
+    "whenNotTo": [
+      "Undoable actions — do it and offer Undo in a toast.",
+      "Long forms or multi-step flows — use a page or a full-screen sheet.",
+      "Non-blocking information — use a banner or toast.",
+      "On mobile for option lists — use a bottom sheet."
+    ],
+    "platforms": {
+      "apple": "Alerts (UIAlertController / .alert) are 270pt, centred text, two buttons side by side or stacked when long, destructive in red; use .confirmationDialog (action sheet) for choices and sheets for tasks.",
+      "google": "M3 basic dialog: 28dp corners, 24dp padding, headline-small title, optional hero icon centring the layout, text buttons bottom-right; full-screen dialog for complex tasks on mobile.",
+      "shopify": "Polaris Modal (App Bridge Modal in apps): title bar with close, primaryAction and secondaryActions in the footer, destructive primary for deletions; sizes small/large/fullscreen."
+    },
+    "accessibility": [
+      "role=\"dialog\" (or alertdialog for confirmations) with aria-modal=\"true\", aria-labelledby the title and aria-describedby the body.",
+      "Trap focus inside; Esc closes; return focus to the trigger on close.",
+      "For destructive dialogs put initial focus on Cancel, not Delete.",
+      "Respect reduced motion: replace scale/slide with a fade."
+    ],
+    "copy": [
+      {
+        "context": "confirm",
+        "text": "Delete \"Q4 launch\"?",
+        "note": "Name the thing being deleted."
+      },
+      {
+        "context": "helper",
+        "text": "This removes the project and its 12 tasks. This can't be undone."
+      },
+      {
+        "context": "cta",
+        "text": "Delete project"
+      },
+      {
+        "context": "confirm",
+        "text": "Publish campaign? It will start spending immediately on 3 ad sets."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't delete the project. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Dialog scaling 95→100% and fading in with the scrim."
+      },
+      {
+        "preset": "emphasized-exit",
+        "use": "Dialog closing."
+      },
+      {
+        "preset": "fade",
+        "use": "Reduced-motion replacement."
+      }
+    ],
+    "notes": {
+      "modal-web-1": "400px wide, 24px padding, 12px radius: 18px title states the action, 14px body states the consequence, 40px buttons right-aligned 8px apart with primary on the right.",
+      "modal-web-2": "Destructive centred: 48px red-tinted icon circle, title naming the object, red primary and neutral Cancel as equal-width 40px buttons 12px apart; focus starts on Cancel.",
+      "modal-web-3": "Narrow dialog (≤360px): full-width 40–44px buttons stacked 8–12px apart, primary on top, under a 48px icon and centred text.",
+      "modal-ios-2": "Permission priming modal: 56–64pt icon, 20pt semibold title, 15pt body, 50pt filled \"Allow\" over a plain \"Not now\", 20pt padding and 14–20pt radius.",
+      "modal-ios-3": "Two-button alert: 270pt wide, 20pt padding, 17pt semibold title over 13pt body; two 44pt buttons side by side split by a 0.33pt separator, Cancel on the left.",
+      "modal-android-2": "M3 dialog with hero icon: 24dp secondary-colour icon centred 16dp above a centred 24sp headline; 28dp corners, 24dp padding.",
+      "modal-android-3": "Stacked actions when labels are long: full-width 40dp buttons, 8dp apart, right-aligned text or filled, 24dp padding, 28dp corners."
+    }
+  },
+  "toast": {
+    "summary": "Brief, non-blocking confirmation of something that just happened, with at most one action (usually Undo). If people must read or act on it, it isn't a toast — use a banner or dialog.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "Inverse surface or white with border; 8–12px radius web, 4dp M3 snackbar, capsule on iOS"
+      },
+      {
+        "part": "Icon (optional)",
+        "spec": "16–20px status icon, 10–12px gap to text"
+      },
+      {
+        "part": "Message",
+        "spec": "14px/500 web, 15pt iOS, 14sp M3; one line, max two"
+      },
+      {
+        "part": "Description (optional)",
+        "spec": "13px secondary second line"
+      },
+      {
+        "part": "Action",
+        "spec": "Text button (Undo, Retry) trailing, 12px gap; M3 action in inverse-primary"
+      },
+      {
+        "part": "Close (optional)",
+        "spec": "16px × in a 24–32px target; required when it doesn't auto-dismiss"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Height",
+        "web": "44–56px single line",
+        "ios": "~48pt capsule",
+        "android": "48dp single / 68dp two-line"
+      },
+      {
+        "property": "Width",
+        "web": "320–420px",
+        "ios": "Hug content, ≤ screen − 32pt",
+        "android": "344dp max on phones (screen − 16dp each side)"
+      },
+      {
+        "property": "Padding",
+        "web": "12–16px",
+        "ios": "12×18pt",
+        "android": "16dp start, 8dp end with action"
+      },
+      {
+        "property": "Edge offset",
+        "web": "16–24px from viewport edge",
+        "ios": "Below status bar / above tab bar",
+        "android": "16dp above bottom nav / FAB"
+      },
+      {
+        "property": "Duration",
+        "web": "4–6s (≥10s with action, persistent for errors)",
+        "ios": "~2s HUD",
+        "android": "4s short / 10s long / indefinite"
+      },
+      {
+        "property": "Radius",
+        "web": "8–12px",
+        "ios": "Capsule (24pt)",
+        "android": "4dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Enter",
+        "guidance": "Slides/fades in at the edge; one at a time, newer replaces older (or stack max 3 on web)."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Pause the auto-dismiss timer while hovered or focused."
+      },
+      {
+        "state": "Success",
+        "guidance": "Neutral or green icon, past-tense message: \"Campaign archived\"."
+      },
+      {
+        "state": "Error",
+        "guidance": "Critical tone, don't auto-dismiss, offer Retry; place near the cause if possible."
+      },
+      {
+        "state": "Loading",
+        "guidance": "For long background jobs, \"Exporting…\" with a spinner, replaced by the result toast."
+      },
+      {
+        "state": "Dismissed",
+        "guidance": "Swipe (mobile) or × closes; action taken closes immediately."
+      }
+    ],
+    "whenToUse": [
+      "Confirming a completed action (saved, sent, archived).",
+      "Offering Undo for a reversible destructive action instead of a confirm dialog.",
+      "Background task results (export ready)."
+    ],
+    "whenNotTo": [
+      "Errors people must fix — use inline field errors or a banner.",
+      "Information people need later — use a banner or notification centre.",
+      "More than one action — use a dialog or banner.",
+      "Critical alerts — use a dialog."
+    ],
+    "platforms": {
+      "apple": "No generic toast API; system uses capsule HUDs at the top (AirPods connected, copied) and in-app banners; favour inline confirmation or SF Symbol animations.",
+      "google": "M3 snackbar: inverse surface, 4dp corners, single text action, bottom of screen above the nav bar/FAB; Android system Toast is a text-only pill for system messages.",
+      "shopify": "Polaris Toast (App Bridge toast in apps): short dark message at the bottom centre, optional action, error variant; Polaris advises toasts only for non-critical confirmations."
+    },
+    "accessibility": [
+      "Announce with a live region: role=\"status\" (polite) for success, role=\"alert\" only for errors.",
+      "Give at least 10s for toasts with actions (WCAG 2.2.1), pause on hover/focus, and keep the action reachable by keyboard.",
+      "Don't move focus to the toast; provide a shortcut (e.g. F6) or keep the action elsewhere too.",
+      "Text contrast ≥4.5:1 on the toast surface."
+    ],
+    "copy": [
+      {
+        "context": "success",
+        "text": "Campaign archived",
+        "note": "Past tense, object first. No 'successfully'."
+      },
+      {
+        "context": "cta",
+        "text": "Undo"
+      },
+      {
+        "context": "success",
+        "text": "Link copied"
+      },
+      {
+        "context": "error",
+        "text": "Payment failed. Try another card."
+      },
+      {
+        "context": "helper",
+        "text": "Exporting 1,248 rows…"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Slide up 16px and fade in."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Fade/slide out on dismiss or timeout."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Swipe to dismiss and stacked toasts reflowing."
+      }
+    ],
+    "notes": {
+      "toast-web-1": "Dark toast (#101828) is visible on any background: 10px radius, 16px padding, 20px icon, 14px text and an Undo text button; keep it up for ≥10s since it has an action.",
+      "toast-web-2": "Two-line light toast: white with 1px border, 12px radius, 14px/600 title over 13px description, 20px accent icon; ~360px wide.",
+      "toast-web-3": "Error toast at the top near the cause: red-tinted fill, 1px border, 20px alert icon, 14px text; stays until dismissed (no timeout).",
+      "toast-ios-1": "Top capsule HUD like AirPods/Copy banners: 24pt radius, 12×18pt padding, 10pt gap between icon and 15pt text; dismisses after ~2s.",
+      "toast-ios-2": "Bottom dark material banner: 14pt radius, 16×14pt padding, Undo in tint colour; sits 8–16pt above the tab bar.",
+      "toast-ios-3": "Lightweight success after checkout: 16pt radius, 16×14pt padding, green check, 15pt semibold title over 13pt secondary line.",
+      "toast-android-2": "Two-line M3 snackbar: 68dp tall, 4dp corners, 14sp text with the Retry action on the trailing side (or below on long text).",
+      "toast-android-3": "System Toast: pill (24dp radius), 16×10dp padding, text only, ~40dp above the bottom; no actions, 2–3.5s."
+    }
+  },
+  "bottom-sheet": {
+    "summary": "A surface anchored to the bottom edge for contextual actions or detail without leaving the screen. Keep it to one purpose, always show a grabber or close, and put destructive actions last and separated.",
+    "anatomy": [
+      {
+        "part": "Scrim",
+        "spec": "Black 32% (M3) / system dimming; tap closes modal sheets"
+      },
+      {
+        "part": "Drag handle",
+        "spec": "36×5pt iOS grabber / 32×4dp M3 handle, 22dp vertical padding (M3), centred"
+      },
+      {
+        "part": "Header",
+        "spec": "Title 17pt semibold iOS / 22sp title-large M3 / 16px/600 web, with optional close button"
+      },
+      {
+        "part": "Content rows",
+        "spec": "48px web, 50–52pt iOS, 56dp M3; 24px icon with 16px gap"
+      },
+      {
+        "part": "Destructive action",
+        "spec": "Last row in red, separated by a divider or 8px gap"
+      },
+      {
+        "part": "Bottom inset",
+        "spec": "Safe area (34pt on Face ID iPhones) or 16–24px web"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Top corner radius",
+        "web": "16px",
+        "ios": "10pt (medium detent) – 38pt device corner",
+        "android": "28dp"
+      },
+      {
+        "property": "Max width",
+        "web": "100% mobile, 480–640px centred on tablet",
+        "ios": "Full width; form sheet on iPad",
+        "android": "640dp"
+      },
+      {
+        "property": "Row height",
+        "web": "48px",
+        "ios": "50–52pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Side padding",
+        "web": "16px",
+        "ios": "16–20pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Handle",
+        "web": "36×4px",
+        "ios": "36×5pt",
+        "android": "32×4dp"
+      },
+      {
+        "property": "Detents / heights",
+        "web": "Auto to content, max 90vh",
+        "ios": ".medium (≈50%) and .large",
+        "android": "Partially expanded and expanded"
+      }
+    ],
+    "states": [
+      {
+        "state": "Open",
+        "guidance": "Slides up over a scrim; focus moves to the sheet title or first action."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "Rows highlight (12% state layer M3, grey flash iOS); action fires and the sheet closes."
+      },
+      {
+        "state": "Dragging",
+        "guidance": "Follows the finger; snaps to the nearest detent or dismisses past ~25% velocity threshold."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Keep the sheet height, show skeleton rows or a centred 24px spinner."
+      },
+      {
+        "state": "Empty",
+        "guidance": "One muted line explaining why there are no options (\"No saved cards\") plus an Add action."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline message at the top of the sheet with Retry; don't close the sheet."
+      },
+      {
+        "state": "Disabled row",
+        "guidance": "38% opacity with a reason in the subtitle."
+      }
+    ],
+    "whenToUse": [
+      "Contextual actions for an item on mobile (share, move, delete).",
+      "Short pickers and filters that should keep the underlying screen visible.",
+      "Secondary detail at a medium detent (maps place card)."
+    ],
+    "whenNotTo": [
+      "On desktop — use a popover or menu anchored to the trigger.",
+      "Long, multi-step tasks — use a full-screen page or sheet at the large detent.",
+      "Critical confirmations needing a decision — use a dialog.",
+      "Primary navigation — use a tab bar or nav drawer."
+    ],
+    "platforms": {
+      "apple": "Sheets with .presentationDetents([.medium, .large]) and a grabber; corners follow the device radius at the large detent. Action lists use .confirmationDialog, which renders as an action sheet.",
+      "google": "M3 bottom sheets: modal (with scrim) or standard (coexists with content), 28dp top corners, 32×4dp drag handle, max width 640dp.",
+      "shopify": "Polaris uses Popover and ActionList for contextual actions on desktop; on mobile admin and checkout, action lists and Shop app pickers present as bottom sheets."
+    },
+    "accessibility": [
+      "Modal sheet: role=\"dialog\" with aria-modal and a label; trap focus and return it to the trigger on close.",
+      "Provide a visible Close or Cancel button; dragging must not be the only way to dismiss.",
+      "Rows at least 44pt / 48dp tall.",
+      "With reduced motion, fade the sheet in instead of sliding."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Share report"
+      },
+      {
+        "context": "cta",
+        "text": "Copy link"
+      },
+      {
+        "context": "confirm",
+        "text": "Delete campaign",
+        "note": "Last row, red, then confirm or offer Undo."
+      },
+      {
+        "context": "empty",
+        "text": "No saved cards yet."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load payment methods. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Sheet sliding up from the bottom edge."
+      },
+      {
+        "preset": "emphasized-exit",
+        "use": "Sheet dismissing."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Snapping between detents after a drag."
+      }
+    ],
+    "notes": {
+      "bottom-sheet-web-1": "Mobile web action sheet: 16px top radius, 16px padding, 48px rows with 20px icons 4px apart; above ~640px wide switch to a popover anchored to the trigger.",
+      "bottom-sheet-web-3": "Destructive action last: 48px rows, 16px top radius; the red Delete row sits after a 1px divider or 8px gap so it can't be hit by accident.",
+      "bottom-sheet-ios-3": "Detached Apple Pay-style card: 28pt radius, inset 8pt from the screen edges, 20pt padding, 52pt rows with 14pt radius and 8pt gaps.",
+      "bottom-sheet-android-2": "Untitled action list: 32×4dp handle with 16dp top padding, 56dp rows, 24dp icons, 28dp top corners; Delete last in error colour.",
+      "bottom-sheet-android-3": "Sort/filter sheet: 22sp title, 48dp option rows with 8dp radius and 12dp padding, 8dp gaps; selection applies immediately and closes."
+    }
+  },
+  "avatar": {
+    "summary": "Represents a person or workspace with a photo, initials or icon. Circles for people, rounded squares for organisations; always have an initials fallback and a text name nearby.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "24/32/40/48/64px scale; circle for people, ~25% radius square for teams"
+      },
+      {
+        "part": "Image",
+        "spec": "object-fit: cover; 1px inner border rgba(0,0,0,0.08) so light photos don't bleed"
+      },
+      {
+        "part": "Initials fallback",
+        "spec": "1–2 letters at ~40% of size, 600 weight, tonal background derived from name"
+      },
+      {
+        "part": "Status dot (optional)",
+        "spec": "~25% of size (10px on 40px), 2px ring in surface colour, bottom-right"
+      },
+      {
+        "part": "Group overlap",
+        "spec": "−8px overlap at 32px with 2px ring; cap at 3–4 then a +N chip"
+      },
+      {
+        "part": "Name / subtitle (optional)",
+        "spec": "14px/600 name over 13px secondary, 12px gap"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "List / row avatar",
+        "web": "32–40px",
+        "ios": "40pt",
+        "android": "40dp"
+      },
+      {
+        "property": "Small (inline, comments)",
+        "web": "24px",
+        "ios": "24–28pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Profile header",
+        "web": "64–96px",
+        "ios": "80–100pt",
+        "android": "72–96dp"
+      },
+      {
+        "property": "Initials size",
+        "web": "~40% of diameter",
+        "ios": "~40% (Contacts)",
+        "android": "title-medium at 40dp"
+      },
+      {
+        "property": "Status dot",
+        "web": "10px + 2px ring at 40px",
+        "ios": "12pt at 40pt",
+        "android": "8–12dp"
+      },
+      {
+        "property": "Group overlap / ring",
+        "web": "−8px / 2px",
+        "ios": "−10pt / 2pt",
+        "android": "−6dp / 2dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Image",
+        "guidance": "Photo cropped to shape with subtle inner border."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Tonal circle shimmer at final size; no layout shift when the image arrives."
+      },
+      {
+        "state": "Empty / error",
+        "guidance": "Image missing or failed: fall back to initials; no name → generic person icon."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "If clickable (profile menu): 8% overlay or ring; cursor pointer."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px focus ring offset 2px around the shape."
+      },
+      {
+        "state": "Status",
+        "guidance": "Online green, away amber, busy red dot — plus text in tooltip or label."
+      }
+    ],
+    "whenToUse": [
+      "Identifying the author, assignee or account owner.",
+      "Account switcher and profile entry points.",
+      "Showing collaborators on a shared object (stacked group)."
+    ],
+    "whenNotTo": [
+      "Brand or product logos in navigation — use a logo mark.",
+      "Decorative illustrations — use an icon or image.",
+      "As the only identifier — pair with a visible name."
+    ],
+    "platforms": {
+      "apple": "Contacts and Messages use circular avatars with grey-gradient initials as fallback; the Messages group cluster overlaps small avatars. Profile headers use ~80–100pt circles.",
+      "google": "M3 uses 40dp circular avatars with tonal (primary-container) initials; Google account switcher shows the signed-in avatar trailing in the 56dp search bar.",
+      "shopify": "Polaris Avatar sizes xs–xl (20–40px), customer initials with generated colours; shops/stores use rounded-square Thumbnail instead of circles."
+    },
+    "accessibility": [
+      "Give the image alt text with the person's name, or alt=\"\" when the name is already shown next to it.",
+      "Status needs a text equivalent (\"Olivia Rhye, online\"), not colour alone.",
+      "Initials text contrast ≥4.5:1 on the generated background.",
+      "Group +N chip should announce \"and 2 more\" and reveal names on hover/focus."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Olivia Rhye, online"
+      },
+      {
+        "context": "label",
+        "text": "+2 more"
+      },
+      {
+        "context": "cta",
+        "text": "Change photo"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't upload photo. Use a JPG or PNG under 5 MB."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Image replacing the initials fallback once loaded."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Stacked group fanning out on hover."
+      }
+    ],
+    "notes": {
+      "avatar-web-3": "Rounded square for workspaces/teams vs circles for people: 48px with 12px (25%) radius, 12px gap to a 14px/600 name and 13px member count.",
+      "avatar-ios-1": "Contacts-style: 60pt circle with grey-gradient fill (#D1D1D6) and ~24pt white initials, name 17pt below or beside it.",
+      "avatar-ios-2": "Messages group cluster: 36pt avatars overlapping by 10pt with a 2pt white ring; show at most 3.",
+      "avatar-ios-3": "Profile header: 88pt circle with a ~20pt status dot and 3pt ring at the bottom-right, centred above a 22–28pt name.",
+      "avatar-android-2": "Account switcher: 32dp avatars overlapping by 6dp with 2dp ring on tonal primary-container fill; tapping opens the account sheet.",
+      "avatar-android-3": "Profile hero: 96dp circle with tonal initials and a ~24dp status badge with 2dp ring at bottom-right."
+    }
+  },
+  "accordion": {
+    "summary": "Stacked headers that expand to reveal detail, so long pages stay scannable. Header rows are buttons; keep content short and don't hide information everyone needs.",
+    "anatomy": [
+      {
+        "part": "Header row",
+        "spec": "48–58px web / 44pt iOS / 56dp M3; whole row is the button"
+      },
+      {
+        "part": "Leading (optional)",
+        "spec": "20–24px icon, 24px status circle for checklists; 12–16px gap"
+      },
+      {
+        "part": "Title",
+        "spec": "15–16px/500 web, 17pt iOS, 16sp M3"
+      },
+      {
+        "part": "Disclosure marker",
+        "spec": "16–20px chevron (rotates 180°) or plus/minus, trailing"
+      },
+      {
+        "part": "Panel",
+        "spec": "14px body, 0–8px under the header, 16px bottom padding; indented to title start"
+      },
+      {
+        "part": "Divider / container",
+        "spec": "1px divider (plain), 10–16px radius (grouped), 8–12px gap (separated cards)"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Header height",
+        "web": "48–58px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Horizontal padding",
+        "web": "16–20px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Container radius",
+        "web": "8–12px",
+        "ios": "10–12pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Marker size",
+        "web": "16–20px",
+        "ios": "13pt chevron",
+        "android": "24dp icon"
+      },
+      {
+        "property": "Body size",
+        "web": "14px",
+        "ios": "15–17pt",
+        "android": "14sp"
+      },
+      {
+        "property": "Gap between separated items",
+        "web": "8–12px",
+        "ios": "8pt",
+        "android": "8dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Collapsed",
+        "guidance": "Title + chevron down / plus."
+      },
+      {
+        "state": "Expanded",
+        "guidance": "Chevron up / minus, panel visible; optionally collapse others (one open at a time) for checklists."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Header background 4% tint / M3 state layer."
+      },
+      {
+        "state": "Focus",
+        "guidance": "2px ring on the header row."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "38% opacity, not focusable as expandable."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Lazy panels show 2–3 skeleton lines on first expand."
+      },
+      {
+        "state": "Empty / error",
+        "guidance": "Panel shows \"Nothing here yet\" or \"Couldn't load details · Retry\" instead of collapsing back."
+      }
+    ],
+    "whenToUse": [
+      "FAQs and help content people scan by question.",
+      "Setup checklists where only the current step needs detail.",
+      "Grouped settings or policies on long mobile pages."
+    ],
+    "whenNotTo": [
+      "Content most people need — show it expanded or on the page.",
+      "Switching between peer views — use tabs or a segmented control.",
+      "Nesting accordions inside accordions — restructure into pages.",
+      "Navigation to another page — use list rows with a chevron right."
+    ],
+    "platforms": {
+      "apple": "DisclosureGroup inside an inset grouped List: 44pt rows, 17pt body, system chevron rotating from right to down; OutlineGroup for hierarchical data.",
+      "google": "No dedicated M3 accordion; Google uses expandable list items (56dp) with a trailing expand icon that push content down, and separated surface-container cards in help pages.",
+      "shopify": "Polaris Collapsible wrapped in a Card section with a disclosure button; admin home's setup guide expands one task at a time with a single primary action."
+    },
+    "accessibility": [
+      "Header is a <button> inside a heading (h3) with aria-expanded and aria-controls pointing to the panel.",
+      "Enter/Space toggles; don't trap arrow keys unless implementing the full APG pattern.",
+      "Don't change heading text between states; the marker conveys state visually, aria-expanded programmatically.",
+      "With reduced motion, expand instantly."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Can I change plans later?"
+      },
+      {
+        "context": "helper",
+        "text": "Yes. Upgrade or downgrade any time and we prorate the difference."
+      },
+      {
+        "context": "cta",
+        "text": "Edit profile"
+      },
+      {
+        "context": "success",
+        "text": "Done"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load this section. Retry"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized",
+        "use": "Panel height expanding / collapsing."
+      },
+      {
+        "preset": "standard",
+        "use": "Chevron rotation and plus→minus morph."
+      }
+    ],
+    "notes": {
+      "accordion-web-1": "Peloton-style checklist: 58px rows with a 24px status circle, one task open at a time; the open row's 14px explanation is followed by a single uppercase action with 0.6px tracking.",
+      "accordion-web-2": "FAQ in a 420px grouped container: 20px padding, 16px/500 questions, 16px plus/minus marker; answers capped at 2–3 sentences of 14px text.",
+      "accordion-web-3": "Separated cards: each section a 12px-radius card with shadow-sm, 20px icon with 12px gap, 8–12px between cards.",
+      "accordion-ios-2": "Getting started list: 24pt circles, done steps struck through in secondary label colour; the next step expands with a 50pt filled button (12pt radius) and 17pt text.",
+      "accordion-ios-3": "Separated tinted rows (#F2F2F7) with 12pt radius and 16pt text, 8pt apart, at least 44pt tall; works well inside a sheet.",
+      "accordion-android-1": "M3 expandable list in a 16dp-radius surface-container group: 56dp rows, 40dp icon containers with 16dp gap; expanding pushes content down.",
+      "accordion-android-2": "Setup flow: 24dp check circles for done steps, the current step expanded with a 40dp filled pill button (20dp radius) in primary."
+    }
+  },
+  "progress": {
+    "summary": "Shows how far through a multi-step flow or task someone is and how much is left. Count steps people recognise; a determinate indicator must never go backwards or stall at 99%.",
+    "anatomy": [
+      {
+        "part": "Track",
+        "spec": "4dp M3 / 4pt iOS / 4–12px web, full radius, neutral or secondary-container tint"
+      },
+      {
+        "part": "Indicator",
+        "spec": "Accent fill from the start edge; segmented variants use one segment per step, 4px gaps"
+      },
+      {
+        "part": "Step markers (stepper)",
+        "spec": "24–32px numbered circles, check when done, 3–4px halo on current"
+      },
+      {
+        "part": "Labels (stepper)",
+        "spec": "12–14px under each marker, current in 600 weight"
+      },
+      {
+        "part": "Caption",
+        "spec": "13–14px secondary: \"Step 2 of 3\" or \"2 steps remaining\", 8px from the bar"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Bar thickness",
+        "web": "4–8px (12px chunky)",
+        "ios": "4pt (2pt thin)",
+        "android": "4dp"
+      },
+      {
+        "property": "Segment gap",
+        "web": "4px",
+        "ios": "4pt",
+        "android": "4dp"
+      },
+      {
+        "property": "Stepper marker",
+        "web": "24–32px",
+        "ios": "24–28pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Page dots",
+        "web": "8px, 8px gap",
+        "ios": "8pt, 8pt gap; active elongated",
+        "android": "8dp"
+      },
+      {
+        "property": "Circular indicator",
+        "web": "16–48px, 2–4px stroke",
+        "ios": "20pt (regular) / 37pt (large)",
+        "android": "48dp, 4dp stroke"
+      },
+      {
+        "property": "Caption size",
+        "web": "13–14px",
+        "ios": "13–15pt",
+        "android": "12–14sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Not started",
+        "guidance": "Empty track or step 1 current; caption \"Step 1 of 4\"."
+      },
+      {
+        "state": "In progress",
+        "guidance": "Fill to the completed ratio; partial fill within the current segment is fine."
+      },
+      {
+        "state": "Complete",
+        "guidance": "Full fill, checks on all steps, then move on or show success."
+      },
+      {
+        "state": "Loading (indeterminate)",
+        "guidance": "Animated sweeping bar or spinner when duration is unknown; switch to determinate once known."
+      },
+      {
+        "state": "Error",
+        "guidance": "Step marker turns error colour with an icon and a message for that step; progress isn't reset."
+      },
+      {
+        "state": "Focus / interactive",
+        "guidance": "Clickable steppers: completed steps are links with a 2px focus ring; future steps not focusable."
+      }
+    ],
+    "whenToUse": [
+      "Multi-step onboarding, checkout and setup flows of 3–7 steps.",
+      "Operations longer than ~1s with measurable progress (uploads).",
+      "Paged carousels (dots)."
+    ],
+    "whenNotTo": [
+      "Single-screen forms — no indicator needed.",
+      "Content loading under 1s — show nothing or a skeleton.",
+      "Flows with branching or unknown length — use a step label without a total, or none.",
+      "More than ~7 steps — group into phases."
+    ],
+    "platforms": {
+      "apple": "ProgressView linear (4pt, tinted) and circular spinners; onboarding commonly uses a thin bar under the nav bar or page dots (UIPageControl, 8pt dots).",
+      "google": "M3 linear (4dp track, 4dp gap before the remaining track) and circular indicators, determinate or indeterminate; M3 Expressive adds a wavy variant.",
+      "shopify": "Polaris ProgressBar (small/medium/large) for setup guides and uploads; checkout uses breadcrumbs (Cart › Information › Shipping › Payment) as a stepper."
+    },
+    "accessibility": [
+      "Use role=\"progressbar\" with aria-valuenow/min/max (omit valuenow when indeterminate) and an aria-label.",
+      "Steppers: current step gets aria-current=\"step\"; announce \"Step 2 of 4, Workspace\".",
+      "Indicator vs track contrast ≥3:1; don't rely on colour alone for done/current.",
+      "Indeterminate animation stops or slows under prefers-reduced-motion."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Step 2 of 4"
+      },
+      {
+        "context": "helper",
+        "text": "2 steps remaining"
+      },
+      {
+        "context": "label",
+        "text": "Uploading 3 of 8 files…"
+      },
+      {
+        "context": "success",
+        "text": "All set. Your workspace is ready."
+      },
+      {
+        "context": "error",
+        "text": "Upload paused. Check your connection to resume."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized",
+        "use": "Bar filling to the new value after each step."
+      },
+      {
+        "preset": "pulse",
+        "use": "Indeterminate loading state."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Step marker turning into a check."
+      }
+    ],
+    "notes": {
+      "progress-web-1": "One 6px segment per step with 4px gaps across 360px, so people count what's left; the current segment fills partially (15%) to show progress within the step.",
+      "progress-web-2": "Coinbase-style 12px chunky bar with a 14px caption \"2 steps remaining\" 8px below; more motivating than a percentage.",
+      "progress-web-3": "Numbered stepper for 3–5 named steps: 28px circles joined by 2px lines, checks on completed, 4px focus halo on current, 13px labels below.",
+      "progress-ios-2": "13–15pt \"Step 2 of 3\" label 8pt above a 2pt line (Gemini); the label carries the information, the line reinforces it.",
+      "progress-android-2": "Stories-style: four 4dp segments with 4dp gaps on secondary-container; completed in primary.",
+      "progress-android-3": "Checkout stepper: three 24dp markers with 12sp labels and 1–2dp connectors; completed show a check, current filled in primary."
+    }
+  },
+  "setup-checklist": {
+    "summary": "Guides new users through the few setup tasks that unlock value, one at a time. Show progress, let done tasks recede, and expand only the current task with its reason and one action.",
+    "anatomy": [
+      {
+        "part": "Header",
+        "spec": "16–17px/600 title + progress (\"2 of 4 done\" or a 4–6px bar), 12–16px above tasks"
+      },
+      {
+        "part": "Task row / card",
+        "spec": "56–64px collapsed, 12–16px radius cards, 8–12px apart"
+      },
+      {
+        "part": "Status indicator",
+        "spec": "20–24px circle; filled check in success colour when done"
+      },
+      {
+        "part": "Task title",
+        "spec": "15–16px/500 web, 17pt iOS, 16sp M3; strike or dim when done"
+      },
+      {
+        "part": "Reason (current task)",
+        "spec": "13–14px secondary, one sentence on the benefit"
+      },
+      {
+        "part": "Action",
+        "spec": "One 36–40px button (50pt iOS / 40dp M3) under the reason"
+      },
+      {
+        "part": "Dismiss (optional)",
+        "spec": "Overflow or × to hide the checklist once done or ignored"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Collapsed row",
+        "web": "56–64px",
+        "ios": "44–56pt",
+        "android": "56–72dp"
+      },
+      {
+        "property": "Card radius",
+        "web": "12–16px",
+        "ios": "12–16pt",
+        "android": "12–16dp"
+      },
+      {
+        "property": "Card padding",
+        "web": "16px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Status icon",
+        "web": "20–24px",
+        "ios": "24pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Action height",
+        "web": "36–40px",
+        "ios": "34pt (regular) – 50pt",
+        "android": "40dp"
+      },
+      {
+        "property": "Gap between tasks",
+        "web": "8–12px",
+        "ios": "8pt",
+        "android": "8dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Not started",
+        "guidance": "First task expanded with its action; others collapsed with empty circles."
+      },
+      {
+        "state": "Current",
+        "guidance": "Expanded card on tinted surface, reason + single primary action."
+      },
+      {
+        "state": "Done",
+        "guidance": "Green check, title dimmed or struck through, no action; remains visible as reward."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Collapsed rows highlight and expand on click."
+      },
+      {
+        "state": "Loading",
+        "guidance": "After the action, show a spinner in the button; on return, animate the check then open the next task."
+      },
+      {
+        "state": "Error",
+        "guidance": "Keep the task open with an inline message (\"Couldn't verify your bank. Try again\")."
+      },
+      {
+        "state": "Complete / empty",
+        "guidance": "All done: short success message and a Dismiss; then remove the widget."
+      }
+    ],
+    "whenToUse": [
+      "Account or store setup with 3–6 tasks that can be done in any order.",
+      "Activation flows where each task has a clear benefit.",
+      "Dashboard home for new accounts."
+    ],
+    "whenNotTo": [
+      "Strictly sequential steps that block usage — use a stepper flow.",
+      "One task — use a banner with an action.",
+      "More than ~7 tasks — prioritise and hide the rest."
+    ],
+    "platforms": {
+      "apple": "No system component; Apple apps use inset grouped cards on the grouped background (Wallet, Health setup) with a filled button for the current step and green checks.",
+      "google": "Android setup and Google apps use surface-container cards or two-line list items with a check for done and a filled 40dp button on the current task.",
+      "shopify": "Polaris setup guide on the admin home: collapsible card with \"2 of 5 tasks complete\" progress, one task expanded with illustration, description and a primary button, and a dismiss menu."
+    },
+    "accessibility": [
+      "Structure as a list; each task title is a button with aria-expanded.",
+      "Announce done state in text (\"Completed: Verify your email\"), not only via the check icon.",
+      "Expose progress as text (\"2 of 4 tasks complete\") or a labelled progressbar.",
+      "Move focus to the next task heading after completing one."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "2 of 4 tasks complete"
+      },
+      {
+        "context": "helper",
+        "text": "Link a payment method now so you're ready to buy in one click."
+      },
+      {
+        "context": "cta",
+        "text": "Add payment method"
+      },
+      {
+        "context": "success",
+        "text": "You're all set. Your store is ready to launch."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't verify your bank account. Check the details and try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "Check mark celebrating a completed task."
+      },
+      {
+        "preset": "emphasized",
+        "use": "Collapsing the done task and expanding the next."
+      },
+      {
+        "preset": "standard",
+        "use": "Progress bar advancing."
+      }
+    ],
+    "notes": {
+      "checklist-web-1": "Gemini-style tinted cards (12–16px radius, 16px padding, 8px apart): done tasks collapse to a 56px row with a check, only the current task shows its 14px reason and a 40px action.",
+      "checklist-web-2": "Coinbase-style outlined card: 1px border, 16px/600 \"Remaining steps\" title, 24px green checks on finished rows, current task with a 40px blue button.",
+      "checklist-web-3": "Dashboard widget: header with title and a 4–6px progress bar, then 48–56px rows divided by 1px lines; only the current row expands with its action.",
+      "checklist-ios-1": "Inset cards on the system grouped background: 16pt padding, 12pt radius, 24pt status icon, current task with a filled 34pt \"Turn On\" button.",
+      "checklist-ios-2": "White 44pt+ rows with 24pt green (#34C759) checks on a grouped background; the current row shows an \"Allow\" button trailing or below.",
+      "checklist-ios-3": "Compact list under a large title: 44pt rows with 0.33pt separators, 17pt titles, one expanded row with a 15pt reason and a filled action.",
+      "checklist-android-1": "M3 surface-container cards with 12dp corners, 16dp padding and 8dp gaps; the current task's 40dp filled button uses primary.",
+      "checklist-android-2": "Outlined cards (1dp outline-variant, 12dp corners) for a lighter look; done tasks show a 24dp check in success green.",
+      "checklist-android-3": "Two-line 72dp list items with 24dp icons; only one step expands with a 14sp description and a 40dp tonal or filled button."
+    }
+  },
+  "option-cards": {
+    "summary": "Single-choice answers presented as selectable cards or rows with room for a description, price or icon. The whole card is the target and the selected one must be obvious without colour alone (border plus check/radio).",
+    "anatomy": [
+      {
+        "part": "Group label",
+        "spec": "16–18px/600 question, 12–16px above options"
+      },
+      {
+        "part": "Card / row",
+        "spec": "56–72px rows or tiles; 8–12px radius web, 10–14pt iOS, 12–16dp M3; 1px border"
+      },
+      {
+        "part": "Leading icon (optional)",
+        "spec": "20–24px icon or 40px tonal container, 12px gap"
+      },
+      {
+        "part": "Title + description",
+        "spec": "15–16px/500 title over 13–14px secondary description"
+      },
+      {
+        "part": "Meta / badge",
+        "spec": "Price trailing in 15px/600; badge 20–22px tall pill (\"Popular\", \"Save 40%\")"
+      },
+      {
+        "part": "Selection indicator",
+        "spec": "20px radio or check; selected card gets a 2px accent border and 4–8% tint"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Row height",
+        "web": "56–72px",
+        "ios": "44pt min (60pt with subtitle)",
+        "android": "56–72dp"
+      },
+      {
+        "property": "Tile size",
+        "web": "≥120×96px, 2 columns",
+        "ios": "2-column tiles ~160×100pt",
+        "android": "2-column tiles ≥ 96dp tall"
+      },
+      {
+        "property": "Radius",
+        "web": "8–12px",
+        "ios": "10–14pt",
+        "android": "12–16dp"
+      },
+      {
+        "property": "Padding",
+        "web": "16px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Gap between options",
+        "web": "8–12px",
+        "ios": "8pt (or grouped 0)",
+        "android": "8dp"
+      },
+      {
+        "property": "Selected border",
+        "web": "2px accent",
+        "ios": "2pt tint",
+        "android": "2dp primary"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Neutral 1px border, indicator empty."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Border darkens, 4% tint; pressed M3 state layer."
+      },
+      {
+        "state": "Selected",
+        "guidance": "2px accent border, filled radio or check, tinted background; description may expand."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Ring around the whole card; arrow keys move between options."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "38% opacity with a reason (\"Not available for your region\")."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton cards at final height while prices load."
+      },
+      {
+        "state": "Error",
+        "guidance": "Nothing chosen on submit: red group border/legend message \"Choose a shipping speed.\""
+      }
+    ],
+    "whenToUse": [
+      "2–6 options that each need an explanation, price or icon.",
+      "Plan, shipping or subscription choice where comparison matters.",
+      "Onboarding questions (goals, use case)."
+    ],
+    "whenNotTo": [
+      "Short labels with no detail — use plain radio buttons or a segmented control.",
+      "Many options (>7) — use a dropdown or searchable list.",
+      "Multi-select — use checkbox cards or chips, clearly marked."
+    ],
+    "platforms": {
+      "apple": "Inset grouped rows with a trailing checkmark (Apple Store shipping, Settings pickers); subscription screens use separated cards with the saving called out.",
+      "google": "M3 radio button list items where the whole row is selectable; plan pickers (Google One) use outlined cards with a 2dp primary border when selected.",
+      "shopify": "Polaris ChoiceList for simple choices; checkout shipping methods are bordered radio rows with price trailing and delivery estimate as the description."
+    },
+    "accessibility": [
+      "Use a radiogroup: native radios inside labels, or role=radio with aria-checked and roving tabindex.",
+      "Group with fieldset/legend so the question is announced.",
+      "Selection shown by indicator + border, not tint alone; borders ≥3:1.",
+      "Include price and badge text in the option's accessible name."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Choose a shipping speed"
+      },
+      {
+        "context": "helper",
+        "text": "Arrives Thu, Oct 30"
+      },
+      {
+        "context": "label",
+        "text": "Save 40%"
+      },
+      {
+        "context": "error",
+        "text": "Choose a plan to continue."
+      },
+      {
+        "context": "cta",
+        "text": "Continue with Team"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Border and tint change on selection."
+      },
+      {
+        "preset": "emphasized",
+        "use": "Selected option's description expanding."
+      }
+    ],
+    "notes": {
+      "options-web-1": "Klima-style radio rows: 56px collapsed, 20px icon and check indicator; only the selected option expands its 14px explanation, so the list stays scannable.",
+      "options-web-2": "Plan cards: 16px padding, 12px radius, price trailing in 16px/600, 22px \"Popular\" pill; selected card gets a 2px accent border and descriptions stay visible.",
+      "options-web-3": "Onboarding tiles in a 2-column grid, ≥96px tall with 24px icons and 12px gaps, for 4–6 options; selected tile gets a 2px border and tint.",
+      "options-ios-1": "Inset grouped shipping rows: 44pt+ rows with 15pt delivery subtitle, price trailing and a tint-coloured checkmark, 10pt section radius.",
+      "options-ios-2": "Two-column goal tiles about 100pt tall with 28pt icons, 12pt radius, 8pt gaps; selection adds a 2pt tint border.",
+      "options-ios-3": "Subscription cards with 14pt radius and 16pt padding; the yearly card carries a \"Save 40%\" badge and 2pt tint border when selected.",
+      "options-android-1": "M3 radio list: 20dp radios in 48dp targets, whole 72dp two-line row selectable, inside a 16dp-radius group.",
+      "options-android-3": "Interest tiles with 40dp tonal icon containers, 16dp corners, 2-column grid with 8dp gaps; selected tile fills secondary-container."
+    }
+  },
+  "segmented": {
+    "summary": "Switches between 2–5 peer views or modes of the same content. Selecting a segment changes the view immediately; it never submits data or navigates elsewhere.",
+    "anatomy": [
+      {
+        "part": "Track / container",
+        "spec": "Tinted track 32pt iOS, 36px web, outlined 40dp M3; full or 8–9px radius"
+      },
+      {
+        "part": "Segments",
+        "spec": "Equal width, 13pt iOS / 14px web / 14sp M3 label, 12–16px padding"
+      },
+      {
+        "part": "Selected indicator",
+        "spec": "White thumb with shadow (iOS/web), secondary-container fill + check (M3), or 2–3px underline (tabs)"
+      },
+      {
+        "part": "Count (optional)",
+        "spec": "12px pill or secondary number after the label, 6px gap"
+      },
+      {
+        "part": "Dividers",
+        "spec": "1px between unselected segments; hidden next to the selected one"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Height",
+        "web": "32–36px (pills 32–34px)",
+        "ios": "32pt",
+        "android": "40dp (48dp tabs)"
+      },
+      {
+        "property": "Segment count",
+        "web": "2–5",
+        "ios": "2–5",
+        "android": "2–5"
+      },
+      {
+        "property": "Label size",
+        "web": "14px",
+        "ios": "13pt",
+        "android": "14sp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–9px track, 6–7px thumb",
+        "ios": "~9pt track, 7pt thumb",
+        "android": "Full (20dp)"
+      },
+      {
+        "property": "Underline indicator",
+        "web": "2px",
+        "ios": "2pt",
+        "android": "3dp (primary tabs)"
+      },
+      {
+        "property": "Thumb inset",
+        "web": "2px",
+        "ios": "2pt",
+        "android": "N/A (fill)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "One segment always selected."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Unselected segment text darkens / 8% state layer; iOS thumb scales slightly while pressed."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Thumb or fill moves to the segment; label weight 600."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Ring around the focused segment; arrow keys move selection."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Individual segment at 38% opacity, skipped by arrow keys."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Switch immediately; the content area below shows its skeleton, not the control."
+      },
+      {
+        "state": "Empty",
+        "guidance": "If a view has no items, show count 0 and an empty state in the content, keep the segment enabled."
+      }
+    ],
+    "whenToUse": [
+      "Switching time ranges or views (Day / Week / Month, List / Board).",
+      "Filtering one list into peer subsets with counts.",
+      "Sub-sections of a profile or detail page."
+    ],
+    "whenNotTo": [
+      "More than 5 options or long labels — use a dropdown or scrollable tabs.",
+      "Settings submitted with a form — use radio buttons.",
+      "App-level navigation — use a tab bar or nav rail.",
+      "Multi-select filters — use filter chips."
+    ],
+    "platforms": {
+      "apple": "Picker(.segmented) / UISegmentedControl: 32pt tall, 13pt labels, sliding white thumb; search scopes appear as a scope bar under the search field.",
+      "google": "M3 segmented buttons: 40dp outlined, 2–5 segments, selected segment fills secondary-container with a check; primary tabs use a 3dp indicator.",
+      "shopify": "Polaris Tabs on index pages (All / Unfulfilled / Archived) with counts and saved views; ButtonGroup with variant segmented for compact toggles."
+    },
+    "accessibility": [
+      "Use role=tablist/tab with aria-selected when it switches panels; a radiogroup when it sets a value.",
+      "Arrow keys move between segments, Tab moves into the content.",
+      "Selected state must not rely on colour only: thumb, fill or underline plus weight.",
+      "Counts are included in the accessible name (\"Unfulfilled, 12\")."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Unfulfilled 12"
+      },
+      {
+        "context": "label",
+        "text": "Week"
+      },
+      {
+        "context": "empty",
+        "text": "No archived orders."
+      },
+      {
+        "context": "helper",
+        "text": "Showing the last 7 days"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Thumb or underline sliding to the selected segment."
+      },
+      {
+        "preset": "fade",
+        "use": "Content cross-fading between views."
+      }
+    ],
+    "notes": {
+      "segmented-web-1": "Underline tabs on index pages: 40–44px tall, 14px labels with 12px count pills 6px after, 2px accent underline; counts show where the work is before clicking.",
+      "segmented-web-2": "Segmented control: 320px, 2–5 equal-width segments, 36px track in #F2F4F7 with 9px radius and a white 2px-inset thumb.",
+      "segmented-web-3": "Filter pills 34px tall with full radius and 12–14px padding, 8px apart; scroll horizontally with 16px edge padding on small screens.",
+      "segmented-ios-2": "Full-width profile tabs: 44pt tall, equal widths across 340pt, 15pt semibold labels with a 2pt black underline under the selected tab.",
+      "segmented-ios-3": "Search scope pills 32pt tall, 13–15pt labels, 8pt gaps, under the search field; selected pill filled in label colour.",
+      "segmented-android-1": "M3 segmented buttons: 40dp tall, full radius outline, 1dp dividers, 18dp check on the selected secondary-container segment.",
+      "segmented-android-3": "M3 filter chips 32dp tall with 8dp corners and 8dp gaps under the search bar; selected chip shows a leading check."
+    }
+  },
+  "banner": {
+    "summary": "A persistent message at page or section level about something that affects the whole context, with the action that resolves it. Tone matches severity, and only critical issues get solid fills.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "8–12px radius web, 12pt iOS, 16dp M3; 12–16px padding; tone tint or 1px border"
+      },
+      {
+        "part": "Accent bar (optional)",
+        "spec": "3–4px leading bar in tone colour"
+      },
+      {
+        "part": "Icon",
+        "spec": "20px tone icon, 12px gap, top-aligned with title"
+      },
+      {
+        "part": "Title",
+        "spec": "14px/600 web, 15–17pt semibold iOS, 16sp M3"
+      },
+      {
+        "part": "Body",
+        "spec": "14px secondary, 4px under title; 1–2 sentences"
+      },
+      {
+        "part": "Actions",
+        "spec": "Primary + secondary buttons 32–36px, 12px below body; or text button trailing"
+      },
+      {
+        "part": "Dismiss",
+        "spec": "× in a 24–32px target, only for non-critical tones"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Padding",
+        "web": "12–16px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–12px",
+        "ios": "12pt",
+        "android": "12–16dp"
+      },
+      {
+        "property": "Icon size",
+        "web": "20px",
+        "ios": "20–22pt SF Symbol",
+        "android": "24dp"
+      },
+      {
+        "property": "Title / body",
+        "web": "14px / 14px",
+        "ios": "15pt / 15pt",
+        "android": "16sp / 14sp"
+      },
+      {
+        "property": "Action button height",
+        "web": "32–36px",
+        "ios": "34pt",
+        "android": "40dp"
+      },
+      {
+        "property": "Accent bar",
+        "web": "4px",
+        "ios": "N/A",
+        "android": "N/A"
+      }
+    ],
+    "states": [
+      {
+        "state": "Info",
+        "guidance": "Blue tint, dismissible; announces something new."
+      },
+      {
+        "state": "Success",
+        "guidance": "Green tint, confirms a completed step; auto-hide is fine once seen."
+      },
+      {
+        "state": "Warning",
+        "guidance": "Amber with accent bar or outline; needs action soon, persistent until resolved."
+      },
+      {
+        "state": "Error / critical",
+        "guidance": "Solid or strong red, not dismissible until resolved; names the problem and the fix."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Buttons and dismiss follow their own states; focus ring on each."
+      },
+      {
+        "state": "Loading",
+        "guidance": "After pressing the action, the button shows a spinner; banner updates to success when resolved."
+      }
+    ],
+    "whenToUse": [
+      "Account or page-level issues (payment failed, payouts paused).",
+      "Announcing a new feature on the relevant page.",
+      "Explaining the consequence of a setting before it changes."
+    ],
+    "whenNotTo": [
+      "Feedback for an action just taken — use a toast.",
+      "Field-level validation — use inline errors.",
+      "Decisions that must be made now — use a dialog.",
+      "Marketing promos stacked above every page — use one dismissible announcement at most."
+    ],
+    "platforms": {
+      "apple": "No banner component; iOS uses inline section footers, tinted cards in Settings (storage almost full) and alerts for critical issues.",
+      "google": "M3 removed the banner spec from its main components; Google apps use tonal surface cards with text buttons (Update / Later), and Material 2 banners with up to 2 text actions remain common.",
+      "shopify": "Polaris Banner tones info, success, warning, critical with title, body, primary/secondary actions and onDismiss; critical banners sit at the top of the page."
+    },
+    "accessibility": [
+      "Use role=\"status\" for info/success and role=\"alert\" only for critical banners that appear dynamically.",
+      "Tone conveyed by icon and title text, not colour alone; text contrast ≥4.5:1 on tinted fills.",
+      "Dismiss button labelled \"Dismiss\"; move focus sensibly after dismissal.",
+      "Don't auto-dismiss warnings or errors."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Payouts paused"
+      },
+      {
+        "context": "helper",
+        "text": "Verify your bank account to resume payouts. This takes about 2 minutes."
+      },
+      {
+        "context": "cta",
+        "text": "Verify account"
+      },
+      {
+        "context": "error",
+        "text": "Your card ending 4242 was declined. Update it to keep your workspace active."
+      },
+      {
+        "context": "success",
+        "text": "Backup complete. All 1,248 photos are safe in iCloud."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Banner expanding into place and pushing content down."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Collapse on dismiss."
+      }
+    ],
+    "notes": {
+      "banner-web-1": "Info banner: blue tint, 12px radius, 16px padding, 20px icon, 14px/600 title over 14px body, 32px action buttons; dismissible because nothing is wrong.",
+      "banner-web-2": "Warning with a 4px amber leading bar on a white outlined container (1px border, 8–12px radius); the bar keeps it calm on white surfaces.",
+      "banner-web-3": "Critical solid red fill with white text ≥4.5:1, 20px icon and a white 36px action; not dismissible, reserved for things broken now.",
+      "banner-ios-2": "No container: 20pt warning symbol and 15pt text sit under a grouped list section header with 16pt insets and a tint-colour \"Review\" link.",
+      "banner-ios-3": "Info card: 12pt radius, 16pt padding, 15pt secondary text explaining a setting's consequence before it's changed.",
+      "banner-android-1": "Tonal info card: 16dp corners, 16dp padding, 16sp title over 14sp body, text buttons \"Later\" and \"Update\" right-aligned 8dp apart.",
+      "banner-android-2": "Outlined error: 1dp error outline, 16dp radius, 24dp error icon and a Retry text button for a failed sync.",
+      "banner-android-3": "Success card: 16dp radius, tonal green fill, 24dp check icon and 14sp text confirming the completed step."
+    }
+  },
+  "search": {
+    "summary": "Lets people find content or jump to a destination by typing. Show recent or suggested items on focus, keep the query visible in results, and make Enter go to the highlighted result.",
+    "anatomy": [
+      {
+        "part": "Field",
+        "spec": "36–40px web, 36pt iOS filled (10pt radius), 56dp M3 pill"
+      },
+      {
+        "part": "Leading icon",
+        "spec": "16–20px magnifier (M3: menu/back 24dp), 8–12px gap"
+      },
+      {
+        "part": "Input / placeholder",
+        "spec": "14px web, 17pt iOS, 16sp M3; placeholder names the scope (\"Search orders\")"
+      },
+      {
+        "part": "Trailing",
+        "spec": "Clear (×) when filled; ⌘K hint, mic (iOS) or avatar (M3)"
+      },
+      {
+        "part": "Suggestions panel",
+        "spec": "Section header 12px, 36–40px rows web, 44pt iOS, 56dp M3; first item highlighted"
+      },
+      {
+        "part": "Cancel / filter",
+        "spec": "iOS Cancel text button; web filter button matching field height"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Field height",
+        "web": "36–40px",
+        "ios": "36pt",
+        "android": "56dp (search bar) / 48dp docked"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8px or full",
+        "ios": "10pt",
+        "android": "28dp (full)"
+      },
+      {
+        "property": "Icon size",
+        "web": "16–20px",
+        "ios": "17pt symbol",
+        "android": "24dp"
+      },
+      {
+        "property": "Suggestion row",
+        "web": "36–40px",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Width",
+        "web": "320–480px (command bar 560–640px)",
+        "ios": "Full width − 32pt",
+        "android": "Full width − 32dp (max 720dp)"
+      },
+      {
+        "property": "Text size",
+        "web": "14px",
+        "ios": "17pt",
+        "android": "16sp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty / idle",
+        "guidance": "Placeholder with scope; ⌘K hint on desktop."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Ring or expanded view; show recent searches and suggestions."
+      },
+      {
+        "state": "Typing",
+        "guidance": "Debounce 150–300ms, highlight matching text, first result pre-selected; clear button appears."
+      },
+      {
+        "state": "Loading",
+        "guidance": "16px spinner replaces the magnifier or a thin progress line; keep previous results visible."
+      },
+      {
+        "state": "No results",
+        "guidance": "Echo the query, suggest spelling or clearing filters, offer a create action if relevant."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"Search isn't available right now\" with Retry; don't clear the query."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Rare; hide search instead of disabling it."
+      }
+    ],
+    "whenToUse": [
+      "Collections larger than people can scan (>20–30 items).",
+      "Global navigation in complex apps (command palette).",
+      "Index pages combined with filters."
+    ],
+    "whenNotTo": [
+      "Short lists that fit on screen — show them.",
+      "Choosing a value in a form — use a combobox.",
+      "As the only way to reach core features — keep navigation visible."
+    ],
+    "platforms": {
+      "apple": ".searchable puts a 36pt filled field under the large title with a mic; while active, Cancel appears and suggestions/scopes replace content; Spotlight-style results grouped by type.",
+      "google": "M3 search bar: 56dp full-radius pill with leading menu/back and trailing avatar; tapping expands into a full-screen search view with recent queries.",
+      "shopify": "Polaris admin top-bar search with ⌘K-style grouped results; IndexFilters on resource pages combine a search field, filter pills and saved views."
+    },
+    "accessibility": [
+      "Wrap in role=\"search\" (or <search>); field has a label (visually hidden is fine) and type=\"search\".",
+      "Suggestions follow the combobox pattern: aria-expanded, aria-controls, aria-activedescendant; arrows move, Enter selects, Esc clears/closes.",
+      "Announce result counts politely (\"12 results\").",
+      "Clear button labelled \"Clear search\"; keep a ≥24px target."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Search or jump to…"
+      },
+      {
+        "context": "helper",
+        "text": "Recent"
+      },
+      {
+        "context": "empty",
+        "text": "No results for \"cliamte report\". Check the spelling or clear filters.",
+        "note": "Echo the exact query."
+      },
+      {
+        "context": "error",
+        "text": "Search isn't available right now. Try again."
+      },
+      {
+        "context": "cta",
+        "text": "Clear filters"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized",
+        "use": "Search bar expanding into the full search view."
+      },
+      {
+        "preset": "fade",
+        "use": "Suggestions panel appearing on focus."
+      },
+      {
+        "preset": "instant",
+        "use": "Updating results as people type."
+      }
+    ],
+    "notes": {
+      "search-web-1": "Global command search: 380px, 36–40px tall, 16px icon, 14px placeholder and a 20px ⌘K key hint; place it top-left of the app shell.",
+      "search-web-2": "Suggestions panel 4–8px below the 40px field: 12px \"Recent\" header and 36px rows; the first result is pre-selected so Enter works.",
+      "search-web-3": "Index search: 36–40px field and a 36–40px filter button side by side 8px apart, same height and radius.",
+      "search-ios-2": "Active state: 36pt field shrinks to fit a 17pt Cancel button; 44pt suggestion rows with 17pt magnifier icons replace content.",
+      "search-ios-3": "Scoped search: 36pt filled field, 10pt radius, placeholder \"Search in Mail\" names the scope; optional 32pt scope bar below.",
+      "search-android-2": "M3 search view: full-screen, 72dp header with back arrow, 56dp rows of recent queries with 24dp history icons.",
+      "search-android-3": "Docked search: 48dp field with 28dp radius plus a 48dp filter icon button for searching inside a screen."
+    }
+  },
+  "empty-state": {
+    "summary": "Fills a view that has no content yet. Say what belongs here, why it's worth having, and give the one action that fills it; for no-results and errors, explain the cause and the way out.",
+    "anatomy": [
+      {
+        "part": "Illustration / icon",
+        "spec": "48px icon in a 64–80px tonal circle (optional concentric rings); 16–24px above title"
+      },
+      {
+        "part": "Title",
+        "spec": "16–18px/600 web, 20–22pt semibold iOS, 22sp title-large / 16sp title-medium M3"
+      },
+      {
+        "part": "Body",
+        "spec": "14px secondary, max ~360px wide (2 lines), 8px under title"
+      },
+      {
+        "part": "Primary action",
+        "spec": "40px button web / 50pt or capsule iOS / 40dp filled M3, 24px below body"
+      },
+      {
+        "part": "Secondary action",
+        "spec": "Link or secondary button, 8–12px from primary"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Icon container",
+        "web": "48–64px (icon 24px)",
+        "ios": "SF Symbol ~48–60pt",
+        "android": "64–80dp tonal circle"
+      },
+      {
+        "property": "Title size",
+        "web": "16–18px",
+        "ios": "20–22pt",
+        "android": "16–22sp"
+      },
+      {
+        "property": "Body max width",
+        "web": "360px",
+        "ios": "~300pt",
+        "android": "~320dp"
+      },
+      {
+        "property": "Vertical gaps",
+        "web": "16 / 8 / 24px",
+        "ios": "12 / 6 / 20pt",
+        "android": "16 / 8 / 24dp"
+      },
+      {
+        "property": "Action height",
+        "web": "40px",
+        "ios": "50pt (or 34pt borderedProminent)",
+        "android": "40dp"
+      },
+      {
+        "property": "Placement",
+        "web": "Centred in the content area, ~1/3 from top",
+        "ios": "Centred (ContentUnavailableView)",
+        "android": "Centred"
+      }
+    ],
+    "states": [
+      {
+        "state": "First use (empty)",
+        "guidance": "Name the content, its value and one primary action."
+      },
+      {
+        "state": "No results",
+        "guidance": "Echo the query, suggest a fix, offer Clear filters."
+      },
+      {
+        "state": "Cleared / all done",
+        "guidance": "Positive message (\"You're all caught up\"), no action needed."
+      },
+      {
+        "state": "Error",
+        "guidance": "State the cause (offline, no permission) and offer Try again or Request access."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Never show the empty state while loading — show skeletons until the request resolves."
+      },
+      {
+        "state": "Action pressed",
+        "guidance": "Button follows its own pressed/loading states; replace the empty state as soon as content exists."
+      }
+    ],
+    "whenToUse": [
+      "First run of a list, inbox, table or dashboard.",
+      "Searches and filters that return nothing.",
+      "Offline or permission-blocked views."
+    ],
+    "whenNotTo": [
+      "While data is loading — use a skeleton.",
+      "For an empty table cell or field — use an em dash.",
+      "To upsell unrelated features — keep it about this view's content."
+    ],
+    "platforms": {
+      "apple": "ContentUnavailableView (iOS 17): SF Symbol, title, description and optional action; .search variant echoes the query automatically.",
+      "google": "Google apps use a tonal illustration or icon, a title-medium headline, a short line and a filled pill button (Files, Drive); no single M3 component.",
+      "shopify": "Polaris EmptyState: illustration, heading, short body, primary and secondary actions, with a smaller variant inside cards; admin index pages use it for first-run states."
+    },
+    "accessibility": [
+      "Use a real heading for the title so screen reader users understand the view.",
+      "Decorative illustrations get alt=\"\"; meaningful icons need text alternatives.",
+      "Announce no-results updates politely via a live region.",
+      "Body text contrast ≥4.5:1; don't use light grey for the explanation."
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "No orders yet. Orders appear here as soon as customers check out."
+      },
+      {
+        "context": "cta",
+        "text": "Share your store"
+      },
+      {
+        "context": "empty",
+        "text": "No results for \"Lisbon\". Check the spelling or try a new search."
+      },
+      {
+        "context": "error",
+        "text": "You're offline. Connect to the internet to see your latest trips."
+      },
+      {
+        "context": "success",
+        "text": "You're all caught up"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Empty state appearing after loading resolves."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Illustration settling in on first run."
+      }
+    ],
+    "notes": {
+      "empty-web-1": "Centred first-use state: 48px icon in concentric rings, 18px/600 title, 14px body ≤360px wide, then a 40px primary and secondary button 12px apart, 24px below.",
+      "empty-web-2": "Upload drop zone: 1–2px dashed border, 12px radius, 32px padding, 40px upload icon; body states types and the 20 MB limit; border turns accent on drag-over.",
+      "empty-web-3": "Inline no-results: 20–24px icon, 16px title echoing the query, 14px body and a Clear filters button; never just \"No data\".",
+      "empty-ios-1": "ContentUnavailableView: ~48pt SF Symbol, 22pt semibold title, 15pt secondary description, one 12pt-radius filled action.",
+      "empty-ios-2": "Search empty view: magnifier symbol in secondary grey (#8E8E93), title echoing the query in quotes, 15pt suggestion.",
+      "empty-ios-3": "Offline: wifi.slash symbol, 22pt title naming the cause, 15pt body and a 12pt-radius \"Try Again\" button.",
+      "empty-android-1": "M3 empty list: 64–80dp tonal icon container, 16sp title-medium, 14sp body, 40dp filled pill button with an 18dp leading plus.",
+      "empty-android-2": "Empty card section: 12dp radius, 16dp padding, 24dp icon, 16sp title and a 40dp tonal \"Connect calendar\" button.",
+      "empty-android-3": "Inline compact row: 24dp primary icon, 16sp title, 14sp body, ~72dp tall within the section list."
+    }
+  },
+  "color-picker": {
+    "summary": "Lets people choose a colour quickly from curated swatches, with a spectrum and hex field as the escape hatch. Default to swatches; free pickers are for creative tools, and the chosen colour should be named or shown in context, not colour-only.",
+    "anatomy": [
+      {
+        "part": "Swatch grid",
+        "spec": "20–24px swatches web (8px gap), 48dp targets M3, 64pt grid cells iOS"
+      },
+      {
+        "part": "Selected marker",
+        "spec": "2px ring offset 2px in the swatch colour, or a check on the swatch"
+      },
+      {
+        "part": "Spectrum area",
+        "spec": "Saturation/brightness square ~240×160px with a 12–16px circular handle"
+      },
+      {
+        "part": "Hue / opacity rails",
+        "spec": "8–12px tall rails with 12–16px thumbs; opacity rail on a checkerboard"
+      },
+      {
+        "part": "Value inputs",
+        "spec": "Hex field 32px tall + opacity % field; eyedropper 32px icon button"
+      },
+      {
+        "part": "Recent / document colours",
+        "spec": "16–20px swatches under a divider"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Swatch size",
+        "web": "20–24px",
+        "ios": "Grid cell ~28pt; well 28pt",
+        "android": "40dp swatch in 48dp target"
+      },
+      {
+        "property": "Swatch gap",
+        "web": "6–8px",
+        "ios": "Edge-to-edge grid",
+        "android": "8dp"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Panel width",
+        "web": "240–260px",
+        "ios": "Sheet, full width",
+        "android": "Dialog 280–312dp"
+      },
+      {
+        "property": "Rail height",
+        "web": "8–12px",
+        "ios": "~34pt sliders",
+        "android": "N/A (swatches)"
+      },
+      {
+        "property": "Hex field",
+        "web": "32px tall, 72–88px wide",
+        "ios": "Text field in Sliders tab",
+        "android": "56dp text field (custom)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Current colour selected and named; recent colours visible."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Swatch scales 1.1× or shows a ring; tooltip with the colour name."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Offset ring or check; preview updates live in the target (label chip, note)."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Visible ring on the focused swatch; arrow keys move across the grid."
+      },
+      {
+        "state": "Error",
+        "guidance": "Invalid hex: keep last valid colour, red field border, \"Enter a 6-digit hex like #3B5BDB\"."
+      },
+      {
+        "state": "Empty / none",
+        "guidance": "Explicit \"No colour\"/Default option with a slashed swatch."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Swatches at 38% opacity, picker not opened."
+      }
+    ],
+    "whenToUse": [
+      "Labelling or categorising (tags, calendars, notes).",
+      "Theming with a curated brand palette.",
+      "Creative tools needing exact values (spectrum + hex)."
+    ],
+    "whenNotTo": [
+      "When colour carries meaning on its own — pair with names or icons.",
+      "Arbitrary colours for text in documents — offer named, theme-safe colours instead.",
+      "Choosing a theme (light/dark) — use a segmented control or radio cards."
+    ],
+    "platforms": {
+      "apple": "ColorPicker shows a rainbow-ringed well that opens UIColorPickerViewController with Grid, Spectrum and Sliders tabs, opacity slider, eyedropper and saved swatches — present it instead of building your own.",
+      "google": "No generic M3 colour picker; Google apps use curated named swatches (Calendar colour dialog, Keep note sheet) and Material You wallpaper-based palette chips.",
+      "shopify": "Polaris ColorPicker: saturation/brightness square with hue and optional alpha sliders, paired with a hex TextField; theme editor uses swatch + picker popovers."
+    },
+    "accessibility": [
+      "Each swatch is a radio with an accessible name (\"Tomato\"), grouped in a radiogroup; announce the selection.",
+      "Show the colour name or value as text, not colour only (WCAG 1.4.1).",
+      "Swatch boundary ≥3:1 against the panel (add a 1px inner border for light colours).",
+      "Spectrum and rails must be keyboard operable with arrow keys and expose values (role=slider)."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Label colour"
+      },
+      {
+        "context": "label",
+        "text": "No colour"
+      },
+      {
+        "context": "helper",
+        "text": "Document colours"
+      },
+      {
+        "context": "error",
+        "text": "Enter a 6-digit hex code like #3B5BDB."
+      },
+      {
+        "context": "label",
+        "text": "Tomato, selected"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Selected swatch ring / chip morphing into a rounded square."
+      },
+      {
+        "preset": "instant",
+        "use": "Live preview of the target while dragging."
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Picker popover or sheet opening."
+      }
+    ],
+    "notes": {
+      "color-picker-web-2": "Figma-style panel ~240px wide: 240×160px saturation/brightness square with a 12px handle, 12px hue and opacity rails, 32px hex + % fields, then 16px document-colour swatches under a divider.",
+      "color-picker-web-3": "Notion-style menu: ~28px rows with 22px \"A\" previews for 10 text colours and tinted backgrounds, named rather than hex so docs stay readable in both themes.",
+      "color-picker-ios-1": "UIColorPickerViewController sheet with Grid / Spectrum / Sliders segments, a full-width colour grid, 0–100% opacity slider with value field and 28pt saved swatches.",
+      "color-picker-ios-2": "Spectrum tab: hue across, white-to-black down, with a ~30pt loupe showing the picked colour; Grid is faster for everyday use.",
+      "color-picker-android-1": "Pixel wallpaper styles: ~48–56dp circular chips split into primary / secondary / tertiary tones; selected chip morphs to a 16dp rounded square with a check.",
+      "color-picker-android-3": "Keep colour sheet: 40–48dp pastel swatches in a scrolling row with a slashed \"No colour\" first; the note above repaints live."
+    }
+  },
+  "date-picker": {
+    "summary": "Selects a date or range from a calendar grid, inline or in a popover/dialog. Always allow typing for distant or known dates (birthdays), restate the result in words, and disable impossible dates rather than erroring later.",
+    "anatomy": [
+      {
+        "part": "Field / trigger",
+        "spec": "40px web field, iOS compact pill ~34pt, M3 56dp outlined field with calendar icon"
+      },
+      {
+        "part": "Header",
+        "spec": "Month + year 14–17px/600 with prev/next 32–44px buttons; M3 headline restates choice"
+      },
+      {
+        "part": "Weekday row",
+        "spec": "11–13px secondary initials, 24–32px tall"
+      },
+      {
+        "part": "Day grid",
+        "spec": "7 columns of 36–40px cells web, 44pt iOS, 40dp circles M3 (48dp target)"
+      },
+      {
+        "part": "Today / selected",
+        "spec": "Today: ring or accent text. Selected: filled circle/cell. Range: soft band between ends"
+      },
+      {
+        "part": "Footer",
+        "spec": "Presets, time row, or Cancel/OK / Apply buttons"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Day cell",
+        "web": "36–40px",
+        "ios": "44pt (20pt numbers)",
+        "android": "40dp circle, 48dp target"
+      },
+      {
+        "property": "Panel width",
+        "web": "280–320px (one month)",
+        "ios": "Full width inline",
+        "android": "328–360dp dialog"
+      },
+      {
+        "property": "Radius",
+        "web": "12px panel, 8px or full cell",
+        "ios": "13pt popover",
+        "android": "28dp dialog"
+      },
+      {
+        "property": "Header controls",
+        "web": "32px buttons",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Field height",
+        "web": "40px",
+        "ios": "34pt compact pill",
+        "android": "56dp"
+      },
+      {
+        "property": "Range band",
+        "web": "Cell height, 8–10% accent",
+        "ios": "Tinted capsule",
+        "android": "Secondary-container band"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Field shows format placeholder (\"MM/DD/YYYY\") or \"Add dates\"; calendar opens on today's month."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "Day cell gets 8% fill; range shows a hover preview from the start."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Roving focus ring on one day; arrows move days, PageUp/Down months."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Filled accent circle, bold text; range ends filled with band between."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Past or unavailable dates struck through or 38% opacity, not focusable as selectable."
+      },
+      {
+        "state": "Error",
+        "guidance": "Typed invalid date or end before start: field error \"End date must be after Oct 24\"."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Availability fetch: keep grid, shimmer unknown days or show a small spinner in the header."
+      }
+    ],
+    "whenToUse": [
+      "Booking and scheduling within the next weeks or months.",
+      "Date ranges for reports and stays.",
+      "When seeing weekdays and context matters."
+    ],
+    "whenNotTo": [
+      "Known distant dates like birthdays — use typed fields or month/year dropdowns.",
+      "Relative choices (Last 7 days) — use presets.",
+      "Picking only a time — use a time picker."
+    ],
+    "platforms": {
+      "apple": "DatePicker styles: .compact (grey pills that open a popover), .graphical (inline month grid, 44pt cells) and .wheel; [.date, .hourAndMinute] adds a time row.",
+      "google": "M3 date pickers: modal dialog with headline and text-input toggle, docked under a field, and full-screen DateRangePicker with vertical month scrolling and Save.",
+      "shopify": "Polaris DatePicker with single or range selection and multiMonth; analytics use a popover with preset ranges, typed start/end fields and Apply."
+    },
+    "accessibility": [
+      "Grid uses role=\"grid\" with full date labels (\"Tuesday, October 27, 2026\") and aria-selected; mark today with aria-current=\"date\".",
+      "Always allow typing the date with a visible format hint.",
+      "Arrow / Home / End / PageUp / PageDown navigation; Esc closes and returns focus to the field.",
+      "Disabled dates explained (\"Unavailable\") and not conveyed by strike-through alone."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Due date"
+      },
+      {
+        "context": "helper",
+        "text": "MM/DD/YYYY"
+      },
+      {
+        "context": "success",
+        "text": "Oct 24 – 29 · 5 nights",
+        "note": "Restate the result so nobody counts cells."
+      },
+      {
+        "context": "error",
+        "text": "End date must be after the start date."
+      },
+      {
+        "context": "cta",
+        "text": "Apply"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Popover or dialog opening from the field."
+      },
+      {
+        "preset": "standard",
+        "use": "Month sliding when paging."
+      },
+      {
+        "preset": "fade",
+        "use": "Range band appearing between the ends."
+      }
+    ],
+    "notes": {
+      "date-picker-web-1": "Airbnb-style range: 40–44px solid circles for the ends joined by a soft band, past dates struck through; the headline restates \"5 nights\" so people never count cells.",
+      "date-picker-web-3": "Analytics popover: 160px preset list on the left (Today, Last 7 days…), a 36–40px-cell calendar and typed start/end fields; Apply commits so charts don't refetch on every click.",
+      "date-picker-ios-2": "Calendar-style .compact rows: 44pt rows with ~34pt grey date and time pills that expand into a graphical popover or wheel; the active pill turns accent.",
+      "date-picker-ios-3": "Graphical picker with a 44pt Time row under the grid: Calendar red accent, 20pt day numbers, time in a compact pill.",
+      "date-picker-android-2": "M3 full-screen DateRangePicker: 40dp start/end circles on a secondary-container band, 48dp targets, vertical month scroll and a Save text button in the 64dp top bar.",
+      "date-picker-android-3": "Docked picker under a 56dp outlined field: month and year dropdowns in the header make distant dates (birthdays) quick, 40dp day circles."
+    }
+  },
+  "fab": {
+    "summary": "A floating button for the screen's single most important, constructive action (compose, create). One per screen, positive actions only, and it must never cover content people need to reach.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "56dp, 16dp corners (M3 FAB); Small 40dp/12dp; Large 96dp/28dp; web 56px"
+      },
+      {
+        "part": "Icon",
+        "spec": "24dp (36dp on Large FAB), on-primary-container colour"
+      },
+      {
+        "part": "Label (extended)",
+        "spec": "14sp medium, 12dp gap after icon, 16–20dp padding"
+      },
+      {
+        "part": "Position",
+        "spec": "16dp from the bottom and end edges (above nav bar); web 20–24px"
+      },
+      {
+        "part": "Elevation",
+        "spec": "Level 3 (6dp) resting, level 4 on hover"
+      },
+      {
+        "part": "Menu items (optional)",
+        "spec": "Up to 6 labelled 56dp pills (M3 FAB menu) or 40px speed-dial actions"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Standard size",
+        "web": "56px",
+        "ios": "N/A (toolbar button 44pt)",
+        "android": "56dp, 16dp corners"
+      },
+      {
+        "property": "Small / Large",
+        "web": "40px / 96px",
+        "ios": "N/A",
+        "android": "40dp (12dp) / 96dp (28dp)"
+      },
+      {
+        "property": "Extended height",
+        "web": "48–56px",
+        "ios": "50pt filled button in a card",
+        "android": "56dp"
+      },
+      {
+        "property": "Edge margin",
+        "web": "20–24px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Icon",
+        "web": "24px",
+        "ios": "SF Symbol 17–22pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Count per screen",
+        "web": "1",
+        "ios": "0 (use toolbar)",
+        "android": "1"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Resting at elevation 3 in primary-container colour."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "8% / 12% state layer, elevation rises one level."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Visible ring; FAB is early in focus order after main content or as a landmark."
+      },
+      {
+        "state": "Scrolling",
+        "guidance": "Extended FAB collapses to 56dp icon-only on scroll down, expands on scroll up."
+      },
+      {
+        "state": "Expanded menu",
+        "guidance": "Icon rotates into close; scrim behind; labelled actions stack above."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Rare: if the action is async, navigate first and show progress on the next screen."
+      },
+      {
+        "state": "Hidden",
+        "guidance": "Hide (scale out) when the action isn't available rather than disabling it."
+      }
+    ],
+    "whenToUse": [
+      "The primary create action on Android list screens (compose, new note).",
+      "A persistent help/chat launcher on web apps.",
+      "Map or media screens needing one always-reachable action."
+    ],
+    "whenNotTo": [
+      "On iOS — put the primary action in the toolbar or nav bar.",
+      "Destructive or minor actions (delete, settings) — use an app bar action.",
+      "Screens with several equal actions — use a toolbar.",
+      "When it would cover the last list item — add bottom padding or use a bottom app bar."
+    ],
+    "platforms": {
+      "apple": "Apple doesn't use FABs: the primary action sits in the toolbar (Mail compose bottom-right, Reminders \"New Reminder\" bottom-left) or as floating glass controls in Maps.",
+      "google": "M3 FAB family: Small 40dp, FAB 56dp, Large 96dp, Extended 56dp with label; M3 Expressive adds the FAB menu with up to six actions. One per screen, 16dp from edges.",
+      "shopify": "Polaris and the admin don't use FABs; primary actions sit in the page header. Shopify Inbox / chat widgets use a floating launcher on storefronts."
+    },
+    "accessibility": [
+      "Icon-only FAB needs an aria-label/contentDescription naming the action (\"Compose\").",
+      "Keep it in a logical focus order and ensure it doesn't obscure focused content (WCAG 2.4.11).",
+      "Speed-dial: aria-expanded on the trigger, items labelled, Esc closes.",
+      "Contrast of icon on container ≥3:1, container edge distinct from content."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Compose"
+      },
+      {
+        "context": "cta",
+        "text": "New reminder"
+      },
+      {
+        "context": "label",
+        "text": "Open chat"
+      },
+      {
+        "context": "label",
+        "text": "Close menu"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "FAB entering / scaling in on screen load."
+      },
+      {
+        "preset": "emphasized",
+        "use": "Extended FAB collapsing and expanding on scroll."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Plus rotating into close and menu items fanning out."
+      }
+    ],
+    "notes": {
+      "fab-ios-1": "Mail-style toolbar: 44pt toolbar with square.and.pencil at the trailing edge (44×44pt target) and 11–12pt status text centred — no floating button.",
+      "fab-ios-2": "Maps floats 44pt controls in a glassy capsule at the trailing edge; the primary action is a full-width 50pt filled \"Directions\" button in the place card.",
+      "fab-ios-3": "Reminders' \"New Reminder\": 17pt semibold label with a 22pt plus.circle.fill in the list colour, bottom-left in the 44pt toolbar; never covers content."
+    }
+  },
+  "radio": {
+    "summary": "Picks exactly one option from a short, visible list where all choices should be compared. One option is preselected when there's a safe default, and the whole label is clickable.",
+    "anatomy": [
+      {
+        "part": "Legend",
+        "spec": "14–16px/600 question, 12px above the options"
+      },
+      {
+        "part": "Control",
+        "spec": "16–20px web circle, 20dp M3 inside 48dp target; inner dot ~50%"
+      },
+      {
+        "part": "Label",
+        "spec": "14px web, 17pt iOS, 16sp M3; 8–12px gap from control"
+      },
+      {
+        "part": "Description (optional)",
+        "spec": "13–14px secondary under the label"
+      },
+      {
+        "part": "Trailing meta (optional)",
+        "spec": "Price or value, 14–15px/600"
+      },
+      {
+        "part": "Row spacing",
+        "spec": "12px web, 44pt iOS rows, 56dp M3 rows"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Control size",
+        "web": "16–20px",
+        "ios": "Checkmark 17pt (no circle)",
+        "android": "20dp"
+      },
+      {
+        "property": "Touch target",
+        "web": "24px min; whole label",
+        "ios": "44pt row",
+        "android": "48dp"
+      },
+      {
+        "property": "Control → label",
+        "web": "8–12px",
+        "ios": "Trailing checkmark, 16pt inset",
+        "android": "16dp"
+      },
+      {
+        "property": "Row height",
+        "web": "32–40px (cards 56–72px)",
+        "ios": "44pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Selected ring (cards)",
+        "web": "2px",
+        "ios": "N/A",
+        "android": "2dp"
+      },
+      {
+        "property": "Focus state layer",
+        "web": "2px ring",
+        "ios": "N/A",
+        "android": "40dp circle"
+      }
+    ],
+    "states": [
+      {
+        "state": "Unselected",
+        "guidance": "Outlined circle, ≥3:1 border."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Accent outline with filled inner dot; iOS trailing checkmark."
+      },
+      {
+        "state": "Hover / pressed",
+        "guidance": "8% / 12% state layer around the control; card border darkens."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Ring on the selected radio; arrows move and select within the group."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "38% opacity with reason."
+      },
+      {
+        "state": "Error",
+        "guidance": "Required group with no selection: message under the legend, \"Choose who can see your profile.\""
+      },
+      {
+        "state": "Loading",
+        "guidance": "If selection saves to the server, show a small spinner next to the chosen row; revert on failure."
+      }
+    ],
+    "whenToUse": [
+      "2–6 mutually exclusive options that benefit from being seen together.",
+      "Settings submitted with a form or confirmed in a dialog.",
+      "Shipping, billing period or visibility choices."
+    ],
+    "whenNotTo": [
+      "More than ~7 options — use a dropdown.",
+      "Multiple selections — use checkboxes.",
+      "On/off — use a switch or checkbox.",
+      "Switching views — use a segmented control."
+    ],
+    "platforms": {
+      "apple": "No radio circles: single choice is an inset grouped list with a trailing tint checkmark (Settings › Auto-Lock), or a Menu with an inline Picker showing leading checkmarks.",
+      "google": "M3 RadioButton: 20dp in a 48dp target, rows fully selectable, used in lists and confirmation dialogs where nothing applies until OK.",
+      "shopify": "Polaris ChoiceList / RadioButton with label and helpText; checkout shipping and payment methods are bordered radio cards with price trailing."
+    },
+    "accessibility": [
+      "Native <input type=radio> sharing a name, inside fieldset/legend; or role=radiogroup with roving tabindex.",
+      "Tab enters the group at the selected option; arrows move and select.",
+      "Descriptions linked with aria-describedby.",
+      "Control border ≥3:1; selection indicated by the dot/check, not colour alone."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Who can see your profile?"
+      },
+      {
+        "context": "helper",
+        "text": "You can change this at any time."
+      },
+      {
+        "context": "label",
+        "text": "Only me"
+      },
+      {
+        "context": "error",
+        "text": "Choose a shipping method to continue."
+      },
+      {
+        "context": "label",
+        "text": "Save 25%"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-snappy",
+        "use": "Inner dot scaling in on selection."
+      },
+      {
+        "preset": "standard",
+        "use": "Card border and tint change."
+      }
+    ],
+    "notes": {
+      "radio-web-2": "Billing period: two side-by-side cards (16px padding, 12px radius) showing a normalised monthly price in 20–24px/600; the Annual card's 22px badge states the saving.",
+      "radio-ios-1": "Settings-style: 44pt inset grouped rows, 17pt labels, a trailing 17pt tint checkmark on the selected row, 13pt footer explaining the setting.",
+      "radio-ios-3": "Files sort menu: a Menu with an inline Picker shows leading checkmarks on 44pt rows with 17pt icons; a second group separated by an 8pt gap sets direction.",
+      "radio-android-2": "M3 confirmation dialog, 312dp wide with 28dp corners: 1dp dividers frame a scrolling list of 56dp radio rows; nothing applies until OK.",
+      "radio-android-3": "Trailing radios with detail: 24dp leading icon, 16sp title over 14sp supporting text, 20dp radio trailing in a 72–88dp row."
+    }
+  },
+  "rating": {
+    "summary": "Captures or displays satisfaction on a fixed scale: stars, thumbs, faces or 0–10. Label the ends or each point in words, keep input to one tap, and ask the follow-up \"why\" after.",
+    "anatomy": [
+      {
+        "part": "Question",
+        "spec": "16–18px/600, specific to the experience (\"How was your chat with Priya?\")"
+      },
+      {
+        "part": "Scale",
+        "spec": "5 stars (24–40px, 4–8px gap), 3 thumbs, 5 faces, or 11 NPS buttons (40px)"
+      },
+      {
+        "part": "Anchor / value label",
+        "spec": "12–14px words at the ends or live label under the selection (\"Very good\")"
+      },
+      {
+        "part": "Read-only summary (display)",
+        "spec": "Large average 40–56px, small 12–16px stars, count, 5→1 histogram bars"
+      },
+      {
+        "part": "Follow-up",
+        "spec": "Optional textarea or sub-ratings, 16px below"
+      },
+      {
+        "part": "Submit",
+        "spec": "Button only when there's a follow-up; otherwise the tap submits"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Input star size",
+        "web": "28–40px",
+        "ios": "~28–32pt (44pt target)",
+        "android": "36–48dp"
+      },
+      {
+        "property": "Display star size",
+        "web": "12–16px",
+        "ios": "10–12pt",
+        "android": "12–16dp"
+      },
+      {
+        "property": "Gap between items",
+        "web": "4–8px",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "NPS button",
+        "web": "40×40px, 4px gap",
+        "ios": "≥44pt targets (wrap to 2 rows)",
+        "android": "48dp targets"
+      },
+      {
+        "property": "Min target",
+        "web": "24×24px (44px touch)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Histogram bar",
+        "web": "8px tall, full radius",
+        "ios": "4–6pt",
+        "android": "10dp, rounded"
+      }
+    ],
+    "states": [
+      {
+        "state": "Empty",
+        "guidance": "Outline stars / neutral faces; prompt like \"Tap to rate\"."
+      },
+      {
+        "state": "Hover",
+        "guidance": "Stars fill up to the hovered one and the word label previews."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Filled to the chosen value, label shows the word; selected face scales and takes its tone."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Ring on the focused item; arrow keys change the value."
+      },
+      {
+        "state": "Read-only",
+        "guidance": "Supports half/partial stars with a numeric value next to it (\"4.6\")."
+      },
+      {
+        "state": "Loading",
+        "guidance": "After submit, short spinner then \"Thanks for your feedback\"."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"Couldn't send your rating. Try again\" — keep the selection."
+      }
+    ],
+    "whenToUse": [
+      "Post-interaction feedback (support chat, order, stay).",
+      "Product and app reviews with an aggregate summary.",
+      "Taste signals for recommendations (thumbs)."
+    ],
+    "whenNotTo": [
+      "Asking mid-task — wait until the task is done.",
+      "Measuring something complex — use a short survey.",
+      "Prompting App Store reviews with your own UI — use the system review prompt."
+    ],
+    "platforms": {
+      "apple": "App Store \"Tap to Rate\" outline stars in tint colour, Write a Review sheet with stars first; apps should call requestReview (max 3 prompts a year) rather than custom prompts.",
+      "google": "Play Store uses five 48dp outlined stars that open the review composer and a summary with a large average and 5→1 histogram; Google help pages use \"Was this helpful?\" thumbs toggle buttons.",
+      "shopify": "Polaris has no rating input; Shopify Product Reviews show star averages on the storefront, and admin uses CSAT-style feedback prompts with faces or thumbs."
+    },
+    "accessibility": [
+      "Implement input as a radiogroup with labels (\"4 stars, Very good\"), not decorative icons.",
+      "Arrow keys change the value; selection doesn't rely on colour — fill state and text label both change.",
+      "Read-only ratings need text: \"Rated 4.6 out of 5 from 2.14M reviews\".",
+      "Faces always have word labels; emoji alone are ambiguous."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "How likely are you to recommend Ledger to a colleague?"
+      },
+      {
+        "context": "label",
+        "text": "Not likely · Extremely likely"
+      },
+      {
+        "context": "helper",
+        "text": "What's the main reason for your score? (optional)"
+      },
+      {
+        "context": "success",
+        "text": "Thanks — your feedback helps us improve."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't send your rating. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "Star or face scaling on selection."
+      },
+      {
+        "preset": "fade",
+        "use": "Word label updating and follow-up appearing."
+      },
+      {
+        "preset": "standard",
+        "use": "Thanks message replacing the control."
+      }
+    ],
+    "notes": {
+      "rating-web-2": "CSAT faces: five ~40px faces 8px apart with 12px word labels; the selected face scales to ~1.15× and takes its tone colour.",
+      "rating-ios-1": "App Store \"Tap to Rate\": five ~28pt outline stars in tint colour with 44pt targets under the ratings histogram; one tap rates, Write a Review is optional.",
+      "rating-ios-2": "Write a Review sheet: ~32pt stars as the first field, 17pt title and body fields, bold Send in the 44pt nav bar; prefer requestReview for your own app.",
+      "rating-ios-3": "Netflix-style three-point thumbs: three ~56pt circular buttons with 13pt labels (Not for me / I like this / Love this!); faster and better for recommendations.",
+      "rating-android-3": "Two 40dp icon toggle buttons in 48dp targets; the chosen one fills secondary-container and a 14sp \"Thanks for your feedback\" confirms the tap."
+    }
+  }
+}

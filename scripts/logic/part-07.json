@@ -1,0 +1,71 @@
+{
+  "tool-sidebar": {
+    "summary": "A persistent side column that lets people switch tools or contexts (files, search, layers, agents) or jump between past AI conversations without leaving the workspace. Rule: the rail switches what the panel shows and the panel holds the content, so keep rail items few (5–7) and stable, and put the one primary action (New chat, New file) at the top, never buried in a list.",
+    "anatomy": [
+      { "part": "Activity rail", "spec": "48px icon-only (IDE) or 64px labelled rail (design tools); 24px icons at 1.5 stroke in 44px rows, or 17–18px icons over 11px captions; 2px active edge or a 40×28px tinted pill; account + settings pinned at the bottom" },
+      { "part": "Panel header", "spec": "36–52px tall: 11–12px muted uppercase or 14px semibold title, plus 22–28px icon actions (new file, collapse, filter) aligned right" },
+      { "part": "Primary action", "spec": "New chat / New file: 32–36px raised button (white, 1px hairline, 1px shadow) with a 16px icon and a ⌘K / ⌘N shortcut hint; 56dp extended FAB on Android" },
+      { "part": "Sections", "spec": "11–12px muted medium headers (28px row) with a collapse caret; groups such as Projects, Starred, Today / Yesterday / Previous 7 days" },
+      { "part": "Rows", "spec": "22px (file tree) to 28–30px (nav) on web, 44pt on iOS, 56dp on Android; 16px icon, 8px gap, 13px/500 label truncated with ellipsis, trailing count pill or git marker; 12px indent per level with 1px indent guides" },
+      { "part": "Active + hover rows", "spec": "Active: raised pill (white or +4% surface, 1px hairline, tiny shadow) or accent-tinted outline in dark IDEs; hover: 4% ink wash plus an overflow (…) button" },
+      { "part": "Footer", "spec": "48–64px: avatar with presence dot, name + plan, chevron to account menu; optional 4px usage meter card or Invite / Help row" }
+    ],
+    "sizes": [
+      { "property": "Icon rail width", "web": "48px (icon-only) · 64px (labelled)", "ios": "n/a (sidebar column; iPad tab bar becomes sidebar)", "android": "80dp nav rail · 96dp M3 Expressive collapsed rail" },
+      { "property": "Panel / sidebar width", "web": "240–280px, resizable 200–480px", "ios": "iPad sidebar ~320pt (NavigationSplitView 260–360pt)", "android": "Expanded rail 220–360dp · modal drawer max 360dp" },
+      { "property": "Row height", "web": "22px tree · 28–32px nav", "ios": "44pt", "android": "56dp drawer / rail item" },
+      { "property": "Label size", "web": "13px / 500, −0.005em", "ios": "17pt body (15pt in compact glass lists)", "android": "14sp label large / medium" },
+      { "property": "Icon size", "web": "16px in a 20–24px box (rail 22–24px)", "ios": "SF Symbols 17–20pt", "android": "24dp" },
+      { "property": "Active indicator", "web": "2px edge or raised pill, 6–8px radius", "ios": "Tinted full-row fill, 10pt radius", "android": "Secondary-container pill, 56×32dp on rail · full 28dp radius in drawer" },
+      { "property": "Min target", "web": "24×24px (WCAG 2.2), 28px+ preferred", "ios": "44×44pt", "android": "48×48dp" },
+      { "property": "Phone drawer coverage", "web": "n/a", "ios": "~85% of width over a 30–40% scrim", "android": "Screen width − 56dp, max 360dp, 32% scrim" }
+    ],
+    "states": [
+      { "state": "Default", "guidance": "Rail shows the active tool's indicator; panel shows that tool's content scrolled to the current item, which is highlighted." },
+      { "state": "Hover", "guidance": "Row gets a 4% ink wash and reveals its overflow (…) / rename action; rail icons show a tooltip with label and shortcut after ~500ms." },
+      { "state": "Focus", "guidance": "2px focus ring inside the row (inset so it isn't clipped by the panel edge); arrow keys move through tree rows, Left/Right collapse and expand." },
+      { "state": "Selected / active", "guidance": "Raised pill or tinted row plus aria-current; the active rail item keeps its indicator even while the panel is collapsed." },
+      { "state": "Collapsed", "guidance": "Panel hides (⌘B / ⌘\\) and only the rail remains; clicking the active rail item toggles the panel. Phones replace the sidebar with a drawer opened from a menu button." },
+      { "state": "Empty", "guidance": "No chats yet: show a single line ('Your chats will appear here') under New chat; empty folder: 'Open a folder to start' with an Open Folder button — never a blank column." },
+      { "state": "Loading", "guidance": "Keep headers and the primary action live; show 4–6 skeleton rows at real row height for history or tree, and a thin progress line under the panel header for re-indexing." },
+      { "state": "Error", "guidance": "Inline row at the top of the list ('Couldn't load chats · Retry'); a failed file shows a red marker and tooltip rather than disappearing." }
+    ],
+    "whenToUse": [
+      "Pro tools where people switch between several panels (files, search, source control, layers, assets) while the main canvas stays put.",
+      "AI apps where conversation history, projects and an always-available New chat must stay one click away.",
+      "Tablet and desktop layouts with ≥ 840px (Android expanded) or iPad regular width, where a persistent column doesn't squeeze content.",
+      "Hierarchical content (file trees, layer trees, folders) that needs expand/collapse in place."
+    ],
+    "whenNotTo": [
+      "Apps with 3–5 top-level destinations on phones — use a tab bar / navigation bar instead.",
+      "Marketing or content sites — use a top nav; a tool rail implies a workspace.",
+      "Generic workspace navigation (teams, pages, inbox) — use the side-nav component; this pattern is for tool panels and chat history.",
+      "Transient choices or settings for the current selection — use an inspector panel or popover."
+    ],
+    "platforms": {
+      "apple": "iPadOS uses NavigationSplitView with a sidebar list (.listStyle(.sidebar)), collapsible sections and a bottom toolbar; in iOS 26 the sidebar floats as a Liquid Glass panel over content. iPhone collapses it into a pushed list or a custom drawer.",
+      "google": "Material 3 uses a navigation rail (80dp; M3 Expressive 96dp collapsed / expanded rail replacing the standard drawer) on medium+ widths and a modal navigation drawer on compact; canonical list-detail docks a list pane beside the rail.",
+      "shopify": "Polaris admin has no tool rail; it uses a fixed left Navigation with sections and sub-items, and the Shopify Sidekick AI opens as a side panel on the right rather than a chat-history sidebar."
+    },
+    "accessibility": [
+      "Give the rail role=\"tablist\" (aria-orientation=\"vertical\") or a nav landmark with aria-label (\"Tools\", \"Chat history\"); every icon-only button needs an aria-label and a tooltip.",
+      "File and layer trees use role=\"tree\" / \"treeitem\" with aria-expanded and aria-level; support arrow keys, Home/End and type-ahead.",
+      "Mark the open conversation or file with aria-current=\"page\"; don't rely on the tinted fill alone — the active row must keep ≥ 3:1 contrast against the panel.",
+      "Modal drawers trap focus, close on Esc / scrim tap / back gesture and return focus to the menu button; respect reduced motion by fading instead of sliding."
+    ],
+    "copy": [
+      { "context": "cta", "text": "New chat", "note": "Verb + noun, with the shortcut shown as a hint (⌘K), not in the label." },
+      { "context": "empty", "text": "Your chats will appear here" },
+      { "context": "empty", "text": "No folder open. Open a folder to see its files here." },
+      { "context": "error", "text": "Couldn't load your chats. Retry" },
+      { "context": "confirm", "text": "Delete “Board update — tighten the narrative”? This can't be undone.", "note": "Quote the conversation title so people know exactly what goes." },
+      { "context": "label", "text": "Previous 7 days" }
+    ],
+    "motion": [
+      { "preset": "emphasized-enter", "use": "Modal drawer slides in from the leading edge (~400ms) while the scrim fades to 32%." },
+      { "preset": "standard", "use": "Panel collapse / expand and rail-to-expanded-rail width change (~250–300ms)." },
+      { "preset": "spring-snappy", "use": "Active pill indicator moving between rail items and section carets rotating on expand." }
+    ],
+    "notes": {}
+  }
+}

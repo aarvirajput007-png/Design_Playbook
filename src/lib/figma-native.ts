@@ -1,0 +1,730 @@
+/**
+ * Encodes a Playbook layer tree in Figma's own clipboard format, so a plain ⌘V on the canvas
+ * pastes real auto-layout frames, text layers and vectors — no plugin needed.
+ *
+ * The format is the `text/html` Figma itself writes: a kiwi-encoded NODE_CHANGES message
+ * (schema captured from a real Figma copy, see figma-schema.ts) wrapped in HTML comments.
+ */
+import { compileSchema, decodeBinarySchema } from 'kiwi-schema';
+import { FIGMA_SCHEMA, FIGMA_SCHEMA_VERSION } from './figma-schema';
+import type { Effect, FigmaPayload, FrameNode, Paint, SvgNode, TextNode, TreeNode } from './figma-tree';
+
+type RGBA = { r: number; g: number; b: number; a: number };
+type GUID = { sessionID: number; localID: number };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Change = Record<string, any>;
+
+const b64 = {
+  decode: (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+  encode: (bytes: Uint8Array) => {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  },
+};
+
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const out = new Blob([bytes as BlobPart]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+
+let compiled: ReturnType<typeof compileSchema> | null = null;
+async function schema() {
+  if (!compiled) compiled = compileSchema(decodeBinarySchema(await pipe(b64.decode(FIGMA_SCHEMA), new DecompressionStream('deflate-raw'))));
+  return compiled;
+}
+
+/* ---------- paints & effects ---------- */
+
+const IDENTITY = { m00: 1, m01: 0, m02: 0, m10: 0, m11: 1, m12: 0 };
+const color = (c: RGBA) => ({ r: c.r, g: c.g, b: c.b, a: c.a });
+
+function solid(c: RGBA, opacity = 1): Change {
+  return { type: 'SOLID', color: { r: c.r, g: c.g, b: c.b, a: 1 }, opacity: c.a * opacity, visible: true, blendMode: 'NORMAL' };
+}
+
+/** CSS angle (0 = to top, clockwise) → gradient transform, same maths as the plugin. */
+function gradientTransform(angle: number) {
+  const rad = ((angle - 90) * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return { m00: cos, m01: sin, m02: 0.5 - 0.5 * cos - 0.5 * sin, m10: -sin, m11: cos, m12: 0.5 + 0.5 * sin - 0.5 * cos };
+}
+
+function paints(list: Paint[]): Change[] {
+  return list.map((p) =>
+    p.type === 'SOLID'
+      ? solid(p.color)
+      : {
+          type: p.type,
+          opacity: 1,
+          visible: true,
+          blendMode: 'NORMAL',
+          transform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : IDENTITY,
+          stops: p.stops.map((s) => ({ color: color(s.color), position: Math.min(1, Math.max(0, s.pos)) })),
+        },
+  );
+}
+
+function effects(list: Effect[]): Change[] {
+  return list.map((e) =>
+    e.type === 'BACKGROUND_BLUR' || e.type === 'LAYER_BLUR'
+      ? { type: e.type === 'LAYER_BLUR' ? 'FOREGROUND_BLUR' : 'BACKGROUND_BLUR', radius: e.blur, visible: true, blendMode: 'NORMAL' }
+      : {
+          type: e.type,
+          color: color(e.color ?? { r: 0, g: 0, b: 0, a: 0.25 }),
+          offset: { x: e.x ?? 0, y: e.y ?? 0 },
+          radius: e.blur ?? 0,
+          spread: e.spread ?? 0,
+          visible: true,
+          blendMode: 'NORMAL',
+          showShadowBehindNode: e.type === 'DROP_SHADOW',
+        },
+  );
+}
+
+/* ---------- fonts ---------- */
+
+const SPACED = new Set(['Inter', 'SF Pro', 'SF Pro Text', 'SF Pro Display', 'Roboto']);
+function fontName(family: string, weight: number, italic: boolean) {
+  const w = Math.min(900, Math.max(100, Math.round(weight / 100) * 100));
+  const sp = SPACED.has(family);
+  const base = {
+    100: 'Thin',
+    200: sp ? 'Extra Light' : 'ExtraLight',
+    300: 'Light',
+    400: 'Regular',
+    500: 'Medium',
+    600: sp ? 'Semi Bold' : 'SemiBold',
+    700: 'Bold',
+    800: sp ? 'Extra Bold' : 'ExtraBold',
+    900: 'Black',
+  }[w]!;
+  const style = italic ? (base === 'Regular' ? 'Italic' : `${base} Italic`) : base;
+  return { family, style, postscript: '' };
+}
+
+/* ---------- SVG → vector geometry ---------- */
+
+type Pt = [number, number];
+type Seg = { kind: 'L'; to: Pt } | { kind: 'C'; c1: Pt; c2: Pt; to: Pt };
+type Sub = { start: Pt; segs: Seg[]; closed: boolean };
+
+function arcToCubics(p0: Pt, rx: number, ry: number, phiDeg: number, large: boolean, sweep: boolean, p: Pt): Seg[] {
+  if (!rx || !ry) return [{ kind: 'L', to: p }];
+  const phi = (phiDeg * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(phi), Math.sin(phi)];
+  const dx = (p0[0] - p[0]) / 2;
+  const dy = (p0[1] - p[1]) / 2;
+  const x1 = cos * dx + sin * dy;
+  const y1 = -sin * dx + cos * dy;
+  rx = Math.abs(rx);
+  ry = Math.abs(ry);
+  const lam = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry);
+  if (lam > 1) {
+    rx *= Math.sqrt(lam);
+    ry *= Math.sqrt(lam);
+  }
+  const num = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1;
+  const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, num / (rx * rx * y1 * y1 + ry * ry * x1 * x1)));
+  const cx1 = (k * rx * y1) / ry;
+  const cy1 = (-k * ry * x1) / rx;
+  const cx = cos * cx1 - sin * cy1 + (p0[0] + p[0]) / 2;
+  const cy = sin * cx1 + cos * cy1 + (p0[1] + p[1]) / 2;
+  const ang = (ux: number, uy: number, vx: number, vy: number) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  const t1 = ang(1, 0, (x1 - cx1) / rx, (y1 - cy1) / ry);
+  let dt = ang((x1 - cx1) / rx, (y1 - cy1) / ry, (-x1 - cx1) / rx, (-y1 - cy1) / ry);
+  if (!sweep && dt > 0) dt -= 2 * Math.PI;
+  if (sweep && dt < 0) dt += 2 * Math.PI;
+  const n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2)));
+  const step = dt / n;
+  const alpha = (4 / 3) * Math.tan(step / 4);
+  const at = (t: number): Pt => [cx + rx * Math.cos(t) * cos - ry * Math.sin(t) * sin, cy + rx * Math.cos(t) * sin + ry * Math.sin(t) * cos];
+  const d = (t: number): Pt => [-rx * Math.sin(t) * cos - ry * Math.cos(t) * sin, -rx * Math.sin(t) * sin + ry * Math.cos(t) * cos];
+  const out: Seg[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = t1 + i * step;
+    const b = a + step;
+    const [pa, pb, da, db] = [at(a), at(b), d(a), d(b)];
+    out.push({ kind: 'C', c1: [pa[0] + alpha * da[0], pa[1] + alpha * da[1]], c2: [pb[0] - alpha * db[0], pb[1] - alpha * db[1]], to: i === n - 1 ? p : pb });
+  }
+  return out;
+}
+
+function parsePath(d: string): Sub[] {
+  const toks = d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/gi) ?? [];
+  const subs: Sub[] = [];
+  let i = 0;
+  let cmd = '';
+  let cur: Pt = [0, 0];
+  let start: Pt = [0, 0];
+  let lastC: Pt | null = null;
+  let lastQ: Pt | null = null;
+  let sub: Sub | null = null;
+  const num = () => parseFloat(toks[i++]);
+  const flag = () => {
+    // arc flags may be packed ("011")
+    const t = toks[i];
+    if (t.length > 1 && /^[01]/.test(t)) {
+      toks[i] = t.slice(1);
+      return t[0] === '1';
+    }
+    i++;
+    return t === '1';
+  };
+  const push = (s: Seg) => {
+    if (!sub) {
+      sub = { start: cur, segs: [], closed: false };
+      subs.push(sub);
+    }
+    sub.segs.push(s);
+    cur = s.to;
+  };
+  while (i < toks.length) {
+    if (/^[a-zA-Z]$/.test(toks[i])) cmd = toks[i++];
+    const rel = cmd === cmd.toLowerCase();
+    const R = (x: number, y: number): Pt => (rel ? [cur[0] + x, cur[1] + y] : [x, y]);
+    const C = cmd.toUpperCase();
+    if (C === 'Z') {
+      if (sub) sub.closed = true;
+      cur = start;
+      sub = null;
+      lastC = lastQ = null;
+      continue;
+    }
+    if (C === 'M') {
+      cur = R(num(), num());
+      start = cur;
+      sub = { start: cur, segs: [], closed: false };
+      subs.push(sub);
+      cmd = rel ? 'l' : 'L';
+      lastC = lastQ = null;
+      continue;
+    }
+    if (C === 'L') push({ kind: 'L', to: R(num(), num()) });
+    else if (C === 'H') push({ kind: 'L', to: [rel ? cur[0] + num() : num(), cur[1]] });
+    else if (C === 'V') push({ kind: 'L', to: [cur[0], rel ? cur[1] + num() : num()] });
+    else if (C === 'C') {
+      const c1 = R(num(), num());
+      const c2 = R(num(), num());
+      const to = R(num(), num());
+      push({ kind: 'C', c1, c2, to });
+      lastC = c2;
+      lastQ = null;
+      continue;
+    } else if (C === 'S') {
+      const c1: Pt = lastC ? [2 * cur[0] - lastC[0], 2 * cur[1] - lastC[1]] : cur;
+      const c2 = R(num(), num());
+      const to = R(num(), num());
+      push({ kind: 'C', c1, c2, to });
+      lastC = c2;
+      lastQ = null;
+      continue;
+    } else if (C === 'Q' || C === 'T') {
+      const q: Pt = C === 'Q' ? R(num(), num()) : lastQ ? [2 * cur[0] - lastQ[0], 2 * cur[1] - lastQ[1]] : cur;
+      const to = R(num(), num());
+      const p0 = cur;
+      push({ kind: 'C', c1: [p0[0] + (2 / 3) * (q[0] - p0[0]), p0[1] + (2 / 3) * (q[1] - p0[1])], c2: [to[0] + (2 / 3) * (q[0] - to[0]), to[1] + (2 / 3) * (q[1] - to[1])], to });
+      lastQ = q;
+      lastC = null;
+      continue;
+    } else if (C === 'A') {
+      const rx = num();
+      const ry = num();
+      const rot = num();
+      const large = flag();
+      const sweep = flag();
+      const to = R(num(), num());
+      for (const s of arcToCubics(cur, rx, ry, rot, large, sweep, to)) push(s);
+    } else i++;
+    lastC = lastQ = null;
+  }
+  return subs.filter((s) => s.segs.length);
+}
+
+const attrs = (tag: string) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]));
+
+function ellipse(cx: number, cy: number, rx: number, ry: number): string {
+  return `M${cx - rx},${cy}A${rx},${ry} 0 1 0 ${cx + rx},${cy}A${rx},${ry} 0 1 0 ${cx - rx},${cy}Z`;
+}
+function roundedRect(x: number, y: number, w: number, h: number, rx: number, ry: number): string {
+  if (!rx && !ry) return `M${x},${y}H${x + w}V${y + h}H${x}Z`;
+  rx = Math.min(rx || ry, w / 2);
+  ry = Math.min(ry || rx, h / 2);
+  return `M${x + rx},${y}H${x + w - rx}A${rx},${ry} 0 0 1 ${x + w},${y + ry}V${y + h - ry}A${rx},${ry} 0 0 1 ${x + w - rx},${y + h}H${x + rx}A${rx},${ry} 0 0 1 ${x},${y + h - ry}V${y + ry}A${rx},${ry} 0 0 1 ${x + rx},${y}Z`;
+}
+
+function cssColor(v: string | undefined, current: RGBA): RGBA | null {
+  if (!v || v === 'none' || v === 'transparent') return null;
+  if (v === 'currentColor') return current;
+  if (v.startsWith('url(')) return current;
+  const hex = v.match(/^#([\da-f]{3,8})$/i);
+  if (hex) {
+    let h = hex[1];
+    if (h.length <= 4) h = [...h].map((c) => c + c).join('');
+    const n = (k: number) => parseInt(h.slice(k, k + 2), 16) / 255;
+    return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) : 1 };
+  }
+  const m = v.match(/rgba?\(([^)]+)\)/);
+  if (m) {
+    const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    return { r: p[0] / 255, g: p[1] / 255, b: p[2] / 255, a: p.length > 3 ? p[3] : 1 };
+  }
+  return null;
+}
+
+interface Shape {
+  subs: Sub[];
+  fill: RGBA | null;
+  stroke: RGBA | null;
+  strokeW: number;
+  cap: string;
+  join: string;
+  evenodd: boolean;
+  opacity: number;
+}
+
+/** Lucide-style icon markup → drawable shapes in the icon's own pixel space. */
+function svgShapes(n: SvgNode, current: RGBA): Shape[] {
+  const root = attrs(n.svg.match(/<svg[^>]*>/)?.[0] ?? '');
+  const vb = (root.viewBox ?? `0 0 ${n.w} ${n.h}`).split(/[\s,]+/).map(Number);
+  const sx = n.w / (vb[2] || n.w);
+  const sy = n.h / (vb[3] || n.h);
+  const inherit = { fill: root.fill ?? 'black', stroke: root.stroke, 'stroke-width': root['stroke-width'] ?? '1', 'stroke-linecap': root['stroke-linecap'], 'stroke-linejoin': root['stroke-linejoin'] };
+  const groups: Record<string, string | undefined>[] = [inherit];
+  const out: Shape[] = [];
+  const body = n.svg.replace(/<defs[\s\S]*?<\/defs>/g, '');
+  for (const m of body.matchAll(/<(\/?)(g|path|circle|ellipse|rect|line|polyline|polygon)\b([^>]*?)(\/?)>/g)) {
+    const [, close, tag, rest, selfClose] = m;
+    if (tag === 'g') {
+      if (close) groups.pop();
+      else if (!selfClose) groups.push({ ...groups[groups.length - 1], ...attrs(rest) });
+      continue;
+    }
+    if (close) continue;
+    const a = { ...groups[groups.length - 1], ...attrs(rest) } as Record<string, string>;
+    const f = (k: string) => parseFloat(a[k] ?? '0') || 0;
+    let d = '';
+    if (tag === 'path') d = a.d ?? '';
+    else if (tag === 'circle') d = ellipse(f('cx'), f('cy'), f('r'), f('r'));
+    else if (tag === 'ellipse') d = ellipse(f('cx'), f('cy'), f('rx'), f('ry'));
+    else if (tag === 'rect') d = roundedRect(f('x'), f('y'), f('width'), f('height'), f('rx'), f('ry'));
+    else if (tag === 'line') d = `M${f('x1')},${f('y1')}L${f('x2')},${f('y2')}`;
+    else {
+      const pts = (a.points ?? '').trim().split(/[\s,]+/).map(Number);
+      d = pts.length >= 4 ? `M${pts[0]},${pts[1]}` + pts.slice(2).reduce((s, v, k) => s + (k % 2 ? `,${v}` : `L${v}`), '') + (tag === 'polygon' ? 'Z' : '') : '';
+    }
+    const subs = parsePath(d).map((s) => ({
+      start: [(s.start[0] - vb[0]) * sx, (s.start[1] - vb[1]) * sy] as Pt,
+      closed: s.closed,
+      segs: s.segs.map((g) => {
+        const t = (p: Pt): Pt => [(p[0] - vb[0]) * sx, (p[1] - vb[1]) * sy];
+        return g.kind === 'L' ? { kind: 'L' as const, to: t(g.to) } : { kind: 'C' as const, c1: t(g.c1), c2: t(g.c2), to: t(g.to) };
+      }),
+    }));
+    if (!subs.length) continue;
+    const opacity = parseFloat(a.opacity ?? '1') * parseFloat(a['fill-opacity'] ?? '1');
+    out.push({
+      subs,
+      fill: cssColor(a.fill, current),
+      stroke: cssColor(a.stroke, current),
+      strokeW: (parseFloat(a['stroke-width'] ?? '1') || 1) * sx,
+      cap: a['stroke-linecap'] === 'round' ? 'ROUND' : a['stroke-linecap'] === 'square' ? 'SQUARE' : 'NONE',
+      join: a['stroke-linejoin'] === 'round' ? 'ROUND' : a['stroke-linejoin'] === 'bevel' ? 'BEVEL' : 'MITER',
+      evenodd: a['fill-rule'] === 'evenodd',
+      opacity: Math.min(1, opacity),
+    });
+  }
+  return out;
+}
+
+class Bytes {
+  private parts: number[] = [];
+  private view = new DataView(new ArrayBuffer(4));
+  u8(v: number) {
+    this.parts.push(v);
+  }
+  u32(v: number) {
+    this.view.setUint32(0, v, true);
+    for (let i = 0; i < 4; i++) this.parts.push(this.view.getUint8(i));
+  }
+  f32(v: number) {
+    this.view.setFloat32(0, v, true);
+    for (let i = 0; i < 4; i++) this.parts.push(this.view.getUint8(i));
+  }
+  done() {
+    return new Uint8Array(this.parts);
+  }
+}
+
+/** Path commands blob: 0 close, 1 move, 2 line, 4 cubic; float32 little-endian. */
+function commandsBlob(subs: Sub[], [ox, oy]: Pt): Uint8Array {
+  const b = new Bytes();
+  for (const s of subs) {
+    b.u8(1);
+    b.f32(s.start[0] - ox);
+    b.f32(s.start[1] - oy);
+    for (const g of s.segs) {
+      if (g.kind === 'L') {
+        b.u8(2);
+        b.f32(g.to[0] - ox);
+        b.f32(g.to[1] - oy);
+      } else {
+        b.u8(4);
+        for (const p of [g.c1, g.c2, g.to]) {
+          b.f32(p[0] - ox);
+          b.f32(p[1] - oy);
+        }
+      }
+    }
+    if (s.closed) b.u8(0);
+  }
+  return b.done();
+}
+
+/** Vector network blob: vertices, segments (with tangents), and one filled region per shape. */
+function networkBlob(subs: Sub[], [ox, oy]: Pt, filled: boolean, evenodd: boolean): Uint8Array {
+  const verts: Pt[] = [];
+  const segs: { a: number; ta: Pt; b: number; tb: Pt }[] = [];
+  const loops: number[][] = [];
+  const near = (p: Pt, q: Pt) => Math.abs(p[0] - q[0]) < 1e-3 && Math.abs(p[1] - q[1]) < 1e-3;
+  for (const s of subs) {
+    const first = verts.push([s.start[0] - ox, s.start[1] - oy]) - 1;
+    let prev = first;
+    let prevPt = s.start;
+    const loop: number[] = [];
+    s.segs.forEach((g, k) => {
+      const last = k === s.segs.length - 1;
+      const end = last && s.closed && near(g.to, s.start) ? first : verts.push([g.to[0] - ox, g.to[1] - oy]) - 1;
+      const ta: Pt = g.kind === 'C' ? [g.c1[0] - prevPt[0], g.c1[1] - prevPt[1]] : [0, 0];
+      const tb: Pt = g.kind === 'C' ? [g.c2[0] - g.to[0], g.c2[1] - g.to[1]] : [0, 0];
+      loop.push(segs.push({ a: prev, ta, b: end, tb }) - 1);
+      prev = end;
+      prevPt = g.to;
+    });
+    if (s.closed && prev !== first) loop.push(segs.push({ a: prev, ta: [0, 0], b: first, tb: [0, 0] }) - 1);
+    if (s.closed) loops.push(loop);
+  }
+  const b = new Bytes();
+  const regions = filled && loops.length ? 1 : 0;
+  b.u32(verts.length);
+  b.u32(segs.length);
+  b.u32(regions);
+  for (const v of verts) {
+    b.u32(0);
+    b.f32(v[0]);
+    b.f32(v[1]);
+  }
+  for (const s of segs) {
+    b.u32(0);
+    b.u32(s.a);
+    b.f32(s.ta[0]);
+    b.f32(s.ta[1]);
+    b.u32(s.b);
+    b.f32(s.tb[0]);
+    b.f32(s.tb[1]);
+  }
+  if (regions) {
+    b.u32(evenodd ? 0 : 1); // styleID << 1 | nonzero
+    b.u32(loops.length);
+    for (const l of loops) {
+      b.u32(l.length);
+      for (const i of l) b.u32(i);
+    }
+  }
+  return b.done();
+}
+
+function bounds(subs: Sub[]): [number, number, number, number] {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  const add = (p: Pt) => {
+    x0 = Math.min(x0, p[0]);
+    y0 = Math.min(y0, p[1]);
+    x1 = Math.max(x1, p[0]);
+    y1 = Math.max(y1, p[1]);
+  };
+  for (const s of subs) {
+    add(s.start);
+    for (const g of s.segs) {
+      add(g.to);
+      if (g.kind === 'C') {
+        add(g.c1);
+        add(g.c2);
+      }
+    }
+  }
+  return [x0, y0, x1, y1];
+}
+
+/* ---------- tree → node changes ---------- */
+
+class Encoder {
+  changes: Change[] = [];
+  blobs: { bytes: Uint8Array }[] = [];
+  private next = 2;
+  blob(bytes: Uint8Array) {
+    return this.blobs.push({ bytes }) - 1;
+  }
+  guid(): GUID {
+    return { sessionID: 1, localID: this.next++ };
+  }
+}
+
+/** Fractional-index positions that sort in child order. */
+const position = (i: number) => String.fromCharCode(33 + Math.floor(i / 90)) + String.fromCharCode(33 + (i % 90));
+
+function base(n: TreeNode, guid: GUID, parent: GUID, index: number, x: number, y: number, type: string): Change {
+  return {
+    guid,
+    phase: 'CREATED',
+    parentIndex: { guid: parent, position: position(index) },
+    type,
+    name: n.name,
+    visible: true,
+    opacity: n.opacity ?? 1,
+    size: { x: Math.max(0.01, n.w), y: Math.max(0.01, n.h) },
+    transform: { ...IDENTITY, m02: x, m12: y },
+  };
+}
+
+/** Fill / Hug / Fixed and absolute positioning inside an auto-layout parent. */
+function childSizing(c: Change, n: TreeNode, parent: FrameNode | null) {
+  if (!parent || parent.layout === 'NONE') return;
+  if (n.abs) {
+    c.stackPositioning = 'ABSOLUTE';
+    return;
+  }
+  const primary = parent.layout === 'H' ? n.sizeH : n.sizeV;
+  const counter = parent.layout === 'H' ? n.sizeV : n.sizeH;
+  if (primary === 'FILL') c.stackChildPrimaryGrow = 1;
+  if (counter === 'FILL') c.stackChildAlignSelf = 'STRETCH';
+}
+
+function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
+  const c = base(n, guid, parent, index, x, y, 'FRAME');
+  const [tl, tr, br, bl] = n.radius;
+  Object.assign(c, {
+    fillPaints: paints(n.fills),
+    strokePaints: n.strokeW ? paints(n.strokes) : [],
+    strokeWeight: n.strokeW || 1,
+    strokeAlign: 'INSIDE',
+    strokeJoin: 'MITER',
+    effects: effects(n.effects),
+    cornerRadius: tl,
+    rectangleTopLeftCornerRadius: tl,
+    rectangleTopRightCornerRadius: tr,
+    rectangleBottomRightCornerRadius: br,
+    rectangleBottomLeftCornerRadius: bl,
+    rectangleCornerRadiiIndependent: !(tl === tr && tr === br && br === bl),
+    frameMaskDisabled: !n.clip,
+  });
+  if (n.layout !== 'NONE') {
+    const hz = n.layout === 'H';
+    const hug = (s: string) => (s === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED');
+    Object.assign(c, {
+      stackMode: hz ? 'HORIZONTAL' : 'VERTICAL',
+      stackSpacing: n.main === 'SPACE_BETWEEN' ? 0 : n.gap,
+      stackVerticalPadding: n.pad[0],
+      stackPaddingRight: n.pad[1],
+      stackPaddingBottom: n.pad[2],
+      stackHorizontalPadding: n.pad[3],
+      stackPrimaryAlignItems: n.main,
+      stackCounterAlignItems: n.cross === 'BASELINE' && !hz ? 'MIN' : n.cross,
+      // a FILL child is sized by its parent; its own axis setting stays fixed
+      stackPrimarySizing: hug(hz ? n.sizeH : n.sizeV),
+      stackCounterSizing: hug(hz ? n.sizeV : n.sizeH),
+      stackLayoutVersion: 1,
+      bordersTakeSpace: true,
+    });
+    if (n.wrap) {
+      c.stackWrap = 'WRAP';
+      if (n.crossGap != null) c.stackCounterSpacing = n.crossGap;
+    }
+    // text children get stretched on the cross axis (see text()); a parent that hugs that axis would
+    // then size from them while they size from it, and collapse — pin it at its measured size
+    if (n.children.some((k) => k.t === 'text' && !k.abs) && (hz ? n.sizeV : n.sizeH) === 'HUG') c.stackCounterSizing = 'FIXED';
+  }
+  childSizing(c, n, parentNode);
+  enc.changes.push(c);
+  n.children.forEach((child, i) => node(enc, child, guid, i, n));
+}
+
+function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
+  const c = base(n, guid, parent, index, x, y, 'TEXT');
+  const first = n.runs[0];
+  const characters = n.runs.map((r) => r.text).join('');
+  const key = (r: TextNode['runs'][number]) => `${r.weight}|${r.italic}|${r.size}|${r.color.r},${r.color.g},${r.color.b},${r.color.a}|${r.underline}|${r.strike}`;
+  const styles = new Map<string, number>([[key(first), 0]]);
+  const overrides: Change[] = [];
+  const ids: number[] = [];
+  for (const r of n.runs) {
+    let id = styles.get(key(r));
+    if (id == null) {
+      id = styles.size;
+      styles.set(key(r), id);
+      overrides.push({
+        styleID: id,
+        fontName: fontName(n.family, r.weight, r.italic),
+        fontSize: r.size,
+        fillPaints: [solid(r.color)],
+        textDecoration: r.underline ? 'UNDERLINE' : r.strike ? 'STRIKETHROUGH' : 'NONE',
+      });
+    }
+    for (let k = 0; k < r.text.length; k++) ids.push(id);
+  }
+  const wraps = n.sizeH !== 'HUG';
+  Object.assign(c, {
+    fontSize: first.size,
+    fontName: fontName(n.family, first.weight, first.italic),
+    fillPaints: [solid(first.color)],
+    textDecoration: first.underline ? 'UNDERLINE' : first.strike ? 'STRIKETHROUGH' : 'NONE',
+    lineHeight: n.line ? { value: n.line, units: 'PIXELS' } : { value: 100, units: 'PERCENT' },
+    letterSpacing: { value: n.tracking || 0, units: 'PIXELS' },
+    textAlignHorizontal: n.align,
+    textAlignVertical: 'TOP',
+    textCase: n.upper ? 'UPPER' : 'ORIGINAL',
+    textAutoResize: wraps ? 'HEIGHT' : 'WIDTH_AND_HEIGHT',
+    textData: {
+      characters,
+      ...(overrides.length ? { characterStyleIDs: ids, styleOverrideTable: overrides } : {}),
+      lines: characters.split('\n').map(() => ({ lineType: 'PLAIN', styleId: 0, indentationLevel: 0, sourceDirectionality: 'AUTO', listStartOffset: 0, isFirstLineOfList: false })),
+    },
+    fontVariantCommonLigatures: true,
+    fontVariantContextualLigatures: true,
+    textUserLayoutVersion: 5,
+    textExplicitLayoutVersion: 1,
+    textBidiVersion: 1,
+    fontVersion: '',
+    fontVariations: [],
+    emojiImageSet: 'APPLE',
+    textDecorationSkipInk: true,
+    autoRename: false,
+    strokeWeight: 1,
+    strokeAlign: 'OUTSIDE',
+    strokeJoin: 'MITER',
+  });
+  if (n.truncate) {
+    c.textTruncation = 'ENDING';
+    c.maxLines = 1;
+  }
+  childSizing(c, n, parentNode);
+  // We don't ship glyph layout, and Figma only lays text out on paste when auto layout resizes it.
+  // So every text stretches on its parent's cross axis, aligned the way the parent aligned it:
+  // a row keeps hug width (height fills, text centred like the row); a column fills width.
+  if (parentNode && parentNode.layout !== 'NONE' && !n.abs) {
+    c.stackChildAlignSelf = 'STRETCH';
+    const cross = parentNode.cross === 'BASELINE' ? 'CENTER' : parentNode.cross;
+    if (parentNode.layout === 'H') {
+      c.textAlignVertical = { MIN: 'TOP', CENTER: 'CENTER', MAX: 'BOTTOM' }[cross];
+      // a stretched text keeps its width fixed; Figma's metrics run a touch wider than the browser's,
+      // so give single-line labels room, and keep a lone or centred label centred in that room
+      if (n.sizeH !== 'FILL') {
+        c.size = { x: Math.ceil(n.w * 1.06 + 2), y: c.size.y };
+        if (n.align === 'LEFT' && parentNode.main === 'CENTER') c.textAlignHorizontal = 'CENTER';
+      }
+    } else if (n.sizeH === 'HUG' && n.align === 'LEFT') c.textAlignHorizontal = { MIN: 'LEFT', CENTER: 'CENTER', MAX: 'RIGHT' }[cross];
+  }
+  enc.changes.push(c);
+}
+
+function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
+  const c = base(n, guid, parent, index, x, y, 'FRAME');
+  Object.assign(c, { fillPaints: [], frameMaskDisabled: true, strokeWeight: 1, strokeAlign: 'INSIDE', strokeJoin: 'MITER' });
+  childSizing(c, n, parentNode);
+  enc.changes.push(c);
+  const current = { r: 0, g: 0, b: 0, a: 1 };
+  const cm = n.svg.match(/color\s*[:=]\s*"?([^";]+)/);
+  const cur = (cm && cssColor(cm[1].trim(), current)) || current;
+  svgShapes(n, cur).forEach((s, i) => {
+    const [x0, y0, x1, y1] = bounds(s.subs);
+    const origin: Pt = [x0, y0];
+    const size = { x: Math.max(0.01, x1 - x0), y: Math.max(0.01, y1 - y0) };
+    const filled = !!s.fill;
+    const v: Change = {
+      guid: enc.guid(),
+      phase: 'CREATED',
+      parentIndex: { guid, position: position(i) },
+      type: 'VECTOR',
+      name: 'Vector',
+      visible: true,
+      opacity: s.opacity,
+      size,
+      transform: { ...IDENTITY, m02: x0, m12: y0 },
+      fillPaints: filled ? [solid(s.fill!)] : [],
+      strokePaints: s.stroke ? [solid(s.stroke)] : [],
+      strokeWeight: s.stroke ? s.strokeW : 0,
+      strokeAlign: 'CENTER',
+      strokeCap: s.cap,
+      strokeJoin: s.join,
+      vectorData: { vectorNetworkBlob: enc.blob(networkBlob(s.subs, origin, filled, s.evenodd)), normalizedSize: size },
+      fillGeometry: filled ? [{ windingRule: s.evenodd ? 'ODD' : 'NONZERO', commandsBlob: enc.blob(commandsBlob(s.subs, origin)), styleID: 0 }] : [],
+    };
+    enc.changes.push(v);
+  });
+}
+
+function node(enc: Encoder, n: TreeNode, parent: GUID, index: number, parentNode: FrameNode | null) {
+  const guid = enc.guid();
+  const [x, y] = parentNode ? [n.x, n.y] : [0, 0];
+  if (n.t === 'frame') frame(enc, n, guid, parent, index, parentNode, x, y);
+  else if (n.t === 'text') text(enc, n, guid, parent, index, parentNode, x, y);
+  else svg(enc, n, guid, parent, index, parentNode, x, y);
+}
+
+/** Figma clipboard HTML for a payload: paste it on the canvas with ⌘V. */
+export async function figmaClipboardHtml(payload: FigmaPayload): Promise<string> {
+  const enc = new Encoder();
+  const DOC = { sessionID: 0, localID: 0 };
+  const PAGE = { sessionID: 0, localID: 1 };
+  enc.changes.push(
+    { guid: DOC, phase: 'CREATED', type: 'DOCUMENT', name: 'Document', visible: true, opacity: 1, transform: IDENTITY },
+    { guid: PAGE, phase: 'CREATED', parentIndex: { guid: DOC, position: '!' }, type: 'CANVAS', name: 'Page 1', visible: true, opacity: 1, transform: IDENTITY, backgroundOpacity: 1, backgroundEnabled: true },
+  );
+  const rootGuid = { sessionID: 1, localID: 2 };
+  node(enc, { ...payload.root, name: payload.name }, PAGE, 0, null);
+  if (payload.root.t === 'frame' && payload.root.layout !== 'NONE') {
+    // root keeps its width; height hugs when the tree said so
+    const root = enc.changes[2];
+    const hz = payload.root.layout === 'H';
+    root[hz ? 'stackPrimarySizing' : 'stackCounterSizing'] = 'FIXED';
+    root[hz ? 'stackCounterSizing' : 'stackPrimarySizing'] = payload.root.sizeV === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED';
+  }
+  const pasteID = Math.floor(Math.random() * 2 ** 31);
+  const fileKey = 'PlaybookDesignLocal000';
+  const message = {
+    type: 'NODE_CHANGES',
+    sessionID: 0,
+    ackID: 0,
+    pasteID,
+    pasteOffset: { x: 0, y: 0 },
+    pasteFileKey: fileKey,
+    pasteIsPartiallyOutsideEnclosingFrame: false,
+    pastePageId: PAGE,
+    isCut: false,
+    pasteEditorType: 'DESIGN',
+    publishedAssetGuids: [],
+    clipboardSelectionRegions: [{ parent: PAGE, nodes: [rootGuid], enclosingFrameOffset: { x: 0, y: 0 }, pasteIsPartiallyOutsideEnclosingFrame: false, focusType: 'NONE' }],
+    pasteAssetType: 'UNKNOWN',
+    nodeChangeOrder: 'GUID',
+    nodeChanges: enc.changes,
+    blobs: enc.blobs,
+  };
+  const s = await schema();
+  const body = await pipe(s.encodeMessage(message), new CompressionStream('deflate-raw'));
+  const schemaBytes = b64.decode(FIGMA_SCHEMA);
+  const head = new Bytes();
+  for (const ch of 'fig-kiwi') head.u8(ch.charCodeAt(0));
+  head.u32(FIGMA_SCHEMA_VERSION);
+  head.u32(schemaBytes.length);
+  const h = head.done();
+  const len = new Bytes();
+  len.u32(body.length);
+  const l = len.done();
+  const buf = new Uint8Array(h.length + schemaBytes.length + l.length + body.length);
+  buf.set(h, 0);
+  buf.set(schemaBytes, h.length);
+  buf.set(l, h.length + schemaBytes.length);
+  buf.set(body, h.length + schemaBytes.length + l.length);
+  const meta = { fileKey, pasteID, dataType: 'scene', editorType: 'design', environment: 'www.figma.com', selectedNodeData: `${rootGuid.sessionID}:${rootGuid.localID}|4|0|0`, imageHashes: {} };
+  return `<meta charset="utf-8"><span data-metadata="<!--(figmeta)${btoa(JSON.stringify(meta) + '\n')}(/figmeta)-->"></span><span data-buffer="<!--(figma)${b64.encode(buf)}(/figma)-->"></span>`;
+}

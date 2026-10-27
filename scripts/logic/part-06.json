@@ -1,0 +1,3991 @@
+{
+  "undo-bar": {
+    "summary": "A brief, non-blocking bar that confirms a reversible action and offers Undo, so the action can run immediately without a confirmation dialog. Rule: only use it when the action is truly reversible during the window, and keep the window at least 5 s (longer for bulk), pausing it on hover and focus.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "Inverse surface (dark on light UI), 48px high on web, 4dp corners in M3 or a full pill; 16px side padding, max 560–600px wide"
+      },
+      {
+        "part": "Message",
+        "spec": "14px / 14sp body, one line where possible: past-tense verb + object (\"Message archived\"); max two lines"
+      },
+      {
+        "part": "Countdown (optional)",
+        "spec": "20–24px ring or a 3px draining bar showing the remaining time; decorative, not the only cue"
+      },
+      {
+        "part": "Undo action",
+        "spec": "Text button in inverse-primary/accent, 14px medium, min 44×44pt / 48dp hit area, 8–12px gap to message"
+      },
+      {
+        "part": "Dismiss (optional)",
+        "spec": "24px close icon in a 40–48px target; required on two-line or persistent bars"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Bar height (one line)",
+        "web": "48px",
+        "ios": "50–56pt capsule",
+        "android": "48dp"
+      },
+      {
+        "property": "Bar height (two line)",
+        "web": "68px",
+        "ios": "64–72pt",
+        "android": "68dp (112dp with action below)"
+      },
+      {
+        "property": "Offset from edge",
+        "web": "24px from bottom/left",
+        "ios": "16pt sides, above tab bar/home indicator",
+        "android": "16dp margin, above FAB / nav bar"
+      },
+      {
+        "property": "Corner radius",
+        "web": "4–8px or pill",
+        "ios": "Full capsule",
+        "android": "4dp (extra-small)"
+      },
+      {
+        "property": "Action target",
+        "web": "min 24×24px, 36px tall button",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Duration",
+        "web": "5–10 s, paused on hover/focus",
+        "ios": "4–6 s",
+        "android": "4 s short, 10 s long, indefinite with TalkBack"
+      },
+      {
+        "property": "Max width",
+        "web": "560px",
+        "ios": "Screen width − 32pt",
+        "android": "344–600dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Bar slides in after the action has already applied in the UI; the countdown runs."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Pause the countdown while the pointer is over the bar or focus is inside it; resume on leave."
+      },
+      {
+        "state": "Pressed (Undo)",
+        "guidance": "Restore the item to its original position, then replace the bar with a short \"Restored\" confirmation or dismiss it."
+      },
+      {
+        "state": "Loading",
+        "guidance": "If undo requires a server round-trip, swap the action for a 16px spinner and disable it; don't dismiss until the restore succeeds."
+      },
+      {
+        "state": "Error",
+        "guidance": "If the undo fails, keep the bar open with \"Couldn't restore. Try again\" and a Retry action rather than silently dismissing."
+      },
+      {
+        "state": "Expired",
+        "guidance": "Bar exits; the action is committed. Further recovery belongs in Trash/history, not another bar."
+      },
+      {
+        "state": "Stacked",
+        "guidance": "Never stack bars: a new action replaces the current one (commit the previous action first) or merges into a batch count."
+      }
+    ],
+    "whenToUse": [
+      "Reversible single actions: archive, delete-to-trash, mark as read, move to folder.",
+      "Bulk actions where a batch undo is cheaper than a confirmation dialog.",
+      "Swipe actions in lists, where accidental triggers are common."
+    ],
+    "whenNotTo": [
+      "Irreversible or destructive actions (permanent delete, payments) — use a confirmation dialog.",
+      "Errors that need the user's attention — use an inline error or banner.",
+      "Messages with more than one action or long text — use a banner or dialog.",
+      "Status updates with no action — use a plain toast or inline status."
+    ],
+    "platforms": {
+      "apple": "iOS has no system snackbar; Apple apps use shake-to-undo / three-finger swipe via UndoManager, and Mail shows a floating Undo capsule above the toolbar after archive or send.",
+      "google": "Material 3 snackbar: inverse-surface, 4dp corners, one optional text action in inverse-primary, 4–10 s, sits above the FAB and bottom nav; Gmail uses it for Archive · Undo and Undo send.",
+      "shopify": "Polaris uses a toast (bottom-centre, dark, 5 s default) with an optional action like Undo for bulk admin actions, e.g. archiving products."
+    },
+    "accessibility": [
+      "Announce the message with role=\"status\" (aria-live=\"polite\"); don't steal focus.",
+      "Give at least 5 s and pause on hover/focus (WCAG 2.2.1 Timing Adjustable); disable auto-dismiss when a screen reader is on, as Android does with TalkBack.",
+      "Offer a keyboard shortcut (⌘Z / Ctrl+Z or Z) and make the Undo button reachable via F6 or a skip-to-notification.",
+      "Inverse surface text must hit 4.5:1; the action colour must also hit 4.5:1 against the bar."
+    ],
+    "copy": [
+      {
+        "context": "success",
+        "text": "Conversation archived",
+        "note": "Past tense, object first; no \"successfully\"."
+      },
+      {
+        "context": "cta",
+        "text": "Undo"
+      },
+      {
+        "context": "success",
+        "text": "12 photos moved to Trash"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't restore the message. Try again."
+      },
+      {
+        "context": "success",
+        "text": "Message restored"
+      },
+      {
+        "context": "helper",
+        "text": "Items in Trash are deleted after 30 days."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Bar slides up 16–24px and fades in from the bottom edge."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Bar fades and drops out on timeout or dismiss."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Restored item springs back into its list slot after Undo."
+      }
+    ],
+    "notes": {
+      "undo-bar-android-2": "M3 two-line snackbar with the action on its own line below: 112dp tall in the longer-action layout (68dp without), 16dp side padding, action end-aligned with an 8dp gap above, plus a 24dp close icon in a 48dp target. Use it for bulk changes where the scope (\"24 emails moved to Trash\") matters."
+    }
+  },
+  "upload-progress": {
+    "summary": "A persistent panel that tracks uploads per file so people can keep working while bytes transfer. Rule: it must survive navigation and show the exact state of every file — progress, failure with retry, and done — never one ambiguous global spinner.",
+    "anatomy": [
+      {
+        "part": "Header",
+        "spec": "Summary (\"Uploading 3 of 5\" / \"5 uploads complete\") at 14–16px semibold, with collapse and close icons (24px in 40–48px targets)"
+      },
+      {
+        "part": "Overall bar + ETA",
+        "spec": "4px determinate bar, ETA and \"Cancel all\" right-aligned at 12–13px"
+      },
+      {
+        "part": "File row",
+        "spec": "24–40px type icon, file name (truncate middle), size/status line 12–13px; 56px row on web, 56–72dp on Android"
+      },
+      {
+        "part": "Row progress",
+        "spec": "4px/4dp linear bar under the name, or a 28pt ring around the stop control on iOS"
+      },
+      {
+        "part": "Row control",
+        "spec": "Pause / resume / retry / cancel icon button, 40–48px target; becomes a green check when done"
+      },
+      {
+        "part": "Footer (done)",
+        "spec": "Destination (\"Saved to Marketing / Q4\") and an \"Open folder\" text button"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Panel width",
+        "web": "340–360px, bottom-right, 24px from edges",
+        "ios": "Full-width sheet (medium/large detent)",
+        "android": "Full-width screen or bottom sheet"
+      },
+      {
+        "property": "Row height",
+        "web": "56px",
+        "ios": "56–60pt inset grouped row",
+        "android": "72dp (two-line)"
+      },
+      {
+        "property": "Progress bar thickness",
+        "web": "4px",
+        "ios": "4pt",
+        "android": "4dp linear indicator"
+      },
+      {
+        "property": "Row control target",
+        "web": "32px icon button (24px min)",
+        "ios": "44×44pt (28pt visual ring)",
+        "android": "48dp (40dp icon button)"
+      },
+      {
+        "property": "Type icon",
+        "web": "24px",
+        "ios": "32–40pt thumbnail",
+        "android": "40dp tile"
+      },
+      {
+        "property": "Panel corner radius",
+        "web": "8–12px",
+        "ios": "Sheet 38pt+ top corners (system)",
+        "android": "28dp sheet / 16dp cards"
+      }
+    ],
+    "states": [
+      {
+        "state": "Queued",
+        "guidance": "Row shows \"Waiting…\" in secondary text with an empty bar; cancel available."
+      },
+      {
+        "state": "Uploading",
+        "guidance": "Determinate bar plus \"4.2 MB of 12 MB · 30 s left\"; Pause available. Use indeterminate only until size is known."
+      },
+      {
+        "state": "Paused",
+        "guidance": "Bar freezes in a neutral colour, status reads \"Paused\", control flips to Resume."
+      },
+      {
+        "state": "Error",
+        "guidance": "Bar turns error red, status gives the reason (\"File is larger than 2 GB\" / \"Connection lost\") and a Retry action; other files keep going. Header counts failures."
+      },
+      {
+        "state": "Processing",
+        "guidance": "After bytes land, show an indeterminate shimmer with \"Processing…\" so 100% doesn't look stuck."
+      },
+      {
+        "state": "Complete",
+        "guidance": "Green check per row, header becomes \"5 uploads complete\", footer offers Open folder; auto-collapse after 5 s but don't close."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Panel isn't shown when nothing is queued; never render an empty tray."
+      }
+    ],
+    "whenToUse": [
+      "Multi-file or large uploads that take more than ~2 s.",
+      "Uploads that should continue while people navigate the app.",
+      "Flows where individual files can fail and need retry."
+    ],
+    "whenNotTo": [
+      "A single small file in a form — show inline progress in the file field.",
+      "Blocking steps the user must wait for — use an inline progress step in the flow.",
+      "Sub-second operations — just show the result."
+    ],
+    "platforms": {
+      "apple": "iOS uses in-app sheets with App Store-style stop-in-ring controls and, for long transfers, a Live Activity on the Lock Screen and Dynamic Island; iCloud Drive shows progress rings on file icons.",
+      "google": "Google Drive web docks a corner panel bottom-right; Android uses a foreground-service notification with a determinate progress bar and Pause/Cancel actions, plus in-app linear indicators.",
+      "shopify": "Polaris DropZone shows per-file thumbnails with progress inline; Shopify admin's Files page uploads in a list with progress and error banners rather than a floating tray."
+    },
+    "accessibility": [
+      "Use role=\"progressbar\" with aria-valuenow/min/max and an aria-label naming the file.",
+      "Announce milestones (started, failed, all complete) via a polite live region — not every percent.",
+      "Pause/resume/retry buttons need file-specific labels (\"Pause upload of report.pdf\").",
+      "Never rely on colour alone for error: include an icon and text; respect reduced motion for shimmer."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Uploading 3 of 5 files"
+      },
+      {
+        "context": "helper",
+        "text": "About 30 seconds left"
+      },
+      {
+        "context": "error",
+        "text": "Upload failed. Check your connection and try again."
+      },
+      {
+        "context": "error",
+        "text": "This file is over 2 GB. Compress it or upload a smaller file."
+      },
+      {
+        "context": "success",
+        "text": "5 files uploaded to Marketing"
+      },
+      {
+        "context": "confirm",
+        "text": "Cancel 2 uploads in progress?",
+        "note": "Confirm only when cancelling all; single-file cancel needs no confirm."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Progress bar width updates and row reordering."
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Panel slides in from bottom-right when the first upload starts."
+      },
+      {
+        "preset": "shimmer",
+        "use": "Indeterminate processing phase after bytes land."
+      }
+    ],
+    "notes": {
+      "upload-progress-web-2": "When everything finishes the header becomes a count (\"4 uploads complete\") and the 4px bars give way to file sizes and 16px green checks; the footer names the destination with an \"Open folder\" link. Auto-collapse to the 48px header after 5000ms, but don't close it.",
+      "upload-progress-web-3": "Trend: AI-native. After the bytes land, a second pulsing phase (\"Reading and indexing for search…\") runs on a 4px shimmer bar, and finished files show \"Indexed · summary ready\" with a 16px sparkle so people know the file is searchable in chat. Keep the two phases visually distinct (determinate then indeterminate)."
+    }
+  },
+  "receipt": {
+    "summary": "A record of a completed payment: merchant, what was bought, the total, how it was paid and a reference ID. Rule: the total and status must be scannable in one glance, and every figure must reconcile (items + tax + fees − discounts = total).",
+    "anatomy": [
+      {
+        "part": "Merchant header",
+        "spec": "Logo or 56–64px round mark, merchant name 17pt/16px semibold, date and time 13–14px secondary"
+      },
+      {
+        "part": "Amount + status",
+        "spec": "Total at 30–45px display weight with a \"Paid\" / \"Refunded\" badge or chip below"
+      },
+      {
+        "part": "Line items",
+        "spec": "Name left, price right-aligned in tabular figures; 14–15px, 8–12px row spacing"
+      },
+      {
+        "part": "Totals block",
+        "spec": "Subtotal, tax, discount, then total in semibold above a 1px divider"
+      },
+      {
+        "part": "Payment + reference",
+        "spec": "Card brand + last 4, transaction/receipt ID in monospace with a copy action"
+      },
+      {
+        "part": "Actions",
+        "spec": "Share, Download PDF, Get help — 40–48px buttons or plain rows"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Content width",
+        "web": "480–600px (email 600px)",
+        "ios": "Full width, 16pt margins",
+        "android": "Full width, 16dp margins"
+      },
+      {
+        "property": "Total amount",
+        "web": "28–32px",
+        "ios": "34–44pt",
+        "android": "36–45sp display"
+      },
+      {
+        "property": "Line item text",
+        "web": "14px",
+        "ios": "17pt body",
+        "android": "14–16sp"
+      },
+      {
+        "property": "Line item row",
+        "web": "32–40px",
+        "ios": "44pt",
+        "android": "48–56dp"
+      },
+      {
+        "property": "Card radius",
+        "web": "8–12px",
+        "ios": "10–12pt grouped",
+        "android": "12–16dp"
+      },
+      {
+        "property": "Action button height",
+        "web": "40px",
+        "ios": "44–50pt",
+        "android": "40dp (56dp extended FAB)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Paid",
+        "guidance": "Green \"Paid\" badge with date; all actions enabled."
+      },
+      {
+        "state": "Pending",
+        "guidance": "Neutral \"Pending\" badge and helper (\"Usually clears in 1–3 business days\"); hide Download until final."
+      },
+      {
+        "state": "Refunded / partial",
+        "guidance": "Show original total struck or with a refund row as a negative amount, and the new net total."
+      },
+      {
+        "state": "Failed",
+        "guidance": "Red \"Payment failed\" badge with reason and an \"Update payment method\" action; no receipt ID."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton for header, 3 item rows and totals; never show a 0.00 total placeholder."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"Couldn't load this receipt\" with Retry; keep the transaction ID visible if known so support can find it."
+      },
+      {
+        "state": "Copied",
+        "guidance": "Copying the ID swaps the icon to a check for 1.5 s and announces \"Copied\"."
+      }
+    ],
+    "whenToUse": [
+      "Post-purchase confirmation and order history detail.",
+      "Transaction detail in wallets, banking and billing pages.",
+      "Emailed or downloadable proof of purchase."
+    ],
+    "whenNotTo": [
+      "Before payment — use an order summary or checkout review.",
+      "For tracking delivery — use an order status / timeline view.",
+      "Many transactions at once — use a transactions list or statement."
+    ],
+    "platforms": {
+      "apple": "Wallet transaction detail: round merchant mark, large amount, status row and grouped inset rows for card, items and \"Report an Issue\"; App Store purchases send emailed receipts.",
+      "google": "Google Wallet / Play show a transaction detail with merchant mark, display-size amount, a status chip and a copyable transaction ID; Material uses cards on surface-container.",
+      "shopify": "Checkout's Thank you / Order status page shows the order number, line items with thumbnails, totals and payment method; Polaris admin shows the order with a Payment card (Subtotal, Shipping, Taxes, Total, Paid by customer)."
+    },
+    "accessibility": [
+      "Mark up line items as a table or definition list so name and price are read together.",
+      "Read amounts with currency (\"$42.50\"), not symbols alone; use tabular numerals visually.",
+      "Status must be text, not colour only; badge contrast at least 4.5:1.",
+      "Downloaded PDFs must be tagged; copy buttons need a label (\"Copy transaction ID\")."
+    ],
+    "copy": [
+      {
+        "context": "success",
+        "text": "Payment received. Thanks for your order."
+      },
+      {
+        "context": "label",
+        "text": "Transaction ID"
+      },
+      {
+        "context": "cta",
+        "text": "Download PDF"
+      },
+      {
+        "context": "helper",
+        "text": "Pending payments usually clear in 1–3 business days."
+      },
+      {
+        "context": "error",
+        "text": "We couldn't load this receipt. Try again."
+      },
+      {
+        "context": "empty",
+        "text": "No receipts yet. They'll appear here after your first purchase."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Receipt card rises in after a successful payment."
+      },
+      {
+        "preset": "spring-bouncy",
+        "use": "Success check or Paid badge pops once on first view."
+      },
+      {
+        "preset": "shimmer",
+        "use": "Skeleton while the receipt loads."
+      }
+    ],
+    "notes": {
+      "receipt-web-3": "Trend: bento grid, monochrome plus one accent. A 2-column bento with 12px gaps and 16px tile radii: the total tile spans the full row with the amount at 40px, the payment-method and transaction tiles sit below (the transaction tile accent-filled), then line items at 14px. Suits dashboards and fintech.",
+      "receipt-ios-2": "Trend: tactile depth and Liquid Glass. A white paper card with 8pt side notches, a dashed tear line and a punched bottom edge casts a soft shadow onto #e5e5ea; 16pt margins. Share and Save PDF sit in a glass capsule toolbar with 44pt targets."
+    }
+  },
+  "countdown": {
+    "summary": "A live timer counting down to a deadline (sale end, launch) or gating an action (resend code). Rule: the deadline must be real and stated in absolute terms too (\"Ends Sun 23:59 GMT\") — fake or resetting urgency is a dark pattern — and digits must use tabular figures so they don't jitter.",
+    "anatomy": [
+      {
+        "part": "Label",
+        "spec": "What ends or starts (\"Sale ends in\"), 13–15px, above or left of the digits"
+      },
+      {
+        "part": "Digit groups",
+        "spec": "Tabular-nums digits in tiles: 32–44px web, 34–44pt iOS, 34–57sp Android; 4–8px tile gap"
+      },
+      {
+        "part": "Unit labels / separators",
+        "spec": "Uppercase 11–12px unit labels under tiles, or colons at ~40% opacity"
+      },
+      {
+        "part": "Absolute time",
+        "spec": "\"Ends Sun 23:59 GMT\" in 12–13px secondary text, in the reader's time zone where possible"
+      },
+      {
+        "part": "Action",
+        "spec": "Primary CTA (\"Shop now\", \"Notify me\") 40–56px tall; for OTP, a Resend text button disabled until 0"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Hero digits",
+        "web": "40–56px",
+        "ios": "44pt+ (heavy, monospaced digits)",
+        "android": "45–57sp display"
+      },
+      {
+        "property": "Inline digits (banner/OTP)",
+        "web": "14–16px",
+        "ios": "15–17pt",
+        "android": "14–16sp"
+      },
+      {
+        "property": "Digit tile",
+        "web": "56–78px wide, 8–12px radius",
+        "ios": "16–22pt radius",
+        "android": "12–16dp radius"
+      },
+      {
+        "property": "OTP code box",
+        "web": "48×56px",
+        "ios": "46×56pt",
+        "android": "46×58dp, 12dp corners"
+      },
+      {
+        "property": "Resend minimum wait",
+        "web": "30–60 s",
+        "ios": "30–60 s",
+        "android": "30–60 s"
+      },
+      {
+        "property": "CTA height",
+        "web": "40–48px",
+        "ios": "50pt",
+        "android": "56dp (expressive 64dp)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Counting",
+        "guidance": "Digits update each second (minutes only when > 24 h remain); the CTA is live."
+      },
+      {
+        "state": "Final minutes",
+        "guidance": "Optionally shift to the warning colour under 1 h / 5 min — never fake extra urgency."
+      },
+      {
+        "state": "Ended",
+        "guidance": "Replace the timer with an outcome: \"This sale has ended\" or, for launches, the live product. Never show 00:00:00 forever or reset the timer."
+      },
+      {
+        "state": "Resend disabled",
+        "guidance": "\"Resend code in 0:42\" as a disabled text button (38% opacity on Android); not focusable as a button until enabled."
+      },
+      {
+        "state": "Resend enabled",
+        "guidance": "At 0 the label becomes \"Resend code\" in the accent colour; after tapping, restart the timer and confirm \"New code sent\"."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Fetch the end time from the server before rendering; show a skeleton, never a timer computed from the client clock alone."
+      },
+      {
+        "state": "Error",
+        "guidance": "If the end time can't be loaded, show the absolute date only, or hide the timer."
+      }
+    ],
+    "whenToUse": [
+      "Genuine time-boxed events: sales, ticket drops, launches, auctions.",
+      "Rate-limited actions like resending a one-time code.",
+      "Live events where people plan around a start time."
+    ],
+    "whenNotTo": [
+      "Fake scarcity or evergreen timers that reset — use plain promotional copy.",
+      "Deadlines days away — show the date (\"Ends 12 Nov\") instead.",
+      "Progress of a task — use a progress bar or indicator."
+    ],
+    "platforms": {
+      "apple": "iOS uses Live Activities and widgets with Text(timerInterval:) for system-updated countdowns, monospaced digits (SF Pro .monospacedDigit), and one-time-code autofill from Messages for OTP screens.",
+      "google": "Material has no countdown component; Google apps show timers in display type, and Android uses Chronometer/countdown notifications. OTP screens disable Resend as a text button until the timer elapses; SMS Retriever autofills codes.",
+      "shopify": "Polaris doesn't ship a timer; countdowns are theme/app blocks on storefronts, and Shopify's guidance warns against fake urgency. Shop app and checkout code screens use a disabled \"Resend code\" with a timer."
+    },
+    "accessibility": [
+      "Don't announce every tick: use role=\"timer\" (implicit aria-live off) and give a static text alternative with the absolute end time.",
+      "Respect reduced motion: no flip or pulse animations; update digits in place.",
+      "Timed actions must allow adjustment or not penalise users (WCAG 2.2.1); OTP codes should stay valid beyond the resend wait.",
+      "Group digits with an accessible label like \"2 days 4 hours 12 minutes remaining\"."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Sale ends in",
+        "note": "Pair with the absolute time below the digits."
+      },
+      {
+        "context": "helper",
+        "text": "Ends Sunday at 23:59 GMT"
+      },
+      {
+        "context": "helper",
+        "text": "Resend code in 0:42"
+      },
+      {
+        "context": "success",
+        "text": "New code sent to •••• 4821"
+      },
+      {
+        "context": "empty",
+        "text": "This sale has ended. Check back for the next drop."
+      },
+      {
+        "context": "cta",
+        "text": "Notify me at launch"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "instant",
+        "use": "Digit changes each second — no easing on the number itself."
+      },
+      {
+        "preset": "standard",
+        "use": "Flip-card or roll transition between digits when motion is allowed."
+      },
+      {
+        "preset": "fade",
+        "use": "Swap from timer to ended/launched state."
+      }
+    ]
+  },
+  "status-page": {
+    "summary": "A public page that answers \"is it down or is it me?\" — overall status, per-component uptime and incident updates. Rule: the top banner must reflect reality within minutes and every incident update needs a timestamp and a clear current state.",
+    "anatomy": [
+      {
+        "part": "Overall banner",
+        "spec": "Full-width state banner (green/amber/red or tinted 12% fill), 16–20px headline, 56–72px tall"
+      },
+      {
+        "part": "Active incident card",
+        "spec": "3px accent edge, title 18–24px, current state label, timeline of updates with timestamps"
+      },
+      {
+        "part": "Component rows",
+        "spec": "Name, state dot/label, uptime %; 48–56px rows"
+      },
+      {
+        "part": "Uptime bars",
+        "spec": "90 daily bars, 1–2px gaps, 16–34px tall, colour per day; tooltip per bar"
+      },
+      {
+        "part": "Incident history",
+        "spec": "Past incidents grouped by day, title + resolution summary"
+      },
+      {
+        "part": "Subscribe",
+        "spec": "\"Subscribe to updates\" button (email/RSS/webhook)"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Page width",
+        "web": "720–960px centred",
+        "ios": "Full width, 16pt margins",
+        "android": "Full width, 16dp margins"
+      },
+      {
+        "property": "Component row",
+        "web": "48–56px",
+        "ios": "44pt row (more with bars)",
+        "android": "56–72dp"
+      },
+      {
+        "property": "Uptime bar height",
+        "web": "24–34px",
+        "ios": "16pt",
+        "android": "18–22dp"
+      },
+      {
+        "property": "Bar gap",
+        "web": "1–2px",
+        "ios": "1–2pt",
+        "android": "1–2dp"
+      },
+      {
+        "property": "Banner height",
+        "web": "56–72px",
+        "ios": "Inset card with 44pt glyph",
+        "android": "Banner card with 40dp status circle"
+      },
+      {
+        "property": "Card radius",
+        "web": "8px",
+        "ios": "10–12pt",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Operational",
+        "guidance": "Green banner \"All systems operational\"; history visible."
+      },
+      {
+        "state": "Degraded",
+        "guidance": "Amber banner naming the component (\"Slower API responses\"); component row shows Degraded."
+      },
+      {
+        "state": "Outage",
+        "guidance": "Red banner; active incident card pinned above components with the latest update first."
+      },
+      {
+        "state": "Maintenance",
+        "guidance": "Blue scheduled notice with start/end in the reader's time zone."
+      },
+      {
+        "state": "Hover (bar)",
+        "guidance": "Tooltip with date, uptime % and linked incidents for that day."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton banner and rows; never show green before data loads."
+      },
+      {
+        "state": "Error",
+        "guidance": "If status data can't load, say so plainly and link an external channel — never default to operational."
+      }
+    ],
+    "whenToUse": [
+      "Any SaaS or API with customers depending on uptime.",
+      "In-app status screens during known incidents.",
+      "Communicating scheduled maintenance."
+    ],
+    "whenNotTo": [
+      "Per-user account issues — use in-app banners or notifications.",
+      "Internal monitoring dashboards — use observability tools with richer metrics.",
+      "Single transient errors — use inline error states."
+    ],
+    "platforms": {
+      "apple": "Apple's System Status page lists services with coloured dots and a legend; in apps, status lives in a large-title screen with inset grouped rows. No system component exists.",
+      "google": "Google Workspace and Cloud status dashboards show service rows with daily status icons and incident detail pages; Material builds it from lists, cards and chips.",
+      "shopify": "Shopify Status (shopifystatus.com) shows components per surface (Admin, Checkout, POS) with incident timelines; Polaris admin uses Banners for in-product incident notices."
+    },
+    "accessibility": [
+      "Every state colour needs a text label or icon; bars need accessible names (\"12 Oct: 99.2% uptime, partial outage\").",
+      "Provide the 90-day bars as a table alternative or summary uptime % for screen readers.",
+      "Use a polite live region for auto-refreshing incident updates.",
+      "Show timestamps in absolute form with time zone, using <time datetime>."
+    ],
+    "copy": [
+      {
+        "context": "success",
+        "text": "All systems operational"
+      },
+      {
+        "context": "error",
+        "text": "Investigating: some payments are failing to process"
+      },
+      {
+        "context": "helper",
+        "text": "Next update in 30 minutes or sooner if things change.",
+        "note": "Commit to an update cadence."
+      },
+      {
+        "context": "success",
+        "text": "Resolved: payments are processing normally. Delayed payments have been retried."
+      },
+      {
+        "context": "cta",
+        "text": "Subscribe to updates"
+      },
+      {
+        "context": "empty",
+        "text": "No incidents in the last 90 days."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Banner state change on auto-refresh."
+      },
+      {
+        "preset": "pulse",
+        "use": "Live dot on the active incident state (off under reduced motion)."
+      },
+      {
+        "preset": "standard",
+        "use": "Expanding an incident's update timeline."
+      }
+    ]
+  },
+  "popover": {
+    "summary": "A non-modal panel anchored to its trigger for quick, contextual tasks (filters, sharing, short edits) without leaving the page. Rule: keep it small and dismissible — Esc and click-outside close it, focus returns to the trigger — and move anything longer into a sheet or dialog.",
+    "anatomy": [
+      {
+        "part": "Trigger",
+        "spec": "Button with aria-expanded; keeps a pressed/focus state while open"
+      },
+      {
+        "part": "Arrow (optional)",
+        "spec": "12–16px caret pointing at the trigger centre; 8px gap between trigger and panel"
+      },
+      {
+        "part": "Panel",
+        "spec": "240–360px wide on web, 8–12px radius, elevation shadow, 12–16px padding"
+      },
+      {
+        "part": "Content",
+        "spec": "Menu rows (36–48px), fields or a small form; one primary task"
+      },
+      {
+        "part": "Footer actions (optional)",
+        "spec": "Cancel/Apply right-aligned, 32–36px buttons, when changes aren't applied live"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Panel width",
+        "web": "240–360px",
+        "ios": "Content-sized, ~250–320pt (iPad)",
+        "android": "112–280dp menu"
+      },
+      {
+        "property": "Row height",
+        "web": "32–40px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–12px",
+        "ios": "13pt (26pt Liquid Glass menu)",
+        "android": "4dp menu / 12dp rich tooltip"
+      },
+      {
+        "property": "Offset from trigger",
+        "web": "4–8px",
+        "ios": "Arrow 13–16pt",
+        "android": "0–8dp"
+      },
+      {
+        "property": "Edge margin",
+        "web": "8px from viewport",
+        "ios": "Stays inside safe area",
+        "android": "8–16dp"
+      },
+      {
+        "property": "Padding",
+        "web": "12–16px",
+        "ios": "16pt",
+        "android": "8dp vertical (menu), 16dp (rich tooltip)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Closed",
+        "guidance": "Trigger in default state, aria-expanded=false."
+      },
+      {
+        "state": "Open",
+        "guidance": "Panel anchored, flips to the opposite side if it would clip; focus moves to the first interactive item."
+      },
+      {
+        "state": "Hover / focus (rows)",
+        "guidance": "8% state layer or subtle fill; visible 2px focus ring for keyboard."
+      },
+      {
+        "state": "Disabled rows",
+        "guidance": "38–40% opacity with reason in helper text when not obvious."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Small spinner or 3 skeleton rows inside the panel; keep the panel size stable."
+      },
+      {
+        "state": "Empty",
+        "guidance": "\"No matches\" row for filterable lists, with a clear-filter action."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline error above the footer (\"Couldn't share. Try again\"); panel stays open."
+      }
+    ],
+    "whenToUse": [
+      "Quick filters, sort and view options next to the data.",
+      "Lightweight share or invite settings.",
+      "Inline edits of a single property (status, assignee, date)."
+    ],
+    "whenNotTo": [
+      "Long forms or multi-step tasks — use a dialog or sheet.",
+      "Short hints with no interaction — use a tooltip.",
+      "On iPhone/compact widths — use a sheet or menu instead.",
+      "Critical confirmations — use a modal alert."
+    ],
+    "platforms": {
+      "apple": "HIG reserves popovers for iPad and Mac (they adapt to sheets on iPhone); menus and TipKit tips cover compact widths, and iOS 26 menus grow out of Liquid Glass controls.",
+      "google": "Material 3 has menus (48dp rows, surface-container) and rich tooltips rather than a generic popover; Google apps use anchored menus and pickers.",
+      "shopify": "Polaris Popover anchors action lists, filters and date pickers to a button, with sections and a fixed width; used throughout admin index filters."
+    },
+    "accessibility": [
+      "Trigger has aria-expanded and aria-controls; menus use role=\"menu\", forms use role=\"dialog\" with a label.",
+      "Move focus into the panel on open, return it to the trigger on close; Esc closes.",
+      "Don't trap focus (it's non-modal) but Tab order must flow from trigger into the panel.",
+      "Panel border or shadow must give 3:1 contrast against the page."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Apply"
+      },
+      {
+        "context": "empty",
+        "text": "No matching labels. Create \"bug-urgent\"?"
+      },
+      {
+        "context": "success",
+        "text": "Link copied"
+      },
+      {
+        "context": "label",
+        "text": "Anyone with the link can view"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't update the status. Try again."
+      },
+      {
+        "context": "helper",
+        "text": "Press 1–6 to pick a status."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Panel scales from 95% and fades in from the trigger origin."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Panel fades out on dismiss."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Liquid Glass menu morphing out of its capsule control."
+      }
+    ]
+  },
+  "context-menu": {
+    "summary": "A menu of secondary actions for the object under the pointer or finger, opened by right-click or long-press. Rule: it's an accelerator, never the only path — every action in it must also be reachable from visible UI or a keyboard shortcut.",
+    "anatomy": [
+      {
+        "part": "Lifted preview (touch)",
+        "spec": "Pressed item scales ~1.05× with shadow while the background blurs/dims (iOS) or keeps a secondary-container highlight (Android)"
+      },
+      {
+        "part": "Menu surface",
+        "spec": "180–280px wide, 6–8px radius on web, 13pt on iOS, 4dp M3 (20dp Expressive); 4–8px vertical padding"
+      },
+      {
+        "part": "Item row",
+        "spec": "16px icon in a fixed column, label 13–14px, 8–12px gap; 28–32px rows on desktop, 44pt iOS, 48dp Android"
+      },
+      {
+        "part": "Shortcut / submenu",
+        "spec": "Right-aligned shortcut in muted text, or a 12px chevron for submenus"
+      },
+      {
+        "part": "Dividers + groups",
+        "spec": "1px divider (8px gap on iOS) between groups; destructive actions last, in red"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Row height",
+        "web": "28–32px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Menu width",
+        "web": "180–280px",
+        "ios": "250pt",
+        "android": "112–280dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "6–8px",
+        "ios": "13pt (22pt Liquid Glass)",
+        "android": "4dp (Expressive 20dp)"
+      },
+      {
+        "property": "Icon size",
+        "web": "16px",
+        "ios": "SF Symbol 17pt, trailing",
+        "android": "24dp, leading"
+      },
+      {
+        "property": "Long-press duration",
+        "web": "n/a (right-click / Shift+F10)",
+        "ios": "~0.5 s",
+        "android": "~0.5 s (400–500ms)"
+      },
+      {
+        "property": "Submenu hover delay",
+        "web": "~200–300ms with diagonal tolerance",
+        "ios": "Tap to expand inline",
+        "android": "Tap to open cascading menu"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Opens at the pointer (web) or under the lifted item (touch), flipping to stay within the viewport."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Row fills with a neutral or accent highlight; arrow keys move focus, Enter activates."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "Action runs and the menu closes immediately; preview settles back."
+      },
+      {
+        "state": "Disabled",
+        "guidance": "Item at ~40% opacity but kept in place so the menu layout doesn't shift between contexts."
+      },
+      {
+        "state": "Submenu open",
+        "guidance": "Parent row stays highlighted; Right arrow opens, Left closes."
+      },
+      {
+        "state": "Loading",
+        "guidance": "If items depend on async data, show the static items now and a small spinner row for the rest."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Don't open an empty menu; if right-click has no actions, fall back to the browser menu."
+      }
+    ],
+    "whenToUse": [
+      "Power-user shortcuts on files, rows, canvas objects and messages.",
+      "Long-press actions on touch items (preview, share, delete).",
+      "Text selection actions (copy, look up, AI rewrite)."
+    ],
+    "whenNotTo": [
+      "As the only access to an action — add a visible ⋯ button or toolbar.",
+      "Primary actions — put them on the surface as buttons.",
+      "Inside web content where users expect the browser menu (links, images) unless you replace it with equivalent options."
+    ],
+    "platforms": {
+      "apple": "UIContextMenuInteraction: long-press lifts a preview, blurs the background and shows a menu with trailing SF Symbols, 44pt rows and destructive items last in red; macOS uses right-click menus with shortcuts.",
+      "google": "Material 3 menus (48dp rows, leading icons) anchored to the long-pressed item; Android's floating text-selection toolbar handles selection actions.",
+      "shopify": "Polaris has no right-click menu; admin uses ActionList in a Popover from a ⋯ button and bulk-action menus on index tables instead."
+    },
+    "accessibility": [
+      "Support keyboard opening via Shift+F10 / the Menu key; use role=\"menu\" and role=\"menuitem\".",
+      "Return focus to the invoking element on close; Esc closes one level at a time.",
+      "On touch, provide the same actions via VoiceOver/TalkBack custom actions (accessibilityCustomActions).",
+      "Destructive red text must still hit 4.5:1 and include a clear label, not just colour."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Move to…",
+        "note": "Ellipsis signals another step follows."
+      },
+      {
+        "context": "label",
+        "text": "Copy link"
+      },
+      {
+        "context": "label",
+        "text": "Delete file"
+      },
+      {
+        "context": "confirm",
+        "text": "Delete \"Q4 plan.pdf\"? You can restore it from Trash for 30 days."
+      },
+      {
+        "context": "success",
+        "text": "Link copied"
+      },
+      {
+        "context": "label",
+        "text": "Rewrite with AI"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-smooth",
+        "use": "Touch preview lifts and scales with the menu attaching below."
+      },
+      {
+        "preset": "fade",
+        "use": "Desktop right-click menu appears near-instantly (≤100ms fade)."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Menu and blur dismiss after selection."
+      }
+    ],
+    "notes": {
+      "context-menu-web-3": "AI-native trend: AI rewrites sit in their own labelled group at the top (11px uppercase group label, 14px violet sparkle), separated by a 1px divider from Cut/Copy/Paste in 32px rows so the familiar edits never move position.",
+      "context-menu-ios-3": "Files-style menu: the three most-used actions (Copy, Share, Delete) sit as a horizontal row of ~60pt-tall icon buttons with 13pt labels on top, and the rest are 44pt rows below, saving a scroll on long menus."
+    }
+  },
+  "hover-card": {
+    "summary": "A rich preview of a person or link shown after a deliberate hover (or long-press on touch) so people can check who or what it is without navigating. Rule: delay opening (~500ms) so passing pointers don't trigger it, keep it open while the pointer moves into it, and never put information there that exists nowhere else.",
+    "anatomy": [
+      {
+        "part": "Trigger",
+        "spec": "@mention, avatar or link; underline or subtle hover state"
+      },
+      {
+        "part": "Card surface",
+        "spec": "280–320px wide, 8–12px radius (iOS 26pt glass, M3 12dp), shadow, 16px padding, 8px from trigger"
+      },
+      {
+        "part": "Header",
+        "spec": "48–56px avatar or 16:9 link image, name 15–16px semibold, handle/domain 13px secondary"
+      },
+      {
+        "part": "Body",
+        "spec": "Bio or summary, 2–3 lines max at 13–14px, then meta rows (org, location) with 16px icons"
+      },
+      {
+        "part": "Actions (optional)",
+        "spec": "One quiet secondary button (Follow, Message) 28–32px tall"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Card width",
+        "web": "280–320px",
+        "ios": "~300pt (iPad pointer)",
+        "android": "280–320dp"
+      },
+      {
+        "property": "Open delay",
+        "web": "~500ms hover",
+        "ios": "Long-press ~0.5 s (pointer: short hover)",
+        "android": "Long-press ~0.5 s (pointer: ~500ms)"
+      },
+      {
+        "property": "Close delay",
+        "web": "~300ms after leave",
+        "ios": "Tap outside",
+        "android": "Tap outside / pointer leave"
+      },
+      {
+        "property": "Avatar",
+        "web": "48–56px",
+        "ios": "52pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–12px",
+        "ios": "13pt (26pt glass)",
+        "android": "12dp pointer / 28dp long-press"
+      },
+      {
+        "property": "Action button",
+        "web": "28–32px tall",
+        "ios": "44pt target",
+        "android": "40dp (48dp target)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Idle",
+        "guidance": "Trigger shows a hover underline or highlight only."
+      },
+      {
+        "state": "Opening",
+        "guidance": "After ~500ms hover or keyboard focus, card appears beside the trigger, flipping to stay in view."
+      },
+      {
+        "state": "Hover inside",
+        "guidance": "Card stays open while the pointer travels into it; a bridge region prevents flicker across the gap."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Card opens at its final size with an avatar circle and 2–3 skeleton lines; data is fetched on hover intent."
+      },
+      {
+        "state": "Error",
+        "guidance": "Show what's known (name/URL) and \"Couldn't load profile\" — or don't open at all."
+      },
+      {
+        "state": "Empty fields",
+        "guidance": "Omit missing rows (no bio, no location) rather than show placeholders."
+      },
+      {
+        "state": "Dismissed",
+        "guidance": "Closes on pointer leave (after delay), Esc, scroll or tap outside."
+      }
+    ],
+    "whenToUse": [
+      "Mentions, avatars and usernames in feeds, comments and docs.",
+      "Links where a preview (title, site, summary) aids the decision to click.",
+      "Dense tables where row entities need quick context."
+    ],
+    "whenNotTo": [
+      "Essential information or primary actions — show them inline or on a detail page.",
+      "Short labels for icons — use a tooltip.",
+      "Interactive editing — use a popover.",
+      "Touch-first UIs without a long-press alternative."
+    ],
+    "platforms": {
+      "apple": "iOS has no hover; long-press previews (contact cards in Messages, link previews in Safari) with quick actions do the job. iPadOS with a trackpad and macOS support pointer hover previews.",
+      "google": "Material has no hover-card component; Google apps (Gmail, Chat, Docs) show profile cards on hover of a name with actions to email, chat or schedule.",
+      "shopify": "Polaris has no hover card; admin uses Popovers and Tooltips, and links customer names to a detail page instead of previewing them."
+    },
+    "accessibility": [
+      "Open on keyboard focus too, and dismiss with Esc without moving focus (WCAG 1.4.13 Content on Hover or Focus).",
+      "Content must be hoverable (pointer can move into it) and persistent until dismissed.",
+      "If the card has buttons, make it reachable by Tab or expose the same info via the linked page.",
+      "Don't announce the whole card automatically; associate a short summary via aria-describedby if needed."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Follow"
+      },
+      {
+        "context": "label",
+        "text": "Followed by Maya and 3 others you know"
+      },
+      {
+        "context": "helper",
+        "text": "AI summary · may contain mistakes"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load this profile."
+      },
+      {
+        "context": "empty",
+        "text": "No bio yet"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Card fades in after the hover delay with a 4px rise."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Long-press preview lifts on touch."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Card fades out after pointer leave delay."
+      }
+    ],
+    "notes": {
+      "hover-card-web-3": "AI-native trend: under the usual 16:9 image, site and 15px title, a two-line AI summary sits in a violet-tinted callout (8px radius, 12px padding) with a 12px \"may contain mistakes\" disclosure. Cap the summary at 2 lines so the card stays under ~320px tall.",
+      "hover-card-ios-1": "Touch has no hover, so iOS uses a long-press preview (~0.5 s): the chat blurs, a contact card lifts with a ~64pt avatar and a row of 44pt quick actions (message, call, video, mail), and a short 44pt-row menu sits below."
+    }
+  },
+  "inspector": {
+    "summary": "A properties panel for the current selection — position, size, style, metadata — that edits live while the canvas or content stays visible. Rule: never cover the selection; dock it beside the canvas on large screens and use a medium-detent sheet on phones.",
+    "anatomy": [
+      {
+        "part": "Header / tabs",
+        "spec": "Selection name or a Style/Text/Arrange segmented control, 28–32px tall"
+      },
+      {
+        "part": "Section",
+        "spec": "11–12px section title with an add (+) or collapse control; 12–16px section padding, 1px dividers"
+      },
+      {
+        "part": "Numeric fields",
+        "spec": "24–32px tall inputs with inline X/Y/W/H labels, scrub-to-change, tabular numerals"
+      },
+      {
+        "part": "Controls",
+        "spec": "Segmented controls, colour swatch + hex + opacity rows, sliders with numeric twin, switches"
+      },
+      {
+        "part": "Footer (optional)",
+        "spec": "Reset / Apply on sheets where changes aren't live"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Panel width",
+        "web": "240–300px",
+        "ios": "~200–320pt sidebar (iPad); sheet on iPhone",
+        "android": "256–400dp side sheet"
+      },
+      {
+        "property": "Field height",
+        "web": "24–32px",
+        "ios": "34–44pt",
+        "android": "40–56dp"
+      },
+      {
+        "property": "Row height",
+        "web": "28–36px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Section padding",
+        "web": "12–16px",
+        "ios": "16pt",
+        "android": "16–24dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "0 (docked) / 12px floating",
+        "ios": "Sheet system corners; floating 20–32pt",
+        "android": "16dp side sheet / 28dp bottom sheet"
+      },
+      {
+        "property": "Sheet height (phone)",
+        "web": "n/a",
+        "ios": "Medium detent (~50%)",
+        "android": "Modal bottom sheet ≤ 50–60%"
+      }
+    ],
+    "states": [
+      {
+        "state": "Single selection",
+        "guidance": "Show all properties with current values; edits apply live."
+      },
+      {
+        "state": "Mixed selection",
+        "guidance": "Fields with different values show \"Mixed\"; editing applies to all."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Nothing selected: show document/page properties or \"Select an item to see its properties\"."
+      },
+      {
+        "state": "Focus / editing",
+        "guidance": "Field highlights with a 2px focus ring; arrow keys nudge (Shift = ×10); Enter commits, Esc reverts."
+      },
+      {
+        "state": "Disabled / locked",
+        "guidance": "Locked layers show values read-only with a lock icon explaining why."
+      },
+      {
+        "state": "Invalid input",
+        "guidance": "Revert to the last valid value or clamp, and show the range (\"0–100%\") — never leave the field in an error state silently."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton field rows for async metadata; keep geometry fields usable."
+      }
+    ],
+    "whenToUse": [
+      "Design tools, editors and builders with selectable objects.",
+      "Detail rails for records (issues, files) where properties are edited in place.",
+      "Formatting controls for text, shapes or media."
+    ],
+    "whenNotTo": [
+      "A one-off property change — use a popover or inline edit.",
+      "Settings unrelated to a selection — use a settings page.",
+      "Narrow layouts where a docked panel would cover content — use a sheet."
+    ],
+    "platforms": {
+      "apple": "Keynote, Pages and Freeform use an iPad format sidebar/popover with segmented tabs; on iPhone the inspector is a sheet at the medium detent. SwiftUI has an .inspector modifier for trailing panels.",
+      "google": "Material 3 standard side sheets on large screens and modal bottom sheets on phones; Google Slides and Docs use a right-side format options panel.",
+      "shopify": "The Shopify theme editor uses a right-hand settings sidebar for the selected section or block; Polaris admin uses a secondary right column of cards for record properties."
+    },
+    "accessibility": [
+      "Every field needs a visible or programmatic label (\"X position\"), not just a single letter.",
+      "Numeric inputs: role=\"spinbutton\" with aria-valuenow/min/max; arrow-key increments.",
+      "Landmark the panel (role=\"complementary\" with a label) and offer a shortcut to jump focus to it.",
+      "Colour swatches must expose names or hex values, not colour alone."
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "Select a layer to edit its properties."
+      },
+      {
+        "context": "label",
+        "text": "Mixed"
+      },
+      {
+        "context": "helper",
+        "text": "Hold Shift to nudge by 10."
+      },
+      {
+        "context": "error",
+        "text": "Opacity must be between 0 and 100%."
+      },
+      {
+        "context": "cta",
+        "text": "Apply suggestion"
+      },
+      {
+        "context": "cta",
+        "text": "Reset to default"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Section expand/collapse and side sheet open."
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Bottom sheet rising to the medium detent on phones."
+      },
+      {
+        "preset": "instant",
+        "use": "Live value updates while scrubbing fields or sliders."
+      }
+    ]
+  },
+  "modal-wizard": {
+    "summary": "A multi-step dialog that breaks a setup task into 3–5 short steps with visible progress and Back/Next. Rule: one decision per step, progress always visible, and data entered is never lost on Back — if it needs more than 5 steps, make it a full page.",
+    "anatomy": [
+      {
+        "part": "Header",
+        "spec": "Title 18–20px (28pt iOS), close/cancel at top-right (web) or nav bar (iOS), close X at top-left (M3 full-screen)"
+      },
+      {
+        "part": "Progress",
+        "spec": "Horizontal stepper (24px numbered circles), vertical rail, segmented bar or 4dp linear indicator, plus \"Step 2 of 4\""
+      },
+      {
+        "part": "Step content",
+        "spec": "One question or short form; 24px padding, 16–24px between fields"
+      },
+      {
+        "part": "Footer",
+        "spec": "Fixed bar: Back (secondary) left, Next/Create (primary) right; 36–40px buttons on web, 50–52pt iOS, 40–56dp Android"
+      },
+      {
+        "part": "Skip (optional)",
+        "spec": "Text button at top-right for optional steps"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Dialog width",
+        "web": "560–720px (with rail 800–880px)",
+        "ios": "Page sheet / full-height sheet",
+        "android": "Full-screen dialog (basic dialog 280–560dp)"
+      },
+      {
+        "property": "Content padding",
+        "web": "24px",
+        "ios": "16–20pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Primary button",
+        "web": "36–40px tall",
+        "ios": "50–52pt tall, full width",
+        "android": "40dp text/filled (Expressive 56dp)"
+      },
+      {
+        "property": "Corner radius",
+        "web": "12–16px",
+        "ios": "Sheet system corners (~38pt)",
+        "android": "28dp basic dialog / 0 full-screen"
+      },
+      {
+        "property": "Step indicator",
+        "web": "24px circles, 2px connector",
+        "ios": "4pt segmented bar",
+        "android": "4dp linear indicator"
+      },
+      {
+        "property": "Step count",
+        "web": "3–5",
+        "ios": "3–5",
+        "android": "3–5"
+      }
+    ],
+    "states": [
+      {
+        "state": "Step current",
+        "guidance": "Current step ringed/highlighted; first field auto-focused."
+      },
+      {
+        "state": "Step complete",
+        "guidance": "Filled check; clickable to jump back in rail layouts."
+      },
+      {
+        "state": "Next disabled",
+        "guidance": "Prefer enabling Next and showing inline errors on press; if disabled, explain what's missing."
+      },
+      {
+        "state": "Error",
+        "guidance": "Inline field errors on Next; for server errors keep the user on the step with a banner and Retry, preserving input."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Primary button shows a spinner and \"Creating…\"; Back and close disabled until done."
+      },
+      {
+        "state": "Dismiss with changes",
+        "guidance": "Confirm \"Discard project setup?\" before closing if anything was entered."
+      },
+      {
+        "state": "Success",
+        "guidance": "Close and land on the created object, or a final step with the next action."
+      }
+    ],
+    "whenToUse": [
+      "Setup tasks with 3–5 dependent steps (create project, connect account).",
+      "Flows where later steps depend on earlier answers.",
+      "Onboarding-style choices that benefit from focus."
+    ],
+    "whenNotTo": [
+      "A single short form — use a regular dialog.",
+      "More than 5 steps or long content — use a full-page flow.",
+      "Steps users need to compare side by side — use one scrolling form with sections.",
+      "Non-blocking settings — use a settings page."
+    ],
+    "platforms": {
+      "apple": "iOS uses a page sheet with a navigation stack: Back/Cancel in the nav bar, one primary Continue button per step above the home indicator, and a progress bar for longer setups.",
+      "google": "Material 3 recommends full-screen dialogs for long multi-step forms on mobile (close X left, confirm text button right) and basic dialogs for 2–3 quick choices; there's no dedicated stepper component in M3.",
+      "shopify": "Polaris avoids wizard modals; admin setup uses full pages with a setup guide checklist, and Modal for short tasks. Onboarding uses progress-tracked full-page steps."
+    },
+    "accessibility": [
+      "Use role=\"dialog\" with aria-modal and aria-labelledby; trap focus within the dialog.",
+      "Announce step changes (\"Step 2 of 4: Choose a template\") and move focus to the step heading.",
+      "Mark the stepper as a list with aria-current=\"step\" on the active item.",
+      "Esc closes (with discard confirm if dirty); return focus to the opener."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Step 2 of 4"
+      },
+      {
+        "context": "cta",
+        "text": "Create project",
+        "note": "Last step's button names the outcome, not \"Finish\"."
+      },
+      {
+        "context": "confirm",
+        "text": "Discard project setup? Your choices won't be saved."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't connect to Stripe. Check your account details and try again."
+      },
+      {
+        "context": "helper",
+        "text": "You can change these settings later."
+      },
+      {
+        "context": "success",
+        "text": "Project created"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Dialog/sheet entrance."
+      },
+      {
+        "preset": "standard",
+        "use": "Horizontal slide between steps (forward left, Back right)."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Step indicator filling to a check."
+      }
+    ],
+    "notes": {
+      "modal-wizard-web-1": "A horizontal stepper (24px circles: done = filled check, current = ringed number, 2px connectors) above selectable template cards, with \"Step 2 of 3\" and 36px Back/Next in a fixed 64px footer. Keep it to 3–5 steps in a ~640px dialog; past that use a full page.",
+      "modal-wizard-web-3": "AI-native trend on an aurora mesh: one 48px prompt field takes a one-line project description and the step returns a generated bento of milestones (12px gaps, 12px radii) with a streaming caret on the last tile. The steps collapse to a 4px segmented bar.",
+      "modal-wizard-ios-3": "One question per step: full-width selectable rows (≥60pt tall, 28pt icon, 17pt title, 13pt hint, trailing radio). Skip as a top-right nav bar button makes optional steps explicit; the 50pt Continue stays pinned above the home indicator.",
+      "modal-wizard-android-1": "M3 full-screen dialog for a long form: close X on the left of a 64dp top app bar, the confirm action as a text button on the right, a 4dp linear progress bar below, and 56dp outlined text fields with 16–24dp spacing.",
+      "modal-wizard-android-2": "For 2–3 short choices an M3 basic dialog (28dp corners, 24dp padding, 280–560dp wide) is enough: an elongated 24×8dp active dot beside 8dp dots shows the step, 56dp radio rows take the decision, and text buttons go Back/Next."
+    }
+  },
+  "cookie-consent": {
+    "summary": "A consent request for non-essential cookies and tracking under GDPR/ePrivacy. Rule: Reject all must be as easy and as prominent as Accept all (same style, size, layer), optional purposes default off, and nothing non-essential loads before a choice.",
+    "anatomy": [
+      {
+        "part": "Container",
+        "spec": "Bottom banner (full width, 24px padding) or 300–360px corner card; non-blocking"
+      },
+      {
+        "part": "Title + body",
+        "spec": "16–18px title, 14px body ≤3 lines naming purposes, with a link to the cookie policy"
+      },
+      {
+        "part": "Primary choices",
+        "spec": "Reject all and Accept all at identical style and width, 40–48px tall, side by side"
+      },
+      {
+        "part": "Customise",
+        "spec": "Secondary button or link opening the preference centre"
+      },
+      {
+        "part": "Preference rows",
+        "spec": "Purpose title, 13px explanation, switch; Strictly necessary shows \"Always on\" with a locked switch"
+      },
+      {
+        "part": "Re-open entry",
+        "spec": "Persistent \"Cookie settings\" link in the footer to change choices later"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Button height",
+        "web": "40–44px",
+        "ios": "50pt (44pt min)",
+        "android": "40–56dp"
+      },
+      {
+        "property": "Banner padding",
+        "web": "16–24px",
+        "ios": "16–20pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Card width (floating)",
+        "web": "300–360px",
+        "ios": "Screen − 24pt (12pt insets)",
+        "android": "Screen − 32dp"
+      },
+      {
+        "property": "Preference row",
+        "web": "56–72px",
+        "ios": "44pt row + 13pt footnote",
+        "android": "72dp two-line"
+      },
+      {
+        "property": "Switch",
+        "web": "36×20px (44px target)",
+        "ios": "51×31pt",
+        "android": "52×32dp"
+      },
+      {
+        "property": "Sheet radius",
+        "web": "8–16px",
+        "ios": "Sheet system corners",
+        "android": "28dp top corners"
+      }
+    ],
+    "states": [
+      {
+        "state": "First visit",
+        "guidance": "Banner shows; only strictly necessary cookies are set; page remains usable."
+      },
+      {
+        "state": "Customising",
+        "guidance": "Preference centre opens with optional toggles off; Save choices, Reject all and Accept all in one row."
+      },
+      {
+        "state": "Focus",
+        "guidance": "Visible 2px focus ring; banner is reachable early in the tab order (or via skip link)."
+      },
+      {
+        "state": "Disabled (necessary)",
+        "guidance": "Locked switch at 38% opacity with \"Always on\" text explaining why."
+      },
+      {
+        "state": "Saved",
+        "guidance": "Banner dismisses with a brief \"Preferences saved\"; the choice persists ~6–12 months."
+      },
+      {
+        "state": "Error",
+        "guidance": "If the consent can't be stored, keep defaults (reject) and don't load trackers."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Render the banner from static HTML so it's not delayed by the CMP script."
+      }
+    ],
+    "whenToUse": [
+      "Websites and apps using non-essential cookies, analytics or ad tracking in GDPR/UK/ePrivacy regions.",
+      "Before initialising any tracking SDK in an app.",
+      "When users need to revisit privacy choices (footer link)."
+    ],
+    "whenNotTo": [
+      "Only strictly necessary cookies — no consent needed; a policy link is enough.",
+      "As a full-screen cookie wall that blocks content — use a non-blocking banner.",
+      "For iOS cross-app tracking — that's the system App Tracking Transparency prompt."
+    ],
+    "platforms": {
+      "apple": "iOS relies on the App Tracking Transparency system prompt for cross-app tracking; in-app consent for analytics is a custom sheet with equal-weight buttons shown before SDKs start. Apple's own sites use a minimal banner in the EU.",
+      "google": "Google's sites show a consent screen with equal Reject all / Accept all buttons and a More options page; Android apps use Google's UMP SDK consent form for ads. Material builds it from bottom sheets and switches.",
+      "shopify": "Shopify's Customer Privacy API and built-in cookie banner (Online Store > Preferences) offer Accept, Decline and Manage preferences per region; checkout respects the stored consent."
+    },
+    "accessibility": [
+      "Use role=\"region\" (banner) or role=\"dialog\" (preference centre) with an accessible name.",
+      "Equal buttons must both meet 4.5:1 text contrast — don't make Reject a low-contrast link.",
+      "Switches need labels naming the purpose; locked ones expose aria-disabled with the reason.",
+      "Don't trap focus in a non-modal banner; keep it early in the DOM so keyboard users reach it."
+    ],
+    "copy": [
+      {
+        "context": "helper",
+        "text": "We use cookies to keep the site working and, with your permission, to measure traffic and personalise ads."
+      },
+      {
+        "context": "cta",
+        "text": "Reject all",
+        "note": "Same style and size as Accept all."
+      },
+      {
+        "context": "cta",
+        "text": "Accept all"
+      },
+      {
+        "context": "label",
+        "text": "Strictly necessary · Always on"
+      },
+      {
+        "context": "success",
+        "text": "Your cookie preferences are saved."
+      },
+      {
+        "context": "helper",
+        "text": "You can change this anytime in Cookie settings at the bottom of the page."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard-enter",
+        "use": "Banner slides up from the bottom on first load."
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Preference centre or sheet opening."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Banner dismissing after a choice."
+      }
+    ],
+    "notes": {
+      "cookie-consent-web-1": "Equal weight is the rule (EDPB 03/2022, CNIL): Reject all and Accept all are the same filled style at 40–44px tall and equal width, with Customise as a secondary button between them. The banner (24px padding, max 3 lines of 14px body) doesn't block the page, and nothing non-essential loads until people choose.",
+      "cookie-consent-web-2": "Per-purpose rows (~64px, 15px title + 13px description) with 36×20px toggles, all optional ones off by default; \"Strictly necessary\" shows an Always on badge and a locked switch. Reject all, Save choices and Accept all share one 44px row at the same size.",
+      "cookie-consent-ios-1": "In-app consent as a medium-detent bottom sheet with two identical tinted 50pt buttons (Accept all, Reject all) at equal width and a 17pt text link for choices, so neither answer is visually pushed. Show it before any tracking SDK starts.",
+      "cookie-consent-android-1": "M3 modal bottom sheet: 28dp top corners, 32×4dp drag handle, 22sp title, body with the policy link, and two filled 40dp buttons of equal width for Accept and Reject, with Manage as an outlined button below; 24dp side padding."
+    }
+  },
+  "paywall": {
+    "summary": "A subscription offer shown at a locked feature or usage limit. Rule: be honest and complete — price and billing period on every plan, trial terms and renewal price next to the CTA, an always-available close, and Restore Purchases.",
+    "anatomy": [
+      {
+        "part": "Close",
+        "spec": "X at top-right (44pt / 48dp target), visible immediately — no delay"
+      },
+      {
+        "part": "Hero",
+        "spec": "App icon (64pt/dp) or illustration and a 28–34px headline naming the outcome"
+      },
+      {
+        "part": "Benefits",
+        "spec": "3–5 rows with 20–24px icons, one line each"
+      },
+      {
+        "part": "Plan selector",
+        "spec": "Monthly/yearly rows or cards with price per period; selected = 1.5–2px accent border or filled container; savings badge"
+      },
+      {
+        "part": "CTA + terms",
+        "spec": "One primary button (48–56px), renewal line under it (\"Then $59.99/year. Cancel anytime\") at 12–13px"
+      },
+      {
+        "part": "Footer links",
+        "spec": "Restore Purchases, Terms, Privacy at 12–13px"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "CTA height",
+        "web": "44–48px",
+        "ios": "50–54pt",
+        "android": "56dp (48dp in sheets)"
+      },
+      {
+        "property": "Plan row/card",
+        "web": "64–80px",
+        "ios": "60–72pt",
+        "android": "64–72dp"
+      },
+      {
+        "property": "Headline",
+        "web": "28–34px",
+        "ios": "28–34pt",
+        "android": "28–44sp"
+      },
+      {
+        "property": "Modal width",
+        "web": "480–720px",
+        "ios": "Full screen or sheet",
+        "android": "Full screen or bottom sheet"
+      },
+      {
+        "property": "Close target",
+        "web": "32–40px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Card radius",
+        "web": "12–16px",
+        "ios": "12–16pt (capsule in Liquid Glass)",
+        "android": "16–28dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Recommended plan preselected with a badge; CTA reflects it (\"Start 7-day free trial\")."
+      },
+      {
+        "state": "Plan selected",
+        "guidance": "Selected card gets the accent border/fill and radio; CTA and renewal line update."
+      },
+      {
+        "state": "Loading prices",
+        "guidance": "Skeleton plan rows; disable CTA until localized store prices load — never show hard-coded prices."
+      },
+      {
+        "state": "Purchasing",
+        "guidance": "CTA shows spinner; system purchase sheet takes over; ignore repeat taps."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"Purchase didn't complete. You haven't been charged.\" with Try again; keep the paywall open."
+      },
+      {
+        "state": "Success",
+        "guidance": "Dismiss to the unlocked feature with a short confirmation — don't make users find it."
+      },
+      {
+        "state": "Restored / already subscribed",
+        "guidance": "Restore confirms \"Subscription restored\" or \"No previous purchases found\"."
+      }
+    ],
+    "whenToUse": [
+      "When a free user taps a premium feature (contextual upsell).",
+      "When usage limits or credits run out.",
+      "During onboarding for subscription-first apps (with a visible close)."
+    ],
+    "whenNotTo": [
+      "Repeatedly in the same session after dismissal — use a quiet badge or upgrade entry.",
+      "Blocking core free functionality the user already relies on.",
+      "To hide pricing details — use a full pricing page for comparison."
+    ],
+    "platforms": {
+      "apple": "App Store guideline 3.1.2 requires clear price, period and trial terms, plus Restore Purchases; StoreKit's SubscriptionStoreView provides a native sheet with plan rows and auto-renew text.",
+      "google": "Google Play billing shows the system purchase sheet; Play policy requires clear trial and renewal terms. Google One uses an M3 full-screen plan picker with radio rows and a pill CTA.",
+      "shopify": "Shopify admin plan selection is a full pricing page with plan cards and a monthly/yearly toggle; Polaris apps upsell with a Banner or Modal pointing to the plan page."
+    },
+    "accessibility": [
+      "Plans are a radio group with labels that read the full price (\"Yearly, $59.99 per year, save 40%\").",
+      "Close button labelled \"Close\" and reachable first or last in focus order; Esc closes on web.",
+      "Terms text at ≥12px with 4.5:1 contrast — legal text is still content.",
+      "Respect reduced motion for animated hero backgrounds."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Start 7-day free trial"
+      },
+      {
+        "context": "helper",
+        "text": "Then $59.99/year. Cancel anytime in Settings.",
+        "note": "Required near the CTA by store policy."
+      },
+      {
+        "context": "label",
+        "text": "Save 40%"
+      },
+      {
+        "context": "cta",
+        "text": "Restore purchases"
+      },
+      {
+        "context": "error",
+        "text": "Purchase didn't go through. You haven't been charged."
+      },
+      {
+        "context": "empty",
+        "text": "You've used all 50 credits this month. They reset on 1 Dec, or upgrade for unlimited."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Paywall rising as a sheet or full screen."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Plan selection border/fill change."
+      },
+      {
+        "preset": "spring-bouncy",
+        "use": "Unlock confirmation after purchase."
+      }
+    ],
+    "notes": {
+      "paywall-web-3": "AI-native trend: the paywall appears when credits run out, with a 24px iridescent sparkle, a full 8px usage meter (\"50 of 50 credits\") and the reset date, so free users can choose to wait. Keep the upgrade CTA at 44px and the \"Wait until 1 Dec\" option as a secondary button.",
+      "paywall-ios-3": "A SubscriptionStoreView-style sheet at the medium/large detent over the locked screen: 60pt app icon and title, 60pt plan rows with radios, one 50pt CTA, the 12–13pt auto-renew text and Restore. Lighter than a full screen for mid-session upsells."
+    }
+  },
+  "review-prompt": {
+    "summary": "Asks for a rating or score at a moment of success. Rule: timing is everything — trigger after a completed win, never on launch or from a button for store prompts, and cap frequency (iOS allows 3 system prompts per 365 days; NPS at most once per ~90 days).",
+    "anatomy": [
+      {
+        "part": "Context line",
+        "spec": "Question tied to the moment: \"How was exporting your report?\" 16–18px"
+      },
+      {
+        "part": "Scale",
+        "spec": "5 stars (32–40px), 5 faces (44–46px targets) or an 11-point 0–10 NPS row with end labels at 12px"
+      },
+      {
+        "part": "Follow-up",
+        "spec": "Optional comment field or reason chips revealed only after a score"
+      },
+      {
+        "part": "Actions",
+        "spec": "Not now / Skip and Submit at equal size, 36–44px tall"
+      },
+      {
+        "part": "Thank-you",
+        "spec": "Short confirmation replacing the card for ~2 s"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Container",
+        "web": "300–360px corner card or 400–480px modal",
+        "ios": "270pt system alert",
+        "android": "System sheet / 280–560dp dialog"
+      },
+      {
+        "property": "Star / face target",
+        "web": "40–46px",
+        "ios": "44pt",
+        "android": "40–48dp"
+      },
+      {
+        "property": "NPS cell",
+        "web": "≥24×24px (28–32px typical)",
+        "ios": "Not used — 5 stars",
+        "android": "Not used — 5 stars"
+      },
+      {
+        "property": "Button height",
+        "web": "36–40px",
+        "ios": "44pt alert buttons",
+        "android": "40dp text buttons (Expressive 56dp)"
+      },
+      {
+        "property": "Frequency cap",
+        "web": "1 per 90 days per user",
+        "ios": "3 per 365 days (system)",
+        "android": "Quota enforced by Play (undisclosed)"
+      },
+      {
+        "property": "Corner radius",
+        "web": "12–20px",
+        "ios": "System alert (34pt in iOS 26)",
+        "android": "28dp dialog"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Scale unselected; Submit disabled or hidden until a score is chosen."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Stars fill up to the hovered one; faces scale slightly; 2px focus ring."
+      },
+      {
+        "state": "Selected",
+        "guidance": "Score highlighted; follow-up field or reason chips reveal below."
+      },
+      {
+        "state": "Submitting",
+        "guidance": "Submit shows a spinner; keep the card size stable."
+      },
+      {
+        "state": "Success",
+        "guidance": "\"Thanks for the feedback\" for ~2 s, then dismiss; low scores get \"We'll look into it\" plus optional contact."
+      },
+      {
+        "state": "Error",
+        "guidance": "Keep the score and comment, show \"Couldn't send. Try again\"."
+      },
+      {
+        "state": "Dismissed",
+        "guidance": "Record the dismissal and don't re-ask for the cooldown period."
+      }
+    ],
+    "whenToUse": [
+      "After a clear success (task finished, milestone reached, repeat usage).",
+      "Periodic relationship NPS on web products, throttled.",
+      "Transactional CSAT right after support or a specific task."
+    ],
+    "whenNotTo": [
+      "On first launch, mid-task or after an error.",
+      "From a \"Rate us\" button using the system prompt — link to the store page instead.",
+      "Repeatedly in a session or to gate features."
+    ],
+    "platforms": {
+      "apple": "SKStoreReviewController / requestReview shows a system alert with stars, limited to 3 times per 365 days and may not show at all; you can't customise it. A custom sentiment pre-check is allowed if the system prompt itself is untouched.",
+      "google": "Play In-App Review API shows a non-customisable bottom sheet with stars and optional comment, quota-limited; Google forbids asking about sentiment before it to steer only happy users.",
+      "shopify": "Polaris has no rating prompt; Shopify admin collects feedback through inline CSAT cards, and App Store reviews for Shopify apps are requested via links, not in-admin prompts."
+    },
+    "accessibility": [
+      "Rating scale is a radio group; each option labelled (\"4 out of 5 stars\", \"Score 7\").",
+      "Non-blocking cards use role=\"region\"/complementary; modals trap focus and close with Esc.",
+      "Faces and stars need text labels, not just icons; selection shown by more than colour.",
+      "Don't auto-dismiss while focus is inside or a screen reader is reading."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "How likely are you to recommend Acme to a colleague?"
+      },
+      {
+        "context": "helper",
+        "text": "0 = Not likely · 10 = Very likely"
+      },
+      {
+        "context": "label",
+        "text": "What's the main reason for your score?"
+      },
+      {
+        "context": "cta",
+        "text": "Not now",
+        "note": "Not \"Never\" — give equal weight to Submit."
+      },
+      {
+        "context": "success",
+        "text": "Thanks — this helps us improve."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't send your feedback. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Corner card slides in from bottom-right."
+      },
+      {
+        "preset": "spring-bouncy",
+        "use": "Star fill on selection."
+      },
+      {
+        "preset": "standard",
+        "use": "Follow-up field expanding after a score."
+      }
+    ],
+    "notes": {
+      "review-prompt-ios-3": "A custom medium-detent sheet asks how it's going first, with two 50pt equal-width buttons; only \"Love it\" calls requestReview, and \"Not really\" opens in-app feedback. Keep both options neutral and the same style (Apple allows this as long as the system prompt itself isn't altered). Note Google Play forbids this pre-filtering on Android.",
+      "review-prompt-android-1": "The Play In-App Review sheet: app tile and publisher, a row of five ~40dp stars in store green, an optional comment once a star is set, and Not now / Post buttons. It can't be styled and is quota-limited, so call it only after a completed task, never from a button."
+    }
+  },
+  "permission-prompt": {
+    "summary": "A priming screen that explains why the app needs a sensitive permission, followed by the one-shot system dialog. Rule: ask in context, right when the feature needs it, and only fire the system request after the person taps your Continue — a cold or premature request burns the only chance.",
+    "anatomy": [
+      {
+        "part": "Illustration / preview",
+        "spec": "Real example of the benefit (sample notifications, map, scanner frame), 120–200px tall"
+      },
+      {
+        "part": "Headline",
+        "spec": "Benefit-led, 22–28px (28pt iOS, 24–36sp Android)"
+      },
+      {
+        "part": "Reasons",
+        "spec": "2–3 rows with 24px icons, one line each"
+      },
+      {
+        "part": "Primary CTA",
+        "spec": "\"Turn on notifications\" — 44–56px tall, triggers the system request"
+      },
+      {
+        "part": "Escape",
+        "spec": "\"Not now\" text button of clear visibility; app keeps working"
+      },
+      {
+        "part": "System dialog",
+        "spec": "OS-owned: iOS 270pt alert, Android dialog, browser anchored bubble"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Primary CTA",
+        "web": "40–44px",
+        "ios": "50pt",
+        "android": "56dp (Expressive 64dp)"
+      },
+      {
+        "property": "Card / screen",
+        "web": "320–400px card",
+        "ios": "Full screen or sheet, 16–20pt margins",
+        "android": "Full screen, 24dp margins"
+      },
+      {
+        "property": "Reason icon",
+        "web": "20–24px",
+        "ios": "24–28pt SF Symbol",
+        "android": "24dp"
+      },
+      {
+        "property": "Headline",
+        "web": "20–24px",
+        "ios": "28pt bold",
+        "android": "24–36sp"
+      },
+      {
+        "property": "System prompt limit",
+        "web": "Browser may auto-block after repeat dismissals",
+        "ios": "Once per permission",
+        "android": "Twice; then auto-denied"
+      },
+      {
+        "property": "Card radius",
+        "web": "12–16px",
+        "ios": "Sheet/system; 34pt glass card",
+        "android": "28dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Not determined",
+        "guidance": "Show priming in context when the feature is used; nothing requested yet."
+      },
+      {
+        "state": "Priming shown",
+        "guidance": "CTA fires the system request; Not now dismisses without touching the system prompt."
+      },
+      {
+        "state": "Granted",
+        "guidance": "Continue straight into the feature; confirm briefly (\"Notifications on\")."
+      },
+      {
+        "state": "Denied",
+        "guidance": "Feature degrades gracefully with an inline explanation and an \"Open Settings\" link — don't nag."
+      },
+      {
+        "state": "Limited / approximate",
+        "guidance": "Work with approximate location, limited photos or provisional notifications; offer upgrade in context."
+      },
+      {
+        "state": "Loading",
+        "guidance": "While awaiting the system result, keep priming visible underneath; no spinners needed."
+      },
+      {
+        "state": "Error",
+        "guidance": "If the device lacks the hardware (no camera), say so and offer an alternative (upload a photo)."
+      }
+    ],
+    "whenToUse": [
+      "Before requesting notifications, location, camera, mic, contacts or photos.",
+      "When the benefit isn't obvious from the action the person just took.",
+      "Recovering from a denial (pointing to Settings)."
+    ],
+    "whenNotTo": [
+      "On first launch before any value is shown — wait for the relevant feature.",
+      "When the action makes the need obvious (tapping a camera button) — request directly.",
+      "As a dark pattern that mimics the system dialog — Apple rejects this."
+    ],
+    "platforms": {
+      "apple": "iOS shows each permission alert once with your purpose string (e.g. NSCameraUsageDescription); location offers Allow Once / While Using with a Precise toggle, and notifications support provisional authorization. HIG asks for context first, no fake system alerts.",
+      "google": "Android 6+ runtime permissions; Android 13 adds POST_NOTIFICATIONS, Android 12 adds approximate location. After two denials the system stops showing the dialog, so shouldShowRequestPermissionRationale guides priming.",
+      "shopify": "Polaris admin rarely needs device permissions; Shopify POS and the Shopify mobile app prime camera (barcode scanning) and notifications with in-context screens before the OS dialog."
+    },
+    "accessibility": [
+      "Priming screens are regular content: heading first, CTA and Not now as real buttons with clear labels.",
+      "Don't move focus away while the system dialog is up; restore focus to the CTA after.",
+      "Illustrations of sample notifications need alt text or are aria-hidden with the benefit in text.",
+      "Denied-state messages must explain how to enable in Settings with a direct link."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Get gate changes and delays as they happen"
+      },
+      {
+        "context": "cta",
+        "text": "Turn on notifications"
+      },
+      {
+        "context": "cta",
+        "text": "Not now"
+      },
+      {
+        "context": "helper",
+        "text": "We use your location only while you're using the app to show nearby stores."
+      },
+      {
+        "context": "error",
+        "text": "Camera access is off. Turn it on in Settings to scan barcodes."
+      },
+      {
+        "context": "success",
+        "text": "Notifications are on. You can change this anytime in Settings."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Priming card or sheet entrance."
+      },
+      {
+        "preset": "fade",
+        "use": "Sample notifications fading in on the priming screen."
+      },
+      {
+        "preset": "standard-exit",
+        "use": "Priming dismissing after the system result."
+      }
+    ],
+    "notes": {
+      "permission-prompt-web-1": "The browser's own anchored bubble under the address bar (≈320px wide, with a bell icon in the omnibox). Only call Notification.requestPermission() from a click; Chrome quiets or blocks cold prompts on page load, and repeat dismissals auto-block the site.",
+      "permission-prompt-web-2": "A 360–400px contextual card on the flight page explains the benefit (\"gate changes, delays\") with 20px icons; only the 40px Turn on button triggers the real browser request, so a No here doesn't burn the one-time prompt.",
+      "permission-prompt-web-3": "Trend: glassy dark mode. A ~380px frosted card (16px radius, blur 20px) over the pre-join screen explains camera and mic access before the browser asks, with a 44px white pill CTA and \"Join without\" as a text escape.",
+      "permission-prompt-ios-1": "A priming screen with 2–3 real example notifications (stacked banner previews, 13pt corners), a 28pt headline and a 50pt Continue, then the 270pt system alert on top. iOS asks only once, so don't call requestAuthorization until the person taps Continue.",
+      "permission-prompt-ios-2": "The system location alert (270pt wide) includes a map preview and a \"Precise: On\" toggle; options are Allow Once, Allow While Using App and Don't Allow. Write NSLocationWhenInUseUsageDescription as a clear benefit in one sentence.",
+      "permission-prompt-android-1": "Android 13+ POST_NOTIFICATIONS dialog over the app's priming screen: a centred 24dp bell, a 20sp question and stacked full-width tonal buttons (~56dp) with joined corners. After two denials the system stops asking, so prime first.",
+      "permission-prompt-android-2": "Android 12+ location dialog with Precise and Approximate pictograms (~100dp each) and stacked options While using the app / Only this time / Don't allow. Your UI must work with approximate (~3 km) location too."
+    }
+  },
+  "share-menu": {
+    "summary": "The ways to send something or grant access to it — native share sheets for sending, share dialogs for permissions. Rule: separate \"send a copy\" from \"give access\", and make the current access level explicit in plain language before anyone shares.",
+    "anatomy": [
+      {
+        "part": "Item header",
+        "spec": "Thumbnail (40–56px), title, and URL/domain or file info; close at top-right"
+      },
+      {
+        "part": "Suggested people",
+        "spec": "Row of 56–60pt/dp avatars with app badges (native) or invite token field (web)"
+      },
+      {
+        "part": "Access settings",
+        "spec": "People with role dropdowns; General access row with an icon and plain explanation"
+      },
+      {
+        "part": "Apps / channels",
+        "spec": "Row or 4-column grid of 48–60pt icons with 11–12px labels"
+      },
+      {
+        "part": "Actions",
+        "spec": "Copy link (with Copied ✓ state) and Done; grouped action list on native sheets"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Dialog / popover width",
+        "web": "320px popover, 480–560px dialog",
+        "ios": "Full-width sheet (medium/large detent)",
+        "android": "Full-width system sheet"
+      },
+      {
+        "property": "Contact avatar",
+        "web": "32–40px",
+        "ios": "60pt",
+        "android": "56dp"
+      },
+      {
+        "property": "App icon",
+        "web": "40–48px round targets",
+        "ios": "60pt",
+        "android": "48–56dp, 4 per row"
+      },
+      {
+        "property": "Person row",
+        "web": "48–56px",
+        "ios": "44–60pt",
+        "android": "56–72dp"
+      },
+      {
+        "property": "Action row",
+        "web": "36–40px buttons",
+        "ios": "44pt grouped rows",
+        "android": "48dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "8–12px",
+        "ios": "Sheet system corners (38pt glass)",
+        "android": "28dp top corners"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Current access stated (\"Only people invited can open\"); Copy link ready."
+      },
+      {
+        "state": "Copied",
+        "guidance": "Copy button flips to \"Copied ✓\" for ~2 s and announces it."
+      },
+      {
+        "state": "Inviting",
+        "guidance": "Typed emails become tokens; role selector and optional message appear; primary becomes Send."
+      },
+      {
+        "state": "Error",
+        "guidance": "Invalid email token turns red with \"Enter a valid email\"; failed sends keep the list with Retry."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton people list; Copy link stays available."
+      },
+      {
+        "state": "Empty",
+        "guidance": "\"Only you have access\" with the invite field focused."
+      },
+      {
+        "state": "Restricted",
+        "guidance": "If org policy blocks public links, show the option disabled with the reason."
+      }
+    ],
+    "whenToUse": [
+      "Sending content to people or apps (native share sheet).",
+      "Managing who can view or edit a document or project.",
+      "Publishing a public link with options."
+    ],
+    "whenNotTo": [
+      "A single \"copy URL\" need — use a copy button.",
+      "Complex org-wide permission management — use a settings page.",
+      "Replacing the native share sheet with a custom one on mobile — call the system sheet."
+    ],
+    "platforms": {
+      "apple": "UIActivityViewController / ShareLink: header with item, suggested contacts (60pt avatars), app row and grouped actions; documents get a Collaborate / Send Copy switch with access options.",
+      "google": "Android Sharesheet with Direct Share targets, app grid (4 columns) and Copy; Quick Share for nearby devices. Google Drive's Share dialog combines people, roles and General access.",
+      "shopify": "Polaris admin has no share sheet; sharing is Copy link buttons (e.g. product preview links) and staff access in Settings. Storefront themes use simple social share links."
+    },
+    "accessibility": [
+      "Share dialog is role=\"dialog\" with a heading; focus the invite field first.",
+      "Role dropdowns labelled with the person's name (\"Role for Maya Chen\").",
+      "Announce \"Link copied\" via a polite live region.",
+      "App icons in grids need accessible names; avoid icon-only channels."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "Copy link"
+      },
+      {
+        "context": "success",
+        "text": "Link copied"
+      },
+      {
+        "context": "label",
+        "text": "Anyone with the link can view"
+      },
+      {
+        "context": "helper",
+        "text": "Only people you invite can open this file."
+      },
+      {
+        "context": "error",
+        "text": "Enter a valid email address."
+      },
+      {
+        "context": "empty",
+        "text": "Only you have access. Invite people to collaborate."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized-enter",
+        "use": "Share sheet rising from the bottom."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Copy button morphing to Copied ✓."
+      },
+      {
+        "preset": "pulse",
+        "use": "Nearby share scanning rings (off under reduced motion)."
+      }
+    ],
+    "notes": {
+      "share-menu-web-1": "People and link access in one ~520px modal: a 40px token input for invites, 56px people rows with role dropdowns (Owner fixed), a General access row with a 32px icon and plain-language explanation, and Copy link next to a 36px Done.",
+      "share-menu-web-3": "Trend: glassy dark mode. A ~340px frosted publish popover with an 8px live-status dot on the URL field, toggles for search indexing and password, and a 36px white pill Publish as the single strong action.",
+      "share-menu-ios-3": "For documents iOS adds a Collaborate / Send Copy pop-up switch under the title, with a 13pt access summary (\"Only invited people can edit\") that opens access options, before the 60pt contact and app rows.",
+      "share-menu-android-2": "Quick Share device-to-device: concentric radar rings (~200dp) pulse while scanning, nearby people show as 56dp avatars with device badges, and an outlined 40dp Cancel. Show the visibility setting (Contacts / Everyone for 10 minutes) so people know who can see them."
+    }
+  },
+  "video-player": {
+    "summary": "A playback surface with overlay transport controls: scrubber, play/pause, volume, captions, PiP and full screen. Rule: controls get out of the way (fade after ~3 s idle) but come back on any tap, pointer move or key press, and every glyph keeps a 44pt / 48dp hit area even when the icon is 20px.",
+    "anatomy": [
+      {
+        "part": "Video frame",
+        "spec": "16:9 (or 9:16 short-form), letterboxed on black; poster image before play"
+      },
+      {
+        "part": "Top bar",
+        "spec": "Back/close, title, Cast/AirPlay, settings; on a top gradient scrim"
+      },
+      {
+        "part": "Centre transport",
+        "spec": "Play/pause 60–76pt/dp with ±10 s skip on each side (touch)"
+      },
+      {
+        "part": "Scrubber",
+        "spec": "3–4px track (7–8pt on touch), played/buffered/remaining layers, chapter gaps 2px, thumb 12–18px on hover/drag"
+      },
+      {
+        "part": "Bottom bar",
+        "spec": "Elapsed / remaining time, volume, captions (CC), speed, PiP, full screen; 20–24px glyphs in 44–48px targets"
+      },
+      {
+        "part": "Captions",
+        "spec": "Above the bottom bar, white on 75% black, user-adjustable size; move up when controls show"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Control hit area",
+        "web": "40–48px (24px min)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Centre play",
+        "web": "56–68px",
+        "ios": "60–76pt",
+        "android": "60dp (Expressive 96×64dp)"
+      },
+      {
+        "property": "Scrubber track",
+        "web": "3–4px, 5–6px on hover",
+        "ios": "4–7pt, 8pt while scrubbing",
+        "android": "4dp"
+      },
+      {
+        "property": "Thumbnail preview",
+        "web": "128–160px wide (16:9)",
+        "ios": "Shown above thumb while scrubbing",
+        "android": "Shown above thumb while scrubbing"
+      },
+      {
+        "property": "Controls auto-hide",
+        "web": "~3 s idle",
+        "ios": "~3 s",
+        "android": "~3 s (Media3 default 5 s)"
+      },
+      {
+        "property": "Skip interval",
+        "web": "5 s (arrow keys), 10 s (J/L)",
+        "ios": "10–15 s",
+        "android": "10 s"
+      }
+    ],
+    "states": [
+      {
+        "state": "Idle (poster)",
+        "guidance": "Poster with a large centred play and duration badge."
+      },
+      {
+        "state": "Playing",
+        "guidance": "Controls fade after ~3 s; tap/pointer move reveals them; cursor hides in full screen."
+      },
+      {
+        "state": "Paused",
+        "guidance": "Controls stay visible; play glyph centred."
+      },
+      {
+        "state": "Loading / buffering",
+        "guidance": "Spinner in the centre over the last frame; buffered range visible on the scrubber; don't show play until playable."
+      },
+      {
+        "state": "Scrubbing",
+        "guidance": "Track thickens, thumb enlarges, preview thumbnail and time above the thumb; release seeks."
+      },
+      {
+        "state": "Error",
+        "guidance": "Black frame with \"This video can't be played\" + reason (offline, region) and Retry; keep the title visible."
+      },
+      {
+        "state": "Ended",
+        "guidance": "Replay and next-up card (with autoplay countdown the user can cancel)."
+      }
+    ],
+    "whenToUse": [
+      "Long-form video, courses, product demos and live streams.",
+      "Any video where users need to seek, caption or adjust playback.",
+      "Short-form vertical feeds (simplified controls)."
+    ],
+    "whenNotTo": [
+      "Decorative background loops — use a muted autoplay video without controls (with a pause control for >5 s).",
+      "Animated illustrations — use Lottie/CSS animation.",
+      "Audio-only content — use an audio/mini player."
+    ],
+    "platforms": {
+      "apple": "AVPlayerViewController provides system controls (scrubber, ±10/15 s skip, AirPlay, PiP, subtitles, speed); iOS 26 renders them as Liquid Glass lenses tinted from the video.",
+      "google": "Jetpack Media3 PlayerView: centred play with rewind/fast-forward, bottom bar with time, CC and full screen, settings in a bottom sheet; YouTube adds chapter markers and thumbnail previews.",
+      "shopify": "Polaris has no player component; Shopify admin and themes use native HTML5 video or embedded YouTube/Vimeo, with product media videos using the theme's video element."
+    },
+    "accessibility": [
+      "Provide captions (and transcript) for all speech; CC toggle state exposed with aria-pressed.",
+      "Keyboard: Space/K play-pause, ←/→ seek 5 s, J/L 10 s, M mute, F full screen, C captions; scrubber is role=\"slider\" with aria-valuetext \"2:14 of 12:08\".",
+      "Never autoplay with sound; respect prefers-reduced-motion for autoplay previews.",
+      "Controls over video need a scrim so icons and time keep 3:1 (icons) / 4.5:1 (text) contrast."
+    ],
+    "copy": [
+      {
+        "context": "error",
+        "text": "This video can't be played right now. Check your connection and try again."
+      },
+      {
+        "context": "error",
+        "text": "This video isn't available in your country."
+      },
+      {
+        "context": "label",
+        "text": "Up next in 5"
+      },
+      {
+        "context": "cta",
+        "text": "Resume from 4:32"
+      },
+      {
+        "context": "label",
+        "text": "Captions · English (auto-generated)"
+      },
+      {
+        "context": "helper",
+        "text": "Press ? to see keyboard shortcuts."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "fade",
+        "use": "Controls fading in and out on idle."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Scrubber thickening and thumb growing on drag."
+      },
+      {
+        "preset": "emphasized",
+        "use": "Inline to full-screen / PiP transition."
+      }
+    ],
+    "notes": {
+      "video-player-web-2": "Dark theater layout: full-bleed 16:9 frame (max ~1280px wide) with a row of chapter cards below (16:9 thumbnails ~160px wide, 12px gaps), the current chapter ringed with a 2px accent. Chapters double as navigation — clicking a card seeks — which keeps long videos scannable."
+    }
+  },
+  "mini-player": {
+    "summary": "A persistent now-playing bar docked above the tab bar (or at the bottom of desktop apps) so playback continues while browsing. Rule: keep it compact — art, title, play/pause and one skip — and make tapping anywhere else expand to the full player.",
+    "anatomy": [
+      {
+        "part": "Artwork",
+        "spec": "40–48px square (8px/6pt radius), or 2:3 cover for audiobooks"
+      },
+      {
+        "part": "Title block",
+        "spec": "Title 14–15px semibold, artist/show 12–13px secondary; single line each, truncated"
+      },
+      {
+        "part": "Controls",
+        "spec": "Play/pause + next (music) or +30 s (podcasts), 44pt/48dp targets"
+      },
+      {
+        "part": "Progress",
+        "spec": "2px/2dp line along an edge, or a ring around play; non-interactive in the mini state"
+      },
+      {
+        "part": "Container",
+        "spec": "64pt/dp docked bar, or floating 52–60px pill/card inset 8–16px from edges"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Bar height",
+        "web": "72–90px desktop bar / 60px floating pill",
+        "ios": "64pt classic, ~52pt iOS 26 accessory",
+        "android": "64dp"
+      },
+      {
+        "property": "Artwork",
+        "web": "48–56px",
+        "ios": "40–48pt",
+        "android": "40–48dp"
+      },
+      {
+        "property": "Control target",
+        "web": "32–40px",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Progress line",
+        "web": "4px (desktop bar)",
+        "ios": "2pt",
+        "android": "2dp"
+      },
+      {
+        "property": "Edge inset (floating)",
+        "web": "16px",
+        "ios": "8pt",
+        "android": "12dp"
+      },
+      {
+        "property": "Corner radius",
+        "web": "Full pill / 12px card",
+        "ios": "Capsule (14pt card)",
+        "android": "28dp floating / 0 docked"
+      }
+    ],
+    "states": [
+      {
+        "state": "Playing",
+        "guidance": "Pause glyph shown; progress advances; optional equaliser animation on art."
+      },
+      {
+        "state": "Paused",
+        "guidance": "Play glyph; progress static; bar stays visible."
+      },
+      {
+        "state": "Loading / buffering",
+        "guidance": "Play button becomes a spinner ring; title already shown."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "Tapping the bar (outside controls) expands to the full player with shared art transition."
+      },
+      {
+        "state": "Error",
+        "guidance": "Subtitle becomes \"Couldn't play · Tap to retry\"; play shows a retry glyph."
+      },
+      {
+        "state": "Empty",
+        "guidance": "No session: hide the bar entirely (no empty placeholder)."
+      },
+      {
+        "state": "Dismissed",
+        "guidance": "Swipe down/close stops playback; offer a resume chip or Recently played entry."
+      }
+    ],
+    "whenToUse": [
+      "Music, podcast, audiobook and radio apps with browsing alongside playback.",
+      "Web apps with persistent audio across navigation.",
+      "Video apps that shrink to PiP-like mini players while browsing."
+    ],
+    "whenNotTo": [
+      "Single-page media with an embedded player — use the inline player.",
+      "Short sound effects or previews — no persistent UI needed.",
+      "When it would cover primary content or CTAs (checkout) — hide it there."
+    ],
+    "platforms": {
+      "apple": "Apple Music and Podcasts dock a mini player above the tab bar (64pt translucent bar pre-iOS 26; a Liquid Glass tab-bar accessory that shrinks on scroll in iOS 26); system Now Playing appears on the Lock Screen and Control Center.",
+      "google": "YouTube Music and Google Podcasts dock a 64dp bar above the navigation bar with a 2dp progress line; Android 13+ shows a media notification / Quick Settings player via MediaSession.",
+      "shopify": "Polaris has no media player; Shopify admin doesn't use persistent media. Storefront themes may use simple audio players, not docked mini players."
+    },
+    "accessibility": [
+      "Label the bar region (\"Now playing\") and the controls (\"Pause\", \"Skip forward 30 seconds\").",
+      "Expand action needs its own accessible button, not just a tap anywhere.",
+      "Integrate with MediaSession / MPNowPlayingInfoCenter so hardware keys, Lock Screen and assistive tech work.",
+      "Reduce motion: stop equaliser/waveform animations."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Now playing"
+      },
+      {
+        "context": "label",
+        "text": "Playing on Living room speaker"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't play this episode. Tap to retry."
+      },
+      {
+        "context": "cta",
+        "text": "Resume \"Design Matters\""
+      },
+      {
+        "context": "helper",
+        "text": "Sleep timer · 15 min left"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized",
+        "use": "Mini player expanding to the full player (shared artwork)."
+      },
+      {
+        "preset": "standard-enter",
+        "use": "Bar sliding up when playback starts."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "iOS 26 accessory shrinking into the tab bar on scroll."
+      }
+    ],
+    "notes": {
+      "mini-player-android-3": "Audiobook variant: a 2:3 cover (~40×60dp), inline 32dp speed (1.25×) and sleep-timer chips, and a 2–3dp circular progress ring around the 48dp play button that reads as chapter progress. The 64dp bar uses primary-container to mark the active session."
+    }
+  },
+  "stories": {
+    "summary": "Ephemeral, tap-through full-screen content with a row of avatar rings showing what's new. Rule: ring state must be unambiguous (gradient = unseen, grey = seen) and in the viewer, tap right/left to advance/go back, hold to pause, swipe down to close.",
+    "anatomy": [
+      {
+        "part": "Ring row",
+        "spec": "64–68px avatars with 2–3px gradient ring (unseen) or 1–1.5px grey (seen), 2–3px gap ring; names 11–12px below; your story first with + badge"
+      },
+      {
+        "part": "Segment progress",
+        "spec": "One segment per item, 2–3px tall, 4px gaps, 8px from the top, white fill on 35% white"
+      },
+      {
+        "part": "Author row",
+        "spec": "32px avatar, name 13–14px semibold, relative time, ellipsis and close (44pt/48dp targets)"
+      },
+      {
+        "part": "Media frame",
+        "spec": "9:16 full-bleed; 12–16px corners on devices with rounded screens"
+      },
+      {
+        "part": "Reply bar",
+        "spec": "Pill field \"Send message\" + heart and share, 44–56px tall, below the frame"
+      },
+      {
+        "part": "Stickers (optional)",
+        "spec": "Polls, links, mentions as tappable overlays within safe zones"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Ring avatar",
+        "web": "56–64px",
+        "ios": "64–68pt",
+        "android": "64–66dp"
+      },
+      {
+        "property": "Ring stroke",
+        "web": "2–2.5px unseen, 1–1.5px seen",
+        "ios": "2–3pt",
+        "android": "2–3dp"
+      },
+      {
+        "property": "Segment bar",
+        "web": "2–3px tall, 4px gap",
+        "ios": "2pt tall, 4pt gap",
+        "android": "2–3dp tall"
+      },
+      {
+        "property": "Image duration",
+        "web": "5–7 s",
+        "ios": "5 s (video: its length, ~15–60 s)",
+        "android": "5 s"
+      },
+      {
+        "property": "Tap zones",
+        "web": "Left 1/3 back, right 2/3 forward",
+        "ios": "Left ~1/3 back",
+        "android": "Left ~1/3 back"
+      },
+      {
+        "property": "Reply bar",
+        "web": "44px",
+        "ios": "44–50pt",
+        "android": "56–72dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Unseen",
+        "guidance": "Gradient ring; sorted first in the row."
+      },
+      {
+        "state": "Seen",
+        "guidance": "Thin grey ring; moves after unseen stories."
+      },
+      {
+        "state": "Playing",
+        "guidance": "Active segment fills over its duration; hold to pause (UI hides while held)."
+      },
+      {
+        "state": "Paused",
+        "guidance": "On hold, keyboard focus in reply or app backgrounded; progress stops."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Ring rotates/animates around the avatar while the first item loads; in the viewer, a spinner on a blurred thumbnail."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"Couldn't load this story\" with tap to retry; skip to next after a timeout."
+      },
+      {
+        "state": "Empty",
+        "guidance": "Only your own ring with \"Add to story\"; hide the row if the feature is unused."
+      }
+    ],
+    "whenToUse": [
+      "Ephemeral, casual updates from people or brands.",
+      "Sequential, snackable content (tips, highlights, product drops).",
+      "Saved highlights on profiles."
+    ],
+    "whenNotTo": [
+      "Content people need to reference later — use posts or articles.",
+      "Long-form or text-heavy information — use a page.",
+      "Critical announcements — they can be missed; use a banner or notification."
+    ],
+    "platforms": {
+      "apple": "No system stories component; Instagram/WhatsApp patterns on iOS use 64–68pt rings under the header and full-screen viewers; iOS 26-style apps render reply bars as Liquid Glass capsules.",
+      "google": "Material has no stories component; Google's Web Stories format defines tap-through, segmented progress and safe zones. M3 adaptations tint rings from the dynamic primary.",
+      "shopify": "Polaris has no stories; Shopify's Shop app uses vertical video and shoppable short-form instead, and merchants embed stories via third-party apps on storefronts."
+    },
+    "accessibility": [
+      "Provide pause and navigation controls for keyboard and screen readers (next/previous buttons), not only tap zones.",
+      "Auto-advancing content needs pause (WCAG 2.2.2); stop auto-advance when a screen reader is on.",
+      "Ring state needs a text alternative (\"Maya, new story\" / \"Maya, seen\").",
+      "Alt text for images and captions for video; respect reduced motion for ring animations."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Your story"
+      },
+      {
+        "context": "cta",
+        "text": "Add to story"
+      },
+      {
+        "context": "label",
+        "text": "Send message"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load this story. Tap to retry."
+      },
+      {
+        "context": "empty",
+        "text": "No new stories. Check back later."
+      },
+      {
+        "context": "success",
+        "text": "Shared to your story"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized",
+        "use": "Ring expanding into the full-screen viewer."
+      },
+      {
+        "preset": "standard",
+        "use": "Cube or slide transition between authors."
+      },
+      {
+        "preset": "pulse",
+        "use": "Ring loading animation while the first item loads."
+      }
+    ],
+    "notes": {
+      "stories-ios-2": "Full-screen 9:16 frame with 12–16pt corners: segmented progress across the top (2pt bars, 4pt gaps, 8pt insets), a 32pt author avatar with 13pt relative time, ellipsis and close in 44pt targets. The 44pt reply field and heart/share sit below the frame so they never cover content.",
+      "stories-ios-3": "Trend: iOS 26 Liquid Glass — the 44pt reply field and actions become glass capsules, and the interactive poll sticker is a ~260pt glass card (20pt radius) with 44pt option rows whose live percentages fill in the accent."
+    }
+  },
+  "feed-post": {
+    "summary": "A single post in a social or community feed: who posted, when, the content and lightweight engagement actions. Rule: author and content lead, actions stay consistent and predictable in position, and the active state (liked, saved) is shown by fill/shape plus colour — never colour alone.",
+    "anatomy": [
+      {
+        "part": "Author header",
+        "spec": "40–48px avatar, name 14–15px semibold, handle/headline + relative time 12–13px secondary, overflow ⋯ in a 40–44px target"
+      },
+      {
+        "part": "Body text",
+        "spec": "14–16px, line-height 1.4–1.5; truncated at 3–5 lines with \"…more\""
+      },
+      {
+        "part": "Media",
+        "spec": "Full-width or 12–16px-rounded; 1:1, 4:5 or 16:9; carousels show \"1/4\" counter and dots"
+      },
+      {
+        "part": "Engagement summary",
+        "spec": "Reaction stack + total, comment/repost counts at 12–13px"
+      },
+      {
+        "part": "Action bar",
+        "spec": "Like, comment, share (and save, right-aligned) — 20–24px icons in 40–48px targets"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Avatar",
+        "web": "40–48px",
+        "ios": "32–40pt",
+        "android": "40dp"
+      },
+      {
+        "property": "Card padding",
+        "web": "12–16px",
+        "ios": "12–16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Action target",
+        "web": "36–40px (24px min)",
+        "ios": "44×44pt",
+        "android": "48×48dp"
+      },
+      {
+        "property": "Action icon",
+        "web": "18–20px",
+        "ios": "20–24pt",
+        "android": "24dp"
+      },
+      {
+        "property": "Card radius",
+        "web": "8–12px (or none, divider-separated)",
+        "ios": "0 full-bleed or 12pt",
+        "android": "12dp elevated card"
+      },
+      {
+        "property": "Max column width",
+        "web": "560–680px",
+        "ios": "Full width",
+        "android": "Full width (≤ 600dp on tablets)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Outline icons with counts; truncated text with …more."
+      },
+      {
+        "state": "Liked / saved",
+        "guidance": "Icon fills and tints (heart pink/red, primary on M3); count increments optimistically."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "Icon scales briefly (spring); double-tap on media likes with a heart burst."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton: avatar circle, 2 text lines, media block with fixed aspect so the feed doesn't jump."
+      },
+      {
+        "state": "Error",
+        "guidance": "Media fails: show a neutral tile with Retry; action fails: revert the optimistic state with a toast \"Couldn't like this post\"."
+      },
+      {
+        "state": "Empty feed",
+        "guidance": "\"Follow people to see their posts here\" with suggested accounts."
+      },
+      {
+        "state": "Hidden / removed",
+        "guidance": "Collapsed placeholder \"This post is unavailable\" keeping thread context."
+      }
+    ],
+    "whenToUse": [
+      "Social, community and team feeds of user-generated content.",
+      "Activity streams where people react and reply.",
+      "Announcements with discussion."
+    ],
+    "whenNotTo": [
+      "Editorial content lists — use article cards.",
+      "Notifications — use notification rows.",
+      "Product listings — use product cards."
+    ],
+    "platforms": {
+      "apple": "No system component; iOS feeds (Instagram, Threads) use edge-to-edge media, 20–24pt glyph actions with 44pt targets and save right-aligned; iOS 26 apps float actions on Liquid Glass.",
+      "google": "Material 3 cards (elevated or outlined, 12dp corners) with icon buttons; Google apps like YouTube community posts follow M3 list/card patterns.",
+      "shopify": "Polaris admin has no social feed; the admin Home feed shows cards for insights and tasks, and order Timeline shows comments. Shop app has a product feed rather than social posts."
+    },
+    "accessibility": [
+      "Each post is an <article> with an accessible name (author + time); the action bar is a group.",
+      "Like/save buttons use aria-pressed and labels with counts (\"Like, 128 likes\").",
+      "Images need alt text; AI-generated media must carry a visible and programmatic label.",
+      "Don't make the whole card a single link that swallows inner buttons; keep separate tab stops."
+    ],
+    "copy": [
+      {
+        "context": "cta",
+        "text": "…more"
+      },
+      {
+        "context": "label",
+        "text": "AI-generated image"
+      },
+      {
+        "context": "empty",
+        "text": "Follow people to see their posts here."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load new posts. Pull to refresh."
+      },
+      {
+        "context": "success",
+        "text": "Saved to your collection"
+      },
+      {
+        "context": "confirm",
+        "text": "Delete this post? It'll be removed for everyone."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "Like icon pop and double-tap heart burst."
+      },
+      {
+        "preset": "fade",
+        "use": "Media fading in over the skeleton."
+      },
+      {
+        "preset": "standard",
+        "use": "Expanding truncated text."
+      }
+    ],
+    "notes": {
+      "feed-post-web-3": "Trend: AI-native — the image carries an \"AI-generated image\" label (12px pill in the corner, per EU AI Act / C2PA disclosure), and a 2–3 line AI summary of 86 comments sits above the counts in a 12px-padded tinted callout with a 14px sparkle used once, not everywhere.",
+      "feed-post-ios-1": "Photo post: 32pt avatar with a 2pt gradient ring (story available), 1:1 or 4:5 full-bleed media with a \"1/4\" counter pill top-right, and 6pt page dots centred in the 44pt action row. Heart/comment/send sit left at 24pt; save is right-aligned so it's never mis-tapped.",
+      "feed-post-ios-3": "Trend: iOS 26 Liquid Glass — media fills a 20–24pt-radius card while the author chip, overflow and action capsule (44pt tall) float on glass with 12pt insets. Counts stay legible because glass samples and brightens the image beneath."
+    }
+  },
+  "comment-thread": {
+    "summary": "Threaded replies with avatars, reactions and reply actions. Rule: make reply structure obvious (indent + connector line) but cap visible depth at 2–3 levels and collapse the rest behind \"View N more replies\" so the thread stays readable.",
+    "anatomy": [
+      {
+        "part": "Comment header",
+        "spec": "28–40px avatar, name 13–14px semibold, author/pinned badge as a tinted pill, relative time 12px"
+      },
+      {
+        "part": "Body",
+        "spec": "14–15px text with @mentions as tinted tokens; links and media inline"
+      },
+      {
+        "part": "Actions",
+        "spec": "Like (with count), Reply, overflow — 12–13px text buttons or 16–20px icons in 32–44px targets"
+      },
+      {
+        "part": "Nesting",
+        "spec": "Replies indented 20–44px with 2px connector lines; depth capped at 2–3"
+      },
+      {
+        "part": "More replies",
+        "spec": "\"View 4 more replies\" link or 32dp tonal pill"
+      },
+      {
+        "part": "Composer",
+        "spec": "Pinned bottom field, 40–48px, avatar + placeholder + send (enabled with a draft)"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Avatar",
+        "web": "32–40px (24–28px for replies)",
+        "ios": "32–36pt",
+        "android": "36–40dp"
+      },
+      {
+        "property": "Reply indent",
+        "web": "32–44px",
+        "ios": "44pt",
+        "android": "20–48dp"
+      },
+      {
+        "property": "Connector line",
+        "web": "2px",
+        "ios": "1–2pt",
+        "android": "2dp"
+      },
+      {
+        "property": "Action target",
+        "web": "24–32px",
+        "ios": "44×44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Composer height",
+        "web": "40–48px",
+        "ios": "36–44pt field",
+        "android": "56dp outlined field"
+      },
+      {
+        "property": "Max depth shown",
+        "web": "2–3",
+        "ios": "1 (flat replies)",
+        "android": "2–3"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Pinned comment first, then sorted by Top/Newest with a sort control."
+      },
+      {
+        "state": "Collapsed",
+        "guidance": "Deep or long branches show \"View N more replies\"; clicking the rail collapses a branch."
+      },
+      {
+        "state": "Composing",
+        "guidance": "\"Replying to @maya\" chip above the field; send enabled when non-empty."
+      },
+      {
+        "state": "Posting",
+        "guidance": "Comment appears optimistically at reduced opacity with \"Posting…\"."
+      },
+      {
+        "state": "Error",
+        "guidance": "Failed comment stays with \"Couldn't post · Retry\"; the draft is never lost."
+      },
+      {
+        "state": "Empty",
+        "guidance": "\"No comments yet. Start the conversation.\" with the composer focused on demand."
+      },
+      {
+        "state": "Deleted / resolved",
+        "guidance": "Deleted parent keeps a \"Comment deleted\" placeholder so replies keep context; resolved doc threads collapse with a check."
+      }
+    ],
+    "whenToUse": [
+      "Discussion under posts, videos, articles or issues.",
+      "Anchored review comments on documents and designs.",
+      "Forums with branching conversations."
+    ],
+    "whenNotTo": [
+      "Real-time 1:1 or group chat — use a chat/message thread.",
+      "Simple feedback without discussion — use reactions or ratings.",
+      "Activity logs — use a timeline."
+    ],
+    "platforms": {
+      "apple": "No system component; iOS apps show comments in a sheet with a grabber and centred title, flat one-level replies indented ~44pt, and hearts in a trailing column.",
+      "google": "Material builds threads from lists; YouTube shows Top/Newest sort, pinned creator comments and \"N replies\" tonal buttons; Google Docs anchors threads to selections with resolve.",
+      "shopify": "Polaris admin uses an order/customer Timeline where staff post comments with @mentions; no nested threading."
+    },
+    "accessibility": [
+      "Structure as nested lists (<ul>/<li>) or role=\"tree\" so depth is announced; each comment an <article>.",
+      "Collapse controls use aria-expanded with \"Collapse 4 replies\" labels.",
+      "Badges (author, pinned) are text, not colour alone.",
+      "New comments arriving live are announced politely and don't shift focus."
+    ],
+    "copy": [
+      {
+        "context": "empty",
+        "text": "No comments yet. Start the conversation."
+      },
+      {
+        "context": "label",
+        "text": "View 4 more replies"
+      },
+      {
+        "context": "helper",
+        "text": "Replying to @maya"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't post your comment. Retry"
+      },
+      {
+        "context": "confirm",
+        "text": "Delete this comment? Replies will stay visible."
+      },
+      {
+        "context": "label",
+        "text": "Pinned by creator"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Expanding/collapsing reply branches."
+      },
+      {
+        "preset": "fade",
+        "use": "New comment fading in at its position."
+      },
+      {
+        "preset": "spring-bouncy",
+        "use": "Heart/like pop on a comment."
+      }
+    ],
+    "notes": {
+      "comment-thread-web-3": "Trend: AI-native — a \"Generated by AI\" summary card (12px radius, 16px padding, 3–5 bullets at 14px) caps a long thread, with 20px numbered citation chips linking to the source comments. The human thread stays intact below; never replace it.",
+      "comment-thread-ios-3": "Trend: iOS 26 Liquid Glass — each comment is a glass card (16–20pt radius, 12pt padding) over an aurora backdrop, and the composer is a floating 44pt glass capsule inset 16pt with a 32pt accent send button that appears only when there's a draft."
+    }
+  },
+  "reactions": {
+    "summary": "Lightweight emoji responses: a picker bar to add one, count chips to show them, and a summary of who reacted. Rule: your own reaction must be clearly marked (filled/bordered + aria-pressed) and tapping it again removes it.",
+    "anatomy": [
+      {
+        "part": "Add-reaction trigger",
+        "spec": "Smile-plus icon button, or hover/long-press on Like"
+      },
+      {
+        "part": "Picker bar",
+        "spec": "6–7 quick emoji at 28–32px in a 48–56px pill, plus a \"+\" for the full picker"
+      },
+      {
+        "part": "Reaction chips",
+        "spec": "Emoji + count pills, 24–32px tall, 4–8px gaps; yours tinted with an accent border"
+      },
+      {
+        "part": "Full picker",
+        "spec": "Search field, Frequently used row, category tabs; 8×N grid of 32px cells"
+      },
+      {
+        "part": "Who reacted",
+        "spec": "Dialog/sheet with tabs per emoji (All first) and people rows with emoji badges"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Chip height",
+        "web": "24–28px",
+        "ios": "~28pt badge on bubbles",
+        "android": "32dp, 8dp corners"
+      },
+      {
+        "property": "Picker bar height",
+        "web": "48–56px",
+        "ios": "~50pt capsule",
+        "android": "56dp"
+      },
+      {
+        "property": "Quick emoji",
+        "web": "28–32px (46px hovered)",
+        "ios": "~32pt (40pt selected disc)",
+        "android": "24–32dp"
+      },
+      {
+        "property": "Emoji target",
+        "web": "≥32px (24px min)",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Hover open / close delay",
+        "web": "~500ms / ~300ms",
+        "ios": "Long-press ~0.5 s",
+        "android": "Long-press ~0.5 s"
+      },
+      {
+        "property": "Chip gap",
+        "web": "4–6px",
+        "ios": "n/a (corner badge)",
+        "android": "8dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Chips show emoji + count; add-reaction button visible on hover (desktop) or always (touch)."
+      },
+      {
+        "state": "Hover",
+        "guidance": "Chip shows tooltip \"Maya, Ben and 3 others\"; picker emoji scale up with label."
+      },
+      {
+        "state": "Selected (yours)",
+        "guidance": "Accent border + tint; count includes you; tap again to remove."
+      },
+      {
+        "state": "Pressed",
+        "guidance": "Emoji pops in, count increments optimistically."
+      },
+      {
+        "state": "Error",
+        "guidance": "Revert the chip and show a brief \"Couldn't add reaction\" toast."
+      },
+      {
+        "state": "Empty",
+        "guidance": "No chips — only the add-reaction affordance."
+      },
+      {
+        "state": "Loading (who reacted)",
+        "guidance": "Skeleton rows in the dialog; tabs show counts immediately."
+      }
+    ],
+    "whenToUse": [
+      "Chat messages, comments and posts where lightweight feedback reduces reply noise.",
+      "Team tools to acknowledge (✅, 👀) without a message.",
+      "Social content with a richer range than a single like."
+    ],
+    "whenNotTo": [
+      "Formal approvals or votes — use explicit buttons or a poll.",
+      "Ratings of quality — use stars or a scale.",
+      "Contexts where only one sentiment matters — use a single Like."
+    ],
+    "platforms": {
+      "apple": "Messages tapbacks: long-press lifts the bubble with a reaction bar above (iOS 18+ any emoji; iOS 26 as a Liquid Glass capsule) and a context menu below; reactions badge the bubble corner.",
+      "google": "Google Chat uses 32dp reaction chips under messages (selected = secondary-container) and an add-reaction chip; Android long-press shows an emoji bar popup.",
+      "shopify": "Polaris admin has no reactions; Shopify internal tools rely on comments. Shop app uses a single heart/favourite rather than emoji reactions."
+    },
+    "accessibility": [
+      "Chips are toggle buttons with aria-pressed and labels like \"Thumbs up, 5 reactions, including you\".",
+      "Picker is keyboard operable (arrow keys in the grid, Enter selects, Esc closes) and opens on focus/Enter, not only hover.",
+      "Who-reacted uses role=\"tablist\"; virtualise long lists while keeping counts announced.",
+      "Reduce motion: no scale-lift on hover."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Add reaction"
+      },
+      {
+        "context": "label",
+        "text": "Maya, Ben and 3 others reacted with 👍"
+      },
+      {
+        "context": "helper",
+        "text": "Click again to remove your reaction."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't add your reaction. Try again."
+      },
+      {
+        "context": "label",
+        "text": "Frequently used"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "spring-bouncy",
+        "use": "Emoji pop when added and chip count increment."
+      },
+      {
+        "preset": "spring-snappy",
+        "use": "Hovered picker emoji scaling and lifting."
+      },
+      {
+        "preset": "emphasized-enter",
+        "use": "Picker bar / tapback capsule appearing."
+      }
+    ],
+    "notes": {
+      "reactions-web-3": "Reaction summary dialog (~400px wide): tabs per emoji with counts (All first), 48px people rows with the 16px emoji badged on a 32px avatar. Use role=\"tablist\" and virtualise the list past ~50 people.",
+      "reactions-ios-1": "Trend: iOS 26 Liquid Glass — the Messages tapback bar floats as a ~50pt glass capsule above the lifted bubble (background blurred), the selected tapback sits in a blue lens, and an emoji button opens any emoji; the 44pt-row context menu below shares the glass."
+    }
+  },
+  "article-card": {
+    "summary": "A preview of an article that earns the click: art, category, headline, optional excerpt, byline and read time. Rule: the headline is the hero — give it the strongest type and clamp everything else; the whole card is one link with secondary actions (save, share) as separate buttons.",
+    "anatomy": [
+      {
+        "part": "Hero image",
+        "spec": "16:9 (or 3:2 / 2:3 feature), 8–16px radius; lazy-loaded with fixed aspect ratio"
+      },
+      {
+        "part": "Category / source",
+        "spec": "12–13px accent or uppercase overline; publication wordmark for aggregators"
+      },
+      {
+        "part": "Headline",
+        "spec": "18–22px (17–22pt / 18–22sp) semibold, line-height 1.25–1.3, clamp 2–3 lines"
+      },
+      {
+        "part": "Excerpt",
+        "spec": "14–15px secondary, clamp 2 lines (omit in dense feeds)"
+      },
+      {
+        "part": "Byline",
+        "spec": "Author (24px avatar optional) · date · \"6 min read\" at 12–13px"
+      },
+      {
+        "part": "Actions",
+        "spec": "Bookmark / share / overflow, 20–24px icons in 40–48px targets"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Card width (grid)",
+        "web": "280–400px columns, 16–24px gaps",
+        "ios": "Full width − 32pt",
+        "android": "Full width − 32dp"
+      },
+      {
+        "property": "Headline",
+        "web": "18–22px (feature 32–40px)",
+        "ios": "17pt list / 22pt feature",
+        "android": "18–22sp (Expressive 34sp)"
+      },
+      {
+        "property": "Thumbnail (list row)",
+        "web": "80–120px",
+        "ios": "84pt",
+        "android": "56–96dp"
+      },
+      {
+        "property": "Card radius",
+        "web": "8–16px",
+        "ios": "12–14pt",
+        "android": "12dp (Expressive 28–32dp)"
+      },
+      {
+        "property": "Card padding",
+        "web": "16–20px",
+        "ios": "16pt",
+        "android": "16dp"
+      },
+      {
+        "property": "Action target",
+        "web": "36–40px",
+        "ios": "44pt",
+        "android": "48dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Default",
+        "guidance": "Image, headline and meta; bookmark outline."
+      },
+      {
+        "state": "Hover / focus",
+        "guidance": "Image zooms 2–4% or title underlines; whole-card focus ring 2px."
+      },
+      {
+        "state": "Visited / read",
+        "guidance": "Headline dims to secondary colour or shows a \"Read\" tick; partial reading shows a progress bar."
+      },
+      {
+        "state": "Saved",
+        "guidance": "Bookmark fills; toast \"Saved to Reading list\" with Undo."
+      },
+      {
+        "state": "Loading",
+        "guidance": "Skeleton image block at final aspect ratio + 2 title lines + meta line."
+      },
+      {
+        "state": "Error (image)",
+        "guidance": "Neutral placeholder with the source logo; never collapse the layout."
+      },
+      {
+        "state": "Empty",
+        "guidance": "\"No articles in Design yet\" with a link to browse other topics."
+      }
+    ],
+    "whenToUse": [
+      "Blog indexes, news feeds and editorial home pages.",
+      "Related content and \"Read next\" modules.",
+      "Help-centre and knowledge-base listings with imagery."
+    ],
+    "whenNotTo": [
+      "User-generated social posts — use feed posts.",
+      "Dense search results — use text list rows.",
+      "Products with prices — use product cards."
+    ],
+    "platforms": {
+      "apple": "Apple News: feature cards with the publication's wordmark, 22pt bold headline and time · author; Top Stories as compact inset-grouped rows with trailing 84pt thumbnails.",
+      "google": "Google Discover / News: 20dp-rounded image cards with source favicon, title and age, no excerpt; Material 3 filled or elevated cards with title-large headlines.",
+      "shopify": "Shopify's blog/article sections in Online Store 2.0 themes show image, title, excerpt, date and author; Polaris admin lists blog posts in an index table, not cards."
+    },
+    "accessibility": [
+      "Make the headline the link (stretched to the card via pseudo-element) so the accessible name is the title, not the whole card text.",
+      "Secondary buttons stay separate tab stops with labels (\"Save 'How we redesigned search'\").",
+      "Images that duplicate the title get empty alt; informative images get real alt text.",
+      "Text over images needs a scrim to hit 4.5:1."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "6 min read"
+      },
+      {
+        "context": "cta",
+        "text": "Read article"
+      },
+      {
+        "context": "success",
+        "text": "Saved to your reading list"
+      },
+      {
+        "context": "empty",
+        "text": "No articles in Design yet. Browse all topics."
+      },
+      {
+        "context": "error",
+        "text": "Couldn't load articles. Try again."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Image zoom and shadow lift on hover."
+      },
+      {
+        "preset": "emphasized",
+        "use": "Card-to-article shared element transition."
+      },
+      {
+        "preset": "shimmer",
+        "use": "Skeleton while cards load."
+      }
+    ]
+  },
+  "podcast-row": {
+    "summary": "An episode row with art, date, title, duration, listening progress, download state and play. Rule: progress and played state must be visible at a glance (\"23 min left\", dimmed + tick when played) so people pick up where they left off.",
+    "anatomy": [
+      {
+        "part": "Artwork",
+        "spec": "48–56px square with 8–12px radius; dimmed when played"
+      },
+      {
+        "part": "Meta line",
+        "spec": "Date (caps, 11–12px) · duration; New accent dot"
+      },
+      {
+        "part": "Title",
+        "spec": "15–17px semibold, 2-line clamp"
+      },
+      {
+        "part": "Description",
+        "spec": "13–14px secondary, 2-line clamp (hidden when progress shows)"
+      },
+      {
+        "part": "Play control",
+        "spec": "Play pill or 40–44px button; with progress shown as bar + \"23 min left\" or a ring around play"
+      },
+      {
+        "part": "Download / more",
+        "spec": "Download icon with state (ring %, filled when done) and overflow, 32–48px targets"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Artwork",
+        "web": "56px",
+        "ios": "56–60pt",
+        "android": "56dp"
+      },
+      {
+        "property": "Row height",
+        "web": "88–120px",
+        "ios": "~120pt (3-line)",
+        "android": "88dp (three-line list)"
+      },
+      {
+        "property": "Play target",
+        "web": "40px (32px secondary)",
+        "ios": "44pt",
+        "android": "40dp in 48dp target"
+      },
+      {
+        "property": "Progress bar / ring",
+        "web": "3–4px bar, 40px wide",
+        "ios": "3pt bar in pill",
+        "android": "2–4dp ring around play"
+      },
+      {
+        "property": "Skip intervals",
+        "web": "15 s back / 30 s forward",
+        "ios": "15 s / 30 s",
+        "android": "10–15 s / 30 s"
+      },
+      {
+        "property": "Horizontal padding",
+        "web": "16–24px",
+        "ios": "16–20pt",
+        "android": "16dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "New / unplayed",
+        "guidance": "Accent dot before the date; play pill shows duration."
+      },
+      {
+        "state": "In progress",
+        "guidance": "Pill becomes mini progress bar + \"23 min left\" (or ring filled to %)."
+      },
+      {
+        "state": "Playing",
+        "guidance": "Play becomes pause, row tinted or expanded, equaliser glyph on art."
+      },
+      {
+        "state": "Played",
+        "guidance": "Art and text dim to ~60%, tick replaces progress, play becomes replay."
+      },
+      {
+        "state": "Downloading",
+        "guidance": "Ring with % in place of the download icon; tap to cancel. Waiting state: \"Waiting for Wi-Fi\"."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"Download failed · Retry\" or \"Episode unavailable\" in the meta line."
+      },
+      {
+        "state": "Empty",
+        "guidance": "\"No episodes yet\" for new shows; \"Nothing downloaded\" in Downloads with a link to the library."
+      }
+    ],
+    "whenToUse": [
+      "Episode lists on show pages, library and Up Next.",
+      "Downloads managers.",
+      "Search results for episodes."
+    ],
+    "whenNotTo": [
+      "Music tracks — use a compact track row (no description or date).",
+      "Featuring a single episode prominently — use a feature card.",
+      "Show-level browsing — use show artwork tiles."
+    ],
+    "platforms": {
+      "apple": "Apple Podcasts episode rows: caps date, 17pt semibold title, 2-line description, a play pill that turns into a progress bar with \"min left\", and dimmed played rows; Up Next as a horizontal shelf of art-tinted cards.",
+      "google": "YouTube Music / Google Podcasts use M3 three-line list items with 56dp art and a trailing play button wrapped in a circular progress ring; downloads show a ring with %.",
+      "shopify": "Polaris has no media rows; Shopify itself publishes podcasts on external platforms. Storefront themes use simple audio embeds."
+    },
+    "accessibility": [
+      "Play button labelled with the episode (\"Play 'Ep. 142: Shipping fast', 23 minutes left\").",
+      "Progress exposed as text, not only a ring or bar; played/new states as text (\"Played\", \"New\").",
+      "Download states announced via live region (\"Downloaded\").",
+      "Rows are list items; separate tab stops for play, download and more."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "23 min left"
+      },
+      {
+        "context": "label",
+        "text": "Waiting for Wi-Fi"
+      },
+      {
+        "context": "empty",
+        "text": "Nothing downloaded. Download episodes to listen offline."
+      },
+      {
+        "context": "error",
+        "text": "Download failed. Retry"
+      },
+      {
+        "context": "helper",
+        "text": "Played episodes are removed after 24 hours."
+      },
+      {
+        "context": "label",
+        "text": "AI-generated chapters"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "standard",
+        "use": "Play pill morphing into a progress bar."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Playing episode expanding into a feature card."
+      },
+      {
+        "preset": "pulse",
+        "use": "Equaliser glyph on the playing row (off under reduced motion)."
+      }
+    ],
+    "notes": {
+      "podcast-row-web-3": "Trend: AI-native — auto-generated chapters as 28px timestamp chips (\"12:40 Pricing\") wrapping under the episode, labelled \"AI-generated\" in 12px secondary text. Each chip seeks; prefer human-edited chapters when the show provides them.",
+      "podcast-row-ios-3": "Trend: iOS 26 Liquid Glass — episode rows are dark glass cards (16–20pt radius, 12pt gaps) over a backdrop sampled from the show art; progress is a 2–3pt ring around a 44pt play glyph (full ring + tick when played).",
+      "podcast-row-android-3": "Downloads manager: an 8dp storage meter up top (\"3.2 GB of 64 GB\"), then 72–88dp rows whose 40dp trailing control shows downloading (ring with %), waiting for Wi-Fi, downloaded (filled arrow) or played (with an auto-removal note). File sizes in the meta line help people clear space."
+    }
+  },
+  "live-badge": {
+    "summary": "Signals that something is broadcasting right now — a red LIVE pill, viewer count, live rings and the go-live countdown. Rule: reserve red LIVE strictly for real-time content and pair it with text (not just a red dot), and keep any pulsing at or below 1 Hz.",
+    "anatomy": [
+      {
+        "part": "LIVE pill",
+        "spec": "Red fill, white 11–12px bold caps, 4–6px radius or full pill, 6px white dot; 18–22px tall"
+      },
+      {
+        "part": "Viewer count",
+        "spec": "\"1.2K watching\" on a 60% black pill, 11–12px, paired or segmented with LIVE"
+      },
+      {
+        "part": "Live avatar ring",
+        "spec": "Solid red 2–3px ring with a LIVE tag overlapping its base"
+      },
+      {
+        "part": "Chat overlay",
+        "spec": "Messages on a gradient scrim, capped to 4–6 lines; mods and paid messages badged"
+      },
+      {
+        "part": "Go-live countdown",
+        "spec": "110–150pt/px glass disc, 72pt numerals, draining red ring, Cancel always available"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "LIVE pill height",
+        "web": "18–22px",
+        "ios": "20–22pt",
+        "android": "20–24dp"
+      },
+      {
+        "property": "Pill text",
+        "web": "11–12px bold caps",
+        "ios": "11–12pt bold",
+        "android": "11–12sp bold"
+      },
+      {
+        "property": "Inset on thumbnail",
+        "web": "8px from corner",
+        "ios": "8pt",
+        "android": "8dp"
+      },
+      {
+        "property": "Live ring stroke",
+        "web": "2–3px",
+        "ios": "2–3pt",
+        "android": "2–3dp"
+      },
+      {
+        "property": "Pulse rate",
+        "web": "≤1 Hz",
+        "ios": "≤1 Hz",
+        "android": "≤1 Hz"
+      },
+      {
+        "property": "Countdown disc",
+        "web": "110–140px",
+        "ios": "150pt (72pt numerals)",
+        "android": "~200dp shape (96sp numeral)"
+      }
+    ],
+    "states": [
+      {
+        "state": "Live",
+        "guidance": "Red LIVE pill with dot; viewer count updates every few seconds (not every change)."
+      },
+      {
+        "state": "Scheduled / upcoming",
+        "guidance": "Neutral \"Starts 7:00 PM\" or \"Upcoming\" pill — never red."
+      },
+      {
+        "state": "Going live",
+        "guidance": "3-2-1 countdown with pre-flight checks (mic, camera, title); Cancel stays available; haptic tick per number."
+      },
+      {
+        "state": "Reconnecting",
+        "guidance": "Amber \"Reconnecting…\" badge; host sees network quality warning."
+      },
+      {
+        "state": "Ended",
+        "guidance": "Pill changes to \"Ended\" / replay duration; chat becomes read-only or replay."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"Stream unavailable\" on the player with Retry; for hosts, \"Couldn't start your stream\" with the cause."
+      },
+      {
+        "state": "Empty",
+        "guidance": "\"No one you follow is live\" with suggestions in live directories."
+      }
+    ],
+    "whenToUse": [
+      "Thumbnails and rows of real-time streams, events and broadcasts.",
+      "Avatars of people currently live in story rows.",
+      "Host-side go-live flows."
+    ],
+    "whenNotTo": [
+      "Recently published or \"new\" content — use a New badge.",
+      "Real-time data in dashboards — use a subtle live dot with \"Updated just now\".",
+      "Scheduled events — use an Upcoming badge with time."
+    ],
+    "platforms": {
+      "apple": "No system live badge; iOS apps use red LIVE pills over full-bleed video with glass chat (iOS 26), and Live Activities for live scores/events. Apple TV app marks live sports with a red LIVE label.",
+      "google": "YouTube uses a red LIVE badge and \"watching\" count on thumbnails, red-ringed channel avatars, and chat below the player on phones; Material provides badges and chips to build it.",
+      "shopify": "Shopify supports live shopping via apps on storefronts; Polaris has a Badge component (tone critical/attention) but no dedicated live pattern in admin."
+    },
+    "accessibility": [
+      "LIVE must be text (\"Live\"), not only a red dot; pill text contrast ≥4.5:1 (white on #d32f2f-ish red passes).",
+      "Pulse ≤1 Hz and stop under prefers-reduced-motion; never flash more than 3 times per second.",
+      "Viewer counts announced only on demand — don't put fast-changing counts in a live region.",
+      "Live chat overlays need a way to hide/pause and a readable contrast scrim."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "LIVE"
+      },
+      {
+        "context": "label",
+        "text": "1.2K watching"
+      },
+      {
+        "context": "label",
+        "text": "Going live in 3…"
+      },
+      {
+        "context": "cta",
+        "text": "Join live"
+      },
+      {
+        "context": "error",
+        "text": "Couldn't start your stream. Check your connection and try again."
+      },
+      {
+        "context": "empty",
+        "text": "No one you follow is live right now."
+      }
+    ],
+    "motion": [
+      {
+        "preset": "pulse",
+        "use": "LIVE dot pulsing at ≤1 Hz."
+      },
+      {
+        "preset": "spring-bouncy",
+        "use": "Floating hearts rising over live video."
+      },
+      {
+        "preset": "standard",
+        "use": "Countdown ring draining each second."
+      }
+    ],
+    "notes": {
+      "live-badge-web-1": "Streaming directory cards: a 20px LIVE pill top-left (red, 700 weight, 6px white dot) inset 8px, viewer count bottom-left and uptime bottom-right on 60% black pills, and the 32px channel avatar gets a 2px red ring. Never pulse the dot faster than 1 Hz.",
+      "live-badge-ios-1": "Trend: iOS 26 Liquid Glass — host chip, LIVE + viewers, chat bubbles and the 44pt composer capsule are all glass over full-bleed 9:16 video; floating hearts rise on the right 60pt column. Chat is capped to 4 lines so the face stays visible.",
+      "live-badge-ios-3": "Story-row live state: the host's 64–68pt avatar ring turns solid red (3pt) with a ~16pt-tall LIVE tag overlapping its base, and a \"Live now\" card (2:3 thumbnail, viewer count) offers a direct 44pt Join.",
+      "live-badge-android-2": "Live player (16:9) with chat on a surface-container card below rather than overlaid — better for long chats on phones. Chat rows are ~40dp with 24dp avatars; paid messages get a coloured 32dp header strip with the amount, and mods show in green."
+    }
+  },
+  "now-playing": {
+    "summary": "The full-screen music player: large artwork, title, scrubber, transport, lyrics, output and queue, coloured from the art. Rule: artwork leads and the transport stays in the same place across tracks; dynamic colour must still keep controls at 3:1 and text at 4.5:1 on any art.",
+    "anatomy": [
+      {
+        "part": "Header",
+        "spec": "Collapse chevron (44pt/48dp), source (\"Playing from Album\"), overflow"
+      },
+      {
+        "part": "Artwork",
+        "spec": "Square, 280–320pt/dp on phones (8–12pt radius) with a soft shadow; shrinks when paused on iOS"
+      },
+      {
+        "part": "Title block",
+        "spec": "Title 20–28px semibold, artist 16–17px secondary, favourite/more trailing"
+      },
+      {
+        "part": "Scrubber",
+        "spec": "4–7pt track with elapsed / remaining times at 12px; quality badge (Lossless) centred"
+      },
+      {
+        "part": "Transport",
+        "spec": "Previous, play/pause (64–84pt / 80dp), next; shuffle and repeat secondary"
+      },
+      {
+        "part": "Bottom actions",
+        "spec": "Lyrics, output device (AirPlay/Cast), queue — 44pt/48dp targets"
+      }
+    ],
+    "sizes": [
+      {
+        "property": "Artwork",
+        "web": "150–300px",
+        "ios": "~300pt",
+        "android": "~300dp (Expressive 48dp radius)"
+      },
+      {
+        "property": "Play button",
+        "web": "48–64px",
+        "ios": "64–84pt",
+        "android": "80dp container (Expressive 104×80dp)"
+      },
+      {
+        "property": "Scrubber track",
+        "web": "4px, 12px thumb",
+        "ios": "7pt",
+        "android": "4dp (wavy indicator)"
+      },
+      {
+        "property": "Title",
+        "web": "24–28px",
+        "ios": "21pt semibold",
+        "android": "22–28sp"
+      },
+      {
+        "property": "Secondary target",
+        "web": "32–40px",
+        "ios": "44pt",
+        "android": "48dp"
+      },
+      {
+        "property": "Side margins",
+        "web": "24–32px",
+        "ios": "24–30pt",
+        "android": "24dp"
+      }
+    ],
+    "states": [
+      {
+        "state": "Playing",
+        "guidance": "Art at full size; pause glyph; lyrics/time advance."
+      },
+      {
+        "state": "Paused",
+        "guidance": "Play glyph; Apple shrinks the art slightly to signal pause."
+      },
+      {
+        "state": "Buffering",
+        "guidance": "Play button shows a spinner ring; scrubber shows buffered range."
+      },
+      {
+        "state": "Scrubbing",
+        "guidance": "Track thickens, times enlarge, lyrics jump to the target line on release."
+      },
+      {
+        "state": "Error",
+        "guidance": "\"This song isn't available\" under the title with Skip; offline: \"Download to play offline\"."
+      },
+      {
+        "state": "Empty (no lyrics)",
+        "guidance": "Lyrics button disabled with tooltip \"Lyrics not available\"; never show an empty lyrics view."
+      },
+      {
+        "state": "Output changed",
+        "guidance": "Device chip updates (\"Living room\") in the accent colour."
+      }
+    ],
+    "whenToUse": [
+      "Music and audio apps when the user expands the mini player.",
+      "Lean-back listening with lyrics and queue.",
+      "Lock-screen / TV-style full listening views."
+    ],
+    "whenNotTo": [
+      "While browsing — use the mini player.",
+      "Podcasts with chapters and show notes — use a podcast player layout.",
+      "Video playback — use the video player."
+    ],
+    "platforms": {
+      "apple": "Apple Music: art-sampled animated backdrop, ~300pt art, 7pt scrubber with Lossless/Dolby badges, transport, volume and Lyrics / AirPlay / Queue; iOS 26 turns controls into Liquid Glass lenses.",
+      "google": "YouTube Music and Android media apps use Material You dynamic colour from the album art, an 80dp play container, a tonal output chip and the queue as a bottom sheet; M3 Expressive adds wavy progress and squircle play.",
+      "shopify": "Polaris and Shopify admin have no music player; not applicable — storefronts use simple audio embeds."
+    },
+    "accessibility": [
+      "Scrubber is a slider with aria-valuetext \"1:42 of 3:58\"; volume is a separate labelled slider.",
+      "Validate dynamic colour: fall back to a neutral scrim when art-derived colours fail 4.5:1 for text.",
+      "Time-synced lyrics shouldn't be in a live region; offer static lyrics and respect reduced motion for auto-scroll/blur.",
+      "Integrate with system media controls (MediaSession / MPRemoteCommandCenter)."
+    ],
+    "copy": [
+      {
+        "context": "label",
+        "text": "Playing from Album · Blue Rev"
+      },
+      {
+        "context": "label",
+        "text": "Up next"
+      },
+      {
+        "context": "error",
+        "text": "This song isn't available in your region."
+      },
+      {
+        "context": "helper",
+        "text": "Lyrics aren't available for this song."
+      },
+      {
+        "context": "cta",
+        "text": "Download to play offline"
+      }
+    ],
+    "motion": [
+      {
+        "preset": "emphasized",
+        "use": "Expanding from the mini player with shared artwork."
+      },
+      {
+        "preset": "spring-smooth",
+        "use": "Artwork scaling down on pause and back on play."
+      },
+      {
+        "preset": "standard",
+        "use": "Lyrics line scrolling and backdrop colour crossfade between tracks."
+      }
+    ],
+    "notes": {
+      "now-playing-android-3": "Queue as an M3 modal bottom sheet (28dp top corners, drag handle) over the player: 56–64dp rows with 40dp art, the current track on a tinted secondary-container row with an equaliser glyph, upcoming rows with 24dp drag handles, and Autoplay as a 32dp tonal chip."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+data/discover-cache.json
+.DS_Store
+*.log
+.env*
+.vercel
+# personal uploads (Illustrations tab) stay local
+data/assets/
+data/assets.json

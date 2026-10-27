@@ -1,0 +1,47 @@
+{
+  "otp-input-web-1": {
+    "label": "Six boxes · email code",
+    "notes": "50×58px cells with hairline + inset shadow, 26px tabular digits; the active cell gets a 1px accent border + 4px ring and a caret. Verify stays disabled until all 6 are in; a ⌘V paste hint and a footer “Resend in 0:42” stop people spamming resend.",
+    "spec": {
+      "kind": "card",
+      "code": "4829",
+      "length": 6,
+      "title": "Check your email",
+      "subtitle": "We sent a 6-digit code to maya@fieldnote.app. It expires in 10 minutes.",
+      "timer": "0:42",
+      "cta": "Verify email",
+      "icon": "Mail",
+      "accent": "#3b5bdb",
+      "shadow": "lg",
+      "width": 420
+    }
+  },
+  "otp-input-web-3": {
+    "label": "Aurora glass, single field",
+    "notes": "Trend: aurora mesh + glassy card. One input with letter-spaced monospace slots — autocomplete=\"one-time-code\" and paste work for free, and a “From Messages · Autofill” row fills the rest in one click.",
+    "spec": {
+      "kind": "glass",
+      "code": "58",
+      "length": 6,
+      "brand": "Halo",
+      "title": "Confirm it’s you",
+      "subtitle": "Enter the code we texted to •• 0132",
+      "timer": "0:27",
+      "width": 440
+    }
+  },
+  "otp-input-ios-1": {
+    "label": "SMS AutoFill on the keyboard",
+    "notes": ".textContentType(.oneTimeCode) makes iOS offer “From Messages 482 913” in the QuickType bar — one tap fills every box. 47×58pt cells in tertiary fill with 14pt corners; the active cell gets a 2pt tint stroke + soft ring.",
+    "spec": {
+      "kind": "ios-sms",
+      "code": "",
+      "length": 6,
+      "title": "Enter code",
+      "subtitle": "Sent to +1 (415) 555-0132",
+      "timer": "0:30",
+      "sms": "482 913",
+      "accent": "#007aff"
+    }
+  }
+}
