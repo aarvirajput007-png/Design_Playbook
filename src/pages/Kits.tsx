@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { LibraryItem } from '../types';
 import { api } from '../lib/api';
-import { usePlatform } from '../lib/platform';
+import { PlatformSelect, usePlatform } from '../lib/platform';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
 import { VariationCard } from '../components/VariationCard';
@@ -30,7 +30,7 @@ export function Kits() {
         .filter(
           (it) =>
             !q ||
-            [it.name, it.description ?? '', ...it.variations.filter((v) => v.platform === platform).map((v) => v.label)].join(' ').toLowerCase().includes(q),
+            [it.name, it.description ?? '', ...it.variations.filter((v) => platform === 'all' || v.platform === platform).map((v) => v.label)].join(' ').toLowerCase().includes(q),
         ),
     [items, q, platform],
   );
@@ -50,7 +50,9 @@ export function Kits() {
 
   return (
     <div className="flex flex-col">
-      <Toolbar search={{ value: query, onChange: setQuery, placeholder: 'Search kits and screens…', count: countLabel(kits.length, 'kit') }} />
+      <Toolbar search={{ value: query, onChange: setQuery, placeholder: 'Search kits and screens…', count: countLabel(kits.length, 'kit') }}>
+        <PlatformSelect />
+      </Toolbar>
       <div className="p-6">
         {items && kits.length === 0 && <p className="text-[13px] text-muted">{q ? `Nothing matches “${query}”.` : 'The first kits are being assembled.'}</p>}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(380px,1fr))] gap-6">

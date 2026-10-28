@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { AlertTriangle, CheckCircle2, ChevronDown, Copy, Info, Minus, Plus, Wand2 } from 'lucide-react';
 import type { Platform } from '../types';
 import { Toolbar } from '../components/Toolbar';
-import { usePlatform } from '../lib/platform';
+import { PlatformSelect, concrete, usePlatform } from '../lib/platform';
 import { useToast } from '../lib/toast';
 import { copyText } from '../lib/copy';
 import {
@@ -55,7 +55,8 @@ function load(platform: Platform): CalcInput {
 }
 
 export function CalculatorPage() {
-  const { platform } = usePlatform();
+  const { platform: choice } = usePlatform();
+  const platform = concrete(choice);
   const [input, setInput] = useState<CalcInput>(() => load(platform));
   const [showCols, setShowCols] = useState(true);
   const toast = useToast();
@@ -102,6 +103,7 @@ export function CalculatorPage() {
           </span>
         }
       >
+        <PlatformSelect allowAll={false} />
         <button className="btn h-9" onClick={() => setInput(defaults(platform))}>
           Reset to {platformName} defaults
         </button>

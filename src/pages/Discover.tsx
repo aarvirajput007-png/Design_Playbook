@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, ExternalLink, Plus, RefreshCw, Search, TrendingUp, X } from 'lucide-react';
 import type { DiscoverEntry, DiscoverResponse } from '../types';
 import { api } from '../lib/api';
-import { usePlatform } from '../lib/platform';
+import { concrete, usePlatform } from '../lib/platform';
 import { useToast } from '../lib/toast';
 import { MultiSelect, SelectedChips, type MultiOption } from '../components/MultiSelect';
 import { Toolbar, countLabel } from '../components/Toolbar';
@@ -22,7 +22,8 @@ function ago(iso?: string): string {
 }
 
 export function Discover() {
-  const { platform } = usePlatform();
+  const { platform: choice } = usePlatform();
+  const platform = concrete(choice);
   const toast = useToast();
   const [feed, setFeed] = useState<DiscoverResponse | null>(null);
   const [saved, setSaved] = useState<DiscoverEntry[]>([]);

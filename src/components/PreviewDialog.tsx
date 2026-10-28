@@ -81,6 +81,7 @@ export function PreviewDialog({
     toast(`${LANG_LABEL[LANG_FOR[platform]]} copied`);
   };
 
+  const mixed = new Set(list.map((x) => x.platform)).size > 1;
   const summary = (x: Variation) => {
     const n = logic?.notes?.[x.id] ?? x.notes ?? '';
     return n.split(/(?<=[.:;])\s/)[0].replace(/[.:;]$/, '');
@@ -215,6 +216,9 @@ export function PreviewDialog({
                           <div className="flex min-w-0 flex-1 flex-col gap-1">
                             <div className="flex items-center gap-2">
                               <span className={`truncate text-[14px] ${on ? 'font-semibold text-ink' : 'font-medium text-ink'}`}>{x.label}</span>
+                              {mixed && (
+                                <span className="shrink-0 rounded bg-[#242a2b] px-1.5 py-px text-[10px] font-medium uppercase tracking-[0.08em] text-muted">{x.platform}</span>
+                              )}
                               {k === 0 && !flow && (
                                 <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#4a3d14] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#ecc75f]">
                                   <Crown size={10} /> Best

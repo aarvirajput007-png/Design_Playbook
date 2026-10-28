@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { IconEntry } from '../types';
 import { api } from '../lib/api';
-import { usePlatform } from '../lib/platform';
+import { PlatformSelect, concrete, usePlatform } from '../lib/platform';
 import { IconGrid } from '../components/IconGrid';
 import { MultiSelect, SelectedChips, type MultiOption } from '../components/MultiSelect';
 import { Toolbar, countLabel } from '../components/Toolbar';
 
 export function Icons() {
-  const { platform } = usePlatform();
+  const { platform: choice } = usePlatform();
+  const platform = concrete(choice);
   const [icons, setIcons] = useState<IconEntry[] | null>(null);
   const [error, setError] = useState('');
   const [set, setSet] = useState<'all' | 'essential'>('all');
@@ -55,6 +56,7 @@ export function Icons() {
           ) : null
         }
       >
+        <PlatformSelect allowAll={false} />
         <div className="seg-group" role="tablist">
           {(
             [

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppWindow, ChevronLeft, ChevronRight, Code, Component, Crown, Eye, Maximize2 } from 'lucide-react';
 import { FigmaIcon } from './FigmaIcon';
 import type { LibraryItem, Platform, Variation } from '../types';
+import type { PlatformChoice } from '../lib/platform';
 import { codeFor, LANG_FOR, LANG_LABEL } from '../renderers';
 import { copyForFigma, copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
@@ -23,8 +24,8 @@ function withPlatformOrder(item: LibraryItem, platform: Platform, ordered: Varia
 }
 
 /** Gallery tile: the component is the hero; actions appear on hover, details live in the full preview. */
-export function VariationCard({ item, platform, onChange, flow }: { item: LibraryItem; platform: Platform; onChange: (item: LibraryItem) => void; flow?: boolean }) {
-  const list = item.variations.filter((v) => v.platform === platform);
+export function VariationCard({ item, platform, onChange, flow }: { item: LibraryItem; platform: PlatformChoice; onChange: (item: LibraryItem) => void; flow?: boolean }) {
+  const list = platform === 'all' ? item.variations : item.variations.filter((v) => v.platform === platform);
   const [idx, setIdx] = useState(0);
   const [showCode, setShowCode] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -63,26 +64,26 @@ export function VariationCard({ item, platform, onChange, flow }: { item: Librar
 
   const makeBest = (target: Variation = v) => {
     const ordered = [target, ...list.filter((x) => x !== target)];
-    onChange({ ...item, variations: withPlatformOrder(item, platform, ordered) });
+    onChange({ ...item, variations: withPlatformOrder(item, target.platform, ordered) });
     setIdx(0);
-    toast(`“${target.label}” is now the best ${platform} variation`);
+    toast(`“${target.label}” is now the best ${target.platform} variation`);
   };
 
   const copyFigma = async () => {
     const t = preview.current?.target();
     if (!t) return;
-    await copyForFigma(t.el, t.scale, `${item.name} · ${v.label}`, platform);
+    await copyForFigma(t.el, t.scale, `${item.name} · ${v.label}`, v.platform);
     toast('Copied · press ⌘V in Figma to paste with auto layout');
   };
 
   const copyCode = async () => {
     await copyText(codeFor(v));
-    toast(`${LANG_LABEL[LANG_FOR[platform]]} copied`);
+    toast(`${LANG_LABEL[LANG_FOR[v.platform]]} copied`);
   };
 
   const canContext = HAS_CONTEXT.has(v.render);
   const inContext = context && canContext;
-  const lang = LANG_LABEL[LANG_FOR[platform]];
+  const lang = LANG_LABEL[LANG_FOR[v?.platform ?? 'web']];
 
   return (
     <article ref={root} className="tile group/tile flex flex-col">
@@ -188,7 +189,7 @@ export function VariationCard({ item, platform, onChange, flow }: { item: Librar
           item={item}
           list={list}
           index={i}
-          platform={platform}
+          platform={v.platform}
           context={context}
           initialEye={expanded.eye}
           onIndex={setIdx}
@@ -212,8 +213,8 @@ export function VariationCard({ item, platform, onChange, flow }: { item: Librar
             toast('Variation saved');
           }}
           onSaveAsNew={(nv) => {
-            const fresh = { ...nv, id: `${item.id}-${platform}-${Date.now().toString(36)}` };
-            onChange({ ...item, variations: withPlatformOrder(item, platform, [...list, fresh]) });
+            const fresh = { ...nv, id: `${item.id}-${v.platform}-${Date.now().toString(36)}` };
+            onChange({ ...item, variations: withPlatformOrder(item, v.platform, [...list.filter((x) => x.platform === v.platform), fresh]) });
             setIdx(list.length);
             setEditing(false);
             toast('Added as a new variation');

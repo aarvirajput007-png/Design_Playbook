@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { Category, LibraryItem } from '../types';
 import { api } from '../lib/api';
-import { usePlatform } from '../lib/platform';
+import { PlatformSelect, usePlatform } from '../lib/platform';
 import { useToast } from '../lib/toast';
 import { VariationCard } from '../components/VariationCard';
 import { MultiSelect, SelectedChips, type MultiOption } from '../components/MultiSelect';
@@ -79,13 +79,13 @@ export function Library() {
         (items ?? [])
           .filter((it) => it.category === g.id)
           .sort((a, b) => a.name.localeCompare(b.name))
-          .map((it) => ({ value: it.id, label: it.name, group: g.label, count: it.variations.filter((v) => v.platform === platform).length })),
+          .map((it) => ({ value: it.id, label: it.name, group: g.label, count: platform === 'all' ? it.variations.length : it.variations.filter((v) => v.platform === platform).length })),
       ),
     [items, platform],
   );
   const elementPreview = (id: string) => {
     const it = items?.find((i) => i.id === id);
-    const best = it?.variations.find((v) => v.platform === platform);
+    const best = it?.variations.find((v) => platform === 'all' || v.platform === platform);
     if (!it) return null;
     return (
       <div className="flex flex-col">
@@ -104,7 +104,7 @@ export function Library() {
       (elements.length === 0 || elements.includes(it.id)) &&
       (useCases.length === 0 || it.useCases.some((u) => useCases.includes(u))) &&
       (!q ||
-        [it.name, it.description ?? '', ...it.useCases, ...it.variations.filter((v) => v.platform === platform).map((v) => v.label)]
+        [it.name, it.description ?? '', ...it.useCases, ...it.variations.filter((v) => platform === 'all' || v.platform === platform).map((v) => v.label)]
           .join(' ')
           .toLowerCase()
           .includes(q)),
@@ -142,6 +142,7 @@ export function Library() {
           ) : null
         }
       >
+        <PlatformSelect />
         <MultiSelect label="UI elements" options={elementOptions} selected={elements} onChange={setElements} placeholder="Search UI elements…" align="right" width={300} preview={elementPreview} />
         <MultiSelect label="Use case" options={useCaseOptions} selected={useCases} onChange={setUseCases} placeholder="Search use cases…" align="right" />
       </Toolbar>

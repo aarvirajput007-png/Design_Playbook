@@ -1,6 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
 import { BookOpen, Brush, Calculator, Compass, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes } from 'lucide-react';
-import { PLATFORMS, usePlatform } from '../lib/platform';
 import type { Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
@@ -24,7 +23,6 @@ export interface PageStat {
 export const PageStatContext = createContext<(s: PageStat | null) => void>(() => {});
 
 export function AppShell({ page, onNavigate, children }: { page: Page; onNavigate: (p: Page) => void; children: ReactNode }) {
-  const { platform, setPlatform } = usePlatform();
   const [stat, setStat] = useState<PageStat | null>(null);
   const [slim, setSlim] = useState(() => {
     try {
@@ -45,20 +43,29 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
   return (
     <div className="app-chrome flex h-full">
       <aside className={`flex shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-150 ${slim ? 'w-[64px] p-2.5' : 'w-[208px] p-3 max-lg:w-[184px]'}`}>
-        <div className={`flex items-center gap-2.5 pb-4 pt-2.5 ${slim ? 'flex-col px-0' : 'px-2'}`}>
-          <span className="text-accent" title="form. — your personal design shelf">
-            <FormMark size={26} />
-          </span>
-          {!slim && <span className="font-display text-[20px] font-medium leading-none tracking-[-0.03em]">form.</span>}
-          <button
-            className={`icon-btn shrink-0 ${slim ? '' : 'ml-auto'}`}
-            onClick={() => setSlim(!slim)}
-            title={slim ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label={slim ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {slim ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          </button>
-        </div>
+        {slim ? (
+          /* collapsed: the logo IS the expand control — it morphs into the panel icon on hover */
+          <div className="flex justify-center pb-4 pt-2.5">
+            <button className="group/logo grid size-10 place-items-center rounded-lg hover:bg-hover" onClick={() => setSlim(false)} title="Expand sidebar" aria-label="Expand sidebar">
+              <span className="text-accent group-hover/logo:hidden">
+                <FormMark size={24} />
+              </span>
+              <span className="hidden text-ink group-hover/logo:block">
+                <PanelLeftOpen size={18} strokeWidth={1.8} />
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2.5 px-2 pb-4 pt-2.5">
+            <span className="text-accent" title="form. — your personal design shelf">
+              <FormMark size={26} />
+            </span>
+            <span className="font-display text-[20px] font-medium leading-none tracking-[-0.03em]">form.</span>
+            <button className="icon-btn ml-auto shrink-0" onClick={() => setSlim(true)} title="Collapse sidebar" aria-label="Collapse sidebar">
+              <PanelLeftClose size={16} />
+            </button>
+          </div>
+        )}
         {!slim && <span className="label-caps px-3 pb-2.5">Library</span>}
         <nav className="flex flex-col gap-1">
           {NAV.map((n) => (
@@ -83,21 +90,12 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
               <h1 className="mt-2.5 font-display text-[clamp(30px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.04em]">{current.headline}</h1>
               <p className="mt-2.5 max-w-[560px] text-[14px] leading-relaxed text-muted">{current.sub}</p>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-4">
-              <div className="seg-group" role="tablist" aria-label="Platform">
-                {PLATFORMS.map((p) => (
-                  <button key={p.id} role="tab" aria-selected={platform === p.id} data-active={platform === p.id} onClick={() => setPlatform(p.id)} className="seg px-4">
-                    {p.label}
-                  </button>
-                ))}
+            {stat && (
+              <div className="flex shrink-0 items-center gap-3 pb-1 max-md:hidden">
+                <span className="font-display text-[42px] font-medium leading-none tracking-[-0.02em] text-accent tabular-nums">{stat.value}</span>
+                <span className="max-w-[128px] text-[10px] font-medium uppercase leading-[1.5] tracking-[0.13em] text-muted">{stat.label}</span>
               </div>
-              {stat && (
-                <div className="flex items-center gap-3 max-md:hidden">
-                  <span className="font-display text-[42px] font-medium leading-none tracking-[-0.02em] text-accent tabular-nums">{stat.value}</span>
-                  <span className="max-w-[128px] text-[10px] font-medium uppercase leading-[1.5] tracking-[0.13em] text-muted">{stat.label}</span>
-                </div>
-              )}
-            </div>
+            )}
           </div>
           <PageStatContext.Provider value={setStat}>{children}</PageStatContext.Provider>
         </main>
