@@ -3,7 +3,7 @@ import { Check, Copy, Download, Folder, FolderInput, FolderPlus, Images, Inbox, 
 import type { Asset, AssetFolder, AssetLibrary } from '../types';
 import { api } from '../lib/api';
 import { copyAsset, copyText } from '../lib/copy';
-import { COLLECTION, DEFAULT_ACCENT, ILLUSTRATION_ACCENTS, bake } from '../illustrations';
+import { COLLECTION, DEFAULT_ACCENT, ILLUSTRATION_ACCENTS, bakeForExport } from '../illustrations';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
 
@@ -282,11 +282,11 @@ function FormCollection({ divider }: { divider: boolean }) {
   const name = ILLUSTRATION_ACCENTS.find((a) => a.value === accent)?.name ?? accent;
 
   const copySvg = async (piece: (typeof COLLECTION)[number]) => {
-    await copyText(bake(piece.svg, accent));
+    await copyText(bakeForExport(piece.svg, accent));
     toast(`“${piece.title}” copied as SVG · ${name} accent · paste in Figma`);
   };
   const download = (piece: (typeof COLLECTION)[number]) => {
-    const url = URL.createObjectURL(new Blob([bake(piece.svg, accent)], { type: 'image/svg+xml' }));
+    const url = URL.createObjectURL(new Blob([bakeForExport(piece.svg, accent)], { type: 'image/svg+xml' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `${piece.id}.svg`;

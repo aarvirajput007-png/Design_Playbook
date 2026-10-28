@@ -36,5 +36,35 @@ export const ILLUSTRATION_ACCENTS = [
   { name: 'Lilac', value: '#A38BBC' },
 ];
 
-/** The SVG with the accent made concrete, ready for Figma and <img> use. */
+/** The SVG with the accent made concrete, ready for <img> use. */
 export const bake = (svg: string, accent: string): string => svg.split(`var(--illustration-accent, ${DEFAULT_ACCENT})`).join(accent);
+
+/**
+ * Export-ready SVG: the accent baked in AND the internal stylesheet inlined as plain
+ * attributes. Figma's SVG importer ignores <style> blocks, so classed shapes (.accent,
+ * .paper, .edge…) come in black unless their fills and strokes are set on the elements.
+ */
+export function bakeForExport(svg: string, accent: string): string {
+  const doc = new DOMParser().parseFromString(bake(svg, accent), 'image/svg+xml');
+  const root = doc.documentElement;
+  const rules = new Map<string, [string, string][]>();
+  for (const styleEl of [...root.querySelectorAll('style')]) {
+    for (const m of (styleEl.textContent ?? '').matchAll(/\.([\w-]+)\s*\{([^}]*)\}/g)) {
+      rules.set(
+        m[1],
+        m[2]
+          .split(';')
+          .map((d) => d.split(':').map((x) => x.trim()) as [string, string])
+          .filter((d) => d[0] && d[1]),
+      );
+    }
+    styleEl.remove();
+  }
+  for (const el of [...root.querySelectorAll('[class]')]) {
+    for (const cls of (el.getAttribute('class') ?? '').split(/\s+/)) {
+      for (const [prop, value] of rules.get(cls) ?? []) el.setAttribute(prop, value);
+    }
+    el.removeAttribute('class');
+  }
+  return new XMLSerializer().serializeToString(root);
+}

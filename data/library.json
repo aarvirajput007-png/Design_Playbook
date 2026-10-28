@@ -13694,6 +13694,26 @@
     ],
     "variations": [
       {
+        "id": "amount-input-web-3",
+        "platform": "web",
+        "label": "Aurora savings top-up",
+        "notes": "Trend: aurora mesh gradient + oversized 80px display number + glass chips. One white CTA keeps the vivid background from competing with the action.",
+        "render": "amount-input",
+        "spec": {
+          "kind": "aurora",
+          "title": "Add to Savings Vault",
+          "amount": "250",
+          "symbol": "€",
+          "code": "EUR",
+          "flag": "🇪🇺",
+          "balance": "4.1% AER · €3,912 saved so far",
+          "quick": "+€50|+€100|+€250|Max",
+          "quickActive": 2,
+          "cta": "Add money",
+          "width": 400
+        }
+      },
+      {
         "id": "amount-input-web-1",
         "platform": "web",
         "label": "Send money card",
@@ -13736,26 +13756,6 @@
           "balance": "Should arrive in seconds",
           "accent": "#163300",
           "shadow": "md",
-          "width": 400
-        }
-      },
-      {
-        "id": "amount-input-web-3",
-        "platform": "web",
-        "label": "Aurora savings top-up",
-        "notes": "Trend: aurora mesh gradient + oversized 80px display number + glass chips. One white CTA keeps the vivid background from competing with the action.",
-        "render": "amount-input",
-        "spec": {
-          "kind": "aurora",
-          "title": "Add to Savings Vault",
-          "amount": "250",
-          "symbol": "€",
-          "code": "EUR",
-          "flag": "🇪🇺",
-          "balance": "4.1% AER · €3,912 saved so far",
-          "quick": "+€50|+€100|+€250|Max",
-          "quickActive": 2,
-          "cta": "Add money",
           "width": 400
         }
       },
