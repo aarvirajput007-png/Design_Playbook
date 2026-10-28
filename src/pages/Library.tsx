@@ -99,7 +99,7 @@ export function Library() {
   };
 
   const q = query.trim().toLowerCase();
-  const visibleItems = (items ?? []).filter(
+  const visibleItems = (items ?? []).filter((it) => it.category !== 'kits').filter(
     (it) =>
       (elements.length === 0 || elements.includes(it.id)) &&
       (useCases.length === 0 || it.useCases.some((u) => useCases.includes(u))) &&

@@ -23,7 +23,7 @@ function withPlatformOrder(item: LibraryItem, platform: Platform, ordered: Varia
 }
 
 /** Gallery tile: the component is the hero; actions appear on hover, details live in the full preview. */
-export function VariationCard({ item, platform, onChange }: { item: LibraryItem; platform: Platform; onChange: (item: LibraryItem) => void }) {
+export function VariationCard({ item, platform, onChange, flow }: { item: LibraryItem; platform: Platform; onChange: (item: LibraryItem) => void; flow?: boolean }) {
   const list = item.variations.filter((v) => v.platform === platform);
   const [idx, setIdx] = useState(0);
   const [showCode, setShowCode] = useState(false);
@@ -160,7 +160,7 @@ export function VariationCard({ item, platform, onChange }: { item: LibraryItem;
         <button className="min-w-0 flex-1 text-left" onClick={() => setExpanded({ eye: false })}>
           <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{item.name}</h3>
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-muted">
-            {i === 0 && <Crown size={12} className="shrink-0 text-[#e2b33c]" aria-label="Best variation" />}
+            {i === 0 && !flow && <Crown size={12} className="shrink-0 text-[#e2b33c]" aria-label="Best variation" />}
             <span className="truncate">{v.label}</span>
           </p>
         </button>
@@ -184,6 +184,7 @@ export function VariationCard({ item, platform, onChange }: { item: LibraryItem;
 
       {expanded && (
         <PreviewDialog
+          flow={flow}
           item={item}
           list={list}
           index={i}

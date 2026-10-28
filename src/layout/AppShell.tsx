@@ -1,11 +1,12 @@
 import { createContext, useState, type ReactNode } from 'react';
-import { BookOpen, Brush, Calculator, Compass, LayoutGrid, Palette, Shapes } from 'lucide-react';
+import { BookOpen, Brush, Calculator, Compass, LayoutGrid, Palette, Rocket, Shapes } from 'lucide-react';
 import { PLATFORMS, usePlatform } from '../lib/platform';
 import type { Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
 const NAV: { id: Page; label: string; icon: typeof LayoutGrid; kicker: string; headline: string; sub: string }[] = [
   { id: 'library', label: 'Library', icon: LayoutGrid, kicker: 'Curated component library', headline: 'Build smarter interfaces.', sub: 'Production-ready patterns with the spacing, states and logic behind each one.' },
+  { id: 'kits', label: 'Kits', icon: Rocket, kicker: 'Start from zero', headline: 'The first screens, solved.', sub: 'Complete flows — sign-in, onboarding, checkout — in order, ready to paste and adapt.' },
   { id: 'icons', label: 'Icons', icon: Shapes, kicker: 'One consistent family', headline: 'Every glyph, every platform.', sub: 'Lucide icons tuned for web, iOS and Android — outline, tinted, solid and sketch.' },
   { id: 'illustrations', label: 'Illustrations', icon: Brush, kicker: 'Your design shelf', headline: 'Art for the in-between.', sub: 'Saved references and reels, plus the recolourable Form collection.' },
   { id: 'styles', label: 'Styles', icon: Palette, kicker: 'Complete visual systems', headline: 'Styles that belong together.', sub: 'Type, colour, shape and components from one family — shown as full pages.' },

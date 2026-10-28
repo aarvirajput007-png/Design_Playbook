@@ -1,7 +1,7 @@
 export type Platform = 'web' | 'ios' | 'android';
 
 /** Mobbin's four UI element groups, plus AI-native patterns. */
-export type Category = 'ai' | 'controls' | 'views' | 'overlays' | 'imagery' | 'icons';
+export type Category = 'ai' | 'controls' | 'views' | 'overlays' | 'imagery' | 'icons' | 'kits';
 
 export type SpecValue = string | number | boolean;
 

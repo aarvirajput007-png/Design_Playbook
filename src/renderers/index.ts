@@ -15,15 +15,15 @@ import { RENDERERS_NAV2 } from './nav2';
 import { CODEGEN_NAV2 } from './codegen-nav2';
 
 /* Component batches (bNN.tsx + codegen-bNN.ts) register themselves: any file that exists is picked up. */
-const batchRenderers = Object.values(import.meta.glob('./b[0-9][0-9].tsx', { eager: true }) as Record<string, Record<string, unknown>>).flatMap((m) =>
+const batchRenderers = Object.values(import.meta.glob('./[bk][0-9][0-9].tsx', { eager: true }) as Record<string, Record<string, unknown>>).flatMap((m) =>
   Object.entries(m)
-    .filter(([k]) => k.startsWith('RENDERERS_B'))
+    .filter(([k]) => /^RENDERERS_[BK]\d/.test(k))
     .map(([, v]) => v as Record<string, ComponentType<RenderProps>>),
 );
 type Gen = (s: Variation['spec']) => Record<CodeLang, string>;
-const batchCodegen = Object.values(import.meta.glob('./codegen-b[0-9][0-9].ts', { eager: true }) as Record<string, Record<string, unknown>>).flatMap((m) =>
+const batchCodegen = Object.values(import.meta.glob('./codegen-[bk][0-9][0-9].ts', { eager: true }) as Record<string, Record<string, unknown>>).flatMap((m) =>
   Object.entries(m)
-    .filter(([k]) => k.startsWith('CODEGEN_B'))
+    .filter(([k]) => /^CODEGEN_[BK]\d/.test(k))
     .map(([, v]) => v as Record<string, Gen>),
 );
 const CODEGEN_ALL: Record<string, Gen> = Object.assign({}, CODEGEN_CONTROLS2, CODEGEN_VIEWS2, CODEGEN_NAV2, ...batchCodegen, CODEGEN);

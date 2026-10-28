@@ -1,6 +1,7 @@
 import { AppShell } from './layout/AppShell';
 import { useRoute } from './lib/route';
 import { Library } from './pages/Library';
+import { Kits } from './pages/Kits';
 import { Icons } from './pages/Icons';
 import { Illustrations } from './pages/Illustrations';
 import { Styles } from './pages/Styles';
@@ -13,6 +14,7 @@ export function App() {
   return (
     <AppShell page={page} onNavigate={navigate}>
       {page === 'library' && <Library />}
+      {page === 'kits' && <Kits />}
       {page === 'icons' && <Icons />}
       {page === 'illustrations' && <Illustrations />}
       {page === 'styles' && <Styles />}

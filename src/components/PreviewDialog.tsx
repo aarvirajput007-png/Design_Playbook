@@ -28,6 +28,7 @@ export function PreviewDialog({
   onContext,
   onMakeBest,
   onEdit,
+  flow,
   onClose,
 }: {
   item: LibraryItem;
@@ -41,6 +42,8 @@ export function PreviewDialog({
   /** Promote the variation at this index to Best. */
   onMakeBest: (index: number) => void;
   onEdit?: () => void;
+  /** Kit mode: the variations are ordered screens of one flow. */
+  flow?: boolean;
   onClose: () => void;
 }) {
   const v = list[index];
@@ -192,7 +195,7 @@ export function PreviewDialog({
               {tab === 'Variations' && (
                 <div className="flex flex-col gap-7 p-6">
                   <div className="flex flex-col gap-2.5">
-                    <span className="label-caps">Choose a variation</span>
+                    <span className="label-caps">{flow ? 'Screens in this flow' : 'Choose a variation'}</span>
                     {list.map((x, k) => {
                       const on = k === index;
                       return (
@@ -212,7 +215,7 @@ export function PreviewDialog({
                           <div className="flex min-w-0 flex-1 flex-col gap-1">
                             <div className="flex items-center gap-2">
                               <span className={`truncate text-[14px] ${on ? 'font-semibold text-ink' : 'font-medium text-ink'}`}>{x.label}</span>
-                              {k === 0 && (
+                              {k === 0 && !flow && (
                                 <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#4a3d14] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#ecc75f]">
                                   <Crown size={10} /> Best
                                 </span>
@@ -220,7 +223,7 @@ export function PreviewDialog({
                             </div>
                             {summary(x) && <span className="truncate text-[12.5px] text-muted">{summary(x)}</span>}
                           </div>
-                          {k > 0 && (
+                          {k > 0 && !flow && (
                             <button
                               className="hidden h-7 shrink-0 items-center gap-1 rounded-md border border-line bg-surface px-2 text-[11.5px] font-medium text-ink hover:text-[#ecc75f] group-hover/var:inline-flex"
                               onClick={(e) => {
@@ -238,7 +241,7 @@ export function PreviewDialog({
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <span className="label-caps">Why it works</span>
+                    <span className="label-caps">{flow ? 'Why this screen' : 'Why it works'}</span>
                     <h3 className="text-[19px] font-semibold leading-tight tracking-[-0.01em]">{v.label}</h3>
                     {note && <p className="text-[13.5px] leading-[1.65] text-muted">{note}</p>}
                     <button className="inline-flex items-center gap-1.5 self-start text-[13px] font-medium text-ink hover:underline" onClick={() => setShowCode(!showCode)}>

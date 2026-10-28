@@ -15,11 +15,11 @@ import { VIEWS2 } from './seed-views2.ts';
 import { NAV2 } from './seed-nav2.ts';
 import { readdirSync } from 'node:fs';
 
-// component batches: every scripts/seed-bNN.ts exporting SEED_BNN is included automatically
+// component batches (seed-bNN.ts, SEED_BNN) and kit batches (seed-kNN.ts, SEED_KNN) are included automatically
 const BATCHES: LibraryItem[] = [];
-for (const f of readdirSync(path.dirname(new URL(import.meta.url).pathname)).filter((f) => /^seed-b\d\d\.ts$/.test(f)).sort()) {
+for (const f of readdirSync(path.dirname(new URL(import.meta.url).pathname)).filter((f) => /^seed-[bk]\d\d\.ts$/.test(f)).sort()) {
   const mod = (await import(`./${f}`)) as Record<string, unknown>;
-  for (const [k, v] of Object.entries(mod)) if (k.startsWith('SEED_B')) BATCHES.push(...(v as LibraryItem[]));
+  for (const [k, v] of Object.entries(mod)) if (/^SEED_[BK]\d/.test(k)) BATCHES.push(...(v as LibraryItem[]));
 }
 
 const force = process.argv.includes('--force');
