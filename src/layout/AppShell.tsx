@@ -1,21 +1,30 @@
-import type { ReactNode } from 'react';
+import { createContext, useState, type ReactNode } from 'react';
 import { BookOpen, Brush, Calculator, Compass, LayoutGrid, Palette, Shapes } from 'lucide-react';
 import { PLATFORMS, usePlatform } from '../lib/platform';
 import type { Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
-const NAV: { id: Page; label: string; icon: typeof LayoutGrid; hint: string }[] = [
-  { id: 'library', label: 'Library', icon: LayoutGrid, hint: 'Components and variations' },
-  { id: 'icons', label: 'Icons', icon: Shapes, hint: 'One consistent Lucide family for every platform' },
-  { id: 'illustrations', label: 'Illustrations', icon: Brush, hint: 'Your saved illustrations, images and reels' },
-  { id: 'styles', label: 'Styles', icon: Palette, hint: 'Complete visual systems: type, colour, components' },
-  { id: 'calculator', label: 'Calculator', icon: Calculator, hint: 'Frames, grids, spacing' },
-  { id: 'guidelines', label: 'Guidelines', icon: BookOpen, hint: 'Foundations, patterns and principles' },
-  { id: 'discover', label: 'Discover', icon: Compass, hint: 'Trends and industry news' },
+const NAV: { id: Page; label: string; icon: typeof LayoutGrid; kicker: string; headline: string; sub: string }[] = [
+  { id: 'library', label: 'Library', icon: LayoutGrid, kicker: 'Curated component library', headline: 'Build smarter interfaces.', sub: 'Production-ready patterns with the spacing, states and logic behind each one.' },
+  { id: 'icons', label: 'Icons', icon: Shapes, kicker: 'One consistent family', headline: 'Every glyph, every platform.', sub: 'Lucide icons tuned for web, iOS and Android — outline, tinted, solid and sketch.' },
+  { id: 'illustrations', label: 'Illustrations', icon: Brush, kicker: 'Your design shelf', headline: 'Art for the in-between.', sub: 'Saved references and reels, plus the recolourable Form collection.' },
+  { id: 'styles', label: 'Styles', icon: Palette, kicker: 'Complete visual systems', headline: 'Styles that belong together.', sub: 'Type, colour, shape and components from one family — shown as full pages.' },
+  { id: 'calculator', label: 'Calculator', icon: Calculator, kicker: 'Frames, grids, spacing', headline: 'Numbers that line up.', sub: 'Layout maths that lands on the pixel, with the working shown.' },
+  { id: 'guidelines', label: 'Guidelines', icon: BookOpen, kicker: 'Foundations and patterns', headline: 'Defaults, with reasons.', sub: 'Every rule comes with the why behind it — and the case where it stops applying.' },
+  { id: 'discover', label: 'Discover', icon: Compass, kicker: 'Trends and industry news', headline: 'What design is talking about.', sub: 'Fresh reads pulled from the sources worth following.' },
 ];
+
+export interface PageStat {
+  value: string;
+  label: string;
+}
+
+/** The Toolbar reports its live result count here; the page header shows it as the big stat. */
+export const PageStatContext = createContext<(s: PageStat | null) => void>(() => {});
 
 export function AppShell({ page, onNavigate, children }: { page: Page; onNavigate: (p: Page) => void; children: ReactNode }) {
   const { platform, setPlatform } = usePlatform();
+  const [stat, setStat] = useState<PageStat | null>(null);
   const current = NAV.find((n) => n.id === page)!;
 
   return (
@@ -59,11 +68,20 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
 
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="min-h-0 flex-1 overflow-y-auto">
-            <div className="flex items-baseline gap-3 px-8 pb-3 pt-6 max-lg:px-6">
-              <h1 className="font-display text-[24px] font-medium leading-8 tracking-[-0.03em]">{current.label}</h1>
-              <span className="hidden truncate text-[12.5px] text-muted sm:block">{current.hint}</span>
+            <div className="flex items-end justify-between gap-8 px-8 pb-6 pt-8 max-lg:px-6">
+              <div className="min-w-0">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">{current.kicker}</span>
+                <h1 className="mt-2.5 font-display text-[clamp(30px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.04em]">{current.headline}</h1>
+                <p className="mt-2.5 max-w-[560px] text-[14px] leading-relaxed text-muted">{current.sub}</p>
+              </div>
+              {stat && (
+                <div className="flex shrink-0 items-center gap-3 pb-1 max-md:hidden">
+                  <span className="font-display text-[42px] font-medium leading-none tracking-[-0.02em] text-accent tabular-nums">{stat.value}</span>
+                  <span className="max-w-[128px] text-[10px] font-medium uppercase leading-[1.5] tracking-[0.13em] text-muted">{stat.label}</span>
+                </div>
+              )}
             </div>
-            {children}
+            <PageStatContext.Provider value={setStat}>{children}</PageStatContext.Provider>
           </main>
         </div>
       </div>
