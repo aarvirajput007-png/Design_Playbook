@@ -59,11 +59,9 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
 
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="min-h-0 flex-1 overflow-y-auto">
-            <div className="flex items-end justify-between gap-4 px-8 pb-5 pt-7 max-lg:px-6">
-              <div>
-                <span className="label-caps">{current.hint}</span>
-                <h1 className="mt-1.5 font-display text-[32px] font-medium leading-10 tracking-[-0.04em]">{current.label}</h1>
-              </div>
+            <div className="flex items-baseline gap-3 px-8 pb-3 pt-6 max-lg:px-6">
+              <h1 className="font-display text-[24px] font-medium leading-8 tracking-[-0.03em]">{current.label}</h1>
+              <span className="hidden truncate text-[12.5px] text-muted sm:block">{current.hint}</span>
             </div>
             {children}
           </main>
