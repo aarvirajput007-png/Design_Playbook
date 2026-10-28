@@ -8,7 +8,7 @@
 type RGBA = { r: number; g: number; b: number; a: number };
 export type Paint =
   | { type: 'SOLID'; color: RGBA }
-  | { type: 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL'; angle: number; stops: { pos: number; color: RGBA }[] };
+  | { type: 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL'; angle: number; stops: { pos: number; color: RGBA }[]; cx?: number; cy?: number; rx?: number; ry?: number };
 export interface Effect {
   type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'BACKGROUND_BLUR' | 'LAYER_BLUR';
   color?: RGBA;
@@ -125,15 +125,39 @@ function gradients(bg: string): Paint[] {
       const deg = a.match(/(-?[\d.]+)deg/);
       if (deg) angle = parseFloat(deg[1]);
       else if (a.startsWith('to ')) angle = { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270, 'to top right': 45, 'to bottom right': 135, 'to bottom left': 225, 'to top left': 315 }[a] ?? 180;
-    } else if (m[2] === 'radial' && args[0] && !args[0].startsWith('rgb')) args.shift();
-    const stops = args
-      .map((s, i, arr) => {
-        const c = rgba(s);
-        const pos = s.match(/([\d.]+)%\s*$/);
-        return c ? { pos: pos ? parseFloat(pos[1]) / 100 : arr.length > 1 ? i / (arr.length - 1) : 0, color: c } : null;
-      })
-      .filter((x): x is { pos: number; color: RGBA } => !!x);
-    if (stops.length >= 2) out.push({ type: m[2] === 'linear' ? 'GRADIENT_LINEAR' : 'GRADIENT_RADIAL', angle, stops });
+    }
+    let radial: { cx: number; cy: number; rx: number; ry: number } | undefined;
+    if (m[2] === 'radial' && args[0] && !args[0].startsWith('rgb')) {
+      // e.g. "130% 90% at 15% 0%" or "ellipse at 50% 38%"
+      const pre = args.shift()!;
+      const at = pre.match(/at\s+([\d.]+)%\s+([\d.]+)%/);
+      const size = pre.match(/^([\d.]+)%\s+([\d.]+)%/);
+      radial = {
+        cx: at ? parseFloat(at[1]) / 100 : 0.5,
+        cy: at ? parseFloat(at[2]) / 100 : 0.5,
+        rx: size ? parseFloat(size[1]) / 100 : 0.7,
+        ry: size ? parseFloat(size[2]) / 100 : 0.7,
+      };
+    }
+    // keep fully transparent stops (rgba() drops them): fade into the neighbour's hue, not into black
+    const parsed = args.map((s) => {
+      const pos = s.match(/([\d.]+)%\s*$/);
+      const mm = s.match(/rgba?\(([^)]+)\)/);
+      if (!mm) return null;
+      const p = mm[1].split(/[\s,/]+/).filter(Boolean).map((x) => (x.endsWith('%') ? (parseFloat(x) / 100) * 255 : parseFloat(x)));
+      const a = p[3] === undefined ? 1 : p[3];
+      return { pos: pos ? parseFloat(pos[1]) / 100 : null, color: { r: p[0] / 255, g: p[1] / 255, b: p[2] / 255, a } };
+    });
+    const known = parsed.filter((x): x is NonNullable<typeof x> => !!x);
+    known.forEach((st, i) => {
+      if (st.color.a < 0.01 && (st.color.r + st.color.g + st.color.b === 0)) {
+        const donor = known.slice(0, i).reverse().find((o) => o.color.a >= 0.01) ?? known.slice(i + 1).find((o) => o.color.a >= 0.01);
+        if (donor) st.color = { ...donor.color, a: 0 };
+      }
+      if (st.pos == null) st.pos = known.length > 1 ? i / (known.length - 1) : 0;
+    });
+    const stops = known.map((st) => ({ pos: st.pos!, color: st.color }));
+    if (stops.length >= 2) out.push({ type: m[2] === 'linear' ? 'GRADIENT_LINEAR' : 'GRADIENT_RADIAL', angle, stops, ...radial });
   }
   return out;
 }
@@ -420,7 +444,7 @@ function build(el: Element, ctx: Ctx, parent: ParentInfo | null, parentRect: { x
   const fills: Paint[] = [];
   const bg = rgba(cs.backgroundColor);
   if (bg) fills.push({ type: 'SOLID', color: bg });
-  if (cs.backgroundImage !== 'none') fills.push(...gradients(cs.backgroundImage));
+  if (cs.backgroundImage !== 'none') fills.push(...gradients(cs.backgroundImage).reverse());
   const bw = Math.max(n(cs.borderTopWidth), n(cs.borderRightWidth), n(cs.borderBottomWidth), n(cs.borderLeftWidth));
   const bc = bw ? rgba([cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor].find((c, i) => n([cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth][i]) > 0) ?? cs.borderTopColor) : null;
   const effects = shadows(cs.boxShadow);

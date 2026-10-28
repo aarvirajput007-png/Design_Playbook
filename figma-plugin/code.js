@@ -57,9 +57,13 @@ function gradientTransform(angle) {
 function paints(list) {
   return (list || []).map((p) => {
     if (p.type === 'SOLID') return solid(p.color);
+    const radial = (cx, cy, rx, ry) => [
+      [1 / (2 * rx), 0, 0.5 - cx / (2 * rx)],
+      [0, 1 / (2 * ry), 0.5 - cy / (2 * ry)],
+    ];
     return {
       type: p.type,
-      gradientTransform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : [[1, 0, 0], [0, 1, 0]],
+      gradientTransform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : radial(p.cx == null ? 0.5 : p.cx, p.cy == null ? 0.5 : p.cy, p.rx == null ? 0.5 : p.rx, p.ry == null ? 0.5 : p.ry),
       gradientStops: p.stops.map((s) => ({ position: Math.min(1, Math.max(0, s.pos)), color: { r: s.color.r, g: s.color.g, b: s.color.b, a: s.color.a } })),
     };
   });

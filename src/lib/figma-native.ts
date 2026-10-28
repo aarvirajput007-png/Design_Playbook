@@ -51,6 +51,11 @@ function gradientTransform(angle: number) {
   return { m00: cos, m01: sin, m02: 0.5 - 0.5 * cos - 0.5 * sin, m10: -sin, m11: cos, m12: 0.5 + 0.5 * sin - 0.5 * cos };
 }
 
+/** Places a radial gradient: centre (cx,cy) and radii (rx,ry), all as fractions of the shape. */
+function radialTransform(cx: number, cy: number, rx: number, ry: number) {
+  return { m00: 1 / (2 * rx), m01: 0, m02: 0.5 - cx / (2 * rx), m10: 0, m11: 1 / (2 * ry), m12: 0.5 - cy / (2 * ry) };
+}
+
 function paints(list: Paint[]): Change[] {
   return list.map((p) =>
     p.type === 'SOLID'
@@ -60,7 +65,7 @@ function paints(list: Paint[]): Change[] {
           opacity: 1,
           visible: true,
           blendMode: 'NORMAL',
-          transform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : IDENTITY,
+          transform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : radialTransform(p.cx ?? 0.5, p.cy ?? 0.5, p.rx ?? 0.5, p.ry ?? 0.5),
           stops: p.stops.map((s) => ({ color: color(s.color), position: Math.min(1, Math.max(0, s.pos)) })),
         },
   );
@@ -622,7 +627,14 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
         c.size = { x: Math.ceil(n.w * 1.06 + 2), y: c.size.y };
         if (n.align === 'LEFT' && parentNode.main === 'CENTER') c.textAlignHorizontal = 'CENTER';
       }
-    } else if (n.sizeH === 'HUG' && n.align === 'LEFT') c.textAlignHorizontal = { MIN: 'LEFT', CENTER: 'CENTER', MAX: 'RIGHT' }[cross];
+      // Figma only lays a pasted text out (and draws it) when the paste RESIZES it. If the stored
+      // height already equals what the stretch produces, nothing changes and the text stays blank —
+      // so store it 1px short and let the stretch correct it.
+      c.size = { x: c.size.x, y: Math.max(1, Math.round(c.size.y) - 1) };
+    } else {
+      if (n.sizeH === 'HUG' && n.align === 'LEFT') c.textAlignHorizontal = { MIN: 'LEFT', CENTER: 'CENTER', MAX: 'RIGHT' }[cross];
+      c.size = { x: Math.max(1, Math.round(c.size.x) - 1), y: c.size.y };
+    }
   }
   enc.changes.push(c);
 }
