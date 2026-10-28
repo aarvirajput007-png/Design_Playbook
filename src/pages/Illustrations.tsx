@@ -84,6 +84,8 @@ export function Illustrations() {
   );
   const current = lib.folders.find((f) => f.id === view);
   const title = view === 'all' ? 'All illustrations' : view === 'unsorted' ? 'Unsorted' : (current?.name ?? 'Folder');
+  // nothing saved, nothing being named, nothing uploading: show only the drop zone
+  const bare = lib.items.length === 0 && lib.folders.length === 0 && !naming && uploading === 0;
 
   const saveFolder = async () => {
     if (!naming) return;
@@ -170,9 +172,9 @@ export function Illustrations() {
         />
       </Toolbar>
 
-      <div className="flex min-h-[calc(100vh-56px-61px)]">
-        {/* folders */}
-        <aside className="sticky top-[61px] flex h-[calc(100vh-72px-61px)] w-[240px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-panel p-3">
+      <div className="flex min-h-[calc(100vh-72px-61px)]">
+        {/* folders — hidden while the library is empty, so the drop zone stands alone */}
+        {!bare && <aside className="sticky top-[61px] flex h-[calc(100vh-72px-61px)] w-[240px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-panel p-3">
           <FolderRow icon={<Images size={16} />} name="All illustrations" count={lib.items.length} active={view === 'all'} onClick={() => setView('all')} />
           <FolderRow icon={<Inbox size={16} />} name="Unsorted" count={counts.get('unsorted') ?? 0} active={view === 'unsorted'} onClick={() => setView('unsorted')} />
           <div className="label-caps mt-4 flex items-center justify-between px-2 pb-1">
@@ -199,20 +201,20 @@ export function Illustrations() {
           )}
           {naming && !naming.id && <FolderNameInput value={naming.name} onChange={(name) => setNaming({ name })} onSave={saveFolder} onCancel={() => setNaming(null)} placeholder="Folder name, e.g. Tech" />}
           {!lib.folders.length && !naming && <p className="px-2 py-2 text-[12.5px] leading-relaxed text-muted">Make folders like “Tech”, “Creative” or “Onboarding” to keep references organised.</p>}
-        </aside>
+        </aside>}
 
         {/* grid */}
         <section className="min-w-0 flex-1 p-6">
-          <div className="mb-5 flex items-baseline gap-3">
+          {!bare && <div className="mb-5 flex items-baseline gap-3">
             <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{title}</h2>
             <span className="text-[13px] tabular-nums text-muted">{items.length}</span>
             {uploading > 0 && <span className="ml-auto text-[12.5px] text-muted">Uploading {uploading}…</span>}
-          </div>
+          </div>}
 
           {items.length === 0 ? (
             <button
               onClick={() => picker.current?.click()}
-              className="grid w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-surface/60 px-6 py-20 text-center transition-colors hover:border-[#cfcec9] hover:bg-white"
+              className="grid w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-surface/60 px-6 py-20 text-center transition-colors hover:border-[#4a5a4c] hover:bg-hover"
             >
               <span className="grid size-12 place-items-center rounded-xl bg-thumb text-muted">
                 <Upload size={22} />
@@ -221,6 +223,7 @@ export function Illustrations() {
               <span className="mt-1 max-w-[380px] text-[13px] leading-relaxed text-muted">
                 Drag files here, paste with ⌘V, or click to browse. PNG, JPG, GIF, WebP, SVG and short reels (MP4, WebM, MOV).
               </span>
+              {bare && <span className="mt-3 text-[12.5px] text-muted">Once you add a few, folders like “Tech” or “Creative” appear on the left.</span>}
             </button>
           ) : (
             // masonry: keeps each piece at its own aspect ratio, like a moodboard
