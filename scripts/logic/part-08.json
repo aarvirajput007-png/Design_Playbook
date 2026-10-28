@@ -1,0 +1,91 @@
+{
+  "kit-auth-onboarding": {
+    "summary": "The complete path from first open to first value: welcome → account → verify → profile → personalise → plan → done. The rule that matters most: one decision per screen, and never gate a step that can be skipped — every extra field or forced choice is measurable drop-off.",
+    "anatomy": [
+      { "part": "1 · Welcome / sign in", "spec": "One door for sign-in and sign-up: SSO buttons first, email fallback below an 'or' divider; web pairs a 480px brand panel with a 360px form" },
+      { "part": "2 · Create account", "spec": "Email carried over from step 1 + one password with a live 4-segment strength meter (4px bars) and a 3-item requirement checklist" },
+      { "part": "3 · Verify email", "spec": "Six OTP boxes 48×56px web / 46×54pt·dp mobile, auto-advance, caret in the next empty box, resend locked 30s, platform autofill (iOS QuickType, Gboard chip)" },
+      { "part": "4 · Profile basics", "spec": "88px avatar circle with 30px camera badge (optional), name field, role select; Skip always visible" },
+      { "part": "5 · Personalise", "spec": "4–6 intent cards in a 2-up grid, multi-select; selected = accent border + tinted fill + 18px check badge; live 'n of 6 selected' count" },
+      { "part": "6 · Choose a plan", "spec": "2–3 tiers, one pre-selected with a Recommended badge; trial line under the cards; restore link on mobile (required by both stores)" },
+      { "part": "7 · You're in", "spec": "54px check medallion in a 76px halo + a recap card replaying every choice (workspace, plan, focus, verified email); a single forward CTA" }
+    ],
+    "sizes": [
+      { "property": "Screen frame", "web": "1180×760, centred 440–720px panel", "ios": "380×760 full screen", "android": "380×760 full screen" },
+      { "property": "Primary CTA", "web": "44px, 10px radius", "ios": "50pt, 12pt radius", "android": "48dp, full round" },
+      { "property": "Text field", "web": "42px, 8px radius", "ios": "44pt row, 10pt group corners", "android": "56dp outlined, 4dp radius" },
+      { "property": "OTP box", "web": "48×56px, 10px radius", "ios": "46×54pt, 10pt radius", "android": "46×54dp, 8dp radius" },
+      { "property": "Option / plan card", "web": "12–14px radius, 14–20px padding", "ios": "12pt radius, 12–14pt padding", "android": "16dp radius, 12–14dp padding" },
+      { "property": "Avatar upload", "web": "88px + 30px badge", "ios": "88pt + 30pt badge", "android": "88dp + 30dp badge" },
+      { "property": "Step indicator", "web": "20px numbered dots in a 64px top bar", "ios": "13pt 'Step n of 5' caption in the 44pt nav bar", "android": "4dp linear progress under a 64dp top app bar" },
+      { "property": "Resend lockout", "web": "30s", "ios": "30s", "android": "30s" }
+    ],
+    "states": [
+      { "state": "Default", "guidance": "Each screen asks exactly one thing; the CTA label stays 'Continue' until the final screen so progress feels continuous." },
+      { "state": "SSO path", "guidance": "Google/Apple skips screens 2–3 entirely (the provider already verified the email) and lands on profile with name and avatar pre-filled from the provider." },
+      { "state": "Wrong OTP", "guidance": "Shake the row, clear all six boxes, return focus to box 1, show 'That code didn't match — 2 tries left'; after 3 misses disable input and force a resend." },
+      { "state": "Weak password", "guidance": "Validate live, block only on submit: unmet requirement rows stay grey circles, the meter runs #f04438 → #f79009 → #12b76a and never shames ('Too weak', not 'Bad password')." },
+      { "state": "Resend pending", "guidance": "Timer counts down from 0:30 as disabled text; at 0:00 it becomes a link. 'Use a different email' returns to screen 2 with the field focused and preserved." },
+      { "state": "Skipped steps", "guidance": "Profile and personalise are skippable; record the skip and re-ask in-product at a natural moment, never at the next sign-in." },
+      { "state": "Plan abandoned", "guidance": "Closing or backing out of the paywall defaults to Free and continues to the success screen — the trial can be re-offered after first value; never dead-end the flow." },
+      { "state": "Loading / error", "guidance": "The CTA keeps its width and swaps the label for a 16px spinner; network failure shows an inline banner above the CTA with all input preserved." }
+    ],
+    "whenToUse": [
+      "Any product where an account unlocks persistent value — workspaces, sync, history, collaboration.",
+      "When activation data shows drop-off between sign-up and the first key action: the kit gives every step a measurable screen.",
+      "When SSO and email must coexist — one door, SSO first, email as the fallback."
+    ],
+    "whenNotTo": [
+      "Content consumable anonymously — let people in first and ask for the account at the save/bookmark moment instead.",
+      "Commerce checkouts — use guest checkout; forcing account creation before payment loses sales.",
+      "Enterprise SSO-only products — provision via the IdP and show only profile + done; screens 1–3 don't apply."
+    ],
+    "platforms": {
+      "apple": "Apple verifies with 6-digit codes autofilled from Messages (.oneTimeCode), keeps profile steps on inset grouped lists (10pt corners, 44pt rows), and App Review requires Sign in with Apple at parity (4.8) plus a reachable Restore link on any paywall (3.1.1).",
+      "google": "Google collapses screens 1–3 into a single Credential Manager / One Tap sheet when it can; Material 3 onboarding runs a 64dp top app bar with a 4dp determinate progress bar, 56dp outlined fields, and SMS Retriever autofills the OTP as a Gboard suggestion chip.",
+      "shopify": "Shopify defers almost everything: email + password creates the store immediately, then the personalisation questions ('What do you sell?') run as a skippable in-product checklist, and plan choice only appears once the free trial is already running."
+    },
+    "accessibility": [
+      "OTP: wrap the six inputs in role=group with aria-label '6-digit verification code', label each input 'Digit n', and set autocomplete=one-time-code on the first.",
+      "Strength is text plus colour, never colour alone: announce 'Password strength: Good' through an aria-live=polite region.",
+      "The step indicator marks the active step with aria-current='step'; mobile equivalents expose 'Step 2 of 5' in the nav/app bar for screen readers.",
+      "All CTAs and option cards meet 44pt / 48dp targets; Skip is a real focusable button in the tab order, not low-contrast decoration."
+    ],
+    "copy": [
+      { "context": "cta", "text": "Continue", "note": "Same verb on every screen until the last; 'Continue' reads as progress where 'Submit' reads as paperwork." },
+      { "context": "helper", "text": "We’ll send a 6-digit code to confirm it’s you." },
+      { "context": "error", "text": "That code didn’t match. Check the newest email — codes expire after 10 minutes." },
+      { "context": "confirm", "text": "Skip for now — you can add this later in Settings.", "note": "Name where the skipped thing lives so skipping feels safe." },
+      { "context": "label", "text": "What brings you here?" },
+      { "context": "success", "text": "You’re in, Maya. Your workspace is ready.", "note": "Use the name collected on screen 4 — the recap proves the setup took." }
+    ],
+    "motion": [
+      { "preset": "standard-enter", "use": "Each step slides forward 16–24px while the previous fades — direction encodes progress through the flow." },
+      { "preset": "spring-snappy", "use": "OTP box fill and option-card selection; the check badge pops 1.0 → 1.05 → 1.0 on select." },
+      { "preset": "emphasized-enter", "use": "The final check medallion scales from 0.6 with overshoot — the one earned celebratory moment in the flow." }
+    ],
+    "notes": {
+      "kit-auth-onboarding-web-1": "Position 1 — the door. One screen serves sign-in and sign-up so nobody answers 'do I have an account?' wrong; SSO above email makes ~3s the fastest path, and the 480px brand panel sells while the 360px form stays three decisions tall.",
+      "kit-auth-onboarding-web-2": "Position 2, email path only — the single friction screen. Live validation (4×4px strength segments, 3-item checklist) converts rejection into guidance; 42px fields, focus ring 4px at 16% alpha.",
+      "kit-auth-onboarding-web-3": "Position 3, straight after the password — verify while motivation is highest and before any invested work can be lost. Six 48×56px boxes, auto-advance, resend locked 30s, edit-email escape hatch.",
+      "kit-auth-onboarding-web-4": "Position 4 — identity questions land better once the account is real. Name + role only (88px avatar optional); every additional field here is measurable completion loss, so Skip costs one click.",
+      "kit-auth-onboarding-web-5": "Position 5 — capture intent before the paywall so the plan screen can argue with the user's own goal. 2-up grid of six cards, selected = accent ring + 8% tint, Skip stays visible.",
+      "kit-auth-onboarding-web-6": "Position 6, the last gate before value — with a 14-day no-card trial the decision is reversible, so Pro ships pre-selected with the Recommended badge and the CTA says 'Start free trial', never 'Pay'.",
+      "kit-auth-onboarding-web-7": "Position 7 — the receipt. Replaying workspace, plan, focus and verified email in a 4-row recap confirms nothing was lost to a skip; one CTA ('Open dashboard') and no other navigation.",
+      "kit-auth-onboarding-ios-1": "Position 1 — Apple leads the SSO stack per App Store guideline 4.8 (Sign in with Apple at parity or above); 50pt buttons, 44pt tertiary-fill email field, one 64pt mark + one value line above the fold.",
+      "kit-auth-onboarding-ios-2": "Position 2 — the only typing-heavy screen, so it uses the calmest iOS furniture: inset grouped card (10pt corners, 44pt rows) with the strength meter and 13pt requirements as Settings-style footnotes.",
+      "kit-auth-onboarding-ios-3": "Position 3 — .oneTimeCode puts '482913 from Messages' in the QuickType bar, making zero typing the happy path; 46×54pt boxes, caret in box 5, resend locked 30s shown at 0:24.",
+      "kit-auth-onboarding-ios-4": "Position 4 — once verified, identity is low-stakes: one grouped card (Name, Role picker at 44pt rows), 88pt avatar with camera badge, and a 17pt tinted 'Skip for now' under the 50pt CTA.",
+      "kit-auth-onboarding-ios-5": "Position 5 — intent before plan. Six cards, 2-up, selected = 8% tint + blue check badge; the live '2 of 6 selected' count plus visible Skip keeps personalisation from gating the flow.",
+      "kit-auth-onboarding-ios-6": "Position 6 — the compact paywall sits after intent so Pro's two benefit lines can mirror what was just picked; Restore purchase is mandatory beside any IAP (App Review 3.1.1), trial line kills the card objection.",
+      "kit-auth-onboarding-ios-7": "Position 7 — no nav bar, nowhere to go back to: the flow is over. The grouped recap (workspace, plan, focus, verified email) is the receipt; 54pt check medallion, one 50pt CTA 'Start noting'.",
+      "kit-auth-onboarding-android-1": "Position 1 — Google leads on Android (brand spec: white fill, 1dp #747775 stroke, standard-colour G), with a 56dp outlined email field and a full-round 48dp filled CTA on the #fef7ff surface.",
+      "kit-auth-onboarding-android-2": "Position 2 — M3 outlined fields (56dp, floating label, 2dp primary outline on focus) keep live validation native: strength and requirements read as supporting text; the 4dp progress bar says 1 of 5.",
+      "kit-auth-onboarding-android-3": "Position 3 — SMS Retriever surfaces the code as a Gboard suggestion chip, so the OTP is one tap; 46×54dp boxes, caret in box 5, 30s resend lock, progress 2 of 5.",
+      "kit-auth-onboarding-android-4": "Position 4 — profile after verification uses M3's exposed-dropdown select for role and an 88dp avatar with a 30dp primary badge; the text-button Skip keeps the step honest about being optional.",
+      "kit-auth-onboarding-android-5": "Position 5 — selection uses the platform token, not a custom tint: secondary-container #e8def8 with on-secondary-container labels, 16dp card radius; intent collected here prices the next screen's argument.",
+      "kit-auth-onboarding-android-6": "Position 6 — Pro filled with secondary-container + Recommended badge, others outlined #cac4d0; Google Play billing requires a restore path, the text button under the 48dp filled CTA.",
+      "kit-auth-onboarding-android-7": "Position 7 — the recap lives in a surface-container card (#f3edf7, 16dp) replaying every choice; the 54dp check medallion and single filled CTA 'Start taking notes' hand over to the product."
+    }
+  }
+}

@@ -417,4 +417,567 @@ function M3Header({ t, step, title, sub }: { t: T; step?: number; title: string;
   );
 }
 
-/* === screens === */
+/* ------------------------------------------------------------------ shared bits */
+
+function Strength({ t, level, label }: { t: T; level: number; label: string }) {
+  const color = level >= 3 ? '#12b76a' : level === 2 ? '#f79009' : '#f04438';
+  return (
+    <div data-m="strength" style={col(6)}>
+      <div style={row(4)}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <span key={i} style={{ flex: 1, height: 4, borderRadius: 2, background: i < level ? color : alpha('#101828', 0.08) }} />
+        ))}
+      </div>
+      <div style={row(0, { justifyContent: 'space-between' })}>
+        <span style={{ fontSize: 12, color: t.sub, whiteSpace: 'nowrap' }}>Password strength</span>
+        <span style={{ fontSize: 12, fontWeight: 600, color, whiteSpace: 'nowrap' }}>{label}</span>
+      </div>
+    </div>
+  );
+}
+
+function Req({ t, label, done }: { t: T; label: string; done: boolean }) {
+  return (
+    <div style={row(8)}>
+      <IconBox name={done ? 'CheckCircle2' : 'Circle'} size={14} color={done ? '#12b76a' : t.faint} stroke={2} />
+      <span style={{ fontSize: t.p === 'ios' ? 13 : 12.5, color: done ? t.sub : t.faint, whiteSpace: 'nowrap' }}>{label}</span>
+    </div>
+  );
+}
+
+function Terms({ t, center = false }: { t: T; center?: boolean }) {
+  const link: CSSProperties = { color: t.accent, fontWeight: 500, whiteSpace: 'nowrap' };
+  return (
+    <p data-m="terms" style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: t.sub, textAlign: center ? 'center' : 'left' }}>
+      <span>By continuing you agree to the </span>
+      <span style={link}>Terms of Service</span>
+      <span> and </span>
+      <span style={link}>Privacy Policy</span>
+      <span>.</span>
+    </p>
+  );
+}
+
+function Avatar({ t, initials }: { t: T; initials: string }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center' }}>
+      <div data-m="avatar" style={{ position: 'relative', width: 88, height: 88 }}>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 88, height: 88, borderRadius: 44, background: t.p === 'android' ? '#e8def8' : alpha(t.accent, 0.12), color: t.p === 'android' ? '#4f378b' : t.accent, fontSize: 28, fontWeight: 650, letterSpacing: '-0.01em' }}>{initials}</span>
+        <span style={{ position: 'absolute', right: -2, bottom: -2, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, borderRadius: 15, background: t.accent, color: '#ffffff', boxShadow: `0 0 0 3px ${t.p === 'web' ? '#ffffff' : t.bg}` }}>
+          <Icon name="Camera" size={15} strokeWidth={2} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function RecapRow({ t, icon, label, value, last = false }: { t: T; icon: string; label: string; value: string; last?: boolean }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingLeft: 14 }}>
+      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, flex: 'none', borderRadius: t.p === 'android' ? 14 : 8, background: t.p === 'android' ? '#e8def8' : alpha(t.accent, 0.1), color: t.p === 'android' ? '#4f378b' : t.accent }}>
+        <Icon name={icon} size={15} strokeWidth={2} />
+      </span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px 12px 0', borderBottom: last ? 'none' : `1px solid ${t.p === 'web' ? t.line : t.p === 'ios' ? 'rgba(60,60,67,0.14)' : '#e7e0ec'}` }}>
+        <span style={{ fontSize: t.p === 'ios' ? 15 : 13, color: t.sub, whiteSpace: 'nowrap', flex: 'none' }}>{label}</span>
+        <span style={{ flex: 1, minWidth: 0, fontSize: t.p === 'ios' ? 15 : 13, fontWeight: 550, color: t.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{value}</span>
+      </div>
+    </div>
+  );
+}
+
+interface ScreenProps { s: ComponentSpec; t: T }
+
+/* ------------------------------------------------------------------ 1 · Welcome / sign in */
+
+function Welcome({ s, t }: ScreenProps) {
+  const email = str(s, 'email', 'maya@fieldnote.app');
+  const cta = str(s, 'cta', 'Continue');
+  const google = str(s, 'google', 'Continue with Google');
+  const apple = str(s, 'apple', 'Continue with Apple');
+  const headline = str(s, 'headline', 'Research notes that organise themselves');
+  const value = str(s, 'sub', 'Capture interviews, papers and ideas — Fieldnote links them for you.');
+
+  if (t.p === 'web') {
+    return (
+      <div data-m-root style={{ width: 1180, height: 760, display: 'flex', background: '#ffffff', fontFamily: PLATFORM_FONT.web, color: t.ink }}>
+        <div data-m="brand-panel" style={{ width: 480, flex: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 40, background: 'radial-gradient(90% 70% at 10% 0%, rgba(94,106,210,0.55), transparent 60%), radial-gradient(80% 60% at 100% 100%, rgba(45,186,169,0.32), transparent 60%), radial-gradient(60% 50% at 90% 10%, rgba(197,138,255,0.25), transparent 70%), #13152a' }}>
+          <Logo t={t} onDark />
+          <div style={col(16)}>
+            <span style={{ fontSize: 40, fontWeight: 650, lineHeight: 1.12, letterSpacing: '-0.02em', color: '#ffffff' }}>{headline}</span>
+            <span style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.72)', maxWidth: 360 }}>{value}</span>
+          </div>
+          <div data-m="quote" style={{ ...col(10), padding: 20, borderRadius: 14, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', backdropFilter: 'blur(20px)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)' }}>
+            <span style={{ fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.9)' }}>{str(s, 'quote', '“Fieldnote replaced four tools for our research team. The weekly synthesis writes itself.”')}</span>
+            <span style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)', whiteSpace: 'nowrap' }}>{str(s, 'quoteBy', 'Dana Keller · Head of UX, Northwind Labs')}</span>
+          </div>
+        </div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div data-m="form" style={{ width: 360, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={col(6)}>
+              <span style={{ fontSize: 22, fontWeight: 650, letterSpacing: '-0.015em', color: t.ink }}>{str(s, 'title', 'Welcome to Fieldnote')}</span>
+              <span style={{ fontSize: 14, color: t.sub }}>Sign in, or we’ll create your account.</span>
+            </div>
+            <Sso t={t} brand="Google" label={google} />
+            <Sso t={t} brand="Apple" label={apple} />
+            <Or t={t} label="or continue with email" />
+            <WebField t={t} label="Work email" value={email} focus />
+            <CTA t={t} label={cta} trailing />
+            <Terms t={t} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const ios = t.p === 'ios';
+  return (
+    <Phone t={t} bg={ios ? '#ffffff' : t.bg}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: '0 32px' }}>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, borderRadius: ios ? 15 : 32, background: t.accent, color: '#ffffff', boxShadow: ios ? '0 8px 20px -8px rgba(0,122,255,0.5)' : '0 6px 16px -8px rgba(103,80,164,0.5)' }}>
+          <Icon name="NotebookPen" size={32} strokeWidth={2} />
+        </span>
+        <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: t.ink }}>Fieldnote</span>
+        <span style={{ fontSize: ios ? 17 : 16, lineHeight: 1.4, color: t.sub, textAlign: 'center' }}>{value}</span>
+      </div>
+      <div style={col(10, { flex: 'none', padding: '0 20px 12px' })}>
+        {ios ? (
+          <>
+            <Sso t={t} brand="Apple" label={apple} />
+            <Sso t={t} brand="Google" label={google} />
+          </>
+        ) : (
+          <>
+            <Sso t={t} brand="Google" label={google} />
+            <Sso t={t} brand="Apple" label={apple} />
+          </>
+        )}
+        <Or t={t} label="or" />
+        {ios ? (
+          <div data-m="field" style={{ display: 'flex', alignItems: 'center', gap: 12, height: 44, padding: '0 16px', borderRadius: 10, background: 'rgba(118,118,128,0.12)' }}>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 17, color: t.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</span>
+            <IconBox name="Check" size={16} color="#34c759" stroke={2.4} />
+          </div>
+        ) : (
+          <M3Field t={t} label="Email" value={email} />
+        )}
+        <CTA t={t} label={cta} />
+        <Terms t={t} center />
+      </div>
+    </Phone>
+  );
+}
+
+/* ------------------------------------------------------------------ 2 · Create account */
+
+function CreateAccount({ s, t }: ScreenProps) {
+  const email = str(s, 'email', 'maya@fieldnote.app');
+  const pw = str(s, 'password', '••••••••••');
+  const level = num(s, 'strength', 3);
+  const strengthLabel = str(s, 'strengthLabel', 'Good');
+  const reqs = pipes(s, 'reqs').map(parts);
+  const cta = str(s, 'cta', 'Create account');
+  const title = str(s, 'title', 'Create your account');
+
+  const reqList = (
+    <div data-m="requirements" style={col(7)}>
+      {reqs.map(([label, done]) => (
+        <Req key={label} t={t} label={label} done={done === '1'} />
+      ))}
+    </div>
+  );
+
+  if (t.p === 'web')
+    return (
+      <WebShell t={t} step={1}>
+        <div style={col(4)}>
+          <span style={{ fontSize: 20, fontWeight: 650, letterSpacing: '-0.015em', color: t.ink }}>{title}</span>
+          <span style={{ fontSize: 13.5, color: t.sub }}>One password, then you’re in — we verify the email next.</span>
+        </div>
+        <WebField t={t} label="Work email" value={email} valid />
+        <WebField t={t} label="Password" value={pw} secure focus trailing={<IconBox name="Eye" size={16} color={t.faint} />} />
+        <Strength t={t} level={level} label={strengthLabel} />
+        {reqList}
+        <CTA t={t} label={cta} />
+        <Terms t={t} />
+      </WebShell>
+    );
+
+  if (t.p === 'ios')
+    return (
+      <Phone t={t}>
+        <IosHeader t={t} step={1} title="Create account" sub={`Signing up as ${email}`} />
+        <div style={col(14, { padding: '16px 16px 0', flex: 1, minHeight: 0 })}>
+          <IosGroup t={t}>
+            <IosRow t={t} value={email} trailing={<IconBox name="Check" size={16} color="#34c759" stroke={2.4} />} />
+            <IosRow t={t} value={pw} last trailing={<IconBox name="Eye" size={18} color={t.faint} />} />
+          </IosGroup>
+          <div style={col(10, { padding: '0 4px' })}>
+            <Strength t={t} level={level} label={strengthLabel} />
+            {reqList}
+          </div>
+        </div>
+        <div style={col(12, { flex: 'none', padding: '0 20px 12px' })}>
+          <CTA t={t} label={cta} />
+          <Terms t={t} center />
+        </div>
+      </Phone>
+    );
+
+  return (
+    <Phone t={t}>
+      <M3Header t={t} step={1} title="Create account" />
+      <div style={col(18, { padding: '20px 20px 0', flex: 1, minHeight: 0 })}>
+        <M3Field t={t} label="Email" value={email} trailing={<IconBox name="Check" size={18} color="#2e7d32" stroke={2.2} />} />
+        <M3Field t={t} label="Password" value={pw} secure focus trailing={<IconBox name="EyeOff" size={18} color={t.sub} />} />
+        <Strength t={t} level={level} label={strengthLabel} />
+        {reqList}
+      </div>
+      <div style={col(12, { flex: 'none', padding: '0 20px 12px' })}>
+        <CTA t={t} label={cta} />
+        <Terms t={t} center />
+      </div>
+    </Phone>
+  );
+}
+
+/* ------------------------------------------------------------------ 3 · Verify email */
+
+function Verify({ s, t }: ScreenProps) {
+  const email = str(s, 'email', 'maya@fieldnote.app');
+  const code = str(s, 'code', '482913');
+  const filled = num(s, 'filled', 4);
+  const resend = num(s, 'resendIn', 24);
+  const timer = `0:${String(resend).padStart(2, '0')}`;
+  const cta = str(s, 'cta', 'Verify');
+
+  const resendRow = (
+    <div data-m="resend" style={row(6, { justifyContent: 'center' })}>
+      <IconBox name="Clock" size={13} color={t.faint} stroke={2} />
+      <span style={{ fontSize: t.p === 'ios' ? 15 : 13, color: t.sub, whiteSpace: 'nowrap' }}>Resend code in</span>
+      <span style={{ fontSize: t.p === 'ios' ? 15 : 13, fontWeight: 600, color: t.ink, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{timer}</span>
+    </div>
+  );
+
+  if (t.p === 'web')
+    return (
+      <WebShell t={t} step={2}>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 48, height: 48, borderRadius: 12, background: alpha(t.accent, 0.1), color: t.accent }}>
+            <Icon name="MailOpen" size={24} strokeWidth={1.8} />
+          </span>
+        </div>
+        <div style={col(6, { alignItems: 'center' })}>
+          <span style={{ fontSize: 20, fontWeight: 650, letterSpacing: '-0.015em', color: t.ink }}>{str(s, 'title', 'Check your email')}</span>
+          <div style={row(4, { flexWrap: 'wrap', justifyContent: 'center' })}>
+            <span style={{ fontSize: 13.5, color: t.sub, whiteSpace: 'nowrap' }}>We sent a 6-digit code to</span>
+            <span style={{ fontSize: 13.5, fontWeight: 600, color: t.ink, whiteSpace: 'nowrap' }}>{email}</span>
+          </div>
+        </div>
+        <OtpRow t={t} code={code} filled={filled} />
+        {resendRow}
+        <CTA t={t} label={cta} />
+        <GhostLink t={t} label="Use a different email" size={13} />
+      </WebShell>
+    );
+
+  if (t.p === 'ios')
+    return (
+      <Phone t={t}>
+        <IosHeader t={t} step={2} title="Enter code" sub={`Sent to ${email}`} />
+        <div style={col(18, { padding: '28px 16px 0', flex: 1, minHeight: 0 })}>
+          <OtpRow t={t} code={code} filled={filled} />
+          {resendRow}
+          <GhostLink t={t} label="Open Mail" size={15} />
+        </div>
+        <div style={col(10, { flex: 'none' })}>
+          <div style={col(12, { padding: '0 20px 12px' })}>
+            <CTA t={t} label={cta} />
+          </div>
+          <div data-m="autofill" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 48, background: '#d6d8dd' }}>
+            <div style={row(8, { height: 34, padding: '0 14px', borderRadius: 8, background: '#ffffff', boxShadow: '0 1px 2px rgba(0,0,0,0.18)' })}>
+              <IconBox name="MessageSquare" size={14} color="#34c759" stroke={2.2} />
+              <span style={{ fontSize: 15, color: t.ink, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{`${code} from Messages`}</span>
+            </div>
+          </div>
+        </div>
+      </Phone>
+    );
+
+  return (
+    <Phone t={t}>
+      <M3Header t={t} step={2} title="Verify your email" sub={`Enter the 6-digit code we sent to ${email}.`} />
+      <div style={col(18, { padding: '24px 20px 0', flex: 1, minHeight: 0 })}>
+        <OtpRow t={t} code={code} filled={filled} />
+        {resendRow}
+      </div>
+      <div style={col(10, { flex: 'none' })}>
+        <div style={col(12, { padding: '0 20px 12px' })}>
+          <CTA t={t} label={cta} />
+        </div>
+        <div data-m="gboard" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, height: 48, background: '#f3edf7', borderTop: '1px solid #e7e0ec' }}>
+          <IconBox name="KeyRound" size={14} color={t.sub} stroke={2} />
+          <span style={{ fontSize: 14, fontWeight: 600, color: t.ink, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{code}</span>
+          <span style={{ fontSize: 12, color: t.sub, whiteSpace: 'nowrap' }}>Suggested from Fieldnote</span>
+        </div>
+      </div>
+    </Phone>
+  );
+}
+
+/* ------------------------------------------------------------------ 4 · Profile basics */
+
+function Profile({ s, t }: ScreenProps) {
+  const name = str(s, 'name', 'Maya Chen');
+  const initials = str(s, 'initials', 'MC');
+  const role = str(s, 'role', 'Product designer');
+  const cta = str(s, 'cta', 'Continue');
+  const skip = str(s, 'skip', 'Skip for now');
+
+  if (t.p === 'web')
+    return (
+      <WebShell t={t} step={3}>
+        <div style={col(4)}>
+          <span style={{ fontSize: 20, fontWeight: 650, letterSpacing: '-0.015em', color: t.ink }}>{str(s, 'title', 'Set up your profile')}</span>
+          <span style={{ fontSize: 13.5, color: t.sub }}>Shown to teammates on shared notes.</span>
+        </div>
+        <Avatar t={t} initials={initials} />
+        <WebField t={t} label="Full name" value={name} valid />
+        <WebField t={t} label="What best describes your role?" value={role} trailing={<IconBox name="ChevronDown" size={16} color={t.faint} stroke={2} />} />
+        <CTA t={t} label={cta} />
+        <GhostLink t={t} label={skip} />
+      </WebShell>
+    );
+
+  if (t.p === 'ios')
+    return (
+      <Phone t={t}>
+        <IosHeader t={t} step={3} title="Your profile" sub="Shown to teammates on shared notes." />
+        <div style={col(20, { padding: '24px 16px 0', flex: 1, minHeight: 0 })}>
+          <Avatar t={t} initials={initials} />
+          <IosGroup t={t}>
+            <IosRow t={t} label="Name" value={name} />
+            <IosRow t={t} label="Role" value={role} last trailing={<IconBox name="ChevronDown" size={16} color={t.faint} stroke={2.2} />} />
+          </IosGroup>
+        </div>
+        <div style={col(10, { flex: 'none', padding: '0 20px 12px' })}>
+          <CTA t={t} label={cta} />
+          <GhostLink t={t} label={skip} />
+        </div>
+      </Phone>
+    );
+
+  return (
+    <Phone t={t}>
+      <M3Header t={t} step={3} title="Your profile" />
+      <div style={col(22, { padding: '28px 20px 0', flex: 1, minHeight: 0 })}>
+        <Avatar t={t} initials={initials} />
+        <M3Field t={t} label="Full name" value={name} />
+        <M3Field t={t} label="Role" value={role} trailing={<IconBox name="ChevronDown" size={18} color={t.sub} stroke={2} />} />
+      </div>
+      <div style={col(10, { flex: 'none', padding: '0 20px 12px' })}>
+        <CTA t={t} label={cta} />
+        <GhostLink t={t} label={skip} />
+      </div>
+    </Phone>
+  );
+}
+
+/* ------------------------------------------------------------------ 5 · Personalise */
+
+function Personalise({ s, t }: ScreenProps) {
+  const options = pipes(s, 'options').map(parts);
+  const selected = new Set(str(s, 'selected', '0,2').split(',').map((x) => Number(x.trim())));
+  const cta = str(s, 'cta', 'Continue');
+  const skip = str(s, 'skip', 'Skip');
+  const title = str(s, 'title', 'What brings you to Fieldnote?');
+  const sub = str(s, 'sub', 'Pick any that apply — we’ll shape your workspace around it.');
+
+  const grid = (
+    <div data-m="options" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+      {options.map(([label, icon], i) => (
+        <OptionCard key={label} t={t} icon={icon || 'Circle'} label={label} selected={selected.has(i)} />
+      ))}
+    </div>
+  );
+  const count = (
+    <div style={row(0, { justifyContent: 'space-between' })}>
+      <span style={{ fontSize: t.p === 'ios' ? 13 : 12.5, color: t.sub, whiteSpace: 'nowrap' }}>{`${selected.size} of ${options.length} selected`}</span>
+      <span style={{ fontSize: t.p === 'ios' ? 15 : 13, fontWeight: 500, color: t.accent, whiteSpace: 'nowrap' }}>{skip}</span>
+    </div>
+  );
+
+  if (t.p === 'web')
+    return (
+      <WebShell t={t} step={4} width={480}>
+        <div style={col(4)}>
+          <span style={{ fontSize: 20, fontWeight: 650, letterSpacing: '-0.015em', color: t.ink }}>{title}</span>
+          <span style={{ fontSize: 13.5, color: t.sub }}>{sub}</span>
+        </div>
+        {grid}
+        {count}
+        <CTA t={t} label={cta} />
+      </WebShell>
+    );
+
+  if (t.p === 'ios')
+    return (
+      <Phone t={t}>
+        <IosHeader t={t} step={4} title="What brings you here?" sub={sub} />
+        <div style={col(14, { padding: '20px 16px 0', flex: 1, minHeight: 0 })}>
+          {grid}
+          {count}
+        </div>
+        <div style={col(10, { flex: 'none', padding: '0 20px 12px' })}>
+          <CTA t={t} label={cta} />
+        </div>
+      </Phone>
+    );
+
+  return (
+    <Phone t={t}>
+      <M3Header t={t} step={4} title="Personalise" sub={sub} />
+      <div style={col(14, { padding: '16px 20px 0', flex: 1, minHeight: 0 })}>
+        {grid}
+        {count}
+      </div>
+      <div style={col(10, { flex: 'none', padding: '0 20px 12px' })}>
+        <CTA t={t} label={cta} />
+      </div>
+    </Phone>
+  );
+}
+
+/* ------------------------------------------------------------------ 6 · Choose a plan */
+
+function Plan({ s, t }: ScreenProps) {
+  const plans = pipes(s, 'plans').map(parts);
+  const trial = str(s, 'trial', '14-day free Pro trial — no card needed');
+  const cta = str(s, 'cta', 'Start free trial');
+  const restore = str(s, 'restore', 'Restore purchase');
+  const title = str(s, 'title', 'Choose your plan');
+
+  const trialRow = (
+    <div data-m="trial" style={row(7, { justifyContent: 'center' })}>
+      <IconBox name="Sparkles" size={14} color={t.accent} stroke={2} />
+      <span style={{ fontSize: t.p === 'ios' ? 13 : 12.5, color: t.sub, whiteSpace: 'nowrap' }}>{trial}</span>
+    </div>
+  );
+
+  if (t.p === 'web')
+    return (
+      <WebShell t={t} step={5} width={720}>
+        <div style={col(4, { alignItems: 'center' })}>
+          <span style={{ fontSize: 20, fontWeight: 650, letterSpacing: '-0.015em', color: t.ink }}>{title}</span>
+          <span style={{ fontSize: 13.5, color: t.sub }}>Switch or cancel anytime — your notes stay yours.</span>
+        </div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'stretch' }}>
+          {plans.map(([name, price, meta, feats, rec]) => (
+            <PlanCard key={name} t={t} name={name} price={price} meta={meta} feats={feats ? feats.split(',').map((f) => f.trim()) : []} rec={rec === 'rec'} />
+          ))}
+        </div>
+        {trialRow}
+        <CTA t={t} label={cta} />
+      </WebShell>
+    );
+
+  const body = (
+    <div style={col(10, { padding: t.p === 'ios' ? '16px 16px 0' : '16px 20px 0', flex: 1, minHeight: 0 })}>
+      {plans.map(([name, price, meta, feats, rec]) => (
+        <PlanCard key={name} t={t} name={name} price={price} meta={meta} feats={feats ? feats.split(',').map((f) => f.trim()) : []} rec={rec === 'rec'} compact />
+      ))}
+      {trialRow}
+    </div>
+  );
+  const footer = (
+    <div style={col(10, { flex: 'none', padding: '0 20px 12px' })}>
+      <CTA t={t} label={cta} />
+      <GhostLink t={t} label={restore} size={t.p === 'ios' ? 15 : 13} />
+    </div>
+  );
+  return (
+    <Phone t={t}>
+      {t.p === 'ios' ? <IosHeader t={t} step={5} title="Choose a plan" /> : <M3Header t={t} step={5} title="Choose a plan" />}
+      {body}
+      {footer}
+    </Phone>
+  );
+}
+
+/* ------------------------------------------------------------------ 7 · You're in */
+
+function Done({ s, t }: ScreenProps) {
+  const title = str(s, 'title', 'You’re in, Maya');
+  const sub = str(s, 'sub', 'Your workspace is ready.');
+  const recap = pipes(s, 'recap').map(parts);
+  const cta = str(s, 'cta', 'Open dashboard');
+
+  const hero = (
+    <div style={col(12, { alignItems: 'center' })}>
+      <span data-m="check" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 76, height: 76, borderRadius: 38, background: alpha(t.accent, 0.12) }}>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 54, height: 54, borderRadius: 27, background: t.accent, color: '#ffffff', boxShadow: `0 10px 24px -10px ${alpha(t.accent, 0.7)}` }}>
+          <Icon name="Check" size={28} strokeWidth={2.6} />
+        </span>
+      </span>
+      <div style={col(4, { alignItems: 'center' })}>
+        <span style={{ fontSize: t.p === 'web' ? 22 : 26, fontWeight: 700, letterSpacing: '-0.02em', color: t.ink, textAlign: 'center' }}>{title}</span>
+        <span style={{ fontSize: t.p === 'ios' ? 15 : 13.5, color: t.sub, textAlign: 'center' }}>{sub}</span>
+      </div>
+    </div>
+  );
+  const recapCard = (
+    <div data-m="recap" style={{ ...col(0), borderRadius: t.p === 'android' ? 16 : 12, background: t.p === 'web' ? '#fafafa' : t.p === 'android' ? '#f3edf7' : '#f2f2f7', border: t.p === 'web' ? `1px solid ${t.line}` : 'none', overflow: 'hidden' }}>
+      {recap.map(([label, value, icon], i) => (
+        <RecapRow key={label} t={t} icon={icon || 'Check'} label={label} value={value} last={i === recap.length - 1} />
+      ))}
+    </div>
+  );
+
+  if (t.p === 'web')
+    return (
+      <WebShell t={t} step={6}>
+        {hero}
+        {recapCard}
+        <CTA t={t} label={cta} trailing />
+      </WebShell>
+    );
+
+  return (
+    <Phone t={t} bg={t.p === 'ios' ? '#ffffff' : t.bg}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24, padding: '0 20px' }}>
+        {hero}
+        {recapCard}
+      </div>
+      <div style={col(10, { flex: 'none', padding: '0 20px 12px' })}>
+        <CTA t={t} label={cta} />
+      </div>
+    </Phone>
+  );
+}
+
+/* ------------------------------------------------------------------ renderer */
+
+const SCREENS: Record<string, (p: ScreenProps) => ReactNode> = {
+  welcome: Welcome,
+  'create-account': CreateAccount,
+  verify: Verify,
+  profile: Profile,
+  personalise: Personalise,
+  plan: Plan,
+  done: Done,
+};
+
+/**
+ * `kit-auth` — kinds: welcome | create-account | verify | profile | personalise | plan | done.
+ * Platform comes from RenderProps; each kind renders the full screen for that platform.
+ */
+export function KitAuthR({ spec, platform }: RenderProps) {
+  const t = theme(platform, spec);
+  const Screen = SCREENS[str(spec, 'kind', 'welcome')] ?? Welcome;
+  return <>{Screen({ s: spec, t })}</>;
+}
+
+export const RENDERERS_K01: Record<string, ComponentType<RenderProps>> = {
+  'kit-auth': KitAuthR,
+};
+
+

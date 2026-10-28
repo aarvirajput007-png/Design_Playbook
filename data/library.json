@@ -26582,5 +26582,361 @@
         }
       }
     ]
+  },
+  {
+    "id": "kit-auth-onboarding",
+    "name": "Auth & onboarding",
+    "category": "kits",
+    "description": "Every screen between first open and first value: sign-in, account, verification, profile, personalisation, plan, done.",
+    "useCases": [
+      "signup",
+      "login",
+      "onboarding"
+    ],
+    "variations": [
+      {
+        "id": "kit-auth-onboarding-web-1",
+        "platform": "web",
+        "label": "1 · Welcome / sign in",
+        "notes": "One door for sign-in and sign-up kills the classic fork; SSO first (Google, then Apple), email as fallback. The 480px brand panel carries the value prop so the 360px form stays three decisions tall.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "welcome",
+          "accent": "#5e6ad2",
+          "headline": "Research notes that organise themselves",
+          "sub": "Capture interviews, papers and ideas — Fieldnote links them for you.",
+          "title": "Welcome to Fieldnote",
+          "email": "maya@fieldnote.app",
+          "cta": "Continue",
+          "google": "Continue with Google",
+          "apple": "Continue with Apple",
+          "quote": "“Fieldnote replaced four tools for our research team. The weekly synthesis writes itself.”",
+          "quoteBy": "Dana Keller · Head of UX, Northwind Labs"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-web-2",
+        "platform": "web",
+        "label": "2 · Create account",
+        "notes": "Password is the only real friction, so validation is live: 4-segment strength meter at “Good”, requirements flip as you type. 42px fields, focus = 1px accent border + 4px ring at 16% alpha.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "create-account",
+          "accent": "#5e6ad2",
+          "title": "Create your account",
+          "email": "maya@fieldnote.app",
+          "password": "••••••••••",
+          "strength": 3,
+          "strengthLabel": "Good",
+          "reqs": "At least 8 characters::1|One number or symbol::1|Not your email address::0",
+          "cta": "Create account"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-web-3",
+        "platform": "web",
+        "label": "3 · Verify email",
+        "notes": "OTP before profile: verify while motivation is highest. Six 48×56px boxes with auto-advance, caret in box 5 of 6, resend locked 30s (shown at 0:24), escape hatch to edit the address.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "verify",
+          "accent": "#5e6ad2",
+          "title": "Check your email",
+          "email": "maya@fieldnote.app",
+          "code": "482913",
+          "filled": 4,
+          "resendIn": 24,
+          "cta": "Verify"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-web-4",
+        "platform": "web",
+        "label": "4 · Profile basics",
+        "notes": "Name + role only — every extra field costs completion. 88px avatar circle with a 30px camera badge is optional; role feeds workspace templates, not vanity data. Skip is one click.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "profile",
+          "accent": "#5e6ad2",
+          "title": "Set up your profile",
+          "name": "Maya Chen",
+          "initials": "MC",
+          "role": "Product designer",
+          "cta": "Continue",
+          "skip": "Skip for now"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-web-5",
+        "platform": "web",
+        "label": "5 · Personalise",
+        "notes": "Multi-select intent cards (2-up grid, 32px icon chip) drive workspace defaults; selected = accent border + 8% tint + check badge. Visible Skip — forced personalisation is a drop-off cliff.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "personalise",
+          "accent": "#5e6ad2",
+          "title": "What brings you to Fieldnote?",
+          "sub": "Pick any that apply — we’ll shape your workspace around it.",
+          "options": "User interviews::Mic|Meeting notes::Users|Literature review::BookOpen|Product specs::FileText|Personal knowledge::Brain|Team wiki::Globe",
+          "selected": "0,2",
+          "cta": "Continue",
+          "skip": "Skip"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-web-6",
+        "platform": "web",
+        "label": "6 · Choose a plan",
+        "notes": "Plan while value is still hypothetical, so the trial does the selling: 3 tiers in a 720px panel, Pro pre-selected with a Recommended badge, “14-day free trial, no card” kills the main objection.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "plan",
+          "accent": "#5e6ad2",
+          "title": "Choose your plan",
+          "plans": "Free::€0::forever::100 notes, 1 workspace, Basic search|Pro::€8::per month::Unlimited notes, AI summaries, Version history::rec|Team::€14::per editor / mo::Everything in Pro, Shared wikis, SSO & roles",
+          "trial": "14-day free Pro trial — no card needed",
+          "cta": "Start free trial"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-web-7",
+        "platform": "web",
+        "label": "7 · You’re in",
+        "notes": "The recap replays every choice (workspace, plan, focus, verified email) so the setup is trusted, not assumed; 54px check in a 76px halo marks the moment, one CTA — “Open dashboard”, no menu yet.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "done",
+          "accent": "#5e6ad2",
+          "title": "You’re in, Maya",
+          "sub": "Your workspace is ready.",
+          "recap": "Workspace::Maya’s research::NotebookPen|Plan::Pro trial · 14 days::Sparkles|Focus::Interviews + Lit review::Target|Email::Verified::ShieldCheck",
+          "cta": "Open dashboard"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-ios-1",
+        "platform": "ios",
+        "label": "1 · Welcome",
+        "notes": "Apple sits first per App Store guideline 4.8 (offer Sign in with Apple at parity or above); 50pt buttons, grouped email field at 10pt radius. The hero is one 64pt mark + one value line — nothing to read twice.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "welcome",
+          "accent": "#007aff",
+          "sub": "Capture interviews, papers and ideas — linked for you.",
+          "email": "maya@fieldnote.app",
+          "cta": "Continue",
+          "google": "Continue with Google",
+          "apple": "Continue with Apple"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-ios-2",
+        "platform": "ios",
+        "label": "2 · Create account",
+        "notes": "Inset grouped card (10pt corners, 44pt rows) holds email + secure field; strength meter and 13pt requirement list sit under it like Settings footnotes. Primary button 50pt, HIG large-title header.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "create-account",
+          "accent": "#007aff",
+          "email": "maya@fieldnote.app",
+          "password": "••••••••••",
+          "strength": 3,
+          "strengthLabel": "Good",
+          "reqs": "At least 8 characters::1|One number or symbol::1|Not your email address::0",
+          "cta": "Create account"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-ios-3",
+        "platform": "ios",
+        "label": "3 · Enter code",
+        "notes": "textContentType .oneTimeCode puts “482913 from Messages” in the QuickType bar — zero typing is the happy path. Six 46×54pt boxes, caret in box 5, resend locked 30s (0:24 left).",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "verify",
+          "accent": "#007aff",
+          "email": "maya@fieldnote.app",
+          "code": "482913",
+          "filled": 4,
+          "resendIn": 24,
+          "cta": "Verify",
+          "hint": "From Messages"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-ios-4",
+        "platform": "ios",
+        "label": "4 · Your profile",
+        "notes": "Grouped rows (Name, Role) keep it to one card: 44pt rows, right-aligned values, chevron for the role picker. Avatar 88pt with camera badge; “Skip for now” in 17pt tint colour below the 50pt CTA.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "profile",
+          "accent": "#007aff",
+          "name": "Maya Chen",
+          "initials": "MC",
+          "role": "Product designer",
+          "cta": "Continue",
+          "skip": "Skip for now"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-ios-5",
+        "platform": "ios",
+        "label": "5 · What brings you here?",
+        "notes": "Six intent cards in a 2-up grid; selected = tint fill at 8% + blue check badge. Multi-select with a live “2 of 6 selected” count and a visible Skip — personalisation must never gate the flow.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "personalise",
+          "accent": "#007aff",
+          "sub": "Pick any that apply — we’ll shape your workspace around it.",
+          "options": "User interviews::Mic|Meeting notes::Users|Literature review::BookOpen|Product specs::FileText|Personal knowledge::Brain|Team wiki::Globe",
+          "selected": "0,2",
+          "cta": "Continue",
+          "skip": "Skip"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-ios-6",
+        "platform": "ios",
+        "label": "6 · Choose a plan",
+        "notes": "Compact paywall: three cards, Pro ringed + badged, two benefit lines each. “Restore purchase” is mandatory next to any IAP (App Review 3.1.1); trial line names the price after day 14 by omission — keep it honest in production.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "plan",
+          "accent": "#007aff",
+          "plans": "Free::€0::forever::100 notes, Basic search|Pro::€8::per month::Unlimited notes, AI summaries::rec|Team::€14::per editor / mo::Shared wikis, SSO & roles",
+          "trial": "14-day free Pro trial — no card needed",
+          "cta": "Start free trial",
+          "restore": "Restore purchase"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-ios-7",
+        "platform": "ios",
+        "label": "7 · You’re in",
+        "notes": "Success replays the setup in one grouped card (workspace, plan, focus, verified email) — the recap is the receipt. 54pt check medallion, one 50pt CTA “Start noting”; no nav bar, nowhere to go back to.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "done",
+          "accent": "#007aff",
+          "title": "You’re in, Maya",
+          "sub": "Your workspace is ready.",
+          "recap": "Workspace::Maya’s research::NotebookPen|Plan::Pro trial · 14 days::Sparkles|Focus::Interviews + Lit review::Target|Email::Verified::ShieldCheck",
+          "cta": "Start noting"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-android-1",
+        "platform": "android",
+        "label": "1 · Welcome",
+        "notes": "Google button leads on Android (brand spec: white fill, #747775 1px stroke, standard-colour G); M3 outlined email field 56dp and a full-round 48dp filled CTA on the #fef7ff surface.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "welcome",
+          "accent": "#6750a4",
+          "sub": "Capture interviews, papers and ideas — linked for you.",
+          "email": "maya@fieldnote.app",
+          "cta": "Continue",
+          "google": "Continue with Google",
+          "apple": "Continue with Apple"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-android-2",
+        "platform": "android",
+        "label": "2 · Create account",
+        "notes": "M3 outlined fields (56dp, 4dp radius, floating label; focus = 2dp primary outline) with the strength meter and requirements as supporting text. Top app bar 64dp + 4dp determinate progress = step 1 of 5.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "create-account",
+          "accent": "#6750a4",
+          "email": "maya@fieldnote.app",
+          "password": "••••••••••",
+          "strength": 3,
+          "strengthLabel": "Good",
+          "reqs": "At least 8 characters::1|One number or symbol::1|Not your email address::0",
+          "cta": "Create account"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-android-3",
+        "platform": "android",
+        "label": "3 · Verify your email",
+        "notes": "SMS Retriever / Autofill surfaces the code as a Gboard suggestion chip — tap once, done. Six 46×54dp boxes, caret in box 5, resend locked 30s (0:24); the 4dp progress bar says 2 of 5.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "verify",
+          "accent": "#6750a4",
+          "email": "maya@fieldnote.app",
+          "code": "482913",
+          "filled": 4,
+          "resendIn": 24,
+          "cta": "Verify",
+          "hint": "Suggested from Fieldnote"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-android-4",
+        "platform": "android",
+        "label": "4 · Your profile",
+        "notes": "Two outlined fields and an exposed-dropdown role picker (trailing chevron) — M3’s select pattern. 88dp avatar with a 30dp primary camera badge; text-button Skip keeps the step optional.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "profile",
+          "accent": "#6750a4",
+          "name": "Maya Chen",
+          "initials": "MC",
+          "role": "Product designer",
+          "cta": "Continue",
+          "skip": "Skip for now"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-android-5",
+        "platform": "android",
+        "label": "5 · Personalise",
+        "notes": "Selected cards use secondary-container (#e8def8) with an on-secondary-container label — M3’s selected token, not a custom tint. 16dp card radius, 2-up grid, live count, visible Skip.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "personalise",
+          "accent": "#6750a4",
+          "sub": "Pick any that apply — we’ll shape your workspace around it.",
+          "options": "User interviews::Mic|Meeting notes::Users|Literature review::BookOpen|Product specs::FileText|Personal knowledge::Brain|Team wiki::Globe",
+          "selected": "0,2",
+          "cta": "Continue",
+          "skip": "Skip"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-android-6",
+        "platform": "android",
+        "label": "6 · Choose a plan",
+        "notes": "Compact paywall: Pro card filled secondary-container + Recommended badge, others outlined (#cac4d0). Google Play requires a restore path — the text button below the 48dp filled CTA.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "plan",
+          "accent": "#6750a4",
+          "plans": "Free::€0::forever::100 notes, Basic search|Pro::€8::per month::Unlimited notes, AI summaries::rec|Team::€14::per editor / mo::Shared wikis, SSO & roles",
+          "trial": "14-day free Pro trial — no card needed",
+          "cta": "Start free trial",
+          "restore": "Restore purchase"
+        }
+      },
+      {
+        "id": "kit-auth-onboarding-android-7",
+        "platform": "android",
+        "label": "7 · You’re in",
+        "notes": "Recap rows sit in a surface-container card (#f3edf7, 16dp radius) replaying workspace, plan, focus and verified email; 54dp check medallion and one filled CTA “Start taking notes” end the flow.",
+        "render": "kit-auth",
+        "spec": {
+          "kind": "done",
+          "accent": "#6750a4",
+          "title": "You’re in, Maya",
+          "sub": "Your workspace is ready.",
+          "recap": "Workspace::Maya’s research::NotebookPen|Plan::Pro trial · 14 days::Sparkles|Focus::Interviews + Lit review::Target|Email::Verified::ShieldCheck",
+          "cta": "Start taking notes"
+        }
+      }
+    ]
   }
 ]
