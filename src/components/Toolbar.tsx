@@ -49,7 +49,7 @@ export function Toolbar({
     <div className="sticky top-0 z-20 border-b border-line bg-canvas/90 px-6 py-3 backdrop-blur">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] border border-line bg-panel py-2 pl-4 pr-2">
         {search ? (
-          <div className="flex min-w-[220px] flex-1 basis-[260px] items-center gap-2.5">
+          <div className="-my-0.5 flex min-w-[220px] flex-1 basis-[260px] items-center gap-2.5 rounded-[9px] px-2 py-0.5 transition-shadow focus-within:shadow-[0_0_0_1px_rgba(197,244,139,0.4)]">
             <Search size={15} className="shrink-0 text-muted" />
             <input
               ref={input}

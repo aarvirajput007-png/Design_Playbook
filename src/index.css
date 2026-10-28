@@ -49,6 +49,12 @@ body {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+/* text fields signal focus through their container (border + soft ring), not the block outline */
+.app-chrome input:focus-visible,
+.app-chrome textarea:focus-visible,
+.app-chrome select:focus-visible {
+  outline: none;
+}
 [data-m-root] :focus-visible,
 [data-m-root]:focus-visible {
   outline: none;

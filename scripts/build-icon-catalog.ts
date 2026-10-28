@@ -56,8 +56,72 @@ async function loadTags(version: string): Promise<Record<string, string[]>> {
   return res.json();
 }
 
+/* Designer vocabulary Lucide's own tags miss: what people actually type when hunting a glyph. */
+const SYNONYMS: Record<string, string[]> = {
+  Square: ['checkbox', 'unchecked'],
+  SquareCheck: ['checkbox', 'checked', 'checkbox checked'],
+  SquareCheckBig: ['checkbox', 'checked'],
+  ListChecks: ['checklist', 'checkbox'],
+  CopyCheck: ['checkbox'],
+  Circle: ['radio', 'radio button', 'unselected'],
+  CircleDot: ['radio', 'radio button', 'selected'],
+  CircleCheck: ['radio', 'success', 'done'],
+  ChevronDown: ['dropdown', 'caret', 'expand', 'select'],
+  ChevronUp: ['caret', 'collapse'],
+  ChevronRight: ['caret', 'disclosure'],
+  ChevronLeft: ['caret'],
+  ChevronsUpDown: ['dropdown', 'select', 'sort'],
+  EllipsisVertical: ['kebab', 'kebab menu'],
+  Ellipsis: ['meatball', 'meatball menu'],
+  LoaderCircle: ['spinner', 'activity indicator'],
+  Loader: ['activity indicator'],
+  User: ['avatar', 'profile'],
+  UserRound: ['avatar', 'profile'],
+  CircleUser: ['avatar', 'profile picture', 'account'],
+  CircleUserRound: ['avatar', 'profile picture', 'account'],
+  Search: ['magnifier', 'magnifying glass'],
+  X: ['close', 'dismiss', 'cancel'],
+  Settings: ['gear', 'cog', 'preferences'],
+  Settings2: ['preferences', 'sliders'],
+  SlidersHorizontal: ['filter', 'adjust', 'preferences'],
+  Funnel: ['filters'],
+  Bell: ['notification', 'notifications'],
+  TriangleAlert: ['warning', 'error', 'caution'],
+  CircleAlert: ['error', 'warning'],
+  Star: ['favorite', 'favourite', 'rating', 'bookmark'],
+  Heart: ['like', 'favorite', 'favourite'],
+  Send: ['submit', 'paper plane'],
+  Plus: ['add', 'create', 'new'],
+  Minus: ['remove', 'subtract'],
+  Eye: ['show', 'visible', 'password'],
+  EyeOff: ['hide', 'hidden', 'password'],
+  Lock: ['secure', 'password', 'private'],
+  House: ['home'],
+  Trash2: ['delete', 'bin', 'remove'],
+  Pencil: ['edit', 'rename'],
+  GripVertical: ['drag', 'drag handle', 'reorder'],
+  ArrowUpDown: ['sort'],
+  ArrowLeft: ['back'],
+  ArrowRight: ['next', 'forward', 'continue'],
+  Undo2: ['undo', 'revert'],
+  Redo2: ['redo', 'repeat'],
+  ExternalLink: ['external', 'open in new tab'],
+  SquareArrowOutUpRight: ['external', 'open in new tab'],
+  Image: ['photo', 'picture'],
+  Calendar: ['date', 'schedule'],
+  Clock: ['time', 'history'],
+  Paperclip: ['attachment', 'attach'],
+  Share: ['export'],
+  Share2: ['export'],
+  Sparkles: ['ai', 'magic', 'generate'],
+};
+
 const { version } = JSON.parse(await readFile(new URL('../node_modules/lucide-react/package.json', import.meta.url), 'utf8'));
 const tags = await loadTags(version);
+for (const [name, extra] of Object.entries(SYNONYMS)) {
+  const kebab = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+  if (tags[kebab]) tags[kebab] = [...new Set([...tags[kebab], ...extra])];
+}
 const existing: IconEntry[] = JSON.parse(await readFile(OUT, 'utf8').catch(() => '[]'));
 const curated = new Map(existing.filter((i) => i.sf || i.material).map((i) => [i.name, i]));
 

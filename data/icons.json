@@ -32,7 +32,9 @@
   "tags": [
    "person",
    "account",
-   "contact"
+   "contact",
+   "avatar",
+   "profile"
   ],
   "group": "People"
  },
@@ -96,7 +98,8 @@
    "security",
    "password",
    "secure",
-   "admin"
+   "admin",
+   "private"
   ],
   "group": "Security"
  },
@@ -141,7 +144,8 @@
    "visibility",
    "vision",
    "preview",
-   "read"
+   "read",
+   "password"
   ],
   "group": "Status & alerts"
  },
@@ -164,7 +168,8 @@
    "mask",
    "hidden",
    "visibility",
-   "vision"
+   "vision",
+   "password"
   ],
   "group": "Status & alerts"
  },
@@ -504,7 +509,8 @@
    "alarm",
    "notification",
    "sound",
-   "reminder"
+   "reminder",
+   "notifications"
   ],
   "group": "Status & alerts"
  },
@@ -555,7 +561,9 @@
    "effect",
    "filter",
    "night",
-   "magic"
+   "magic",
+   "ai",
+   "generate"
   ],
   "group": "Gaming & fun"
  },
@@ -671,7 +679,10 @@
   "tags": [
    "settings",
    "filters",
-   "controls"
+   "controls",
+   "filter",
+   "adjust",
+   "preferences"
   ],
   "group": "Tools & settings"
  },
@@ -686,7 +697,8 @@
   ],
   "tags": [
    "filter",
-   "hopper"
+   "hopper",
+   "filters"
   ],
   "group": "Tools & settings"
  },
@@ -717,7 +729,8 @@
    "maximum",
    "upgrade",
    "extra",
-   "+"
+   "+",
+   "create"
   ],
   "group": "Tools & settings"
  },
@@ -763,7 +776,9 @@
    "todo",
    "tick",
    "complete",
-   "task"
+   "task",
+   "radio",
+   "success"
   ],
   "group": "Status & alerts"
  },
@@ -780,7 +795,8 @@
    "warning",
    "alert",
    "danger",
-   "exclamation mark"
+   "exclamation mark",
+   "error"
   ],
   "group": "Status & alerts"
  },
@@ -821,7 +837,8 @@
   ],
   "tags": [
    "network",
-   "connections"
+   "connections",
+   "export"
   ],
   "group": "Tools & settings"
  },
@@ -923,7 +940,8 @@
    "year",
    "event",
    "birthday",
-   "birthdate"
+   "birthdate",
+   "schedule"
   ],
   "group": "Time"
  },
@@ -964,7 +982,8 @@
    "clear",
    "math",
    "multiply",
-   "multiplication"
+   "multiplication",
+   "dismiss"
   ],
   "group": "Status & alerts"
  },
@@ -983,7 +1002,8 @@
    "less than",
    "fewer",
    "menu",
-   "<"
+   "<",
+   "caret"
   ],
   "group": "Arrows & navigation"
  },
@@ -1008,7 +1028,9 @@
    "terminal",
    "prompt",
    "shell",
-   ">"
+   ">",
+   "caret",
+   "disclosure"
   ],
   "group": "Arrows & navigation"
  },
@@ -1033,7 +1055,8 @@
    "ahead",
    "fast",
    "^",
-   "dropdown"
+   "dropdown",
+   "collapse"
   ],
   "group": "Arrows & navigation"
  },
@@ -1051,7 +1074,10 @@
    "backwards",
    "reverse",
    "slow",
-   "dropdown"
+   "dropdown",
+   "caret",
+   "expand",
+   "select"
   ],
   "group": "Arrows & navigation"
  },
@@ -1068,7 +1094,10 @@
   "tags": [
    "expand",
    "unfold",
-   "vertical"
+   "vertical",
+   "dropdown",
+   "select",
+   "sort"
   ],
   "group": "Arrows & navigation"
  },
@@ -1105,7 +1134,8 @@
    "next",
    "direction",
    "east",
-   "->"
+   "->",
+   "continue"
   ],
   "group": "Arrows & navigation"
  },
@@ -1331,7 +1361,9 @@
   "tags": [
    "outbound",
    "open",
-   "share"
+   "share",
+   "external",
+   "open in new tab"
   ],
   "group": "Arrows & navigation"
  },
@@ -1366,7 +1398,9 @@
    "overflow",
    "dots",
    "…",
-   "..."
+   "...",
+   "meatball",
+   "meatball menu"
   ],
   "group": "Tools & settings"
  },
@@ -1390,7 +1424,9 @@
    "overflow",
    "dots",
    "…",
-   "..."
+   "...",
+   "kebab",
+   "kebab menu"
   ],
   "group": "Tools & settings"
  },
@@ -1409,7 +1445,9 @@
    "dots",
    "handle",
    "move",
-   "drag"
+   "drag",
+   "drag handle",
+   "reorder"
   ],
   "group": "Tools & settings"
  },
@@ -1673,7 +1711,8 @@
    "writer",
    "writing",
    "stationery",
-   "artist"
+   "artist",
+   "rename"
   ],
   "group": "Text & editing"
  },
@@ -2272,7 +2311,8 @@
   ],
   "tags": [
    "attachment",
-   "file"
+   "file",
+   "attach"
   ],
   "group": "Files"
  },
@@ -2469,7 +2509,9 @@
    "complete",
    "tasks",
    "items",
-   "pending"
+   "pending",
+   "checklist",
+   "checkbox"
   ],
   "group": "Text & editing"
  },
@@ -2750,7 +2792,9 @@
    "alert",
    "danger",
    "exclamation mark",
-   "linter"
+   "linter",
+   "error",
+   "caution"
   ],
   "group": "Status & alerts"
  },
@@ -2805,7 +2849,8 @@
    "progress",
    "spinner",
    "spinning",
-   "throbber"
+   "throbber",
+   "activity indicator"
   ],
   "group": "Status & alerts"
  },
@@ -2826,7 +2871,8 @@
    "spinner",
    "spinning",
    "throbber",
-   "circle"
+   "circle",
+   "activity indicator"
   ],
   "group": "Status & alerts"
  },
@@ -2896,7 +2942,8 @@
    "favorite",
    "like",
    "review",
-   "rating"
+   "rating",
+   "favourite"
   ],
   "group": "Status & alerts"
  },
@@ -2916,7 +2963,9 @@
    "emotion",
    "suit",
    "playing",
-   "cards"
+   "cards",
+   "favorite",
+   "favourite"
   ],
   "group": "People"
  },
@@ -3364,7 +3413,8 @@
    "mail",
    "paper airplane",
    "paper aeroplane",
-   "submit"
+   "submit",
+   "paper plane"
   ],
   "group": "Communication"
  },
@@ -3615,7 +3665,9 @@
   "tags": [
    "person",
    "account",
-   "contact"
+   "contact",
+   "avatar",
+   "profile"
   ],
   "group": "People"
  },
@@ -4856,7 +4908,9 @@
    "rectangle",
    "aspect ratio",
    "1:1",
-   "shape"
+   "shape",
+   "checkbox",
+   "unchecked"
   ],
   "group": "Shapes & layout"
  },
@@ -5956,7 +6010,8 @@
   "tags": [
    "time",
    "watch",
-   "alarm"
+   "alarm",
+   "history"
   ],
   "group": "Time"
  },
@@ -12564,7 +12619,10 @@
    "off",
    "zero",
    "record",
-   "shape"
+   "shape",
+   "radio",
+   "radio button",
+   "unselected"
   ],
   "group": "Shapes & layout"
  },
@@ -12948,7 +13006,10 @@
    "spin",
    "rotate",
    "rpm",
-   "dj"
+   "dj",
+   "radio",
+   "radio button",
+   "selected"
   ],
   "group": "Status & alerts"
  },
@@ -13343,7 +13404,9 @@
   "tags": [
    "person",
    "account",
-   "contact"
+   "contact",
+   "avatar",
+   "profile picture"
   ],
   "group": "People"
  },
@@ -13354,7 +13417,9 @@
   "tags": [
    "person",
    "account",
-   "contact"
+   "contact",
+   "avatar",
+   "profile picture"
   ],
   "group": "People"
  },
@@ -14338,7 +14403,8 @@
    "clone",
    "duplicate",
    "done",
-   "multiple"
+   "multiple",
+   "checkbox"
   ],
   "group": "Text & editing"
  },
@@ -28222,7 +28288,8 @@
    "share",
    "open",
    "external",
-   "link"
+   "link",
+   "open in new tab"
   ],
   "group": "Arrows & navigation"
  },
@@ -28415,7 +28482,10 @@
    "todo",
    "tick",
    "complete",
-   "task"
+   "task",
+   "checkbox",
+   "checked",
+   "checkbox checked"
   ],
   "group": "Status & alerts"
  },
@@ -28428,7 +28498,9 @@
    "todo",
    "tick",
    "complete",
-   "task"
+   "task",
+   "checkbox",
+   "checked"
   ],
   "group": "Status & alerts"
  },
