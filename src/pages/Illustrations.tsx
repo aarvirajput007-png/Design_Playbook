@@ -173,9 +173,9 @@ export function Illustrations() {
         />
       </Toolbar>
 
-      <div className="flex min-h-[calc(100vh-72px-61px)]">
+      <div className="flex min-h-[calc(100vh-61px)]">
         {/* folders — hidden while the library is empty, so the drop zone stands alone */}
-        {!bare && <aside className="sticky top-[61px] flex h-[calc(100vh-72px-61px)] w-[240px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-panel p-3">
+        {!bare && <aside className="sticky top-[61px] flex h-[calc(100vh-61px)] w-[240px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-panel p-3">
           <FolderRow icon={<Images size={16} />} name="All illustrations" count={lib.items.length} active={view === 'all'} onClick={() => setView('all')} />
           <FolderRow icon={<Inbox size={16} />} name="Unsorted" count={counts.get('unsorted') ?? 0} active={view === 'unsorted'} onClick={() => setView('unsorted')} />
           <div className="label-caps mt-4 flex items-center justify-between px-2 pb-1">

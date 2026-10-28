@@ -50,7 +50,7 @@ export function Guidelines() {
       <Toolbar search={{ value: filter, onChange: setFilter, placeholder: 'Search guidelines…', count: countLabel(matchCount, 'article') }} />
     <div className="flex min-h-full">
       {/* docs sidebar: sticks below the 61px toolbar */}
-      <aside className="sticky top-[61px] flex h-[calc(100vh-72px-61px)] w-[264px] shrink-0 flex-col border-r border-line bg-panel">
+      <aside className="sticky top-[61px] flex h-[calc(100vh-61px)] w-[264px] shrink-0 flex-col border-r border-line bg-panel">
         <div className="px-4 pb-1 pt-4">
           <div className="text-[15px] font-semibold">Design guidelines</div>
         </div>
@@ -192,7 +192,7 @@ function ArticleView({ article: a, prev, next }: { article: Article; prev?: Arti
       </article>
 
       {/* on this page */}
-      <aside className="sticky top-[61px] hidden h-[calc(100vh-56px-61px)] w-[220px] shrink-0 overflow-y-auto py-10 pr-6 xl:block">
+      <aside className="sticky top-[61px] hidden h-[calc(100vh-61px)] w-[220px] shrink-0 overflow-y-auto py-10 pr-6 xl:block">
         <div className="label-caps mb-3">On this page</div>
         <div className="flex flex-col border-l border-line">
           {a.sections.map((s) => (
