@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="welcome-title welcome-desc" data-illustration="welcome">
+    <title id="welcome-title">A new beginning</title><desc id="welcome-desc">An open sculptural archway with a short stairway, a small plant and floating spheres.</desc>
+    <defs>
+      <linearGradient id="welcome-accent" x1="0" y1="0" x2="1" y2=".85">
+        <stop stop-color="#F2F5E9"/><stop offset=".45" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="var(--illustration-accent, #8FA96B)"/>
+      </linearGradient>
+      <linearGradient id="welcome-paper" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFFEF9"/><stop offset="1" stop-color="#EAE8DC"/></linearGradient>
+      <linearGradient id="welcome-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465548"/><stop offset="1" stop-color="#29372E"/></linearGradient>
+      <linearGradient id="welcome-gloss" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".8"/><stop offset=".65" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <radialGradient id="welcome-orb" cx=".3" cy=".23" r=".8"><stop stop-color="#FCFDF5"/><stop offset=".48" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="#394A34"/></radialGradient>
+      <radialGradient id="welcome-warm" cx=".28" cy=".2" r=".83"><stop stop-color="#F9E8D1"/><stop offset=".5" stop-color="#DFC09D"/><stop offset="1" stop-color="#B18B63"/></radialGradient>
+      <filter id="welcome-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="15" stdDeviation="12" flood-color="#273C2D" flood-opacity=".12"/></filter>
+      <filter id="welcome-small" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#283C2C" flood-opacity=".13"/></filter>
+      <filter id="welcome-blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <style>
+      [data-illustration="welcome"] .accent{fill:var(--illustration-accent, #8FA96B)}
+      [data-illustration="welcome"] .accent-stroke{stroke:var(--illustration-accent, #8FA96B)}
+      [data-illustration="welcome"] .paper{fill:url(#welcome-paper)} [data-illustration="welcome"] .satin{fill:url(#welcome-accent)} [data-illustration="welcome"] .ink{fill:#35453A}
+      [data-illustration="welcome"] .edge{stroke:#68745F;stroke-opacity:.45;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round}
+      [data-illustration="welcome"] .fine{fill:none;stroke:#75846E;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+      [data-illustration="welcome"] .route{fill:none;stroke:#53684D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g><ellipse cx="360" cy="455" rx="185" ry="16" fill="#65765C" opacity=".12" filter="url(#welcome-blur)"/>
+ <path d="M160 365C136 270 170 190 218 157" class="fine" stroke-dasharray="3 9"/>
+ <path d="M187 392L369 346L547 395L363 456Z" fill="#D8DDCD" class="edge"/>
+ <path d="M187 392V407L363 472V456Z" fill="#C9CFBF" class="edge"/>
+ <path d="M363 456L547 395V410L363 472Z" fill="#BDC7B1" class="edge"/>
+ <path d="M187 392L369 346L547 395L363 456Z" class="paper edge"/>
+ <g filter="url(#welcome-shadow)">
+  <path d="M249 400V214C249 147 287 106 341 106C395 106 433 147 433 214V400H390V218C390 176 370 153 341 153C312 153 292 176 292 218V400Z" class="accent edge" transform="translate(23,-8)"/>
+  <path d="M249 400V214C249 147 287 106 341 106C395 106 433 147 433 214V400H390V218C390 176 370 153 341 153C312 153 292 176 292 218V400Z" fill="#253F28" opacity=".21" transform="translate(23,-8)"/>
+  <path d="M249 400L272 392M433 400L456 392M341 106L364 98" class="fine"/>
+  <path d="M249 400V214C249 147 287 106 341 106C395 106 433 147 433 214V400H390V218C390 176 370 153 341 153C312 153 292 176 292 218V400Z" class="satin edge"/>
+  <path d="M292 395V218C292 176 312 153 341 153C370 153 390 176 390 218V398" fill="none" stroke="#FCFFF1" stroke-width="2" opacity=".6"/>
+ </g>
+ <path d="M321 375L358 365L414 384L376 396Z" class="accent edge"/>
+ <path d="M321 375V387L376 408V396Z" class="accent"/>
+ <path d="M376 396L414 384V396L376 408Z" fill="#374D2C" opacity=".55"/>
+ <path d="M298 400L335 390L391 410L352 423Z" class="paper edge"/>
+ <path d="M298 400V412L352 435V423Z" fill="#E4E6D8" class="edge"/>
+ <path d="M352 423L391 410V423L352 435Z" fill="#CCD5BE" class="edge"/>
+ <path d="M275 425L310 415L367 437L330 449Z" class="paper edge"/>
+ <path d="M275 425V435L330 459V449Z" fill="#E7E7DB" class="edge"/>
+ <path d="M330 449L367 437V448L330 459Z" fill="#D8DECA" class="edge"/>
+ <path d="M424 337C459 317 484 293 488 261C454 266 432 299 424 337Z" class="accent edge"/>
+ <path d="M429 323C436 286 430 260 408 247C396 275 407 302 429 323Z" fill="#D7DDC7" class="edge"/>
+ <path d="M423 372C423 334 435 308 466 284" class="route"/>
+ <path d="M404 364Q425 354 447 364L442 400Q425 409 408 400Z" class="paper edge"/>
+ <ellipse cx="425" cy="364" rx="21" ry="7" fill="#D4D9C9" class="edge"/>
+ <circle cx="189" cy="278" r="23" fill="url(#welcome-warm)" filter="url(#welcome-small)"/><circle cx="488" cy="162" r="10" fill="url(#welcome-orb)" filter="url(#welcome-small)"/><path d="M478 214Q479 225 490 226Q479 227 478 238Q477 227 466 226Q477 225 478 214Z" fill="#52674B"/>
+ <circle cx="208" cy="196" r="4" fill="#D1BA9F"/><circle cx="496" cy="346" r="4" class="accent"/>
+</g>
+    </svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="first-project-title first-project-desc" data-illustration="first-project">
+    <title id="first-project-title">Room for your ideas</title><desc id="first-project-desc">A satin folder holding blank sheets beside a wooden pencil.</desc>
+    <defs>
+      <linearGradient id="first-project-accent" x1="0" y1="0" x2="1" y2=".85">
+        <stop stop-color="#F2F5E9"/><stop offset=".45" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="var(--illustration-accent, #8FA96B)"/>
+      </linearGradient>
+      <linearGradient id="first-project-paper" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFFEF9"/><stop offset="1" stop-color="#EAE8DC"/></linearGradient>
+      <linearGradient id="first-project-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465548"/><stop offset="1" stop-color="#29372E"/></linearGradient>
+      <linearGradient id="first-project-gloss" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".8"/><stop offset=".65" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <radialGradient id="first-project-orb" cx=".3" cy=".23" r=".8"><stop stop-color="#FCFDF5"/><stop offset=".48" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="#394A34"/></radialGradient>
+      <radialGradient id="first-project-warm" cx=".28" cy=".2" r=".83"><stop stop-color="#F9E8D1"/><stop offset=".5" stop-color="#DFC09D"/><stop offset="1" stop-color="#B18B63"/></radialGradient>
+      <filter id="first-project-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="15" stdDeviation="12" flood-color="#273C2D" flood-opacity=".12"/></filter>
+      <filter id="first-project-small" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#283C2C" flood-opacity=".13"/></filter>
+      <filter id="first-project-blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <style>
+      [data-illustration="first-project"] .accent{fill:var(--illustration-accent, #8FA96B)}
+      [data-illustration="first-project"] .accent-stroke{stroke:var(--illustration-accent, #8FA96B)}
+      [data-illustration="first-project"] .paper{fill:url(#first-project-paper)} [data-illustration="first-project"] .satin{fill:url(#first-project-accent)} [data-illustration="first-project"] .ink{fill:#35453A}
+      [data-illustration="first-project"] .edge{stroke:#68745F;stroke-opacity:.45;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round}
+      [data-illustration="first-project"] .fine{fill:none;stroke:#75846E;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+      [data-illustration="first-project"] .route{fill:none;stroke:#53684D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g><ellipse cx="361" cy="452" rx="191" ry="16" fill="#65765C" opacity=".12" filter="url(#first-project-blur)"/>
+ <path d="M181 263C153 175 226 112 335 106C447 100 527 158 541 232" class="fine" stroke-dasharray="3 9"/>
+ <g filter="url(#first-project-shadow)">
+  <path d="M218 225Q218 211 232 211H300L322 236H476Q490 236 490 251V410Q490 424 476 424H232Q218 424 218 410Z" class="accent edge"/>
+  <path d="M218 225Q218 211 232 211H300L322 236H476Q490 236 490 251V410Q490 424 476 424H232Q218 424 218 410Z" fill="#29432B" opacity=".2"/>
+  <g transform="rotate(-10 303 280)"><rect x="232" y="150" width="161" height="220" rx="10" fill="#DDE4D1" class="edge"/></g>
+  <g transform="rotate(8 393 268)"><rect x="315" y="139" width="160" height="226" rx="10" fill="#F3F2E7" class="edge"/></g>
+  <path d="M279 130H390L433 173V371H268V141Q268 130 279 130Z" class="paper edge"/>
+  <path d="M390 130V164Q390 173 400 173H433Z" fill="#D7DECA" class="edge"/>
+  <rect x="293" y="198" width="84" height="7" rx="3.5" fill="#BCC8AA"/>
+  <path d="M293 222H402M293 237H380M293 252H397" class="fine"/>
+  <rect x="293" y="277" width="110" height="48" rx="5" class="accent" opacity=".15"/>
+  <path d="M208 283Q207 271 220 271H493Q506 271 504 286L479 418Q477 432 464 432H241Q228 432 225 418Z" class="satin edge"/>
+  <path d="M225 418Q228 432 241 432H464Q477 432 479 418L504 286L515 292L491 426Q488 444 473 444H250Q234 444 229 430Z" class="accent edge"/>
+  <path d="M239 293H472" fill="none" stroke="#F7FFE8" stroke-opacity=".65" stroke-width="2"/>
+  <rect x="320" y="335" width="77" height="28" rx="14" fill="#FCFFF3" opacity=".5"/>
+  <path d="M338 349H379" class="fine"/>
+ </g>
+ <g transform="rotate(23 502 303)" filter="url(#first-project-small)">
+  <path d="M491 211H513V367L502 398L491 367Z" fill="#DDBF98" class="edge"/>
+  <path d="M491 211H513V347H491Z" class="paper edge"/><path d="M505 211H513V347H505Z" fill="#CFD6C3"/>
+  <path d="M491 211V198Q491 187 502 187Q513 187 513 198V211Z" class="accent edge"/>
+  <path d="M491 211H513M491 220H513" class="fine"/><path d="M497 384L502 398L507 384Z" fill="#3C4938"/>
+ </g>
+ <circle cx="169" cy="347" r="21" fill="url(#first-project-warm)" filter="url(#first-project-small)"/><circle cx="512" cy="139" r="10" fill="url(#first-project-orb)" filter="url(#first-project-small)"/><path d="M197 178Q198 189 209 190Q198 191 197 202Q196 191 185 190Q196 189 197 178Z" fill="#52674B"/>
+ <circle cx="539" cy="410" r="4" class="accent"/>
+</g>
+    </svg>

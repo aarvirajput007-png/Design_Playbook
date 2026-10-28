@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="lost-found-title lost-found-desc" data-illustration="lost-found">
+    <title id="lost-found-title">A way back</title><desc id="lost-found-desc">A folded map with a missing piece and a magnifying glass tracing a route.</desc>
+    <defs>
+      <linearGradient id="lost-found-accent" x1="0" y1="0" x2="1" y2=".85">
+        <stop stop-color="#F2F5E9"/><stop offset=".45" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="var(--illustration-accent, #8FA96B)"/>
+      </linearGradient>
+      <linearGradient id="lost-found-paper" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFFEF9"/><stop offset="1" stop-color="#EAE8DC"/></linearGradient>
+      <linearGradient id="lost-found-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465548"/><stop offset="1" stop-color="#29372E"/></linearGradient>
+      <linearGradient id="lost-found-gloss" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".8"/><stop offset=".65" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <radialGradient id="lost-found-orb" cx=".3" cy=".23" r=".8"><stop stop-color="#FCFDF5"/><stop offset=".48" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="#394A34"/></radialGradient>
+      <radialGradient id="lost-found-warm" cx=".28" cy=".2" r=".83"><stop stop-color="#F9E8D1"/><stop offset=".5" stop-color="#DFC09D"/><stop offset="1" stop-color="#B18B63"/></radialGradient>
+      <filter id="lost-found-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="15" stdDeviation="12" flood-color="#273C2D" flood-opacity=".12"/></filter>
+      <filter id="lost-found-small" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#283C2C" flood-opacity=".13"/></filter>
+      <filter id="lost-found-blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <style>
+      [data-illustration="lost-found"] .accent{fill:var(--illustration-accent, #8FA96B)}
+      [data-illustration="lost-found"] .accent-stroke{stroke:var(--illustration-accent, #8FA96B)}
+      [data-illustration="lost-found"] .paper{fill:url(#lost-found-paper)} [data-illustration="lost-found"] .satin{fill:url(#lost-found-accent)} [data-illustration="lost-found"] .ink{fill:#35453A}
+      [data-illustration="lost-found"] .edge{stroke:#68745F;stroke-opacity:.45;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round}
+      [data-illustration="lost-found"] .fine{fill:none;stroke:#75846E;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+      [data-illustration="lost-found"] .route{fill:none;stroke:#53684D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g><ellipse cx="360" cy="455" rx="185" ry="16" fill="#65765C" opacity=".12" filter="url(#lost-found-blur)"/>
+ <path d="M166 284C149 181 260 106 397 126C486 140 538 196 538 274" class="fine" stroke-dasharray="3 9"/>
+ <g filter="url(#lost-found-shadow)">
+  <path d="M191 220L292 192L394 222L501 192V397L394 430L292 400L191 429Z" fill="#CFD7C0" class="edge" transform="translate(8,10)"/>
+  <path d="M191 220L292 192V400L191 429Z" class="paper edge"/>
+  <path d="M292 192L394 222V430L292 400Z" fill="#E4E8D9" class="edge"/>
+  <path d="M394 222L501 192V397L394 430Z" class="paper edge"/>
+  <path d="M212 239L270 223V265L231 278V327L211 333ZM316 240L370 257V291L316 275ZM318 324L371 340V395L318 379ZM417 248L477 229V283L418 301ZM433 348L480 335V375L433 389Z" class="accent" opacity=".18"/>
+  <path d="M213 365C245 350 243 299 276 299C310 299 335 325 359 316C382 308 389 272 418 273" fill="none" stroke="#536D48" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 7"/>
+  <circle cx="214" cy="365" r="7" class="accent"/><circle cx="214" cy="365" r="3" fill="#F8FCF1"/>
+  <circle cx="437" cy="271" r="19" fill="none" stroke="#7B8F68" stroke-width="1.8" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="translate(427 152) rotate(11)" filter="url(#lost-found-small)">
+  <path d="M0 0L50 -14L50 35L0 49Z" class="accent edge"/>
+  <path d="M0 0L50 -14L50 35L0 49Z" fill="#FAFFF0" opacity=".35"/>
+  <path d="M50 -14L57 -9V40L50 35ZM0 49L7 54L57 40L50 35Z" class="accent edge"/>
+ </g>
+ <g transform="rotate(-35 447 360)" filter="url(#lost-found-shadow)">
+  <rect x="433" y="342" width="27" height="108" rx="13.5" class="accent edge"/>
+  <rect x="433" y="342" width="9" height="108" rx="4.5" fill="#FCFFF1" opacity=".25"/>
+  <rect x="434" y="335" width="25" height="24" rx="5" fill="#576A4D" class="edge"/>
+  <circle cx="447" cy="295" r="60" fill="#4C6344" class="edge"/>
+  <circle cx="442" cy="289" r="60" class="satin edge"/>
+  <circle cx="442" cy="289" r="47" fill="#F8FBF1" opacity=".84" stroke="#71865D" stroke-width="1.2"/>
+  <path d="M416 275Q441 249 465 271" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <circle cx="442" cy="289" r="18" fill="none" stroke="#788B66" stroke-width="1.5" stroke-dasharray="3 5"/>
+ </g>
+ <circle cx="190" cy="164" r="16" fill="url(#lost-found-warm)" filter="url(#lost-found-small)"/><path d="M536 190Q537 201 548 202Q537 203 536 214Q535 203 524 202Q535 201 536 190Z" fill="#52674B"/><circle cx="159" cy="383" r="4" class="accent"/>
+</g>
+    </svg>

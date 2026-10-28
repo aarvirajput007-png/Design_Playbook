@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="milestone-title milestone-desc" data-illustration="milestone">
+    <title id="milestone-title">A little milestone</title><desc id="milestone-desc">A folded checkmark ribbon inside a sculptural medallion on a small pedestal.</desc>
+    <defs>
+      <linearGradient id="milestone-accent" x1="0" y1="0" x2="1" y2=".85">
+        <stop stop-color="#F2F5E9"/><stop offset=".45" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="var(--illustration-accent, #8FA96B)"/>
+      </linearGradient>
+      <linearGradient id="milestone-paper" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFFEF9"/><stop offset="1" stop-color="#EAE8DC"/></linearGradient>
+      <linearGradient id="milestone-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465548"/><stop offset="1" stop-color="#29372E"/></linearGradient>
+      <linearGradient id="milestone-gloss" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".8"/><stop offset=".65" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <radialGradient id="milestone-orb" cx=".3" cy=".23" r=".8"><stop stop-color="#FCFDF5"/><stop offset=".48" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="#394A34"/></radialGradient>
+      <radialGradient id="milestone-warm" cx=".28" cy=".2" r=".83"><stop stop-color="#F9E8D1"/><stop offset=".5" stop-color="#DFC09D"/><stop offset="1" stop-color="#B18B63"/></radialGradient>
+      <filter id="milestone-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="15" stdDeviation="12" flood-color="#273C2D" flood-opacity=".12"/></filter>
+      <filter id="milestone-small" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#283C2C" flood-opacity=".13"/></filter>
+      <filter id="milestone-blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <style>
+      [data-illustration="milestone"] .accent{fill:var(--illustration-accent, #8FA96B)}
+      [data-illustration="milestone"] .accent-stroke{stroke:var(--illustration-accent, #8FA96B)}
+      [data-illustration="milestone"] .paper{fill:url(#milestone-paper)} [data-illustration="milestone"] .satin{fill:url(#milestone-accent)} [data-illustration="milestone"] .ink{fill:#35453A}
+      [data-illustration="milestone"] .edge{stroke:#68745F;stroke-opacity:.45;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round}
+      [data-illustration="milestone"] .fine{fill:none;stroke:#75846E;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+      [data-illustration="milestone"] .route{fill:none;stroke:#53684D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g><ellipse cx="360" cy="455" rx="185" ry="16" fill="#65765C" opacity=".12" filter="url(#milestone-blur)"/>
+ <path d="M200 267C173 172 252 99 359 98C472 95 548 199 513 293" class="fine" stroke-dasharray="3 9"/>
+ <path d="M254 400V428C254 450 304 469 366 469C428 469 478 450 478 428V400" fill="#D3DBC6" class="edge"/>
+ <ellipse cx="366" cy="400" rx="112" ry="41" class="paper edge"/>
+ <ellipse cx="366" cy="401" rx="78" ry="26" fill="#C9D4B9" opacity=".42"/>
+ <g transform="rotate(-12 360 254)" filter="url(#milestone-shadow)">
+  <ellipse cx="376" cy="261" rx="111" ry="132" class="accent edge"/>
+  <ellipse cx="376" cy="261" rx="111" ry="132" fill="#33462C" opacity=".2"/>
+  <ellipse cx="358" cy="252" rx="111" ry="132" class="paper edge"/>
+  <ellipse cx="358" cy="252" rx="89" ry="109" fill="#E5E9DC" class="edge"/>
+  <ellipse cx="358" cy="252" rx="80" ry="100" fill="#F4F5EB"/>
+  <path d="M292 255L337 302L429 198L442 212L337 330L281 270Z" class="accent edge"/>
+  <path d="M337 302L337 330L442 212L429 198Z" fill="#354F30" opacity=".18"/>
+  <path d="M281 246L295 231L337 275L417 183L432 197L337 306Z" class="satin edge"/>
+  <path d="M281 246V270L337 330V306Z" class="accent edge"/>
+  <path d="M337 306L432 197L442 212L337 330Z" class="accent edge"/>
+  <path d="M337 306L432 197L442 212L337 330Z" fill="#31442D" opacity=".13"/>
+  <path d="M295 233L338 278L417 185" fill="none" stroke="#FAFFF0" stroke-width="2" opacity=".7"/>
+ </g>
+ <path d="M257 379C221 366 206 344 213 319C239 325 255 349 257 379Z" class="accent edge"/>
+ <path d="M251 369C252 341 267 326 287 327C287 348 273 363 251 369Z" fill="#C2CFAD" class="edge"/>
+ <path d="M265 405C250 383 238 363 228 342" class="route"/>
+ <circle cx="489" cy="332" r="22" fill="url(#milestone-warm)" filter="url(#milestone-small)"/><circle cx="221" cy="203" r="12" fill="url(#milestone-orb)" filter="url(#milestone-small)"/><path d="M480 123Q481 136 494 137Q481 138 480 151Q479 138 466 137Q479 136 480 123Z" fill="#52674B"/><path d="M536 232Q537 239 544 240Q537 241 536 248Q535 241 528 240Q535 239 536 232Z" fill="#52674B"/>
+ <path d="M218 125l-8 -13M244 112l-2 -15" class="fine"/><circle cx="503" cy="393" r="4" class="accent"/>
+</g>
+    </svg>

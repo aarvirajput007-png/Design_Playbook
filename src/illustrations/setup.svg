@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="setup-title setup-desc" data-illustration="setup">
+    <title id="setup-title">Make it yours</title><desc id="setup-desc">A floating preference panel with tactile controls, a small cube and a dial.</desc>
+    <defs>
+      <linearGradient id="setup-accent" x1="0" y1="0" x2="1" y2=".85">
+        <stop stop-color="#F2F5E9"/><stop offset=".45" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="var(--illustration-accent, #8FA96B)"/>
+      </linearGradient>
+      <linearGradient id="setup-paper" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFFEF9"/><stop offset="1" stop-color="#EAE8DC"/></linearGradient>
+      <linearGradient id="setup-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465548"/><stop offset="1" stop-color="#29372E"/></linearGradient>
+      <linearGradient id="setup-gloss" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".8"/><stop offset=".65" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <radialGradient id="setup-orb" cx=".3" cy=".23" r=".8"><stop stop-color="#FCFDF5"/><stop offset=".48" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="#394A34"/></radialGradient>
+      <radialGradient id="setup-warm" cx=".28" cy=".2" r=".83"><stop stop-color="#F9E8D1"/><stop offset=".5" stop-color="#DFC09D"/><stop offset="1" stop-color="#B18B63"/></radialGradient>
+      <filter id="setup-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="15" stdDeviation="12" flood-color="#273C2D" flood-opacity=".12"/></filter>
+      <filter id="setup-small" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#283C2C" flood-opacity=".13"/></filter>
+      <filter id="setup-blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <style>
+      [data-illustration="setup"] .accent{fill:var(--illustration-accent, #8FA96B)}
+      [data-illustration="setup"] .accent-stroke{stroke:var(--illustration-accent, #8FA96B)}
+      [data-illustration="setup"] .paper{fill:url(#setup-paper)} [data-illustration="setup"] .satin{fill:url(#setup-accent)} [data-illustration="setup"] .ink{fill:#35453A}
+      [data-illustration="setup"] .edge{stroke:#68745F;stroke-opacity:.45;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round}
+      [data-illustration="setup"] .fine{fill:none;stroke:#75846E;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+      [data-illustration="setup"] .route{fill:none;stroke:#53684D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g><ellipse cx="360" cy="455" rx="185" ry="16" fill="#65765C" opacity=".12" filter="url(#setup-blur)"/>
+ <path d="M189 378C98 311 163 161 325 138C483 116 567 183 529 306" fill="none" stroke="#A9B69B" stroke-width="1.4" stroke-dasharray="3 9"/>
+ <g transform="rotate(-7 356 267)" filter="url(#setup-shadow)">
+  <rect x="229" y="126" width="282" height="262" rx="20" class="accent edge"/>
+  <rect x="229" y="126" width="282" height="262" rx="20" fill="#2C472E" opacity=".16"/>
+  <rect x="215" y="112" width="282" height="262" rx="20" class="paper edge"/>
+  <path d="M215 166H497" class="fine"/>
+  <circle cx="242" cy="139" r="4" fill="#D7B899"/><circle cx="257" cy="139" r="4" fill="#D7DDCB"/><circle cx="272" cy="139" r="4" class="accent"/>
+  <path d="M439 137H471M439 143H459" class="fine"/>
+  <rect x="242" y="192" width="32" height="32" rx="9" class="accent" opacity=".22"/>
+  <path d="M251 208H265M258 201V215" class="route"/>
+  <rect x="287" y="196" width="91" height="7" rx="3.5" fill="#4B5B49"/><rect x="287" y="213" width="128" height="4" rx="2" fill="#C8CEBE"/>
+  <rect x="242" y="250" width="225" height="8" rx="4" fill="#DFE3D4"/>
+  <rect x="242" y="250" width="144" height="8" rx="4" class="accent"/>
+  <circle cx="385" cy="254" r="13" class="paper edge" filter="url(#setup-small)"/><circle cx="385" cy="254" r="4" class="accent"/>
+  <path d="M242 291H340M242 304H308" class="fine"/>
+  <rect x="416" y="283" width="51" height="27" rx="13.5" class="accent"/>
+  <circle cx="453" cy="296.5" r="10" fill="#F9FBF1"/>
+  <path d="M242 333H330" class="fine"/><rect x="416" y="322" width="51" height="27" rx="13.5" fill="#D8DDCF"/>
+  <circle cx="430" cy="335.5" r="10" fill="#FFFEF8"/>
+ </g>
+ <g transform="translate(170 364)" filter="url(#setup-small)">
+  <path d="M0 25L49 0L98 26L49 51Z" class="satin edge"/><path d="M0 25V78L49 104V51Z" class="accent edge"/><path d="M49 51L98 26V78L49 104Z" class="accent edge"/><path d="M49 51L98 26V78L49 104Z" fill="#304328" opacity=".18"/>
+  <path d="M16 35L49 52L81 36" fill="none" stroke="#F9FFEC" stroke-opacity=".5" stroke-width="1.2"/>
+ </g>
+ <g transform="translate(505 362) rotate(14)" filter="url(#setup-small)"><ellipse cy="5" rx="39" ry="39" class="accent"/><circle r="37" class="paper edge"/><circle r="25" fill="#E5E8DB" class="fine"/><path d="M0 0L15 -13" class="route" stroke-width="3"/><circle r="4" class="accent"/><path d="M0 -31V-27M31 0H27M0 31V27M-31 0H-27" class="fine"/></g>
+ <circle cx="523" cy="177" r="18" fill="url(#setup-warm)" filter="url(#setup-small)"/><circle cx="171" cy="228" r="11" fill="url(#setup-orb)" filter="url(#setup-small)"/><path d="M547 267Q548 278 559 279Q548 280 547 291Q546 280 535 279Q546 278 547 267Z" fill="#52674B"/>
+ <circle cx="163" cy="319" r="4" class="accent"/>
+</g>
+    </svg>

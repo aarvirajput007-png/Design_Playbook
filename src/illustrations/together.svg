@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" role="img" aria-labelledby="together-title together-desc" data-illustration="together">
+    <title id="together-title">Better together</title><desc id="together-desc">Three portrait cards connected to a shared platform with curved threads.</desc>
+    <defs>
+      <linearGradient id="together-accent" x1="0" y1="0" x2="1" y2=".85">
+        <stop stop-color="#F2F5E9"/><stop offset=".45" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="var(--illustration-accent, #8FA96B)"/>
+      </linearGradient>
+      <linearGradient id="together-paper" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFFEF9"/><stop offset="1" stop-color="#EAE8DC"/></linearGradient>
+      <linearGradient id="together-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465548"/><stop offset="1" stop-color="#29372E"/></linearGradient>
+      <linearGradient id="together-gloss" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".8"/><stop offset=".65" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <radialGradient id="together-orb" cx=".3" cy=".23" r=".8"><stop stop-color="#FCFDF5"/><stop offset=".48" stop-color="var(--illustration-accent, #8FA96B)"/><stop offset="1" stop-color="#394A34"/></radialGradient>
+      <radialGradient id="together-warm" cx=".28" cy=".2" r=".83"><stop stop-color="#F9E8D1"/><stop offset=".5" stop-color="#DFC09D"/><stop offset="1" stop-color="#B18B63"/></radialGradient>
+      <filter id="together-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="15" stdDeviation="12" flood-color="#273C2D" flood-opacity=".12"/></filter>
+      <filter id="together-small" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#283C2C" flood-opacity=".13"/></filter>
+      <filter id="together-blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <style>
+      [data-illustration="together"] .accent{fill:var(--illustration-accent, #8FA96B)}
+      [data-illustration="together"] .accent-stroke{stroke:var(--illustration-accent, #8FA96B)}
+      [data-illustration="together"] .paper{fill:url(#together-paper)} [data-illustration="together"] .satin{fill:url(#together-accent)} [data-illustration="together"] .ink{fill:#35453A}
+      [data-illustration="together"] .edge{stroke:#68745F;stroke-opacity:.45;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round}
+      [data-illustration="together"] .fine{fill:none;stroke:#75846E;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+      [data-illustration="together"] .route{fill:none;stroke:#53684D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g><ellipse cx="360" cy="458" rx="197" ry="16" fill="#65765C" opacity=".12" filter="url(#together-blur)"/>
+ <path d="M180 368C190 450 477 473 545 354C589 275 458 152 328 153" class="fine" stroke-dasharray="3 9"/>
+ <ellipse cx="367" cy="398" rx="108" ry="40" fill="#CBD2C0" class="edge"/>
+ <path d="M259 385V399C259 422 308 441 367 441C426 441 475 422 475 399V385" fill="#E1E5D6" class="edge"/>
+ <ellipse cx="367" cy="385" rx="108" ry="40" class="paper edge"/>
+ <path d="M363 370C326 339 273 332 218 325M368 368C386 325 426 317 485 324M364 370C365 305 355 255 352 209" fill="none" class="accent-stroke" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="367" cy="385" rx="28" ry="12" class="accent"/>
+ <ellipse cx="367" cy="380" rx="28" ry="12" class="satin edge"/>
+ <g transform="translate(274 87) rotate(5 83 100)" filter="url(#together-shadow)">
+  <rect x="8" y="9" width="166" height="204" rx="16" fill="#CCD5BE" class="edge"/>
+  <rect width="166" height="204" rx="16" class="paper edge"/>
+  <circle cx="83" cy="70" r="39" class="accent" opacity=".25"/>
+  <path d="M49 99C51 80 63 72 83 72C103 72 115 80 117 99Q84 120 49 99Z" class="accent"/>
+  <ellipse cx="83" cy="63" rx="17" ry="21" fill="#D8B48F"/>
+  <path d="M66 64C60 43 68 35 84 36C105 35 107 58 99 66L98 50C85 53 78 50 74 45L71 65Z" fill="#35463A"/>
+  <rect x="43" y="129" width="80" height="6" rx="3" fill="#586950"/><rect x="31" y="144" width="104" height="4" rx="2" fill="#D0D6C6"/>
+  <rect x="53" y="167" width="60" height="19" rx="9.5" class="accent" opacity=".23"/><circle cx="67" cy="176.5" r="3" fill="#647B51"/><path d="M76 176H99" class="fine"/>
+ </g>
+ <g transform="translate(144 217) rotate(-10 72 83)" filter="url(#together-shadow)">
+  <rect x="7" y="8" width="143" height="177" rx="15" class="accent edge"/><rect width="143" height="177" rx="15" class="paper edge"/>
+  <circle cx="71" cy="58" r="32" fill="#E8D8C2"/>
+  <path d="M43 82C44 65 56 59 71 59C86 59 98 65 100 82Q72 100 43 82" fill="#647B56"/>
+  <ellipse cx="71" cy="51" rx="14" ry="18" fill="#B68663"/><path d="M55 53C47 29 60 22 75 27C91 24 93 47 84 57L82 43C73 45 65 40 64 35L61 55Z" fill="#3C4334"/>
+  <rect x="39" y="111" width="66" height="6" rx="3" fill="#65745C"/><rect x="27" y="126" width="90" height="4" rx="2" fill="#D4D8CA"/>
+  <path d="M51 150H93" class="fine"/>
+ </g>
+ <g transform="translate(445 220) rotate(10 71 83)" filter="url(#together-shadow)">
+  <rect x="7" y="8" width="143" height="177" rx="15" fill="#D2D9C6" class="edge"/><rect width="143" height="177" rx="15" class="paper edge"/>
+  <circle cx="71" cy="58" r="32" fill="#D5DFCA"/>
+  <path d="M43 82C45 65 56 59 71 59C86 59 98 65 100 82Q72 100 43 82" fill="#D2AD88"/>
+  <ellipse cx="71" cy="51" rx="14" ry="18" fill="#E8C8A4"/><path d="M57 49C52 27 64 23 76 28C89 26 95 44 85 51L81 38Q71 45 57 42Z" fill="#6B6A50"/>
+  <rect x="39" y="111" width="66" height="6" rx="3" fill="#65745C"/><rect x="27" y="126" width="90" height="4" rx="2" fill="#D4D8CA"/><path d="M51 150H93" class="fine"/>
+ </g>
+ <circle cx="201" cy="153" r="18" fill="url(#together-warm)" filter="url(#together-small)"/><circle cx="523" cy="177" r="11" fill="url(#together-orb)" filter="url(#together-small)"/><path d="M500 106Q501 117 512 118Q501 119 500 130Q499 119 488 118Q499 117 500 106Z" fill="#52674B"/>
+</g>
+    </svg>

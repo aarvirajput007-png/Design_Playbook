@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Folder, FolderInput, FolderPlus, Images, Inbox, MoreHorizontal, Pencil, Play, Trash2, Upload, X } from 'lucide-react';
 import type { Asset, AssetFolder, AssetLibrary } from '../types';
 import { api } from '../lib/api';
-import { copyAsset } from '../lib/copy';
+import { copyAsset, copyText } from '../lib/copy';
+import { COLLECTION, DEFAULT_ACCENT, ILLUSTRATION_ACCENTS, bake } from '../illustrations';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
 
@@ -233,6 +234,8 @@ export function Illustrations() {
               ))}
             </div>
           )}
+
+          {(view === 'all' || bare) && !q && <FormCollection />}
         </section>
       </div>
 
@@ -259,6 +262,95 @@ export function Illustrations() {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * The built-in Form collection: six recolourable SVGs. The accent is a CSS variable on the
+ * grid (live preview); Copy and Download bake the chosen hex in so Figma gets real colours.
+ */
+function FormCollection() {
+  const toast = useToast();
+  const [accent, setAccent] = useState(() => {
+    try {
+      return localStorage.getItem('illustrations:accent') ?? DEFAULT_ACCENT;
+    } catch {
+      return DEFAULT_ACCENT;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('illustrations:accent', accent);
+    } catch {
+      /* private window */
+    }
+  }, [accent]);
+  const preset = ILLUSTRATION_ACCENTS.some((a) => a.value === accent);
+  const name = ILLUSTRATION_ACCENTS.find((a) => a.value === accent)?.name ?? accent;
+
+  const copySvg = async (piece: (typeof COLLECTION)[number]) => {
+    await copyText(bake(piece.svg, accent));
+    toast(`“${piece.title}” copied as SVG · ${name} accent · paste in Figma`);
+  };
+  const download = (piece: (typeof COLLECTION)[number]) => {
+    const url = URL.createObjectURL(new Blob([bake(piece.svg, accent)], { type: 'image/svg+xml' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${piece.id}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="mt-10 flex flex-col gap-5 border-t border-line pt-8">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div>
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Form collection</h2>
+            <span className="label-caps">Vol. 01</span>
+          </div>
+          <p className="mt-1 text-[13px] text-muted">Six illustrations for the moments between getting started and getting there. Copies are baked with the accent you pick.</p>
+        </div>
+        <div className="ml-auto flex items-center gap-2.5">
+          <span className="text-[12px] text-muted">Accent</span>
+          {ILLUSTRATION_ACCENTS.map((a) => (
+            <button
+              key={a.value}
+              onClick={() => setAccent(a.value)}
+              aria-label={`${a.name} accent`}
+              aria-pressed={accent === a.value}
+              className={`size-6 rounded-full border-2 border-canvas transition-shadow ${accent === a.value ? 'outline outline-2 outline-offset-2 outline-accent' : 'outline outline-1 outline-line hover:outline-muted'}`}
+              style={{ background: a.value }}
+            />
+          ))}
+          <label className={`relative size-6 cursor-pointer overflow-hidden rounded-full border-2 border-canvas ${!preset ? 'outline outline-2 outline-offset-2 outline-accent' : 'outline outline-1 outline-line hover:outline-muted'}`} title="Custom accent" style={{ background: preset ? 'conic-gradient(#CE8B6D, #A38BBC, #6F88CE, #8FA96B, #CE8B6D)' : accent }}>
+            <input type="color" value={preset ? DEFAULT_ACCENT : accent} onChange={(e) => setAccent(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Custom accent colour" />
+          </label>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-x-5 gap-y-7 max-xl:grid-cols-2 max-md:grid-cols-1" style={{ '--illustration-accent': accent } as React.CSSProperties}>
+        {COLLECTION.map((piece, i) => (
+          <article key={piece.id} className="group/ill min-w-0">
+            <div className="overflow-hidden rounded-xl border border-[#E5E8DC] bg-[#FCFCF7] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: piece.svg }} />
+            <div className="flex items-start gap-3 pt-3">
+              <span className="pt-0.5 font-mono text-[11px] text-muted">{String(i + 1).padStart(2, '0')}</span>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-[14px] font-medium">{piece.title}</h3>
+                <p className="mt-0.5 truncate text-[12px] text-muted">{piece.use}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/ill:opacity-100">
+                <button className="icon-btn" onClick={() => copySvg(piece)} title="Copy SVG (accent baked in)" aria-label={`Copy ${piece.title} as SVG`}>
+                  <Copy size={14} />
+                </button>
+                <button className="icon-btn" onClick={() => download(piece)} title="Download SVG" aria-label={`Download ${piece.title}`}>
+                  <Download size={14} />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
