@@ -213,19 +213,11 @@ export function Illustrations() {
           </div>}
 
           {items.length === 0 ? (
-            <button
-              onClick={() => picker.current?.click()}
-              className="grid w-full place-items-center rounded-2xl border-2 border-dashed border-line bg-surface/60 px-6 py-20 text-center transition-colors hover:border-[#4a5a4c] hover:bg-hover"
-            >
-              <span className="grid size-12 place-items-center rounded-xl bg-thumb text-muted">
-                <Upload size={22} />
-              </span>
-              <span className="mt-4 text-[15px] font-semibold">{q ? `Nothing matches “${query}”` : `Add illustrations${current ? ` to ${current.name}` : ''}`}</span>
-              <span className="mt-1 max-w-[380px] text-[13px] leading-relaxed text-muted">
-                Drag files here, paste with ⌘V, or click to browse. PNG, JPG, GIF, WebP, SVG and short reels (MP4, WebM, MOV).
-              </span>
-              {bare && <span className="mt-3 text-[12.5px] text-muted">Once you add a few, folders like “Tech” or “Creative” appear on the left.</span>}
-            </button>
+            !bare && (
+              <p className="text-[13px] text-muted">
+                {q ? `Nothing matches “${query}”.` : `Nothing here yet — use Upload, or drag or paste files anywhere on this page${current ? ` to add them to ${current.name}` : ''}.`}
+              </p>
+            )
           ) : (
             // masonry: keeps each piece at its own aspect ratio, like a moodboard
             <div className="gap-5 [column-width:260px]">
@@ -235,7 +227,7 @@ export function Illustrations() {
             </div>
           )}
 
-          {(view === 'all' || bare) && !q && <FormCollection />}
+          {(view === 'all' || bare) && !q && <FormCollection divider={!bare} />}
         </section>
       </div>
 
@@ -270,7 +262,7 @@ export function Illustrations() {
  * The built-in Form collection: six recolourable SVGs. The accent is a CSS variable on the
  * grid (live preview); Copy and Download bake the chosen hex in so Figma gets real colours.
  */
-function FormCollection() {
+function FormCollection({ divider }: { divider: boolean }) {
   const toast = useToast();
   const [accent, setAccent] = useState(() => {
     try {
@@ -303,7 +295,7 @@ function FormCollection() {
   };
 
   return (
-    <div className="mt-10 flex flex-col gap-5 border-t border-line pt-8">
+    <div className={`flex flex-col gap-5 ${divider ? 'mt-10 border-t border-line pt-8' : ''}`}>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div>
           <div className="flex items-baseline gap-2.5">
