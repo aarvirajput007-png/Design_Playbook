@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronDown, Copy, Info, Minus, Plus, Wand2 } from 'lucide-react';
+import { FigmaIcon } from '../components/FigmaIcon';
 import type { Platform } from '../types';
 import { Toolbar } from '../components/Toolbar';
 import { PlatformSelect, concrete, usePlatform } from '../lib/platform';
 import { useToast } from '../lib/toast';
-import { copyText } from '../lib/copy';
+import { copyFigmaPayload, copyText } from '../lib/copy';
+import { calcFigmaPayload } from '../lib/calc-figma';
 import {
   BLOCKS,
   PRESETS,
@@ -106,6 +108,15 @@ export function CalculatorPage() {
         <PlatformSelect allowAll={false} />
         <button className="btn h-9" onClick={() => setInput(defaults(platform))}>
           Reset to {platformName} defaults
+        </button>
+        <button
+          className="btn btn-primary h-9"
+          onClick={async () => {
+            await copyFigmaPayload(calcFigmaPayload(input, r));
+            toast('Copied layout · press ⌘V in Figma to paste the scaffold');
+          }}
+        >
+          <FigmaIcon size={14} /> Copy layout for Figma
         </button>
       </Toolbar>
     <div className="@container"><div className="grid gap-5 p-6 @2xl:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]">

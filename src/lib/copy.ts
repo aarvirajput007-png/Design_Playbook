@@ -275,6 +275,11 @@ export async function copyForFigmaParts(parts: { el: HTMLElement; scale?: number
   await writeFigmaClipboard(payload, `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">`);
 }
 
+/** Copy a ready-made payload (built from numbers, not DOM) as a Figma paste. */
+export async function copyFigmaPayload(payload: import('./figma-tree').FigmaPayload): Promise<void> {
+  await writeFigmaClipboard(payload, `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">`);
+}
+
 async function writeFigmaClipboard(payload: import('./figma-tree').FigmaPayload, svgMarkup: string): Promise<void> {
   const { FIGMA_PREFIX } = await import('./figma-tree');
   // ⌘V on the Figma canvas reads the SVG (instant layers); the plugin reads the comment (auto layout)
