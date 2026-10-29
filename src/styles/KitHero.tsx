@@ -295,22 +295,26 @@ function Editorial({ k }: { k: Kit }) {
         <span style={{ flex: 1, textAlign: 'center', ...display(k, 40, { color: c.ink, letterSpacing: lux ? '0.12em' : '-0.02em', textTransform: lux ? 'uppercase' : 'none' }) }}>{k.hero.brand}</span>
         <span style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <Search size={18} color={c.ink} />
-          <KButton k={k} size="sm">
-            {k.hero.cta}
-          </KButton>
+          <span data-goto={lux ? undefined : 'membership'} style={{ display: 'inline-flex' }}>
+            <KButton k={k} size="sm">
+              {k.hero.cta}
+            </KButton>
+          </span>
         </span>
       </div>
       <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1.15fr 0.85fr', gap: 56, padding: '48px 0 56px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <span style={body(k, 13, { color: c.accent, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 700 })}>{k.hero.eyebrow}</span>
-          <span style={display(k, lux ? 92 : 98, { color: c.ink, lineHeight: 0.95 })}>{k.hero.headline}</span>
+          <span data-goto={lux ? undefined : 'essay'} style={display(k, lux ? 92 : 98, { color: c.ink, lineHeight: 0.95 })}>{k.hero.headline}</span>
           <span style={body(k, 20, { color: c.muted, maxWidth: 560, fontStyle: lux ? 'normal' : 'italic', fontFamily: lux ? undefined : `'${k.fonts.display.family}', serif`, fontSize: lux ? 18 : 24, lineHeight: 1.4 })}>{k.hero.sub}</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 'auto' }}>
-            <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
-              {k.hero.cta2}
-            </KButton>
-            <span style={body(k, 14, { color: c.muted })}>
-              By <b style={{ color: c.ink }}>Samir Haddad</b> · 22 min read
+            <span data-goto={lux ? undefined : 'essay'} style={{ display: 'inline-flex' }}>
+              <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
+                {k.hero.cta2}
+              </KButton>
+            </span>
+            <span data-goto={lux ? undefined : 'author'} style={body(k, 14, { color: c.muted })}>
+              By <b style={{ color: c.ink }}>{lux ? 'Samir Haddad' : 'Naomi Hale'}</b> · 22 min read
             </span>
           </span>
         </div>

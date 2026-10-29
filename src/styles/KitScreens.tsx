@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import type { Kit } from './kits';
 import { KitHero } from './KitHero';
+import { MARGIN_SCREENS } from './screens-margin';
 import { MC_SCREENS } from './screens-moneycontrol';
 import { CNBC_SCREENS } from './screens-cnbc';
 import { N18_SCREENS } from './screens-news18';
@@ -23,6 +24,7 @@ export interface KitScreenDef {
 /** Screens per kit id, in flow order. The landing is prepended automatically. */
 export const KIT_SCREENS: Record<string, KitScreenDef[]> = {};
 
+KIT_SCREENS['editorial'] = MARGIN_SCREENS;
 KIT_SCREENS['moneycontrol'] = MC_SCREENS;
 KIT_SCREENS['cnbc-tv18'] = CNBC_SCREENS;
 KIT_SCREENS['news18'] = N18_SCREENS;
