@@ -46,6 +46,21 @@ function Scaled({ kit, screen, onRoot }: { kit: Kit; screen?: KitScreenDef; onRo
   );
 }
 
+/** Click navigation between kit screens: [data-goto] hotspots jump; a dead click flashes them. */
+function protoClick(e: React.MouseEvent<HTMLElement>, screens: KitScreenDef[], setIdx: (i: number) => void) {
+  if (screens.length < 2) return;
+  const hit = (e.target as HTMLElement).closest('[data-goto]');
+  const id = hit?.getAttribute('data-goto');
+  const i = id ? screens.findIndex((sc) => sc.id === id) : -1;
+  if (i >= 0) {
+    setIdx(i);
+    return;
+  }
+  const host = e.currentTarget;
+  host.classList.add('show-hotspots');
+  setTimeout(() => host.classList.remove('show-hotspots'), 700);
+}
+
 /** Full-screen prototype view: one screen at a time, ←/→ to move, Esc to leave. */
 function Theatre({ kit, screens, idx, setIdx, onClose }: { kit: Kit; screens: KitScreenDef[]; idx: number; setIdx: (i: number) => void; onClose: () => void }) {
   const toast = useToast();
@@ -97,7 +112,7 @@ function Theatre({ kit, screens, idx, setIdx, onClose }: { kit: Kit; screens: Ki
         >
           <ChevronLeft size={20} />
         </button>
-        <div style={{ width: HERO_W * scale, height: HERO_H * scale }} className="overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10">
+        <div style={{ width: HERO_W * scale, height: HERO_H * scale }} className="overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10" onClickCapture={(e) => protoClick(e, screens, setIdx)}>
           <div ref={stage} style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
             <screen.C k={kit} />
           </div>
@@ -432,14 +447,9 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           <div className="min-w-0">
             <div className="label-caps">{k.industry}</div>
             <h1 className="mt-1 text-[32px] font-semibold tracking-[-0.02em]">{k.name}</h1>
-            <p className="mt-1 max-w-[640px] text-[15px] text-muted">{k.mood}</p>
-          </div>
-          <div className="ml-auto flex flex-wrap gap-1.5">
-            {k.tags.map((t) => (
-              <span key={t} className="rounded-full bg-surface px-3 py-1 text-[12.5px] font-medium ring-1 ring-line">
-                {t}
-              </span>
-            ))}
+            <p className="mt-1 max-w-[860px] truncate text-[14px] text-muted" title={k.mood}>
+              {k.mood}
+            </p>
           </div>
         </header>
 
@@ -454,7 +464,15 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
                 ))}
               </div>
             )}
-            <button className="btn ml-auto h-8 px-3 text-[12.5px]" onClick={flipView}>
+            <div className="ml-auto flex items-center gap-1.5">
+              {k.tags.map((t) => (
+                <span key={t} className="rounded-full bg-surface px-3 py-1 text-[12px] font-medium text-muted ring-1 ring-line">
+                  {t}
+                </span>
+              ))}
+              <span className="mx-1.5 h-5 w-px bg-line" />
+            </div>
+            <button className="btn h-8 px-3 text-[12.5px]" onClick={flipView}>
               {view === 'screens' ? (
                 <>
                   <Palette size={13} /> View design system
@@ -469,7 +487,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           <div style={{ perspective: 1800 }}>
             <div style={{ transform: turning ? 'rotateY(90deg)' : 'rotateY(0deg)', transition: 'transform 190ms ease' }}>
               {view === 'screens' ? (
-                <div className="group/screen relative overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
+                <div className="group/screen relative overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10" onClickCapture={(e) => protoClick(e, screens, setScreenIdx)}>
                   <Scaled kit={k} screen={screen} onRoot={(el, scale) => (hero.current = { el, scale })} />
                   <button
                     className="absolute right-3 top-3 flex items-center gap-1.5 rounded-lg bg-black/60 px-3 py-1.5 text-[12.5px] font-medium text-white opacity-0 backdrop-blur transition-opacity group-hover/screen:opacity-100 hover:bg-black/80"

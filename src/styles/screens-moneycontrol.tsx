@@ -67,6 +67,8 @@ function Spark({ vals, color }: { vals: number[]; color: string }) {
 
 /* ---------- shared chrome: nav + index strip ---------- */
 
+const NAV_GOTO: Record<string, string> = { Markets: 'landing', Watchlist: 'watchlist', Portfolio: 'portfolio', Pro: 'paywall' };
+
 function MCNav({ k, active }: { k: Kit; active: string }) {
   const c = k.colors;
   return (
@@ -79,7 +81,7 @@ function MCNav({ k, active }: { k: Kit; active: string }) {
       </span>
       <span style={{ display: 'flex', gap: 22, alignItems: 'center', height: '100%' }}>
         {k.hero.nav.map((n) => (
-          <span key={n} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0, height: '100%', boxSizing: 'border-box', borderBottom: n === active ? `2.5px solid ${c.primary}` : '2.5px solid transparent', paddingTop: 2.5 }}>
+          <span key={n} data-goto={NAV_GOTO[n]} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0, height: '100%', boxSizing: 'border-box', borderBottom: n === active ? `2.5px solid ${c.primary}` : '2.5px solid transparent', paddingTop: 2.5 }}>
             <span style={body(k, 14, { color: n === active ? c.primary : c.muted, fontWeight: n === active ? 700 : 500 })}>{n}</span>
           </span>
         ))}
@@ -178,7 +180,7 @@ function WatchlistScreen({ k }: { k: Kit }) {
           </div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
             {WATCHLIST.map((r, i) => (
-              <div key={r.s} style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 12, padding: '0 20px', borderTop: i ? `1px solid ${c.border}` : undefined, minHeight: 0 }}>
+              <div key={r.s} data-goto="stock" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 12, padding: '0 20px', borderTop: i ? `1px solid ${c.border}` : undefined, minHeight: 0 }}>
                 <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                   <span style={body(k, 14.5, { color: c.ink, fontWeight: 700, lineHeight: 1.15 })}>{r.s}</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -440,7 +442,9 @@ function StockScreen({ k }: { k: Kit }) {
             <span style={body(k, 12.5, { color: c.muted, lineHeight: 1.45 })}>14-page deep dive with segment models, capex math and a 12-month price scenario grid.</span>
             <span style={{ flex: 1 }} />
             <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <KButton k={k} size="sm" icon={<Zap size={14} />}>Go Pro · ₹99/mo</KButton>
+              <span data-goto="paywall" style={{ display: 'inline-flex' }}>
+                <KButton k={k} size="sm" icon={<Zap size={14} />}>Go Pro · ₹99/mo</KButton>
+              </span>
               <span style={body(k, 11.5, { color: c.muted })}>Already Pro? Sign in</span>
             </span>
           </KCard>

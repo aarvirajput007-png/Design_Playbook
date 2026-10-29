@@ -630,9 +630,11 @@ function Markets({ k }: { k: Kit }) {
             <span style={{ width: 7, height: 7, borderRadius: 4, background: gain }} />
             <span style={body(k, 12.5, { color: c.ink, fontWeight: 600, lineHeight: 1 })}>{tv ? 'ON AIR' : 'Live · closes 3:30 PM IST'}</span>
           </span>
-          <KButton k={k} size="sm">
-            {k.hero.cta}
-          </KButton>
+          <span data-goto={tv ? undefined : 'paywall'} style={{ display: 'inline-flex' }}>
+            <KButton k={k} size="sm">
+              {k.hero.cta}
+            </KButton>
+          </span>
         </span>
       </div>
       {/* indices strip */}
@@ -656,9 +658,11 @@ function Markets({ k }: { k: Kit }) {
           <span style={display(k, 54, { color: c.ink })}>{k.hero.headline}</span>
           <span style={body(k, 17, { color: c.muted, maxWidth: 480 })}>{k.hero.sub}</span>
           <span style={{ display: 'flex', gap: 12, marginTop: 4 }}>
-            <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
-              {tv ? 'Watch live' : 'Open watchlist'}
-            </KButton>
+            <span data-goto={tv ? undefined : 'watchlist'} style={{ display: 'inline-flex' }}>
+              <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
+                {tv ? 'Watch live' : 'Open watchlist'}
+              </KButton>
+            </span>
             <KButton k={k} kind="secondary" size="lg">
               {k.hero.cta2}
             </KButton>
@@ -761,7 +765,7 @@ function Markets({ k }: { k: Kit }) {
                   <span style={body(k, 12, { color: c.muted })}>{k.hero.card.meta}</span>
                   <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, color: c.primary }}>
                     <Plus size={14} />
-                    <span style={body(k, 12.5, { fontWeight: 700, lineHeight: 1 })}>Add stock</span>
+                    <span data-goto="watchlist" style={body(k, 12.5, { fontWeight: 700, lineHeight: 1 })}>Add stock</span>
                   </span>
                 </span>
                 {WATCH.map(([s, ex, v, p, up]) => (

@@ -371,3 +371,13 @@ body {
     opacity: 1;
   }
 }
+
+/* Kit prototype hotspots: clickable areas jump between screens; a dead click flashes them */
+[data-goto] {
+  cursor: pointer;
+}
+.show-hotspots [data-goto] {
+  outline: 2px solid #0d99ff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
