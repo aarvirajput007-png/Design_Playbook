@@ -1,0 +1,325 @@
+{
+  "ticker-ribbon": {
+    "summary": "A horizontally scrolling strip of index/stock quotes (name, value, ▲/▼, % change) that tells traders 'is the market OK' in one glance. The one rule: the strip's state must match the exchange clock — pre-open 9:00–9:15, live 9:15–15:30, closed after 15:30 IST — and stale numbers must never wear live green/red.",
+    "anatomy": [
+      { "part": "Status chip", "spec": "LIVE/PRE-OPEN/CLOSED + IST time · 10–11px caps, dot 5–7px, own cell with trailing hairline" },
+      { "part": "Quote item", "spec": "Name 12–13px/600 muted · value 13px/600 tabular-nums ink · ▲/▼ glyph 8–9px · % in change colour, 5px internal gap" },
+      { "part": "Track", "spec": "Single row, 14–18px gap between items, overflow clipped (never wrapped); marquee 30s linear on web" },
+      { "part": "Direction colour", "spec": "Green up (#079455 web / #34c759 iOS / #146c2e M3), red down — Indian convention, same as US" },
+      { "part": "Overflow affordance", "spec": "Trailing chevron cell 28px or clipped half-item signalling horizontal scroll" }
+    ],
+    "sizes": [
+      { "property": "Strip height", "web": "40–44px", "ios": "44pt (matches nav bar)", "android": "44–56dp" },
+      { "property": "Quote text", "web": "13px/600 tabular", "ios": "13pt SF monospacedDigit", "android": "12.5sp tabular" },
+      { "property": "Direction glyph", "web": "8–9px ▲/▼", "ios": "8pt arrowtriangle.fill", "android": "8sp ▲/▼" },
+      { "property": "Item gap", "web": "16–18px", "ios": "18pt", "android": "8dp between chips" },
+      { "property": "Index chip (header ribbon)", "web": "—", "ios": "capsule, 10pt radius, 10% tint", "android": "32dp chip, 8dp corners, 1dp outline" },
+      { "property": "TV lower-third ticker band", "web": "32–34px on rgba(7,14,26,0.86–0.88)", "ios": "—", "android": "32dp burned into the player" }
+    ],
+    "states": [
+      { "state": "Live (9:15–15:30 IST)", "guidance": "Green LIVE chip with IST clock; values tick with a 150ms fade on change; green/red semantics active." },
+      { "state": "Pre-open (9:00–9:15)", "guidance": "Blue chip, not green — price discovery, not trading; GIFT Nifty leads the track as the overnight signal." },
+      { "state": "Closed", "guidance": "Values freeze at last close in 60% ink, arrows dropped, moon chip states the reopen time; only GIFT Nifty keeps a live tint." },
+      { "state": "Loading", "guidance": "Skeleton pills the exact width of a quote item — the strip height never changes, so the feed below never shifts." },
+      { "state": "Error / feed stall", "guidance": "Keep last values, add 'Delayed · as of 14:22 IST' in amber; never blank the strip mid-session." },
+      { "state": "Hover/focus (web)", "guidance": "Marquee pauses (WCAG 2.2.2); each quote is a link with a visible 2px focus ring." }
+    ],
+    "whenToUse": [
+      "Market-facing home screens and article pages of business/news products during trading hours.",
+      "Live-TV players where the broadcast ticker should mirror in-product (CNBC-style lower third).",
+      "Compact app headers where one row must answer 'market up or down?' before the feed."
+    ],
+    "whenNotTo": [
+      "For a user's own holdings — use stock rows with P&L, not a marquee.",
+      "For more than ~8 instruments in a mobile header — move to a dedicated markets tab.",
+      "When data is end-of-day only — render a static summary card, a moving ticker implies live data."
+    ],
+    "platforms": {
+      "apple": "Apple Stocks runs a static index strip under the search bar with green/red fills and monospaced digits; no marquee — iOS prefers horizontally scrollable chips, and Live Activities carry tickers to the Lock Screen.",
+      "google": "Google Finance uses outlined chips in a horizontal carousel with tonal green/red and M3 shape tokens; Search drops sparkline chips inline. Marquees are avoided; user-scrolled LazyRow is the norm.",
+      "shopify": "Polaris has no market ticker; the closest is the admin's horizontally scrolling metric cards. For commerce dashboards Shopify uses static stat tiles — adopt those for non-realtime numbers."
+    },
+    "accessibility": [
+      "Auto-scrolling content must pause on hover/focus and honour prefers-reduced-motion (WCAG 2.2.2); provide a static list alternative.",
+      "Never encode direction by colour alone — pair the ▲/▼ glyph (plus sr-only 'up/down' text) with the %.",
+      "Quotes update silently: no aria-live on the whole strip (it would spam screen readers); expose a labelled 'Market summary' region readers can visit.",
+      "Green #079455 and red #d92d20 both pass 4.5:1 on white at 13px/600; the TV band uses lightened tints (#3fd68f/#ff6b61) to pass on dark."
+    ],
+    "copy": [
+      { "context": "label", "text": "LIVE · 14:22 IST", "note": "Always timestamp in IST — ambiguous clocks destroy trust in market data." },
+      { "context": "label", "text": "Closed · reopens Mon 9:15 AM IST" },
+      { "context": "label", "text": "Pre-open · opens 9:15 AM IST", "note": "Pre-open (9:00–9:15) is a distinct session; never badge it LIVE." },
+      { "context": "error", "text": "Quotes delayed · as of 2:22 PM IST" },
+      { "context": "helper", "text": "NSE real-time · BSE delayed 15 min" }
+    ],
+    "motion": [
+      { "preset": "fade", "use": "Value change: old number fades to the new one in place, 150ms — no sliding digits in a dense strip." },
+      { "preset": "pulse", "use": "The live dot next to LIVE/market-open status." },
+      { "preset": "standard", "use": "Chevron-advance of the track by one viewport on tap (web)." }
+    ],
+    "notes": {
+      "ticker-ribbon-web-1": "44px strip, 13px/600 tabular-nums quotes with 9px ▲/▼, 18px item gap, hairline-separated LIVE cell with the IST clock; the 28px chevron cell owns overflow — the track clips mid-item, signalling scroll, and the marquee pauses on hover per WCAG 2.2.2.",
+      "ticker-ribbon-ios-3": "Pre-open is its own visual state: blue capsule (not green) because 9:00–9:15 IST is price discovery, GIFT Nifty leads at 14pt/600 since it traded overnight, and instruments without discovery yet show '—' with a flat dot instead of fake deltas."
+    }
+  },
+  "stock-row": {
+    "summary": "The list row of markets apps: symbol + exchange tag, company name, LTP and day change with green-up/red-down semantics, optionally a sparkline, F&O open interest or holding P&L. The one rule: numbers right-align in a fixed column with tabular figures so gains and losses scan down the list, and stale (market-closed) data drops its live colours.",
+    "anatomy": [
+      { "part": "Symbol + exchange tag", "spec": "13–16px/600 symbol with a 9.5px bordered NSE/BSE lozenge, 6px gap" },
+      { "part": "Company line", "spec": "11.5–12px secondary colour, truncates — never wraps under the symbol" },
+      { "part": "Sparkline", "spec": "52–56×22px inline SVG, 1.5px stroke in the change colour, optional 12% fill" },
+      { "part": "Price column", "spec": "Right-aligned, fixed 92px (web), tabular-nums; LTP above change" },
+      { "part": "Change", "spec": "▲/▼ 7–8px + absolute + (%) in direction colour; iOS fills a 68pt-min pill, M3 tints a chip 10%" },
+      { "part": "Stale footnote", "spec": "Clock icon + 'As of 24 Oct, 3:30 PM IST' when the market is closed" }
+    ],
+    "sizes": [
+      { "property": "Row height", "web": "56–60px (two-line)", "ios": "52pt", "android": "64dp (two-line list item)" },
+      { "property": "Symbol", "web": "13.5px/600", "ios": "16pt semibold", "android": "14sp/600" },
+      { "property": "Price", "web": "13.5px/600 tabular", "ios": "16pt monospacedDigit", "android": "14sp tabular" },
+      { "property": "Change pill/chip", "web": "11.5px/600 text", "ios": "68pt min-width, 6pt radius, solid fill", "android": "14dp-radius chip, 10% tint" },
+      { "property": "Sparkline", "web": "56×22px", "ios": "52×22pt", "android": "52×22dp" },
+      { "property": "Exchange tag", "web": "9.5px/700 +0.05em, 4px radius", "ios": "9.5pt", "android": "9.5sp outlined" }
+    ],
+    "states": [
+      { "state": "Default (market live)", "guidance": "Green/red change, sparkline in the same colour; LTP ticks with a brief fade." },
+      { "state": "Market closed / stale", "guidance": "Pills grey out (rgba(120,120,128,0.16) iOS), symbols dim to 75% ink, sparklines hide, and a footnote pins the data moment — stale numbers must never look live." },
+      { "state": "Empty watchlist", "guidance": "'Add stocks to track them live' + popular-stock suggestions as one-tap chips (RELIANCE, TCS, HDFCBANK)." },
+      { "state": "Loading", "guidance": "Skeleton rows at exact row height: grey symbol bar, grey right-aligned price bar — no spinner over the list." },
+      { "state": "Error", "guidance": "Keep last-known values with a 'retry' banner above the list; per-row errors show '—' in the price column, never 0.00." },
+      { "state": "Pressed/hover", "guidance": "Full-row target navigates to the instrument; web hovers #f9fafb, Android ripples within the row bounds." }
+    ],
+    "whenToUse": [
+      "Watchlists, portfolio holdings, gainers/losers modules — any repeating instrument list.",
+      "F&O chains where OI change and volume (in L/Cr units) are the scan targets.",
+      "Search results for instruments, where the exchange tag disambiguates NSE vs BSE listings."
+    ],
+    "whenNotTo": [
+      "Single-instrument focus — use a stock-detail price header with chart, not a row.",
+      "Editorial 'stocks to buy' lists — those need disclosure framing (SEBI treats unregistered investment advice as a violation); use an article card with an advice disclaimer, not a bare terminal row.",
+      "Non-financial metrics — a generic list-row with a trailing value is enough; green/red market semantics would mislead."
+    ],
+    "platforms": {
+      "apple": "Apple Stocks defines the grammar: 52pt rows, sparkline centre, solid green/red change pill right, monospaced digits, grey pills after close. Indian apps keep the grammar and add exchange tags and ₹ lakh/crore grouping.",
+      "google": "Google Finance uses M3 two-line list items with tonal change chips and a trailing sparkline; portfolio rows add share counts in the supporting line. Material green/red is darkened (#146c2e/#b3261e) for contrast on light surfaces.",
+      "shopify": "No native pattern; Polaris IndexTable with a numeric column and Badge (critical/success) approximates it for finance-adjacent admin tables — right-align numerics and keep badges, not raw colour, as the status carrier."
+    },
+    "accessibility": [
+      "Combine each row into one accessible element: 'RELIANCE, 2,984.60, up 1.16%' — never let a reader hit ▲ as an unlabeled glyph.",
+      "Direction must not rely on colour alone: keep the ▲/▼ glyph and sign (+/−) in the text.",
+      "Tabular figures and fixed-width price columns are a low-vision feature, not just typography — misaligned numbers break downward scanning.",
+      "Privacy masking (eye toggle) must also mask the accessibility label, or VoiceOver leaks the hidden balance."
+    ],
+    "copy": [
+      { "context": "empty", "text": "Add stocks to track them live", "note": "Pair with 3–5 popular-stock chips for a one-tap first add." },
+      { "context": "cta", "text": "Add or import holdings" },
+      { "context": "helper", "text": "As of 24 Oct, 3:30 PM IST · market closed", "note": "Always state the data moment when showing stale prices." },
+      { "context": "helper", "text": "L = lakh (1,00,000) · Cr = crore (1,00,00,000)" },
+      { "context": "error", "text": "Quotes paused — check your connection and retry" },
+      { "context": "label", "text": "Day's P&L" }
+    ],
+    "motion": [
+      { "preset": "fade", "use": "LTP updates in place (120–150ms); a row never slides on a price tick." },
+      { "preset": "shimmer", "use": "Skeleton rows while the watchlist hydrates." },
+      { "preset": "spring-snappy", "use": "Swipe actions (alert, remove) revealing behind the row." }
+    ],
+    "notes": {
+      "stock-row-web-2": "F&O rows surface OI change and volume because they are the SEBI-regulated market's leading indicators of positioning: OI build-up in green (+4.2%) vs unwind in red, volume in Indian units (84.6L, 2.31Cr) with a decoding footnote; contract names keep the NSE format (RELIANCE 28 NOV FUT, 50-pt option strikes).",
+      "stock-row-ios-2": "The stale state exists because showing yesterday's close in live green/red invites bad decisions: pills drop to rgba(120,120,128,0.16) grey, sparklines hide, and an 11pt clock footnote pins 'As of 24 Oct, 3:30 PM IST' — the moment of truth for every number above it."
+    }
+  },
+  "breaking-strip": {
+    "summary": "The red breaking-news band Indian apps inherit from TV: a BREAKING/बड़ी खबर label cell plus one rotating headline, or a chip strip of concurrent live events. The one rule: red is reserved for breaking/live — developing stories go amber, ended events go neutral — and rotation must be pausable with its cadence visible.",
+    "anatomy": [
+      { "part": "Label cell", "spec": "BREAKING at 11–11.5px/800 +0.1em on rgba(0,0,0,0.2) over the red band, white 7px dot" },
+      { "part": "Headline", "spec": "13–13.5px/600 white, one line, truncates; one story at a time" },
+      { "part": "Rotation controls", "spec": "Counter '2/5' 11px tabular + pause toggle 16px + chevron to the story" },
+      { "part": "Live-event chip", "spec": "30–34px capsule: pulsing 5px dot + label 12.5–13px/600 + metric (287/4) in tabular figures" },
+      { "part": "Developing banner", "spec": "Amber DEVELOPING chip + 'Updated HH:MM IST' + headline 15–16px/700 + follow CTA" },
+      { "part": "Reserved ad slot", "spec": "Fixed-height (56–64px) dashed container labelled ADVERTISEMENT at 9.5px caps — below the story block, never between headline and lede" }
+    ],
+    "sizes": [
+      { "property": "Ticker height", "web": "44px", "ios": "banner card, 14pt radius", "android": "44dp strip, 12dp radius" },
+      { "property": "Headline", "web": "13.5px/600", "ios": "16pt/700 (Hindi: 1.55 line-height)", "android": "13sp/600" },
+      { "property": "Label type", "web": "11.5px/800 +0.1em", "ios": "13pt/800 Devanagari-capable", "android": "11sp/800 +0.08em" },
+      { "property": "Event chip", "web": "30px capsule", "ios": "34pt glass capsule", "android": "34dp chip (round when live, 10dp when ended)" },
+      { "property": "Rotation cadence", "web": "6s per headline", "ios": "6s, .snappy transition", "android": "6s Crossfade" },
+      { "property": "Ad slot", "web": "64px fixed", "ios": "—", "android": "56dp fixed" }
+    ],
+    "states": [
+      { "state": "Breaking (live)", "guidance": "Red band #e02a2f→#b7181d, white text at ≥4.5:1; rotation counter visible so users trust stories return." },
+      { "state": "Paused", "guidance": "Pause toggle swaps to play; rotation halts; the current headline stays put (WCAG 2.2.2)." },
+      { "state": "Developing", "guidance": "Amber chip, not red — the story moves but isn't a siren; show update count and 'Updated HH:MM IST'." },
+      { "state": "Ended event", "guidance": "Chip goes neutral grey with a clock icon and a closing metric ('Passed', final score)." },
+      { "state": "Empty", "guidance": "The strip unmounts entirely — a breaking band with nothing breaking trains users to ignore it." },
+      { "state": "Ad loading", "guidance": "The reserved slot keeps its fixed height while the creative loads — zero layout shift is the whole point." }
+    ],
+    "whenToUse": [
+      "Genuinely breaking stories — cabinet decisions, disasters, market-moving events — pinned above the feed.",
+      "Multiple concurrent live events (election + cricket + weather) as a chip strip, each with a live metric.",
+      "Stories that will update all day: the developing banner with timestamp and follow affordance."
+    ],
+    "whenNotTo": [
+      "Routine top stories — red cried daily becomes invisible; use the lead story card.",
+      "Promotions or product announcements — never dress marketing as breaking news; use a banner component.",
+      "More than ~5 rotating headlines — users can't catch them; link to a live hub instead."
+    ],
+    "platforms": {
+      "apple": "Apple News uses a red 'BREAKING' tag on the story card plus critical push alerts rather than a persistent marquee; iOS apps that do run strips (NDTV, News18) keep them as banners with Dynamic Island/Live Activity for the ongoing event.",
+      "google": "Google News surfaces breaking via full-coverage cards and labelled chips, not red tickers; M3 guidance maps the live chip to assist/filter chips with an error-container tint for urgency.",
+      "shopify": "No breaking-news pattern; the analogue is the Polaris critical Banner — fixed position, dismissible, never auto-rotating. Shopify's layout-shift discipline (reserved slots) is the lesson the ad slot borrows."
+    },
+    "accessibility": [
+      "Rotating headlines are 'moving content': provide pause (WCAG 2.2.2) and respect prefers-reduced-motion by switching to manual advance.",
+      "Announce new headlines via aria-live='polite', never 'assertive' — a ticker that interrupts every 6s is unusable with a screen reader.",
+      "White on #e02a2f passes 4.5:1 at 13.5px/600; the black-overlay label cell raises it further.",
+      "The ad slot needs an explicit 'Advertisement' text label, not colour alone — both an accessibility and an ASCI (India ad-standards) requirement."
+    ],
+    "copy": [
+      { "context": "label", "text": "BREAKING", "note": "Hindi editions use बड़ी खबर; the label is the brand's TV DNA — keep it under 10 characters." },
+      { "context": "label", "text": "DEVELOPING · Updated 14:36 IST" },
+      { "context": "cta", "text": "Follow live updates" },
+      { "context": "confirm", "text": "Get alerts for this story?" },
+      { "context": "helper", "text": "Advertisement", "note": "Ads must be labelled; never between a headline and its lede." },
+      { "context": "label", "text": "2 of 5 · auto-rotates every 6s", "note": "Stating the cadence builds trust that a missed headline returns." }
+    ],
+    "motion": [
+      { "preset": "standard-exit", "use": "Outgoing headline slides/fades out before the next enters (300ms total at 6s cadence)." },
+      { "preset": "pulse", "use": "The live dot on breaking and live-event chips." },
+      { "preset": "emphasized-enter", "use": "The strip's first mount when a breaking story starts — one noticeable entrance, then calm rotation." }
+    ],
+    "notes": {
+      "breaking-strip-web-1": "Headlines rotate because TV-trained Indian audiences expect the band to cycle the top 3–5 stories; one story at a time at 13.5px/600 keeps it readable, the 2/5 counter plus pause make the rotation trustworthy and WCAG 2.2.2-compliant at a 6s cadence.",
+      "breaking-strip-web-3": "The ad-dense lesson: Moneycontrol's 3.49★ Play rating is partly clutter complaints, so the tolerable version reserves a fixed 64px labelled slot below the story block — no layout shift, never between headline and lede — and sells ad-free Pro against it.",
+      "breaking-strip-ios-1": "बड़ी खबर and the headline set in a Devanagari-capable stack (Noto Sans Devanagari → Devanagari Sangam MN) at 1.55 line-height, +20% over Latin, so the shirorekha and stacked matras never clip — the script test a Latin-only fallback fails as tofu."
+    }
+  },
+  "live-blog": {
+    "summary": "Reverse-chronological live coverage — budget day, elections, cricket, breaking — as timestamped entries on a timeline rail with pinned key moments and an auto-refresh affordance. The one rule: new updates never yank the scroll position; they accumulate behind a '3 new updates' pill the reader taps when ready.",
+    "anatomy": [
+      { "part": "LIVE badge + title", "spec": "Red lozenge with pulsing dot, 10px/800 caps; title 15–18px/700, max 2 lines" },
+      { "part": "Refresh pill", "spec": "'3 new updates' 11.5px/600 in a 10%-accent capsule (iOS: 60% glass), top-right" },
+      { "part": "Timestamp rail", "spec": "HH:MM IST 11px/600 tabular, fixed 46px column (cricket: over.ball, e.g. 42.3)" },
+      { "part": "Timeline spine", "spec": "8px dots + 2px connector; key events get a 10px red-filled dot" },
+      { "part": "Entry body", "spec": "13px/1.5 regular; key events pinned in a tinted card with a PIN icon + KEY EVENT caps" },
+      { "part": "Event module", "spec": "Election: seat tally bar with majority tick · Cricket: navy score chip (score 20px/800, CRR, batters)" }
+    ],
+    "sizes": [
+      { "property": "Timestamp column", "web": "46px", "ios": "44pt", "android": "46dp" },
+      { "property": "Entry body", "web": "13px/1.5", "ios": "13pt subheadline", "android": "13sp bodyMedium/1.5" },
+      { "property": "Key-event card", "web": "10px radius, 12px padding, 5% red tint", "ios": "10pt radius, red 6% fill", "android": "10dp radius, error-container" },
+      { "property": "Entry spacing", "web": "14px below each entry", "ios": "14pt", "android": "14dp" },
+      { "property": "Tally bar", "web": "14px tall, 7px radius, majority tick 2×20px", "ios": "14pt", "android": "14dp in a surface-container card" },
+      { "property": "Ball badge (cricket)", "web": "22px circle: W red, 4 blue, 6 purple, dot grey", "ios": "22pt", "android": "22dp with 12% tints" }
+    ],
+    "states": [
+      { "state": "Live", "guidance": "Pulsing LIVE badge + 'Updated X min ago'; entries prepend only via the refresh pill tap." },
+      { "state": "New updates pending", "guidance": "Pill counts up ('3 new updates'); tapping prepends and smooth-scrolls to the newest entry." },
+      { "state": "Key moment", "guidance": "Pinned tinted card with PIN icon; also mirrored in a 'Key events' anchor index on long blogs." },
+      { "state": "Ended", "guidance": "LIVE swaps to 'ENDED · 18:40 IST', pulse stops, refresh pill unmounts; the timeline becomes an archive." },
+      { "state": "Empty (just opened)", "guidance": "'Coverage starts soon — first update expected by 10:30 IST' with a follow CTA; never an empty rail." },
+      { "state": "Error / refresh failed", "guidance": "Keep entries; show 'Updates paused — retry' inline at the top, don't clear the timeline." }
+    ],
+    "whenToUse": [
+      "Fast-moving stories where readers return repeatedly: budget speeches, election counting, cricket sessions, disasters.",
+      "Coverage where the sequence matters — timestamps and order are the journalism.",
+      "Events with a scoreboard: pair the timeline with a tally or score module at the top."
+    ],
+    "whenNotTo": [
+      "Finished stories — collapse the blog into a standard article with a summary; a dead LIVE badge destroys trust.",
+      "Slow stories updating a few times a day — use a developing-story banner on a normal article.",
+      "Opinion threads or reactions — that's a comment/feed pattern, not reported live coverage."
+    ],
+    "platforms": {
+      "apple": "Apple News live coverage pins the newest update under a red LIVE pill with relative timestamps and uses Live Activities for scores on the Lock Screen; NYT's iOS live blogs (the genre benchmark) add a key-moments index.",
+      "google": "Google News full coverage links LiveBlogPosting structured data; AMP-era Indian live blogs standardised auto-refresh with a new-updates toast. M3 renders entries as a LazyColumn with error-container pinned moments.",
+      "shopify": "No live-blog pattern; the analogue is an activity timeline (order events) in Polaris — reverse-chron, timestamped, no auto-scroll. Borrow its restraint: machine-time plus human-readable labels."
+    },
+    "accessibility": [
+      "New entries load behind a user-triggered pill, with aria-live='polite' announcing the count — auto-prepending yanks screen-reader and sighted readers alike.",
+      "Timestamps are <time> elements with full datetimes; 'over 42.3' needs an aria-label ('over 42, ball 3') since the dot reads as a decimal.",
+      "The tally bar needs a text equivalent (party: seats won, leading) — a coloured bar alone fails WCAG 1.4.1; party colours also need 3:1 against adjacent segments or 1px separators.",
+      "Respect prefers-reduced-motion: the LIVE pulse becomes static and new-entry transitions become instant."
+    ],
+    "copy": [
+      { "context": "cta", "text": "3 new updates", "note": "Counts, not 'refresh' — tells the reader what they get before they tap." },
+      { "context": "label", "text": "KEY EVENT" },
+      { "context": "helper", "text": "Updated 2 min ago" },
+      { "context": "empty", "text": "Coverage starts soon — first update expected by 10:30 IST" },
+      { "context": "error", "text": "Updates paused — tap to retry" },
+      { "context": "success", "text": "You're all caught up" }
+    ],
+    "motion": [
+      { "preset": "standard-enter", "use": "New entries prepend with a 250ms settle after the refresh pill is tapped." },
+      { "preset": "pulse", "use": "LIVE badge dot and the pending-updates pill when the count increments." },
+      { "preset": "spring-smooth", "use": "Smooth-scroll to newest entry after prepending." }
+    ],
+    "notes": {
+      "live-blog-web-2": "Election tallies follow a national convention: party-coloured segments on one bar with a black majority tick (272 of 543), and 'won' kept visually distinct from 'leading' (700-weight vs secondary text) because leads flip all night — summing them silently is the classic results-night error. Parties here are fictional; saffron/blue/green is the shared colour vocabulary.",
+      "live-blog-web-3": "Cricket swaps clock time for over.ball on the 46px rail (42.3, not 14:42) because play time is the domain's clock; 22px ball badges (W red, 4 blue, 6 purple, · grey) let a scanner reconstruct the over without reading, and the refresh pill counts balls, not minutes."
+    }
+  },
+  "language-picker": {
+    "summary": "Language selection for a 12-language Indian app where every option is set in its own script (हिंदी, বাংলা, தமிழ்…) via script-capable font stacks. The one rule: never render a native label through a Latin-only font's fallback — tofu in the language picker tells speakers the app wasn't built for them — and give Indic scripts +15–25% line-height.",
+    "anatomy": [
+      { "part": "Header", "spec": "Title 22–24px/700 + bilingual subtitle (अपनी भाषा चुनें) at 14px in its own script stack" },
+      { "part": "Language tile", "spec": "3-column grid, min 62px tall: native label 16px/600 at 1.6 line-height + Latin name 10.5px secondary" },
+      { "part": "Selection mark", "spec": "16px accent check dot top-right + ring/tint; M3 morphs the tile 12dp→24dp into secondary-container" },
+      { "part": "Reassurance line", "spec": "'You can change this anytime in Settings' 11.5px secondary, centred" },
+      { "part": "Actions", "spec": "Continue (44–50px primary) + Skip text button — language ≠ account, no login wall" },
+      { "part": "Translate bar (article variant)", "spec": "Chips per language in native script + AI badge + 'Translated by AI' disclosure 10.5px" }
+    ],
+    "sizes": [
+      { "property": "Tile", "web": "3-col grid, min 62px, 8px gap", "ios": "62pt min, 12pt radius", "android": "62dp min, 12dp (24dp selected)" },
+      { "property": "Native label", "web": "16px/600, 1.6 line-height (Indic)", "ios": "16pt callout semibold", "android": "15–16sp titleSmall, 26sp line-height" },
+      { "property": "Latin secondary", "web": "10.5px", "ios": "caption2", "android": "labelSmall" },
+      { "property": "Switcher row", "web": "40px popover row", "ios": "44pt inset-grouped row", "android": "48dp radio row" },
+      { "property": "Continue button", "web": "44px, 8px radius", "ios": "50pt capsule", "android": "48dp full-round pill" },
+      { "property": "Translate chip", "web": "32px capsule", "ios": "32pt", "android": "32dp (round selected, 8dp outlined rest)" }
+    ],
+    "states": [
+      { "state": "Default", "guidance": "Device language (or English) pre-selected and visibly marked — never present 12 tiles with nothing chosen." },
+      { "state": "Selected", "guidance": "Accent ring/tint + check dot; M3 Expressive morphs shape 12dp→24dp; exactly one selection (radio semantics)." },
+      { "state": "Focus", "guidance": "2px ring offset 2px on the tile; arrow keys move within the radiogroup, not tab." },
+      { "state": "Switching (in-app)", "guidance": "Edition switch reloads content — show a brief full-screen spinner with the new language's name in its script; warn 'stories reload'." },
+      { "state": "Font fallback failure", "guidance": "If a script stack is missing, show the Latin name alone rather than tofu boxes — detect via canvas measure or trust the Noto bundle." },
+      { "state": "Translate (article)", "guidance": "Active chip filled with a check; body swaps with a 'Translated by AI · may differ' disclosure that stays visible." }
+    ],
+    "whenToUse": [
+      "First-run onboarding of multilingual products — before login, since language gates comprehension of everything after.",
+      "In-app edition/language settings, reachable in ≤2 taps from Settings.",
+      "Article-level translation offers where a story exists (or is AI-translatable) in other languages."
+    ],
+    "whenNotTo": [
+      "Apps with 2–3 languages — a segmented control or single settings row is enough.",
+      "Region/currency selection — separate concern; bundling it with language causes wrong-locale lock-in.",
+      "Auto-switching on geolocation — a Bengali speaker in Chennai must not get Tamil forced; detect, suggest, never force."
+    ],
+    "platforms": {
+      "apple": "iOS sets per-app language in Settings via CFBundleLocalizations and renders each option in its own script (as the iOS language list itself does); SF's automatic script fallback covers all 12 scripts, so native labels work without custom fonts.",
+      "google": "Android 13+ per-app language preferences (LocaleManager) give the system picker in native scripts; Google's own picker lists 'हिन्दी (Hindi)'. Noto Sans covers every Indic script and is the Android system fallback — the stack the web version imitates.",
+      "shopify": "Shopify admin offers ~20 languages as a plain dropdown in Latin names, and storefront locale pickers (Markets) are merchant-built; Polaris has no script-aware grid — Indian storefronts add native-script labels themselves."
+    },
+    "accessibility": [
+      "Each native label carries its BCP 47 lang attribute (lang='ta' on தமிழ்) so screen readers switch TTS voices instead of mangling the script.",
+      "The grid is a radiogroup: roving tabindex, aria-checked on the selected tile, group labelled 'App language'.",
+      "Indic scripts need 1.5–1.6 line-height; clipped matras/descenders at Latin line-height are an accessibility failure for the very users the screen serves.",
+      "AI-translation disclosure must be programmatically associated with the translated content, not a visual footnote only."
+    ],
+    "copy": [
+      { "context": "label", "text": "Choose your language · अपनी भाषा चुनें", "note": "Bilingual header proves script support before a single tap." },
+      { "context": "helper", "text": "You can change this anytime in Settings", "note": "Reassurance measurably raises first-run completion; language feels irreversible without it." },
+      { "context": "cta", "text": "Continue" },
+      { "context": "label", "text": "Skip for now", "note": "Language ≠ account: never wall onboarding behind the picker." },
+      { "context": "helper", "text": "Translated by AI from English · original phrasing may differ" },
+      { "context": "confirm", "text": "Switch edition to हिंदी? Stories will reload." }
+    ],
+    "motion": [
+      { "preset": "spring-snappy", "use": "Tile selection: check dot pops in, ring settles (M3: shape morph 12→24dp)." },
+      { "preset": "standard", "use": "Switcher popover/dialog open and close." },
+      { "preset": "fade", "use": "Article body swap after a translate chip is chosen." }
+    ],
+    "notes": {
+      "language-picker-web-1": "The 12 options mirror the verified News18 app list (English + 11 Indian languages; Urdu is web/TV-only), each label set in its own stack — Noto Sans <script> falling back to the macOS/iOS *Sangam MN fonts — at 16px with 1.6 line-height so Devanagari shirorekha and Bengali/Odia descenders never clip; tofu here is a trust-killer, so the stack is tested per script, not assumed."
+    }
+  }
+}
