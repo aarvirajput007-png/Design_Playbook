@@ -22,8 +22,9 @@ function useKitFonts() {
 }
 
 /** A 1280×800 kit screen scaled to fit its box width. */
-function Scaled({ kit, screen, onRoot }: { kit: Kit; screen?: KitScreenDef; onRoot?: (el: HTMLDivElement | null, scale: number) => void }) {
+function Scaled({ kit, screens, idx = 0, onRoot }: { kit: Kit; screens?: KitScreenDef[]; idx?: number; onRoot?: (el: HTMLElement | null, scale: number) => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const rootEl = useRef<HTMLElement | null>(null);
   const [scale, setScale] = useState(0.3);
   useLayoutEffect(() => {
     const el = box.current;
@@ -34,13 +35,39 @@ function Scaled({ kit, screen, onRoot }: { kit: Kit; screen?: KitScreenDef; onRo
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  useEffect(() => {
+    onRoot?.(rootEl.current, scale);
+  });
   return (
     <div ref={box} className="relative w-full overflow-hidden" style={{ height: HERO_H * scale }}>
-      <div
-        ref={(el) => onRoot?.((el?.firstElementChild as HTMLDivElement) ?? null, scale)}
-        style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
-      >
-        {(screen ?? kitScreens(kit)[0]).C({ k: kit })}
+      <div style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+        <ScreenStage kit={kit} screens={screens ?? kitScreens(kit)} idx={idx} onRoot={(el) => (rootEl.current = el)} />
+      </div>
+    </div>
+  );
+}
+
+/** The active screen with app-style transitions: the old screen slides out as the new one slides in. */
+function ScreenStage({ kit, screens, idx, onRoot }: { kit: Kit; screens: KitScreenDef[]; idx: number; onRoot?: (el: HTMLElement | null) => void }) {
+  const [prev, setPrev] = useState<{ idx: number; dir: 1 | -1; key: number } | null>(null);
+  const last = useRef(idx);
+  useEffect(() => {
+    if (idx === last.current) return;
+    setPrev({ idx: last.current, dir: idx > last.current ? 1 : -1, key: Date.now() });
+    last.current = idx;
+    const t = setTimeout(() => setPrev(null), 300);
+    return () => clearTimeout(t);
+  }, [idx]);
+  const cur = screens[Math.min(idx, screens.length - 1)];
+  return (
+    <div style={{ width: HERO_W, height: HERO_H, position: 'relative', overflow: 'hidden' }}>
+      {prev && (
+        <div key={prev.key} className={prev.dir === 1 ? 'screen-exit-left' : 'screen-exit-right'} style={{ position: 'absolute', inset: 0 }}>
+          {screens[prev.idx].C({ k: kit })}
+        </div>
+      )}
+      <div key={cur.id} ref={(el) => onRoot?.((el?.firstElementChild as HTMLElement) ?? null)} className={prev ? (prev.dir === 1 ? 'screen-enter-right' : 'screen-enter-left') : undefined} style={{ position: 'absolute', inset: 0 }}>
+        {cur.C({ k: kit })}
       </div>
     </div>
   );
@@ -52,8 +79,12 @@ function protoClick(e: React.MouseEvent<HTMLElement>, screens: KitScreenDef[], s
   const hit = (e.target as HTMLElement).closest('[data-goto]');
   const id = hit?.getAttribute('data-goto');
   const i = id ? screens.findIndex((sc) => sc.id === id) : -1;
-  if (i >= 0) {
-    setIdx(i);
+  if (i >= 0 && hit) {
+    hit.classList.add('goto-pressed');
+    setTimeout(() => {
+      hit.classList.remove('goto-pressed');
+      setIdx(i);
+    }, 140);
     return;
   }
   const host = e.currentTarget;
@@ -64,7 +95,7 @@ function protoClick(e: React.MouseEvent<HTMLElement>, screens: KitScreenDef[], s
 /** Full-screen prototype view: one screen at a time, ←/→ to move, Esc to leave. */
 function Theatre({ kit, screens, idx, setIdx, onClose }: { kit: Kit; screens: KitScreenDef[]; idx: number; setIdx: (i: number) => void; onClose: () => void }) {
   const toast = useToast();
-  const stage = useRef<HTMLDivElement>(null);
+  const stageEl = useRef<HTMLElement | null>(null);
   const [scale, setScale] = useState(0.5);
   const fit = useCallback(() => setScale(Math.min((window.innerWidth - 120) / HERO_W, (window.innerHeight - 150) / HERO_H)), []);
   useLayoutEffect(() => {
@@ -91,7 +122,7 @@ function Theatre({ kit, screens, idx, setIdx, onClose }: { kit: Kit; screens: Ki
         <button
           className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-[12.5px] font-medium hover:bg-white/20"
           onClick={async () => {
-            const el = stage.current?.firstElementChild as HTMLElement | null;
+            const el = stageEl.current;
             if (!el) return;
             await copyForFigma(el, scale, `${kit.name} · ${screen.name}`, 'web');
             toast('Copied · press ⌘V in Figma to paste with auto layout');
@@ -113,8 +144,8 @@ function Theatre({ kit, screens, idx, setIdx, onClose }: { kit: Kit; screens: Ki
           <ChevronLeft size={20} />
         </button>
         <div style={{ width: HERO_W * scale, height: HERO_H * scale }} className="overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10" onClickCapture={(e) => protoClick(e, screens, setIdx)}>
-          <div ref={stage} style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-            <screen.C k={kit} />
+          <div style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+            <ScreenStage kit={kit} screens={screens} idx={idx} onRoot={(el) => (stageEl.current = el)} />
           </div>
         </div>
         <button
@@ -488,7 +519,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
             <div style={{ transform: turning ? 'rotateY(90deg)' : 'rotateY(0deg)', transition: 'transform 190ms ease' }}>
               {view === 'screens' ? (
                 <div className="group/screen relative overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10" onClickCapture={(e) => protoClick(e, screens, setScreenIdx)}>
-                  <Scaled kit={k} screen={screen} onRoot={(el, scale) => (hero.current = { el, scale })} />
+                  <Scaled kit={k} screens={screens} idx={screenIdx} onRoot={(el, scale) => (hero.current = { el: el as HTMLDivElement | null, scale })} />
                   <button
                     className="absolute right-3 top-3 flex items-center gap-1.5 rounded-lg bg-black/60 px-3 py-1.5 text-[12.5px] font-medium text-white opacity-0 backdrop-blur transition-opacity group-hover/screen:opacity-100 hover:bg-black/80"
                     onClick={() => setTheatre(true)}
