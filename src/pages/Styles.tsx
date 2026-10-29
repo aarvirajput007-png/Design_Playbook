@@ -47,26 +47,28 @@ function Scaled({ kit, screens, idx = 0, onRoot }: { kit: Kit; screens?: KitScre
   );
 }
 
-/** The active screen with app-style transitions: the old screen slides out as the new one slides in. */
+/** The active screen with a smart-animate style transition: the old screen holds still underneath
+ * while the new one fades in on top, so shared chrome (nav, strips) stays pixel-frozen and only
+ * the parts that differ appear to change. */
 function ScreenStage({ kit, screens, idx, onRoot }: { kit: Kit; screens: KitScreenDef[]; idx: number; onRoot?: (el: HTMLElement | null) => void }) {
-  const [prev, setPrev] = useState<{ idx: number; dir: 1 | -1; key: number } | null>(null);
+  const [prev, setPrev] = useState<{ idx: number; key: number } | null>(null);
   const last = useRef(idx);
   useEffect(() => {
     if (idx === last.current) return;
-    setPrev({ idx: last.current, dir: idx > last.current ? 1 : -1, key: Date.now() });
+    setPrev({ idx: last.current, key: Date.now() });
     last.current = idx;
-    const t = setTimeout(() => setPrev(null), 300);
+    const t = setTimeout(() => setPrev(null), 380);
     return () => clearTimeout(t);
   }, [idx]);
   const cur = screens[Math.min(idx, screens.length - 1)];
   return (
     <div style={{ width: HERO_W, height: HERO_H, position: 'relative', overflow: 'hidden' }}>
       {prev && (
-        <div key={prev.key} className={prev.dir === 1 ? 'screen-exit-left' : 'screen-exit-right'} style={{ position: 'absolute', inset: 0 }}>
+        <div key={prev.key} style={{ position: 'absolute', inset: 0 }}>
           {screens[prev.idx].C({ k: kit })}
         </div>
       )}
-      <div key={cur.id} ref={(el) => onRoot?.((el?.firstElementChild as HTMLElement) ?? null)} className={prev ? (prev.dir === 1 ? 'screen-enter-right' : 'screen-enter-left') : undefined} style={{ position: 'absolute', inset: 0 }}>
+      <div key={cur.id} ref={(el) => onRoot?.((el?.firstElementChild as HTMLElement) ?? null)} className={prev ? 'screen-fade-in' : undefined} style={{ position: 'absolute', inset: 0 }}>
         {cur.C({ k: kit })}
       </div>
     </div>

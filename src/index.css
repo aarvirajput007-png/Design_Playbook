@@ -382,27 +382,13 @@ body {
   border-radius: 6px;
 }
 
-/* Kit prototype: app-style screen transitions and press feedback */
-@keyframes screen-in-right {
-  from { transform: translateX(56px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+/* Kit prototype: smart-animate crossfade — the incoming screen fades in over the held old one,
+   so pixels shared by both screens never move or flicker */
+@keyframes screen-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-@keyframes screen-in-left {
-  from { transform: translateX(-56px); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-@keyframes screen-out-left {
-  from { transform: none; opacity: 1; }
-  to { transform: translateX(-40px); opacity: 0; }
-}
-@keyframes screen-out-right {
-  from { transform: none; opacity: 1; }
-  to { transform: translateX(40px); opacity: 0; }
-}
-.screen-enter-right { animation: screen-in-right 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.screen-enter-left { animation: screen-in-left 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.screen-exit-left { animation: screen-out-left 300ms cubic-bezier(0.4, 0, 1, 1) both; }
-.screen-exit-right { animation: screen-out-right 300ms cubic-bezier(0.4, 0, 1, 1) both; }
+.screen-fade-in { animation: screen-fade 360ms cubic-bezier(0.25, 0.1, 0.25, 1) both; }
 [data-goto].goto-pressed {
   opacity: 0.55;
   transform: scale(0.975);
