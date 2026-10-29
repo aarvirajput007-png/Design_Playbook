@@ -333,9 +333,10 @@ function svgShapes(n: SvgNode, current: RGBA): Shape[] {
   let sx = n.w / (vb[2] || n.w);
   let sy = n.h / (vb[3] || n.h);
   let [offX, offY] = [0, 0];
-  if (root.preserveAspectRatio !== 'none') {
-    // browsers letterbox (xMidYMid meet) rather than stretch
-    const u = Math.min(sx, sy);
+  const pa = root.preserveAspectRatio ?? 'xMidYMid meet';
+  if (!/none/.test(pa)) {
+    // browsers scale uniformly: "meet" letterboxes, "slice" fills and crops
+    const u = /slice/.test(pa) ? Math.max(sx, sy) : Math.min(sx, sy);
     offX = (n.w - (vb[2] || n.w) * u) / 2;
     offY = (n.h - (vb[3] || n.h) * u) / 2;
     sx = sy = u;
@@ -724,7 +725,10 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
 
 function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
   const c = base(n, guid, parent, index, x, y, 'FRAME');
-  Object.assign(c, { fillPaints: [], frameMaskDisabled: true, strokeWeight: 1, strokeAlign: 'INSIDE', strokeJoin: 'MITER' });
+  // browsers clip SVG content to the viewport unless overflow is explicitly visible
+  const rootTag = n.svg.match(/<svg[^>]*>/)?.[0] ?? '';
+  const noClip = /overflow\s*[:=]\s*["']?\s*visible/.test(rootTag);
+  Object.assign(c, { fillPaints: [], frameMaskDisabled: noClip, strokeWeight: 1, strokeAlign: 'INSIDE', strokeJoin: 'MITER' });
   childSizing(c, n, parentNode);
   enc.changes.push(c);
   const current = { r: 0, g: 0, b: 0, a: 1 };
