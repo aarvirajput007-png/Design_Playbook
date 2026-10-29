@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, Copy } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Maximize2, X } from 'lucide-react';
 import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
-import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput, KitHero } from '../styles/KitHero';
+import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput } from '../styles/KitHero';
+import { kitScreens, type KitScreenDef } from '../styles/KitScreens';
 import { copyForFigma, copyForFigmaParts, copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
@@ -20,8 +21,8 @@ function useKitFonts() {
   }, []);
 }
 
-/** The 1280×800 hero scaled to fit its box width. */
-function Scaled({ kit, onRoot }: { kit: Kit; onRoot?: (el: HTMLDivElement | null, scale: number) => void }) {
+/** A 1280×800 kit screen scaled to fit its box width. */
+function Scaled({ kit, screen, onRoot }: { kit: Kit; screen?: KitScreenDef; onRoot?: (el: HTMLDivElement | null, scale: number) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
   useLayoutEffect(() => {
@@ -39,7 +40,81 @@ function Scaled({ kit, onRoot }: { kit: Kit; onRoot?: (el: HTMLDivElement | null
         ref={(el) => onRoot?.((el?.firstElementChild as HTMLDivElement) ?? null, scale)}
         style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
       >
-        <KitHero kit={kit} />
+        {(screen ?? kitScreens(kit)[0]).C({ k: kit })}
+      </div>
+    </div>
+  );
+}
+
+/** Full-screen prototype view: one screen at a time, ←/→ to move, Esc to leave. */
+function Theatre({ kit, screens, idx, setIdx, onClose }: { kit: Kit; screens: KitScreenDef[]; idx: number; setIdx: (i: number) => void; onClose: () => void }) {
+  const toast = useToast();
+  const stage = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  const fit = useCallback(() => setScale(Math.min((window.innerWidth - 120) / HERO_W, (window.innerHeight - 150) / HERO_H)), []);
+  useLayoutEffect(() => {
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [fit]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+      if (e.key === 'ArrowRight') setIdx(Math.min(idx + 1, screens.length - 1));
+      if (e.key === 'ArrowLeft') setIdx(Math.max(idx - 1, 0));
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [idx, screens.length, setIdx, onClose]);
+  const screen = screens[idx];
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/90 backdrop-blur-sm">
+      <div className="flex h-14 shrink-0 items-center gap-3 px-5 text-white/90">
+        <span className="text-[14px] font-semibold">{kit.name}</span>
+        <span className="text-[13px] text-white/50">· {screen.name}</span>
+        <span className="ml-auto font-mono text-[12px] text-white/50">{idx + 1} / {screens.length}</span>
+        <button
+          className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-[12.5px] font-medium hover:bg-white/20"
+          onClick={async () => {
+            const el = stage.current?.firstElementChild as HTMLElement | null;
+            if (!el) return;
+            await copyForFigma(el, scale, `${kit.name} · ${screen.name}`, 'web');
+            toast('Copied · press ⌘V in Figma to paste with auto layout');
+          }}
+        >
+          <FigmaIcon size={13} /> Copy for Figma
+        </button>
+        <button className="rounded-lg p-2 hover:bg-white/10" onClick={onClose} aria-label="Close">
+          <X size={18} />
+        </button>
+      </div>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center">
+        <button
+          className="absolute left-4 z-10 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20 disabled:opacity-30"
+          onClick={() => setIdx(Math.max(idx - 1, 0))}
+          disabled={idx === 0}
+          aria-label="Previous screen"
+        >
+          <ChevronLeft size={20} />
+        </button>
+        <div style={{ width: HERO_W * scale, height: HERO_H * scale }} className="overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10">
+          <div ref={stage} style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+            <screen.C k={kit} />
+          </div>
+        </div>
+        <button
+          className="absolute right-4 z-10 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20 disabled:opacity-30"
+          onClick={() => setIdx(Math.min(idx + 1, screens.length - 1))}
+          disabled={idx === screens.length - 1}
+          aria-label="Next screen"
+        >
+          <ChevronRight size={20} />
+        </button>
+      </div>
+      <div className="flex h-12 shrink-0 items-center justify-center gap-1.5">
+        {screens.map((sc, i) => (
+          <button key={sc.id} onClick={() => setIdx(i)} aria-label={sc.name} className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-white' : 'w-1.5 bg-white/30 hover:bg-white/60'}`} />
+        ))}
       </div>
     </div>
   );
@@ -80,6 +155,10 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
   const toast = useToast();
   const [fmt, setFmt] = useState<'css' | 'tw'>('css');
   const hero = useRef<{ el: HTMLDivElement | null; scale: number }>({ el: null, scale: 1 });
+  const screens = useMemo(() => kitScreens(kit), [kit]);
+  const [screenIdx, setScreenIdx] = useState(0);
+  const [theatre, setTheatre] = useState(false);
+  const screen = screens[Math.min(screenIdx, screens.length - 1)];
   const typeRef = useRef<HTMLElement | null>(null);
   const colourRef = useRef<HTMLElement | null>(null);
   const compsRef = useRef<HTMLElement | null>(null);
@@ -114,7 +193,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           onClick={async () => {
             const { el, scale } = hero.current;
             if (!el) return;
-            await copyForFigma(el, scale, `${k.name} · landing`, 'web');
+            await copyForFigma(el, scale, `${k.name} · ${screen.name.toLowerCase()}`, 'web');
             toast('Copied · press ⌘V in Figma to paste with auto layout');
           }}
         >
@@ -157,9 +236,26 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           </div>
         </header>
 
-        <div className="overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
-          <Scaled kit={k} onRoot={(el, scale) => (hero.current = { el, scale })} />
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            {screens.length > 1 && (
+              <div className="seg-group">
+                {screens.map((sc, i) => (
+                  <button key={sc.id} className="seg" data-active={i === screenIdx} onClick={() => setScreenIdx(i)}>
+                    {sc.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button className="btn ml-auto h-8 px-3 text-[12.5px]" onClick={() => setTheatre(true)}>
+              <Maximize2 size={13} /> Maximize
+            </button>
+          </div>
+          <div className="overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
+            <Scaled kit={k} screen={screen} onRoot={(el, scale) => (hero.current = { el, scale })} />
+          </div>
         </div>
+        {theatre && <Theatre kit={k} screens={screens} idx={screenIdx} setIdx={setScreenIdx} onClose={() => setTheatre(false)} />}
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           {/* type */}
