@@ -37,7 +37,8 @@ export function AccordionR({ spec, platform }: RenderProps) {
   const accent = str(spec, 'accent', '#3b5bdb');
   const action = str(spec, 'action');
   const radius = num(spec, 'radius', 12);
-  const padX = num(spec, 'padX', 16);
+  // the plain style's seeds pass padX 0 from its transparent days; a surface needs a gutter
+  const padX = style === 'plain' ? Math.max(20, num(spec, 'padX', 16)) : num(spec, 'padX', 16);
   const fs = num(spec, 'fontSize', 15);
   const separated = style === 'separated';
 
@@ -48,9 +49,10 @@ export function AccordionR({ spec, platform }: RenderProps) {
       style={{
         width: num(spec, 'width', 360),
         gap: separated ? num(spec, 'gap', 8) : 0,
-        // plain lists sit on the screen's own background; only grouped lists get a surface
-        background: separated || style === 'plain' ? 'transparent' : str(spec, 'bg', '#fff'),
-        borderRadius: style === 'plain' ? 0 : radius,
+        // every list carries its own surface: a transparent "plain" list is unreadable on a
+        // dark canvas and pastes into Figma with no fill
+        background: separated ? 'transparent' : str(spec, 'bg', '#fff'),
+        borderRadius: style === 'plain' ? 16 : radius,
         border: style === 'grouped' && bool(spec, 'border', true) ? `1px solid ${LINE}` : undefined,
         fontFamily: PLATFORM_FONT[platform],
       }}
