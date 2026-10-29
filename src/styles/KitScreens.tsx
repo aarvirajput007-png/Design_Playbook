@@ -11,6 +11,7 @@ import { MC_SCREENS } from './screens-moneycontrol';
 import { CNBC_SCREENS } from './screens-cnbc';
 import { N18_SCREENS } from './screens-news18';
 import { NN_SCREENS } from './screens-newsnext';
+import { ORBIT_SCREENS } from './screens-orbit';
 
 export const SCREEN_W = 1280;
 export const SCREEN_H = 800;
@@ -29,6 +30,7 @@ KIT_SCREENS['moneycontrol'] = MC_SCREENS;
 KIT_SCREENS['cnbc-tv18'] = CNBC_SCREENS;
 KIT_SCREENS['news18'] = N18_SCREENS;
 KIT_SCREENS['newsnext'] = NN_SCREENS;
+KIT_SCREENS['saas-bento'] = ORBIT_SCREENS;
 
 /** All screens of a kit, landing first. */
 export function kitScreens(kit: Kit): KitScreenDef[] {

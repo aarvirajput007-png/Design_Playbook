@@ -342,6 +342,7 @@ function Editorial({ k }: { k: Kit }) {
 function Bento({ k }: { k: Kit }) {
   const c = k.colors;
   const brutal = k.id === 'brutal';
+  const orbit = k.id === 'saas-bento';
   const tile = (bg: string, children: ReactNode, style: CSSProperties = {}) => (
     <KCard k={k} style={{ background: bg, display: 'flex', flexDirection: 'column', gap: 10, overflow: 'hidden', position: 'relative', ...style }}>
       {children}
@@ -351,18 +352,24 @@ function Bento({ k }: { k: Kit }) {
     <div style={{ height: '100%', background: brutal ? c.bg : `radial-gradient(60% 40% at 50% 0%, ${c.glow}, ${c.bg} 70%)`, display: 'flex', flexDirection: 'column' }}>
       <Nav k={k} />
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 18, padding: '28px 0 36px' }}>
-        <KBadge k={k}>
-          <Sparkles size={13} /> {k.hero.eyebrow}
-        </KBadge>
+        <span data-goto={orbit ? 'changelog' : undefined} style={{ display: 'inline-flex' }}>
+          <KBadge k={k}>
+            <Sparkles size={13} /> {k.hero.eyebrow}
+          </KBadge>
+        </span>
         <span style={display(k, brutal ? 66 : 64, { color: c.ink, maxWidth: 860, lineHeight: 1 })}>{k.hero.headline}</span>
         <span style={body(k, 18, { color: c.muted, maxWidth: 560 })}>{k.hero.sub}</span>
         <span style={{ display: 'flex', gap: 12 }}>
-          <KButton k={k} icon={<ArrowRight size={17} />}>
-            {k.hero.cta}
-          </KButton>
-          <KButton k={k} kind="secondary">
-            {k.hero.cta2}
-          </KButton>
+          <span data-goto={orbit ? 'onboarding' : undefined} style={{ display: 'inline-flex' }}>
+            <KButton k={k} icon={<ArrowRight size={17} />}>
+              {k.hero.cta}
+            </KButton>
+          </span>
+          <span data-goto={orbit ? 'dashboard' : undefined} style={{ display: 'inline-flex' }}>
+            <KButton k={k} kind="secondary">
+              {k.hero.cta2}
+            </KButton>
+          </span>
         </span>
       </div>
       <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gridTemplateRows: '1fr 1fr', gap: k.spacing.gap, padding: '0 64px 48px' }}>
