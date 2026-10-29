@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Braces, Check, ChevronLeft, ChevronRight, Copy, Layers, Maximize2, Monitor, Palette, X } from 'lucide-react';
+import { Braces, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Layers, Maximize2, Monitor, Palette, X } from 'lucide-react';
 import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
 import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput } from '../styles/KitHero';
 import { kitScreens, type KitScreenDef } from '../styles/KitScreens';
@@ -209,6 +209,30 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
   const [theatre, setTheatre] = useState(false);
   const [view, setView] = useState<'screens' | 'system'>('screens');
   const [turning, setTurning] = useState(false);
+  const [copyMenu, setCopyMenu] = useState(false);
+  useEffect(() => {
+    if (!copyMenu) return;
+    const close = () => setCopyMenu(false);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, [copyMenu]);
+  const copyScreen = async () => {
+    const { el, scale } = hero.current;
+    if (!el) return;
+    await copyForFigma(el, scale, `${kit.name} · ${screens[Math.min(screenIdx, screens.length - 1)].name.toLowerCase()}`, 'web');
+    toast('Copied · press ⌘V in Figma to paste with auto layout');
+  };
+  const copyKit = async () => {
+    const parts = [
+      hero.current.el && { el: hero.current.el, scale: hero.current.scale, name: `${kit.name} · landing` },
+      typeRef.current && { el: typeRef.current, name: `${kit.name} · typography` },
+      colourRef.current && { el: colourRef.current, name: `${kit.name} · colour` },
+      compsRef.current && { el: compsRef.current, name: `${kit.name} · components` },
+    ].filter(Boolean) as { el: HTMLElement; scale?: number; name: string }[];
+    if (!parts.length) return;
+    await copyForFigmaParts(parts, `${kit.name} · brand kit`, 'web');
+    toast('Copied full kit · press ⌘V in Figma');
+  };
   const flipView = () => {
     setTurning(true);
     setTimeout(() => {
@@ -455,46 +479,35 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           </div>
         )}
         <span className="flex-1" />
-        <button
-          className="btn size-9 !px-0"
-          title="Copy this screen for Figma"
-          aria-label="Copy this screen for Figma"
-          onClick={async () => {
-            const { el, scale } = hero.current;
-            if (!el) return;
-            await copyForFigma(el, scale, `${k.name} · ${screen.name.toLowerCase()}`, 'web');
-            toast('Copied · press ⌘V in Figma to paste with auto layout');
-          }}
-        >
-          <FigmaIcon size={15} />
-        </button>
-        <button
-          className="btn btn-primary size-9 !px-0"
-          title="Copy full kit for Figma"
-          aria-label="Copy full kit for Figma"
-          onClick={async () => {
-            const parts = [
-              hero.current.el && { el: hero.current.el, scale: hero.current.scale, name: `${k.name} · landing` },
-              typeRef.current && { el: typeRef.current, name: `${k.name} · typography` },
-              colourRef.current && { el: colourRef.current, name: `${k.name} · colour` },
-              compsRef.current && { el: compsRef.current, name: `${k.name} · components` },
-            ].filter(Boolean) as { el: HTMLElement; scale?: number; name: string }[];
-            if (!parts.length) return;
-            await copyForFigmaParts(parts, `${k.name} · brand kit`, 'web');
-            toast('Copied full kit · press ⌘V in Figma');
-          }}
-        >
-          <Layers size={15} />
-        </button>
-        <button
-          className="btn size-9 !px-0"
-          title={`Copy ${fmt === 'css' ? 'CSS variables' : 'Tailwind theme'}`}
-          aria-label="Copy code tokens"
-          onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}
-        >
-          <Braces size={15} />
-        </button>
-        <span className="mx-1 h-5 w-px bg-line" />
+        <div className="relative flex">
+          <button className="btn btn-primary h-9 rounded-r-none" onClick={copyScreen}>
+            <FigmaIcon size={14} /> Copy for Figma
+          </button>
+          <button
+            className="btn btn-primary h-9 rounded-l-none border-l border-l-black/20 !px-2"
+            aria-label="More copy options"
+            onClick={(e) => {
+              e.stopPropagation();
+              setCopyMenu((v) => !v);
+            }}
+          >
+            <ChevronDown size={15} />
+          </button>
+          {copyMenu && (
+            <div className="absolute right-0 top-10 z-30 flex w-60 flex-col rounded-xl border border-line bg-panel p-1.5 shadow-xl">
+              <button className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium hover:bg-hover" onClick={copyKit}>
+                <Layers size={14} className="text-accent" /> Full kit for Figma
+                <span className="ml-auto text-[11px] text-muted">4 frames</span>
+              </button>
+              <button className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium hover:bg-hover" onClick={() => copy(kitCss(k), 'CSS variables')}>
+                <Braces size={14} className="text-muted" /> CSS variables
+              </button>
+              <button className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium hover:bg-hover" onClick={() => copy(kitTailwind(k), 'Tailwind theme')}>
+                <Braces size={14} className="text-muted" /> Tailwind theme
+              </button>
+            </div>
+          )}
+        </div>
         <button className="btn h-9" onClick={flipView} title={view === 'screens' ? 'View design system' : 'View screens'}>
           {view === 'screens' ? (
             <>
