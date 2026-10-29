@@ -1,7 +1,8 @@
 # Network18 hub — build plan (client-portfolio hub, builds first)
 
-Supersedes the wave order in `industry-hubs-plan.md`: Network18 is live client work, so it leads; Aviation
-and AI creative tools follow as hubs #2–3. Evidence: `docs/research/research-network18.md` (all claims
+Supersedes `industry-hubs-plan.md`: Network18 is live client work and is THE hub. Aviation was only an
+illustrative example during planning; the aviation/AI dossiers stay on the shelf as reference research. No
+further hub starts until this one has been used in a real client deliverable and fixed from that test. Evidence: `docs/research/research-network18.md` (all claims
 sourced; brand hexes are sampled approximations until official guidelines arrive).
 
 ## Portfolio reality (verified)
@@ -61,7 +62,8 @@ surfaces; paywall, notification centre, video player, stories, live badge all ap
 - **W1**: 4 brand style kits + lens scaffolding + components Wave A.
 - **W2**: Moneycontrol markets kit + components Wave B.
 - **W3**: News18 reader kit + CNBC-TV18 live-TV kit + illustrations wiring.
-- **W4**: NewsNext pitch-taste variants of the flagship screens; then resume Aviation/AI hubs.
+- **W4**: NewsNext pitch-taste variants of the flagship screens.
+- **After W4**: real-deliverable test (one actual client screen end-to-end through Form → Figma); fixes from that test come before any new hub is even considered.
 
 Gates per wave: tsc · render smoke · codegen ×3 · screenshot review · Figma-paste check · data follows the
 dossier realism pack (NIFTY/SENSEX conventions, verified price points, native-script language names).
