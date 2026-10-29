@@ -332,7 +332,15 @@ function layoutOf(el: Element, cs: CSSStyleDeclaration, kids: Element[], ctx: Ct
   if (cs.display.includes('grid')) {
     const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
     const cross: FrameNode['cross'] = /center/.test(ai) ? 'CENTER' : /end/.test(ai) ? 'MAX' : 'MIN';
-    return cols > 1 ? { layout: 'H', wrap: true, gap: n(cs.columnGap), crossGap: n(cs.rowGap), main: 'MIN', cross } : { layout: 'V', gap: n(cs.rowGap), main: 'MIN', cross };
+    if (cols > 1) {
+      // only wrap when the grid really occupies more than one row: a single-row grid exported
+      // as a wrap layout re-wraps in Figma the moment the columns fill the frame exactly
+      const rows = new Set(kids.filter((k) => !/absolute|fixed/.test(getComputedStyle(k).position)).map((k) => Math.round(rectOf(k, ctx).y)));
+      return rows.size > 1
+        ? { layout: 'H', wrap: true, gap: n(cs.columnGap), crossGap: n(cs.rowGap), main: 'MIN', cross }
+        : { layout: 'H', gap: n(cs.columnGap), main: 'MIN', cross };
+    }
+    return { layout: 'V', gap: n(cs.rowGap), main: 'MIN', cross };
   }
   // block flow: stack if children sit one under another with a consistent gap
   const flow = kids.filter((k) => !/absolute|fixed/.test(getComputedStyle(k).position));
@@ -386,9 +394,21 @@ function build(el: Element, ctx: Ctx, parent: ParentInfo | null, parentRect: { x
   const h = (el as HTMLElement).offsetHeight ?? box.h;
   const sw = el instanceof SVGElement ? box.w : w || box.w;
   const sh = el instanceof SVGElement ? box.h : h || box.h;
-  if (sw < 0.5 && sh < 0.5) return null;
   const pos = { x: r1(box.x - (parentRect?.x ?? box.x)), y: r1(box.y - (parentRect?.y ?? box.y)) };
   const abs = !!parent && parent.layout !== 'NONE' && /absolute|fixed/.test(cs.position);
+  if (sw < 0.5 && sh < 0.5) {
+    // an empty flex-grow spacer (flex-1 pushing siblings apart) can measure 0×0 when the row
+    // happens to be exactly packed; keep it as a FILL spacer so the alignment survives resizing
+    if (!abs && parent && parent.layout !== 'NONE' && !parent.grid && n(cs.flexGrow) > 0) {
+      return {
+        t: 'frame', name: 'Spacing', w: 0.01, h: 0.01, ...pos,
+        sizeH: parent.layout === 'H' ? 'FILL' : 'FIXED', sizeV: parent.layout === 'V' ? 'FILL' : 'FIXED',
+        layout: 'H', gap: 0, main: 'MIN', cross: 'MIN', pad: [0, 0, 0, 0],
+        fills: [], strokes: [], strokeW: 0, radius: [0, 0, 0, 0], effects: [], clip: false, children: [],
+      };
+    }
+    return null;
+  }
   const opacity = n(cs.opacity) < 1 ? n(cs.opacity) : undefined;
 
   if (el instanceof SVGSVGElement) {

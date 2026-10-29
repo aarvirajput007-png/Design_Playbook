@@ -568,7 +568,7 @@ function maskVector(enc: Encoder, d: string, guid: GUID): void {
   enc.changes.push({
     guid: enc.guid(),
     phase: 'CREATED',
-    parentIndex: { guid, position: ' ' },
+    parentIndex: { guid, position: position(0) },
     type: 'VECTOR',
     name: 'Mask',
     visible: true,
