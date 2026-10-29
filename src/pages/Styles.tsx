@@ -444,7 +444,13 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
   return (
     <div className="flex flex-col">
-      <Toolbar>
+      <Toolbar
+        lead={
+          <span className="truncate text-[13px] text-muted">
+            {screens.length} {screens.length === 1 ? 'screen' : 'screens'} · {k.fonts.display.family} + {k.fonts.body.family} · {k.tags[0]}
+          </span>
+        }
+      >
         <button
           className="btn h-9"
           onClick={async () => {

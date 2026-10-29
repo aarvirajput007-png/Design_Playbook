@@ -98,10 +98,15 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="flex items-end justify-between gap-8 px-8 pb-6 pt-7 max-lg:px-6">
-            <div className="flex min-w-0 items-start gap-4">
+            <div className="flex min-w-0 items-center gap-4">
               {hero?.onBack && (
-                <button className="btn mt-1.5 size-10 shrink-0 !px-0" onClick={hero.onBack} aria-label="Back" title="Back">
-                  <ChevronLeft size={18} />
+                <button
+                  className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-panel text-muted transition-colors hover:bg-hover hover:text-ink"
+                  onClick={hero.onBack}
+                  aria-label="Back"
+                  title="Back to all styles"
+                >
+                  <ChevronLeft size={17} />
                 </button>
               )}
               <div className="min-w-0">
