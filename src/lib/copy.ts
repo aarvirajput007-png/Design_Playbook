@@ -239,13 +239,49 @@ export async function copyAsset(url: string, type: string): Promise<'svg' | 'ima
  * clipboard (paste into the plugin) and to the local API (the plugin picks it up when it opens).
  */
 export async function copyForFigma(root: HTMLElement, scale: number, name: string, platform: string): Promise<void> {
-  const { figmaTree, FIGMA_PREFIX } = await import('./figma-tree');
+  const { figmaTree } = await import('./figma-tree');
   const payload = figmaTree(root, scale, name, platform);
+  await writeFigmaClipboard(payload, elementToSvg(root, scale));
+}
+
+/** Several DOM sections, each captured at its own scale, stacked into one Figma paste. */
+export async function copyForFigmaParts(parts: { el: HTMLElement; scale?: number; name: string }[], name: string, platform: string): Promise<void> {
+  const { figmaTree } = await import('./figma-tree');
+  const GAP = 48;
+  const PAD = 48;
+  const roots = parts.map((p) => {
+    const r = figmaTree(p.el, p.scale ?? 1, p.name, platform).root;
+    r.abs = false;
+    r.sizeH = 'FIXED';
+    r.sizeV = 'FIXED';
+    return r;
+  });
+  const w = Math.max(...roots.map((r) => r.w)) + PAD * 2;
+  const h = roots.reduce((s, r) => s + r.h, 0) + GAP * (roots.length - 1) + PAD * 2;
+  const payload = {
+    kind: 'playbook-figma' as const,
+    version: 1 as const,
+    name,
+    platform,
+    root: {
+      t: 'frame' as const, name, w, h, x: 0, y: 0, sizeH: 'HUG' as const, sizeV: 'HUG' as const,
+      layout: 'V' as const, gap: GAP, main: 'MIN' as const, cross: 'MIN' as const,
+      pad: [PAD, PAD, PAD, PAD] as [number, number, number, number],
+      fills: [{ type: 'SOLID' as const, color: { r: 0.082, g: 0.094, b: 0.098, a: 1 } }],
+      strokes: [], strokeW: 0, radius: [24, 24, 24, 24] as [number, number, number, number],
+      effects: [], clip: false, children: roots,
+    },
+  };
+  await writeFigmaClipboard(payload, `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">`);
+}
+
+async function writeFigmaClipboard(payload: import('./figma-tree').FigmaPayload, svgMarkup: string): Promise<void> {
+  const { FIGMA_PREFIX } = await import('./figma-tree');
   // ⌘V on the Figma canvas reads the SVG (instant layers); the plugin reads the comment (auto layout)
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  const svg = elementToSvg(root, scale).replace('>', `><!--${FIGMA_PREFIX}${btoa(bin)}-->`);
+  const svg = svgMarkup.replace('>', `><!--${FIGMA_PREFIX}${btoa(bin)}-->`);
   // text/html is Figma's own clipboard format (⌘V pastes auto layout); text/plain keeps the plugin path
   try {
     const { figmaClipboardHtml } = await import('./figma-native');

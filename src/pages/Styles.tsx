@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Copy } from 'lucide-react';
 import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
 import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput, KitHero } from '../styles/KitHero';
-import { copyForFigma, copyText } from '../lib/copy';
+import { copyForFigma, copyForFigmaParts, copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
 import { MultiSelect } from '../components/MultiSelect';
@@ -80,6 +80,14 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
   const toast = useToast();
   const [fmt, setFmt] = useState<'css' | 'tw'>('css');
   const hero = useRef<{ el: HTMLDivElement | null; scale: number }>({ el: null, scale: 1 });
+  const typeRef = useRef<HTMLElement | null>(null);
+  const colourRef = useRef<HTMLElement | null>(null);
+  const compsRef = useRef<HTMLElement | null>(null);
+  const copySection = async (el: HTMLElement | null, what: string) => {
+    if (!el) return;
+    await copyForFigma(el, 1, `${k.name} · ${what}`, 'web');
+    toast('Copied · press ⌘V in Figma to paste with auto layout');
+  };
   const code = fmt === 'css' ? kitCss(kit) : kitTailwind(kit);
   const k = kit;
   const copy = async (v: string, what = v) => {
@@ -112,7 +120,23 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
         >
           <FigmaIcon size={14} /> Copy page for Figma
         </button>
-        <button className="btn btn-primary h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
+        <button
+          className="btn btn-primary h-9"
+          onClick={async () => {
+            const parts = [
+              hero.current.el && { el: hero.current.el, scale: hero.current.scale, name: `${k.name} · landing` },
+              typeRef.current && { el: typeRef.current, name: `${k.name} · typography` },
+              colourRef.current && { el: colourRef.current, name: `${k.name} · colour` },
+              compsRef.current && { el: compsRef.current, name: `${k.name} · components` },
+            ].filter(Boolean) as { el: HTMLElement; scale?: number; name: string }[];
+            if (!parts.length) return;
+            await copyForFigmaParts(parts, `${k.name} · brand kit`, 'web');
+            toast('Copied full kit · press ⌘V in Figma');
+          }}
+        >
+          <FigmaIcon size={14} /> Copy full kit
+        </button>
+        <button className="btn h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
           <Copy size={14} /> Copy {fmt === 'css' ? 'CSS' : 'Tailwind'}
         </button>
       </Toolbar>
@@ -139,8 +163,13 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           {/* type */}
-          <section className="min-w-0 rounded-2xl bg-surface p-6 ring-1 ring-line">
-            <div className="label-caps mb-4">Typography</div>
+          <section ref={typeRef} className="min-w-0 rounded-2xl bg-surface p-6 ring-1 ring-line">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="label-caps">Typography</div>
+              <button className="flex items-center gap-1.5 text-[12px] font-medium text-muted hover:text-ink" onClick={() => copySection(typeRef.current, 'typography')}>
+                <FigmaIcon size={12} /> Copy
+              </button>
+            </div>
             <div className="grid gap-6 md:grid-cols-2">
               {[
                 ['Display', k.fonts.display.family, k.fonts.display.weight, `${k.fonts.display.tracking}em tracking`],
@@ -182,8 +211,13 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
           </section>
 
           {/* colour */}
-          <section className="rounded-2xl bg-surface p-6 ring-1 ring-line">
-            <div className="label-caps mb-3">Colour</div>
+          <section ref={colourRef} className="rounded-2xl bg-surface p-6 ring-1 ring-line">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="label-caps">Colour</div>
+              <button className="flex items-center gap-1.5 text-[12px] font-medium text-muted hover:text-ink" onClick={() => copySection(colourRef.current, 'colour')}>
+                <FigmaIcon size={12} /> Copy
+              </button>
+            </div>
             <div className="mb-4 flex h-14 overflow-hidden rounded-xl ring-1 ring-black/10">
               {(['bg', 'surface', 'primary', 'accent', 'glow', 'ink'] as const).map((r) => (
                 <span key={r} className="flex-1" style={{ background: k.colors[r] }} />
@@ -199,9 +233,14 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
         </div>
 
         {/* components in the kit */}
-        <section className="rounded-2xl p-8 ring-1 ring-black/[0.06]" style={{ background: k.colors.bg, fontFamily: `'${k.fonts.body.family}'` }}>
-          <div className="label-caps mb-5" style={{ color: k.colors.ink, opacity: 0.6 }}>
-            Components
+        <section ref={compsRef} className="rounded-2xl p-8 ring-1 ring-black/[0.06]" style={{ background: k.colors.bg, fontFamily: `'${k.fonts.body.family}'` }}>
+          <div className="mb-5 flex items-center justify-between">
+            <div className="label-caps" style={{ color: k.colors.ink, opacity: 0.6 }}>
+              Components
+            </div>
+            <button className="flex items-center gap-1.5 text-[12px] font-medium" style={{ color: k.colors.muted }} onClick={() => copySection(compsRef.current, 'components')}>
+              <FigmaIcon size={12} /> Copy
+            </button>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
             <KCard k={k} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
