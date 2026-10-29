@@ -97,28 +97,39 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
 
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="flex items-end justify-between gap-8 px-8 pb-6 pt-7 max-lg:px-6">
-            <div className="flex min-w-0 items-center gap-4">
-              {hero?.onBack && (
-                <button
-                  className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-panel text-muted transition-colors hover:bg-hover hover:text-ink"
-                  onClick={hero.onBack}
-                  aria-label="Back"
-                  title="Back to all styles"
-                >
-                  <ChevronLeft size={17} />
-                </button>
-              )}
+          <div className={`flex items-end justify-between gap-8 px-8 max-lg:px-6 ${hero ? 'pb-5 pt-6' : 'pb-6 pt-7'}`}>
+            {hero ? (
+              /* detail hero: one compact row — back, name, industry pill — with a one-line sub */
+              <div className="flex min-w-0 items-center gap-4">
+                {hero.onBack && (
+                  <button
+                    className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-panel text-muted transition-colors hover:bg-hover hover:text-ink"
+                    onClick={hero.onBack}
+                    aria-label="Back"
+                    title="Back"
+                  >
+                    <ChevronLeft size={17} />
+                  </button>
+                )}
+                <div className="min-w-0">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <h1 className="truncate font-display text-[32px] font-medium leading-none tracking-[-0.03em]">{hero.headline}</h1>
+                    <span className="shrink-0 rounded-[6px] border border-accent/50 px-2 py-[5px] text-[10px] font-semibold uppercase leading-none tracking-[0.14em] text-accent">{hero.kicker}</span>
+                  </div>
+                  {hero.sub && (
+                    <p className="mt-2 max-w-[860px] truncate text-[13.5px] text-muted" title={hero.sub}>
+                      {hero.sub}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
               <div className="min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">{h.kicker}</span>
                 <h1 className="mt-2.5 font-display text-[clamp(30px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.04em]">{h.headline}</h1>
-                {h.sub && (
-                  <p className={`mt-2.5 text-[14px] leading-relaxed text-muted ${hero ? 'max-w-[860px] truncate' : 'max-w-[560px]'}`} title={hero ? h.sub : undefined}>
-                    {h.sub}
-                  </p>
-                )}
+                <p className="mt-2.5 max-w-[560px] text-[14px] leading-relaxed text-muted">{h.sub}</p>
               </div>
-            </div>
+            )}
             {stat && (
               <div className="flex shrink-0 items-center gap-3 pb-1 max-md:hidden">
                 <span className="font-display text-[42px] font-medium leading-none tracking-[-0.02em] text-accent tabular-nums">{stat.value}</span>
