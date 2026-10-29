@@ -444,13 +444,19 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
   return (
     <div className="flex flex-col">
-      <Toolbar
-        lead={
-          <span className="truncate text-[13px] text-muted">
-            {screens.length} {screens.length === 1 ? 'screen' : 'screens'} · {k.fonts.display.family} + {k.fonts.body.family} · {k.tags[0]}
-          </span>
-        }
-      >
+      <div className="flex flex-wrap items-center gap-2 px-6 pb-1">
+        <button className="btn h-9" onClick={flipView}>
+          {view === 'screens' ? (
+            <>
+              <Palette size={14} /> View design system
+            </>
+          ) : (
+            <>
+              <Monitor size={14} /> View screens
+            </>
+          )}
+        </button>
+        <span className="flex-1" />
         <button
           className="btn h-9"
           onClick={async () => {
@@ -481,9 +487,9 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
         <button className="btn h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
           <Copy size={14} /> Copy {fmt === 'css' ? 'CSS' : 'Tailwind'}
         </button>
-      </Toolbar>
+      </div>
 
-      <div className="flex flex-col gap-10 p-6">
+      <div className="flex flex-col gap-10 p-6 pt-4">
         <div className="flex flex-col gap-3">
           <div className="flex min-h-8 items-center gap-2">
             {view === 'screens' && screens.length > 1 && (
@@ -501,19 +507,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
                   {t}
                 </span>
               ))}
-              <span className="mx-1.5 h-5 w-px bg-line" />
             </div>
-            <button className="btn h-8 px-3 text-[12.5px]" onClick={flipView}>
-              {view === 'screens' ? (
-                <>
-                  <Palette size={13} /> View design system
-                </>
-              ) : (
-                <>
-                  <Monitor size={13} /> View screens
-                </>
-              )}
-            </button>
           </div>
           <div style={{ perspective: 1800 }}>
             <div style={{ transform: turning ? 'rotateY(90deg)' : 'rotateY(0deg)', transition: 'transform 190ms ease' }}>
