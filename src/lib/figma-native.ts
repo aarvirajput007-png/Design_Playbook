@@ -663,6 +663,8 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
   }
   childSizing(c, n, parentNode);
   if (n.clipPathD) c.frameMaskDisabled = true; // the mask does the clipping
+  // a clipping sibling above a mask makes Figma's paste import drop the mask entirely
+  if (parentNode?.clipPathD) c.frameMaskDisabled = true;
   enc.changes.push(c);
   if (n.clipPathD) maskVector(enc, n.clipPathD, guid);
   n.children.forEach((child, i) => node(enc, child, guid, i + 1, n));
@@ -774,6 +776,9 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
   });
   childSizing(c, n, parentNode);
   if (n.clipPathD) c.frameMaskDisabled = true;
+  // a clipping sibling above a mask makes Figma's paste import drop the mask entirely;
+  // the mask clips tighter than the viewport anyway
+  if (parentNode?.clipPathD) c.frameMaskDisabled = true;
   enc.changes.push(c);
   if (n.clipPathD) maskVector(enc, n.clipPathD, guid);
   const current = { r: 0, g: 0, b: 0, a: 1 };

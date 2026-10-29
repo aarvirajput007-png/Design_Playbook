@@ -580,6 +580,13 @@ function build(el: Element, ctx: Ctx, parent: ParentInfo | null, parentRect: { x
       });
     }
   }
+  // Figma's paste import treats clipping frames as frozen: their children aren't relaid out
+  // (so stretch-stored texts never render) and a mask among their siblings is dropped. Only
+  // keep clipsContent when a child really overflows the frame.
+  if (frame.clip) {
+    const over = frame.children.some((c) => (c.x ?? 0) < -0.5 || (c.y ?? 0) < -0.5 || (c.x ?? 0) + c.w > frame.w + 0.5 || (c.y ?? 0) + c.h > frame.h + 0.5);
+    if (!over) frame.clip = false;
+  }
   applyMargins(frame, margined);
   fixHugFill(frame);
   inferAlign(frame);
