@@ -72,6 +72,8 @@ const ROLE_NOTES: Record<keyof Kit['colors'], string> = {
   glow: 'Gradients, glow',
   success: 'Positive states',
   danger: 'Errors, destructive',
+  gain: 'Market gain · up',
+  loss: 'Market loss · down',
 };
 
 function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
@@ -188,9 +190,10 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
               ))}
             </div>
             <div className="grid grid-cols-2 gap-1">
-              {(Object.keys(k.colors) as (keyof Kit['colors'])[]).map((r) => (
-                <Swatch key={r} name={r} value={k.colors[r]} note={ROLE_NOTES[r]} onCopy={(v) => copy(v)} />
-              ))}
+              {(Object.keys(k.colors) as (keyof Kit['colors'])[]).map((r) => {
+                const v = k.colors[r];
+                return v ? <Swatch key={r} name={r} value={v} note={ROLE_NOTES[r]} onCopy={(val) => copy(val)} /> : null;
+              })}
             </div>
           </section>
         </div>

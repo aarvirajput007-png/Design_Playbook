@@ -2,7 +2,7 @@
  * Style kits: complete visual systems shown as real landing pages. Each kit pairs fonts, a colour
  * system with roles, shape, depth and a hero layout, so it reads like a Dribbble shot you can copy.
  */
-export type HeroLayout = 'wordmark' | 'glowdash' | 'editorial' | 'bento' | 'split' | 'aurora';
+export type HeroLayout = 'wordmark' | 'glowdash' | 'editorial' | 'bento' | 'split' | 'aurora' | 'markets' | 'frontpage';
 
 export interface Kit {
   id: string;
@@ -32,6 +32,9 @@ export interface Kit {
     glow: string;
     success: string;
     danger: string;
+    /** Optional market-semantics aliases (Indian convention: green up / red down). */
+    gain?: string;
+    loss?: string;
   };
   radius: { sm: number; md: number; lg: number; button: number };
   shadow: string;
@@ -352,6 +355,106 @@ export const KITS: Kit[] = [
       stats: [['2M', 'Kids'], ['10 min', 'A day'], ['0', 'Ads']],
     },
   },
+  {
+    id: 'moneycontrol',
+    name: 'Moneycontrol',
+    mood: 'Markets-utility system in Moneycontrol’s light web direction (the app leans dark — keep the roles, flip bg/surface/ink). MC blue chrome; IBM Plex Sans for dense data UI with Plex Mono tabular figures; gain green / loss red mapped to success/danger on every number. Brand hexes are sampled approximations — replace with official guideline values.',
+    industry: 'Markets & finance news',
+    mode: 'light',
+    tags: ['Markets utility', 'Tabular numerals', 'Gain / loss'],
+    fonts: { display: { family: 'Inter Tight', weight: 700, tracking: -0.025 }, body: { family: 'IBM Plex Sans', weight: 450 }, mono: 'IBM Plex Mono' },
+    colors: { bg: '#f4f6f8', surface: '#ffffff', raised: '#edf1f5', ink: '#13222e', muted: '#5b6b79', border: '#dfe6ec', primary: '#0b5aa5', onPrimary: '#ffffff', accent: '#b7791f', glow: '#d9e8fa', success: '#0e9150', danger: '#d6382e', gain: '#0e9150', loss: '#d6382e' },
+    radius: { sm: 6, md: 10, lg: 14, button: 8 },
+    shadow: '0 1px 2px rgba(19,34,46,0.05), 0 10px 24px -14px rgba(19,34,46,0.16)',
+    spacing: { section: 72, card: 16, gap: 12 },
+    hero: {
+      layout: 'markets',
+      brand: 'moneycontrol',
+      eyebrow: 'NSE · BSE · MCX · Live',
+      headline: 'Own every market hour',
+      sub: 'Live quotes, watchlist, portfolio and research from pre-open to closing bell — with a Pro desk when you want an edge.',
+      cta: 'Go Pro · ₹99/mo',
+      cta2: 'Explore markets',
+      nav: ['Markets', 'Watchlist', 'Portfolio', 'News', 'Pro'],
+      card: { title: 'My Watchlist', meta: 'NSE · Live', body: 'Live · 12:42 IST' },
+      stats: [['1M+', 'Pro subscribers'], ['4', 'Exchanges live'], ['₹99', 'Pro per month']],
+    },
+  },
+  {
+    id: 'news18',
+    name: 'News18',
+    mood: 'Breaking-news system: urgency red on deep navy with white story cards, the breaking strip as the accent token and multi-script headlines (pair with Noto Sans Devanagari and sibling Noto scripts for the 12 app languages). Brand hexes are sampled approximations — replace with official guideline values.',
+    industry: 'Multi-language news',
+    mode: 'light',
+    tags: ['Breaking strip', 'Navy + red', 'Multi-script'],
+    fonts: { display: { family: 'Archivo', weight: 800, tracking: -0.03 }, body: { family: 'Inter', weight: 400 } },
+    colors: { bg: '#f4f6fa', surface: '#ffffff', raised: '#eceff5', ink: '#0f1e38', muted: '#53617b', border: '#e0e5ee', primary: '#061836', onPrimary: '#ffffff', accent: '#ec2027', glow: '#1b3a74', success: '#168a4c', danger: '#c2151c' },
+    radius: { sm: 4, md: 8, lg: 12, button: 6 },
+    shadow: '0 1px 2px rgba(6,24,54,0.06), 0 12px 28px -16px rgba(6,24,54,0.2)',
+    spacing: { section: 72, card: 18, gap: 14 },
+    hero: {
+      layout: 'frontpage',
+      brand: 'News18',
+      eyebrow: 'Exclusive · Infrastructure',
+      headline: 'Cabinet Clears New Metro Corridor For Pune',
+      sub: 'Work to begin next year: 23 stations, a river crossing and a depot at Hinjawadi, officials say.',
+      cta: 'Follow',
+      cta2: 'Read live blog',
+      nav: ['For You', 'India', 'Elections', 'Cricket', 'Movies', 'Video'],
+      card: { title: 'दिल्ली-एनसीआर में बदलेगा मौसम, IMD ने जारी किया अलर्ट', meta: 'बड़ी खबर', body: 'News18 हिंदी · 2 मिनट पहले' },
+      stats: [['12', 'App languages'], ['15+', 'Live TV channels'], ['63M', 'Monthly readers']],
+    },
+  },
+  {
+    id: 'cnbc-tv18',
+    name: 'CNBC-TV18',
+    mood: 'Business live-TV system for the post-March-2026 rebrand: restrained navy with one signal blue (the arrow in the new mark — gold is unverified, so none), mono ticker numerals and market green/red. Brand hexes are sampled approximations — replace with official guideline values.',
+    industry: 'Business live TV',
+    mode: 'dark',
+    tags: ['Live TV', 'Ticker overlay', 'Navy + blue'],
+    fonts: { display: { family: 'Instrument Sans', weight: 650, tracking: -0.03 }, body: { family: 'Inter', weight: 400 }, mono: 'IBM Plex Mono' },
+    colors: { bg: '#07101f', surface: '#0d1a30', raised: '#142440', ink: '#eaf1fb', muted: '#8fa2c0', border: 'rgba(142,170,215,0.16)', primary: '#2f7de1', onPrimary: '#ffffff', accent: '#6aa9f7', glow: '#123c74', success: '#27c07d', danger: '#f0564f', gain: '#27c07d', loss: '#f0564f' },
+    radius: { sm: 8, md: 12, lg: 18, button: 10 },
+    shadow: '0 0 0 1px rgba(142,170,215,0.06), 0 24px 48px -24px rgba(0,0,0,0.7)',
+    spacing: { section: 80, card: 20, gap: 14 },
+    hero: {
+      layout: 'markets',
+      brand: 'CNBC-TV18',
+      eyebrow: 'On air · Market hours',
+      headline: 'The closing bell, live',
+      sub: 'India’s business channel in 1080p, with markets coverage from pre-open to the last print of the day.',
+      cta: 'Watch live',
+      cta2: 'See schedule',
+      nav: ['Live TV', 'Markets', 'Shows', 'Videos', 'ACCESS'],
+      card: { title: 'Closing Bell', meta: 'LIVE · 3:02 PM IST', body: 'Nifty Bank hits record high; rupee steady at 86.40' },
+      stats: [['1080p', 'Live stream'], ['9:15–3:30', 'Market hours IST'], ['4.7★', 'App Store']],
+    },
+  },
+  {
+    id: 'newsnext',
+    name: 'NewsNext',
+    mood: 'Aspirational pitch direction: Guardian/NYT restraint with an Artifact-style AI reader — editorial navy, Source Serif 4 display over Inter, a calm AI-summary surface (glow token) and one quiet red. Original direction, not a sampled brand; swap hexes for the final identity.',
+    industry: 'Aspirational pitch direction',
+    mode: 'light',
+    tags: ['Editorial serif', 'AI reader', 'Restraint'],
+    fonts: { display: { family: 'Source Serif 4', weight: 600, tracking: -0.015 }, body: { family: 'Inter', weight: 400 } },
+    colors: { bg: '#f9f8f4', surface: '#ffffff', raised: '#f1efe8', ink: '#1a2333', muted: '#5e6775', border: '#e5e3da', primary: '#052962', onPrimary: '#ffffff', accent: '#b63a28', glow: '#e3ecfa', success: '#2e7d4f', danger: '#b63a28' },
+    radius: { sm: 4, md: 8, lg: 12, button: 6 },
+    shadow: 'none',
+    spacing: { section: 112, card: 24, gap: 20 },
+    hero: {
+      layout: 'frontpage',
+      brand: 'NewsNext',
+      eyebrow: 'Morning Edition',
+      headline: 'The news, read properly',
+      sub: 'Slow down the feed: edited stories, clear sourcing, and an AI brief that knows when to stop.',
+      cta: 'Start reading',
+      cta2: 'How it works',
+      nav: ['Today', 'World', 'Business', 'Ideas', 'Audio'],
+      card: { title: 'AI summary', meta: '2 min read', body: 'Sources · 4 articles' },
+      stats: [['07:00', 'Daily edition'], ['4', 'Sources per brief'], ['1', 'Accent colour']],
+    },
+  },
 ];
 
 /** Google Fonts stylesheet URL for every family the kits use. */
@@ -405,7 +508,7 @@ export function kitCss(k: Kit): string {
   --color-accent: ${c.accent};
   --color-glow: ${c.glow};
   --color-success: ${c.success};
-  --color-danger: ${c.danger};
+  --color-danger: ${c.danger};${c.gain ? `\n  --color-gain: ${c.gain};` : ''}${c.loss ? `\n  --color-loss: ${c.loss};` : ''}
 
   --radius-sm: ${k.radius.sm}px;
   --radius-md: ${k.radius.md}px;

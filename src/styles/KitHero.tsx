@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, Bell, Check, Heart, Home, Search, ShoppingBag, Sparkles, Star, Trophy, Users, MessageCircle, Paperclip, Mic, Zap, BarChart3, Layers } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bell, Check, ChevronRight, Crown, Heart, Home, Play, Plus, Radio, Search, ShoppingBag, Sparkles, Star, TrendingDown, TrendingUp, Trophy, Users, MessageCircle, Paperclip, Mic, Zap, BarChart3, Layers } from 'lucide-react';
 import type { Kit } from './kits';
 
 export const HERO_W = 1280;
@@ -566,9 +566,440 @@ function Aurora({ k }: { k: Kit }) {
   );
 }
 
+/* ---------- markets (Moneycontrol / CNBC-TV18) ---------- */
+
+function Spark({ up, color }: { up: boolean; color: string }) {
+  const d = up ? 'M2 18 C12 16 18 10 28 12 C38 14 44 6 54 7 L62 3' : 'M2 4 C12 6 18 11 28 9 C38 8 44 14 54 15 L62 19';
+  return (
+    <svg width={64} height={22} viewBox="0 0 64 22" fill="none" style={{ flexShrink: 0 }}>
+      <path d={d} stroke={color} strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Delta({ k, up, pct, size = 12, gain, loss }: { k: Kit; up: boolean; pct: string; size?: number; gain: string; loss: string }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: up ? gain : loss }}>
+      {up ? <TrendingUp size={size + 1} /> : <TrendingDown size={size + 1} />}
+      <span style={{ ...mono(k, size), fontVariantNumeric: 'tabular-nums', fontWeight: 600, lineHeight: 1 }}>{pct}</span>
+    </span>
+  );
+}
+
+const INDICES: [string, string, string, boolean][] = [
+  ['NIFTY 50', '26,142.65', '+0.42%', true],
+  ['SENSEX', '85,910.20', '+0.38%', true],
+  ['NIFTY BANK', '58,340.15', '−0.21%', false],
+  ['GIFT NIFTY', '26,210.50', '+0.11%', true],
+];
+const WATCH: [string, string, string, string, boolean][] = [
+  ['RELIANCE', 'NSE', '2,912.40', '+1.24%', true],
+  ['TCS', 'NSE', '4,186.10', '−0.62%', false],
+  ['HDFCBANK', 'NSE', '1,742.85', '+0.88%', true],
+  ['INFY', 'NSE', '1,931.55', '+2.10%', true],
+  ['ITC', 'BSE', '512.30', '−0.34%', false],
+];
+
+function Markets({ k }: { k: Kit }) {
+  const c = k.colors;
+  const tv = k.id === 'cnbc-tv18';
+  const gain = c.gain ?? c.success;
+  const loss = c.loss ?? c.danger;
+  const num = (size: number, extra: CSSProperties = {}): CSSProperties => ({ ...mono(k, size), fontVariantNumeric: 'tabular-nums', ...extra });
+  return (
+    <div style={{ height: '100%', background: c.bg, display: 'flex', flexDirection: 'column' }}>
+      {/* nav */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24, height: 70, padding: '0 32px', borderBottom: `1px solid ${c.border}`, background: c.surface }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+          {tv && (
+            <span style={{ width: 28, height: 28, borderRadius: 8, background: c.primary, display: 'grid', placeItems: 'center', color: c.onPrimary }}>
+              <TrendingUp size={15} />
+            </span>
+          )}
+          <span style={display(k, 24, { color: tv ? c.ink : c.primary, textTransform: 'none', letterSpacing: '-0.02em' })}>{k.hero.brand}</span>
+        </span>
+        <span style={{ display: 'flex', gap: 20 }}>
+          {k.hero.nav.map((n) => (
+            <span key={n} style={body(k, 14, { color: c.muted, fontWeight: 500 })}>
+              {n}
+            </span>
+          ))}
+        </span>
+        <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, height: 30, padding: '0 12px', borderRadius: 999, border: `1px solid ${c.border}`, background: c.raised }}>
+            <span style={{ width: 7, height: 7, borderRadius: 4, background: gain }} />
+            <span style={body(k, 12.5, { color: c.ink, fontWeight: 600, lineHeight: 1 })}>{tv ? 'ON AIR' : 'Live · closes 3:30 PM IST'}</span>
+          </span>
+          <KButton k={k} size="sm">
+            {k.hero.cta}
+          </KButton>
+        </span>
+      </div>
+      {/* indices strip */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 28, height: 52, padding: '0 32px', borderBottom: `1px solid ${c.border}`, background: tv ? c.bg : c.surface, overflow: 'hidden' }}>
+        {INDICES.map(([n, v, p, up]) => (
+          <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+            <span style={body(k, 12, { color: c.muted, fontWeight: 700, letterSpacing: '0.04em' })}>{n}</span>
+            <span style={num(13.5, { color: c.ink, fontWeight: 600 })}>{v}</span>
+            <Delta k={k} up={up} pct={p} gain={gain} loss={loss} />
+          </span>
+        ))}
+        <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', ...body(k, 12, { color: c.muted }) }}>NSE · BSE · 29 Oct, 12:42 IST</span>
+      </div>
+      {/* main */}
+      <div style={{ flex: 1, display: 'flex', gap: 24, padding: '26px 32px 30px', minHeight: 0 }}>
+        {/* left: headline block */}
+        <div style={{ flex: 1.05, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <KBadge k={k}>
+            {tv ? <Radio size={13} /> : <TrendingUp size={13} />} {k.hero.eyebrow}
+          </KBadge>
+          <span style={display(k, 54, { color: c.ink })}>{k.hero.headline}</span>
+          <span style={body(k, 17, { color: c.muted, maxWidth: 480 })}>{k.hero.sub}</span>
+          <span style={{ display: 'flex', gap: 12, marginTop: 4 }}>
+            <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
+              {tv ? 'Watch live' : 'Open watchlist'}
+            </KButton>
+            <KButton k={k} kind="secondary" size="lg">
+              {k.hero.cta2}
+            </KButton>
+          </span>
+          <span style={{ display: 'flex', gap: 36, marginTop: 8 }}>
+            {k.hero.stats.map(([v, l]) => (
+              <span key={l} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span style={display(k, 25, { color: c.ink, textTransform: 'none', letterSpacing: '-0.02em' })}>{v}</span>
+                <span style={body(k, 13, { color: c.muted })}>{l}</span>
+              </span>
+            ))}
+          </span>
+          {tv ? (
+            <KCard k={k} pad={16} style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 14 }}>
+              <span style={{ width: 44, height: 44, borderRadius: 12, background: `color-mix(in srgb, ${c.primary} 20%, transparent)`, display: 'grid', placeItems: 'center', color: c.accent, flexShrink: 0 }}>
+                <Star size={20} />
+              </span>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                <span style={body(k, 14.5, { color: c.ink, fontWeight: 700 })}>CNBC-TV18 ACCESS</span>
+                <span style={body(k, 13, { color: c.muted })}>Events, webinars and newsroom tours</span>
+              </span>
+              <span style={{ marginLeft: 'auto', flexShrink: 0 }}>
+                <KButton k={k} size="sm" kind="secondary">
+                  ₹5,900/yr
+                </KButton>
+              </span>
+            </KCard>
+          ) : (
+            <KCard k={k} pad={16} style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={body(k, 12, { color: c.muted, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase' })}>Top news</span>
+              {(
+                [
+                  ['NIFTY', 'Nifty ends above 26,100 as IT stocks rally; Sensex adds 412 points', false],
+                  ['PRO', 'Deep Dive | Three midcap cement stocks the street is mispricing', true],
+                ] as [string, string, boolean][]
+              ).map(([tag, h, locked]) => (
+                <span key={tag} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ ...num(10.5, { fontWeight: 700, lineHeight: 1 }), color: locked ? c.accent : c.primary, border: `1px solid ${locked ? `color-mix(in srgb, ${c.accent} 45%, transparent)` : c.border}`, borderRadius: 5, padding: '4px 6px', flexShrink: 0 }}>{tag}</span>
+                  <span style={body(k, 13.5, { color: c.ink, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}>{h}</span>
+                  {locked && <Crown size={14} color={c.accent} style={{ flexShrink: 0, marginLeft: 'auto' }} />}
+                </span>
+              ))}
+            </KCard>
+          )}
+        </div>
+        {/* right: watchlist + Pro, or live player + schedule */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          {tv ? (
+            <>
+              <div style={{ flex: 1, minHeight: 0, borderRadius: k.radius.lg, border: `1px solid ${c.border}`, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: k.shadow, background: `radial-gradient(85% 90% at 72% 8%, ${c.glow}, #050b18 78%)` }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 18 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: c.danger, borderRadius: 6, padding: '4px 9px' }}>
+                      <span style={{ width: 6, height: 6, borderRadius: 3, background: '#ffffff' }} />
+                      <span style={body(k, 11.5, { color: '#ffffff', fontWeight: 800, letterSpacing: '0.08em', lineHeight: 1 })}>LIVE</span>
+                    </span>
+                    <span style={body(k, 12.5, { color: 'rgba(255,255,255,0.85)', fontWeight: 600 })}>1080p</span>
+                    <span style={{ marginLeft: 'auto', ...body(k, 12.5, { color: 'rgba(255,255,255,0.75)' }) }}>128K watching</span>
+                  </span>
+                  <span style={{ alignSelf: 'center', width: 62, height: 62, borderRadius: 31, background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.35)', display: 'grid', placeItems: 'center', color: '#ffffff', backdropFilter: 'blur(6px)' }}>
+                    <Play size={24} fill="#ffffff" />
+                  </span>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                    <span style={body(k, 11.5, { color: c.accent, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' })}>{k.hero.card.title}</span>
+                    <span style={display(k, 19, { color: '#ffffff', textTransform: 'none', lineHeight: 1.25 })}>{k.hero.card.body}</span>
+                  </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 22, height: 36, padding: '0 14px', background: 'rgba(3,8,18,0.72)', borderTop: '1px solid rgba(142,170,215,0.18)', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                  {WATCH.slice(0, 4).map(([s, , v, p, up]) => (
+                    <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <span style={num(11.5, { color: 'rgba(255,255,255,0.85)', fontWeight: 700 })}>{s}</span>
+                      <span style={num(11.5, { color: '#ffffff' })}>{v}</span>
+                      <Delta k={k} up={up} pct={p} size={11} gain={gain} loss={loss} />
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <KCard k={k} pad={16} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <span style={body(k, 12, { color: c.muted, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase' })}>Today on air</span>
+                {(
+                  [
+                    ['NOW', 'Closing Bell', '3:00 PM'],
+                    ['NEXT', 'Market Wrap', '4:00 PM'],
+                    ['LATER', 'India Business Hour', '7:00 PM'],
+                  ] as const
+                ).map(([slot, show, t], i) => (
+                  <span key={show} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ ...body(k, 10.5, { fontWeight: 800, letterSpacing: '0.05em', lineHeight: 1 }), color: i === 0 ? c.onPrimary : c.muted, background: i === 0 ? c.primary : c.raised, borderRadius: 5, padding: '4px 8px', flexShrink: 0 }}>{slot}</span>
+                    <span style={body(k, 14, { color: c.ink, fontWeight: 600 })}>{show}</span>
+                    <span style={{ marginLeft: 'auto', ...num(12.5, { color: c.muted }) }}>{t}</span>
+                  </span>
+                ))}
+              </KCard>
+            </>
+          ) : (
+            <>
+              <KCard k={k} pad={18} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 0 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 12 }}>
+                  <span style={body(k, 14.5, { color: c.ink, fontWeight: 700 })}>{k.hero.card.title}</span>
+                  <span style={body(k, 12, { color: c.muted })}>{k.hero.card.meta}</span>
+                  <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, color: c.primary }}>
+                    <Plus size={14} />
+                    <span style={body(k, 12.5, { fontWeight: 700, lineHeight: 1 })}>Add stock</span>
+                  </span>
+                </span>
+                {WATCH.map(([s, ex, v, p, up]) => (
+                  <span key={s} style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: `1px solid ${c.border}` }}>
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: 3, width: 104 }}>
+                      <span style={body(k, 14, { color: c.ink, fontWeight: 700, lineHeight: 1 })}>{s}</span>
+                      <span style={body(k, 11, { color: c.muted, lineHeight: 1 })}>{ex}</span>
+                    </span>
+                    <Spark up={up} color={up ? gain : loss} />
+                    <span style={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
+                      <span style={num(14.5, { color: c.ink, fontWeight: 600, lineHeight: 1 })}>{v}</span>
+                      <Delta k={k} up={up} pct={p} gain={gain} loss={loss} />
+                    </span>
+                  </span>
+                ))}
+              </KCard>
+              <KCard k={k} pad={16} style={{ display: 'flex', alignItems: 'center', gap: 14, background: `color-mix(in srgb, ${c.accent} 8%, ${c.surface})`, border: `1px solid color-mix(in srgb, ${c.accent} 35%, ${c.border})` }}>
+                <span style={{ width: 44, height: 44, borderRadius: 12, background: `color-mix(in srgb, ${c.accent} 18%, transparent)`, display: 'grid', placeItems: 'center', color: c.accent, flexShrink: 0 }}>
+                  <Crown size={20} />
+                </span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                  <span style={body(k, 14.5, { color: c.ink, fontWeight: 700 })}>Moneycontrol Pro</span>
+                  <span style={body(k, 12.5, { color: c.muted })}>Ad-free + exclusive research · 1M+ members</span>
+                </span>
+                <span style={{ marginLeft: 'auto', flexShrink: 0 }}>
+                  <KButton k={k} size="sm">
+                    ₹99/mo
+                  </KButton>
+                </span>
+              </KCard>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- frontpage (News18 / NewsNext) ---------- */
+
+function Frontpage({ k }: { k: Kit }) {
+  const c = k.colors;
+  const calm = k.id === 'newsnext';
+  const langs = ['English', 'हिंदी', 'বাংলা', 'मराठी', 'ગુજરાતી', 'தமிழ்', 'తెలుగు'];
+  return (
+    <div style={{ height: '100%', background: c.bg, display: 'flex', flexDirection: 'column' }}>
+      {/* top strip */}
+      {calm ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: 36, padding: '0 56px', background: c.primary }}>
+          <span style={body(k, 12.5, { color: 'rgba(255,255,255,0.92)', fontWeight: 600 })}>Wednesday 29 October 2026</span>
+          <span style={{ marginLeft: 'auto', ...body(k, 12.5, { color: 'rgba(255,255,255,0.72)' }) }}>Morning Edition · 07:00 IST</span>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, height: 46, padding: '0 32px', background: c.accent }}>
+          <span style={{ background: '#ffffff', color: c.accent, borderRadius: 4, padding: '4px 8px', flexShrink: 0, ...body(k, 11.5, { fontWeight: 800, letterSpacing: '0.08em', lineHeight: 1 }) }}>BREAKING</span>
+          <span style={body(k, 14, { color: '#ffffff', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}>Monsoon Live Updates: IMD Issues Orange Alert For Mumbai, Schools Shut In 3 Districts</span>
+          <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+            <span style={body(k, 12.5, { color: '#ffffff', fontWeight: 700 })}>Live updates</span>
+            <ChevronRight size={14} color="#ffffff" />
+          </span>
+        </div>
+      )}
+      {/* masthead */}
+      {calm ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 28, height: 84, padding: '0 56px', borderBottom: `1px solid ${c.border}` }}>
+          <span style={{ display: 'flex', gap: 22 }}>
+            {k.hero.nav.slice(0, 3).map((n) => (
+              <span key={n} style={body(k, 12.5, { color: c.muted, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase' })}>
+                {n}
+              </span>
+            ))}
+          </span>
+          <span style={{ flex: 1, textAlign: 'center', ...display(k, 40, { color: c.primary }) }}>{k.hero.brand}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 16, justifyContent: 'flex-end', width: 196 }}>
+            <Search size={17} color={c.ink} />
+            <KButton k={k} size="sm">
+              {k.hero.cta}
+            </KButton>
+          </span>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 22, height: 70, padding: '0 32px', background: c.primary }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={display(k, 27, { color: '#ffffff', textTransform: 'none', lineHeight: 1 })}>News</span>
+            <span style={{ background: c.accent, borderRadius: 6, padding: '3px 7px', ...display(k, 20, { color: '#ffffff', lineHeight: 1, textTransform: 'none' }) }}>18</span>
+          </span>
+          <span style={{ display: 'flex', gap: 18 }}>
+            {k.hero.nav.map((n) => (
+              <span key={n} style={body(k, 13.5, { color: 'rgba(255,255,255,0.78)', fontWeight: 600 })}>
+                {n}
+              </span>
+            ))}
+          </span>
+          <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ border: '1px solid rgba(255,255,255,0.35)', borderRadius: 999, padding: '5px 12px', ...body(k, 12.5, { color: '#ffffff', fontWeight: 600, lineHeight: 1.3 }) }}>हिंदी</span>
+            <Search size={17} color="#ffffff" />
+            <KButton k={k} size="sm" style={{ background: c.accent, color: '#ffffff' }}>
+              {k.hero.cta}
+            </KButton>
+          </span>
+        </div>
+      )}
+      {/* main */}
+      <div style={{ flex: 1, display: 'flex', gap: calm ? 44 : 28, padding: calm ? '36px 56px 40px' : '26px 32px 30px', minHeight: 0 }}>
+        {/* lead story */}
+        <div style={{ flex: 1.15, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+          <span style={body(k, 12.5, { color: c.accent, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase' })}>{k.hero.eyebrow}</span>
+          <span style={display(k, calm ? 58 : 50, { color: c.ink, lineHeight: 1.05 })}>{k.hero.headline}</span>
+          <span style={body(k, 17.5, { color: c.muted, maxWidth: 560, lineHeight: 1.55 })}>{k.hero.sub}</span>
+          {!calm && (
+            <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8, border: `1px solid ${c.border}`, background: c.surface, borderRadius: 999, padding: '7px 14px' }}>
+              <span style={{ width: 8, height: 8, borderRadius: 4, background: c.accent }} />
+              <span style={body(k, 12, { color: c.accent, fontWeight: 800, letterSpacing: '0.06em', lineHeight: 1 })}>LIVE BLOG</span>
+              <span style={body(k, 12.5, { color: c.ink, fontWeight: 600, lineHeight: 1 })}>Metro corridor clearance · 3 new updates</span>
+            </span>
+          )}
+          <span style={body(k, 13, { color: c.muted })}>
+            By <b style={{ color: c.ink }}>{calm ? 'Aditi Rao' : 'Priya Nair'}</b> · {calm ? 'World desk · 6 min read' : 'New Delhi · Updated 12:42 IST'}
+          </span>
+          <span style={{ display: 'flex', gap: 12, marginTop: 2 }}>
+            <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
+              {calm ? k.hero.cta : 'Get breaking alerts'}
+            </KButton>
+            <KButton k={k} kind="secondary" size="lg">
+              {k.hero.cta2}
+            </KButton>
+          </span>
+          <span style={{ display: 'flex', gap: calm ? 28 : 20, marginTop: 'auto', paddingTop: 16, borderTop: `1px solid ${c.border}` }}>
+            {(calm
+              ? [
+                  ['World', 'The quiet redrawing of Arctic shipping lanes'],
+                  ['Business', 'Why the chip rules matter more than tariffs'],
+                  ['Ideas', 'In defence of the slow homepage'],
+                ]
+              : [
+                  ['Cricket', 'Rain Delay In Ranchi: Covers On As India Eye Series Win'],
+                  ['Movies', 'First Look: The Big Winter Release Slate'],
+                  ['Elections', 'Seat-By-Seat: What The Early Tallies Say'],
+                ]
+            ).map(([kick, h]) => (
+              <span key={kick} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+                <span style={body(k, 11.5, { color: calm ? c.primary : c.accent, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' })}>{kick}</span>
+                <span style={calm ? display(k, 16.5, { color: c.ink, textTransform: 'none', letterSpacing: '0', lineHeight: 1.3 }) : body(k, 13.5, { color: c.ink, fontWeight: 650, lineHeight: 1.35 })}>{h}</span>
+              </span>
+            ))}
+          </span>
+        </div>
+        {/* right column */}
+        <div style={{ flex: 0.85, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          {calm ? (
+            <>
+              <KCard k={k} pad={20} style={{ background: c.glow, border: `1px solid color-mix(in srgb, ${c.primary} 18%, ${c.border})`, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                  <span style={{ width: 30, height: 30, borderRadius: 8, background: c.primary, color: '#ffffff', display: 'grid', placeItems: 'center' }}>
+                    <Sparkles size={15} />
+                  </span>
+                  <span style={body(k, 14.5, { color: c.ink, fontWeight: 700 })}>{k.hero.card.title}</span>
+                  <span style={{ marginLeft: 'auto', ...body(k, 12, { color: c.muted, fontWeight: 600 }) }}>{k.hero.card.meta}</span>
+                </span>
+                {[
+                  'Cabinet clears the corridor; construction starts Q3 next year.',
+                  'Funding splits 60/40 between centre and state.',
+                  'Analysts expect land prices along the route to re-rate first.',
+                ].map((t) => (
+                  <span key={t} style={{ display: 'flex', gap: 10 }}>
+                    <span style={{ width: 5, height: 5, borderRadius: 3, background: c.primary, marginTop: 7, flexShrink: 0 }} />
+                    <span style={body(k, 13.5, { color: c.ink, lineHeight: 1.5 })}>{t}</span>
+                  </span>
+                ))}
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, paddingTop: 10, borderTop: `1px solid color-mix(in srgb, ${c.primary} 14%, transparent)` }}>
+                  <span style={body(k, 12, { color: c.muted })}>{k.hero.card.body}</span>
+                  <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 3, color: c.primary }}>
+                    <span style={body(k, 12.5, { fontWeight: 700, lineHeight: 1 })}>Open reader</span>
+                    <ChevronRight size={13} />
+                  </span>
+                </span>
+              </KCard>
+              <KCard k={k} pad={16} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 40, height: 40, borderRadius: 20, background: c.raised, display: 'grid', placeItems: 'center', color: c.ink, flexShrink: 0 }}>
+                  <Play size={16} />
+                </span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                  <span style={body(k, 14, { color: c.ink, fontWeight: 700 })}>The Briefing</span>
+                  <span style={body(k, 12.5, { color: c.muted })}>6 stories · 11 min listen</span>
+                </span>
+                <span style={{ marginLeft: 'auto', ...body(k, 12.5, { color: c.primary, fontWeight: 700 }) }}>07:00 daily</span>
+              </KCard>
+              <KCard k={k} pad={20} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <span style={body(k, 11.5, { color: c.muted, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' })}>Most read</span>
+                {['What the new rail corridor means for the west coast', 'A field guide to reading central-bank silence', 'The case for one good newspaper a day'].map((t, i) => (
+                  <span key={t} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', paddingTop: i ? 12 : 0, borderTop: i ? `1px solid ${c.border}` : undefined }}>
+                    <span style={display(k, 24, { color: c.accent, lineHeight: 1, textTransform: 'none' })}>{i + 1}</span>
+                    <span style={display(k, 16, { color: c.ink, textTransform: 'none', letterSpacing: '0', lineHeight: 1.35 })}>{t}</span>
+                  </span>
+                ))}
+              </KCard>
+            </>
+          ) : (
+            <>
+              <div style={{ flex: 1, minHeight: 0, borderRadius: k.radius.lg, overflow: 'hidden', border: `1px solid ${c.border}`, background: `radial-gradient(90% 90% at 80% 0%, ${c.glow}, ${c.primary} 72%)`, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 16, boxShadow: k.shadow }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ width: 36, height: 36, borderRadius: 18, background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.35)', display: 'grid', placeItems: 'center', color: '#ffffff', flexShrink: 0 }}>
+                    <Play size={15} fill="#ffffff" />
+                  </span>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                    <span style={body(k, 13.5, { color: '#ffffff', fontWeight: 700, lineHeight: 1.2 })}>CNN-News18 · Live TV</span>
+                    <span style={body(k, 12, { color: 'rgba(255,255,255,0.75)', lineHeight: 1.2 })}>15+ channels · PiP</span>
+                  </span>
+                  <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, background: c.accent, borderRadius: 5, padding: '4px 8px', flexShrink: 0 }}>
+                    <span style={{ width: 5, height: 5, borderRadius: 3, background: '#ffffff' }} />
+                    <span style={body(k, 10.5, { color: '#ffffff', fontWeight: 800, letterSpacing: '0.08em', lineHeight: 1 })}>LIVE</span>
+                  </span>
+                </span>
+              </div>
+              <KCard k={k} pad={18} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={body(k, 12.5, { color: c.accent, fontWeight: 800 })}>{k.hero.card.meta}</span>
+                <span style={body(k, 19, { color: c.ink, fontWeight: 700, lineHeight: 1.45 })}>{k.hero.card.title}</span>
+                <span style={body(k, 12, { color: c.muted })}>{k.hero.card.body}</span>
+              </KCard>
+              <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {langs.map((l, i) => (
+                  <span key={l} style={{ border: `1px solid ${i === 0 ? c.primary : c.border}`, background: i === 0 ? c.primary : c.surface, color: i === 0 ? '#ffffff' : c.ink, borderRadius: 999, padding: '6px 12px', ...body(k, 12.5, { fontWeight: 600, lineHeight: 1.3 }) }}>
+                    {l}
+                  </span>
+                ))}
+                <span style={{ border: `1px solid ${c.border}`, background: c.surface, color: c.muted, borderRadius: 999, padding: '6px 12px', ...body(k, 12.5, { fontWeight: 600, lineHeight: 1.3 }) }}>+5</span>
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** A full 1280×800 landing page drawn entirely from the kit's tokens. */
 export function KitHero({ kit }: { kit: Kit }) {
-  const L = { wordmark: Wordmark, glowdash: GlowDash, editorial: Editorial, bento: Bento, split: Split, aurora: Aurora }[kit.hero.layout];
+  const L = { wordmark: Wordmark, glowdash: GlowDash, editorial: Editorial, bento: Bento, split: Split, aurora: Aurora, markets: Markets, frontpage: Frontpage }[kit.hero.layout];
   return (
     <div data-m-root style={{ width: HERO_W, height: HERO_H, overflow: 'hidden', position: 'relative', fontFamily: `'${kit.fonts.body.family}', system-ui`, color: kit.colors.ink }}>
       <L k={kit} />
