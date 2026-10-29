@@ -14,8 +14,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={notify}>
       {children}
       {msg && (
-        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-[13px] font-medium text-white shadow-lg">
-          <Check size={15} />
+        <div className="border-line bg-hover text-ink fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg border px-4 py-2.5 text-[13px] font-medium shadow-lg">
+          <Check size={15} className="text-accent" />
           {msg.text}
         </div>
       )}

@@ -9,6 +9,10 @@ import { MultiSelect, SelectedChips, type MultiOption } from '../components/Mult
 import { Toolbar, countLabel } from '../components/Toolbar';
 import { Preview } from '../components/Preview';
 
+export const INDUSTRY_LABEL: Record<string, string> = {
+  'news-media': 'News & media',
+};
+
 export const USE_CASE_LABEL: Record<string, string> = {
   signup: 'Sign up',
   login: 'Log in',
@@ -58,6 +62,7 @@ export function Library() {
   const [error, setError] = useState('');
   const [useCases, setUseCases] = useState<string[]>([]);
   const [elements, setElements] = useState<string[]>([]);
+  const [industries, setIndustries] = useState<string[]>([]);
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
 
   useEffect(() => {
@@ -71,6 +76,11 @@ export function Library() {
     const counts = new Map<string, number>();
     for (const it of items ?? []) it.useCases.forEach((u) => counts.set(u, (counts.get(u) ?? 0) + 1));
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([u, n]) => ({ value: u, label: USE_CASE_LABEL[u] ?? u, count: n }));
+  }, [items]);
+  const industryOptions = useMemo<MultiOption[]>(() => {
+    const counts = new Map<string, number>();
+    for (const it of items ?? []) (it.industries ?? []).forEach((x) => counts.set(x, (counts.get(x) ?? 0) + 1));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([x, n]) => ({ value: x, label: INDUSTRY_LABEL[x] ?? x, count: n }));
   }, [items]);
   // every element, A–Z inside its group, like Mobbin's UI Elements menu
   const elementOptions = useMemo<MultiOption[]>(
@@ -103,8 +113,9 @@ export function Library() {
     (it) =>
       (elements.length === 0 || elements.includes(it.id)) &&
       (useCases.length === 0 || it.useCases.some((u) => useCases.includes(u))) &&
+      (industries.length === 0 || (it.industries ?? []).some((x) => industries.includes(x))) &&
       (!q ||
-        [it.name, it.description ?? '', ...it.useCases, ...it.variations.filter((v) => platform === 'all' || v.platform === platform).map((v) => v.label)]
+        [it.name, it.description ?? '', ...it.useCases, ...(it.industries ?? []), ...it.variations.filter((v) => platform === 'all' || v.platform === platform).map((v) => v.label)]
           .join(' ')
           .toLowerCase()
           .includes(q)),
@@ -124,18 +135,19 @@ export function Library() {
   if (error) return <div className="p-8 text-[13px] text-[#f97066]">Could not load the library ({error}). Is the API running? Try `npm run dev`.</div>;
   if (!items) return <div className="p-8 text-[13px] text-muted">Loading library…</div>;
 
-  const filtered = useCases.length > 0 || elements.length > 0 || q !== '';
+  const filtered = useCases.length > 0 || elements.length > 0 || industries.length > 0 || q !== '';
 
   return (
     <div className="flex flex-col">
       <Toolbar
         search={{ value: query, onChange: setQuery, placeholder: 'Search components, tokens…', count: countLabel(visibleItems.length, 'component') }}
         below={
-          filtered && (elements.length > 0 || useCases.length > 0) ? (
+          filtered && (elements.length > 0 || useCases.length > 0 || industries.length > 0) ? (
             <>
               <SelectedChips options={elementOptions} selected={elements} onChange={setElements} />
               <SelectedChips options={useCaseOptions} selected={useCases} onChange={setUseCases} />
-              <button className="ml-1 text-[12.5px] font-medium text-muted hover:text-ink" onClick={() => { setElements([]); setUseCases([]); }}>
+              <SelectedChips options={industryOptions} selected={industries} onChange={setIndustries} />
+              <button className="ml-1 text-[12.5px] font-medium text-muted hover:text-ink" onClick={() => { setElements([]); setUseCases([]); setIndustries([]); }}>
                 Clear all
               </button>
             </>
@@ -145,6 +157,7 @@ export function Library() {
         <PlatformSelect />
         <MultiSelect label="UI elements" options={elementOptions} selected={elements} onChange={setElements} placeholder="Search UI elements…" align="right" width={300} preview={elementPreview} />
         <MultiSelect label="Use case" options={useCaseOptions} selected={useCases} onChange={setUseCases} placeholder="Search use cases…" align="right" />
+        {industryOptions.length > 0 && <MultiSelect label="Industry" options={industryOptions} selected={industries} onChange={setIndustries} placeholder="Search industries…" align="right" />}
       </Toolbar>
 
       <div className="flex flex-col gap-5 p-6">
