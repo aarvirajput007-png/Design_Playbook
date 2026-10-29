@@ -28,6 +28,8 @@ export interface LibraryItem {
   useCases: string[];
   /** Ordered per platform; the first variation for a platform is the "Best" one. */
   variations: Variation[];
+  /** Industry hubs this item belongs to (e.g. 'news-media', 'travel', 'ai-tools'). */
+  industries?: string[];
 }
 
 export interface IconEntry {
