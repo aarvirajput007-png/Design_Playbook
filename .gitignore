@@ -8,3 +8,5 @@ data/discover-cache.json
 # personal uploads (Illustrations tab) stay local
 data/assets/
 data/assets.json
+scripts/paste-qa/sweep-payloads.json
+scripts/paste-qa/sweep-report.json
