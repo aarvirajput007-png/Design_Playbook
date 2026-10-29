@@ -281,6 +281,8 @@ function cssColor(v: string | undefined, current: RGBA): RGBA | null {
 interface Shape {
   subs: Sub[];
   fill: RGBA | null;
+  /** Gradient fill resolved from a url(#id) reference, if any. */
+  fillPaint?: Paint;
   stroke: RGBA | null;
   strokeW: number;
   cap: string;
@@ -289,25 +291,103 @@ interface Shape {
   opacity: number;
 }
 
+/** 2x3 affine in SVG order [a b c d e f]: x' = ax + cy + e, y' = bx + dy + f. */
+type Mat = [number, number, number, number, number, number];
+const MAT_ID: Mat = [1, 0, 0, 1, 0, 0];
+const matMul = (m: Mat, n2: Mat): Mat => [
+  m[0] * n2[0] + m[2] * n2[1],
+  m[1] * n2[0] + m[3] * n2[1],
+  m[0] * n2[2] + m[2] * n2[3],
+  m[1] * n2[2] + m[3] * n2[3],
+  m[0] * n2[4] + m[2] * n2[5] + m[4],
+  m[1] * n2[4] + m[3] * n2[5] + m[5],
+];
+const matApply = (m: Mat, p: Pt): Pt => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+
+/** Parses an SVG transform list (translate/scale/rotate/matrix), composed left-to-right. */
+function parseSvgTransform(str?: string): Mat {
+  let acc = MAT_ID;
+  if (!str) return acc;
+  for (const t of str.matchAll(/(translate|scale|rotate|matrix)\s*\(([^)]*)\)/g)) {
+    const v = t[2].split(/[\s,]+/).filter(Boolean).map(Number);
+    let m: Mat = MAT_ID;
+    if (t[1] === 'translate') m = [1, 0, 0, 1, v[0] || 0, v[1] || 0];
+    else if (t[1] === 'scale') m = [v[0] ?? 1, 0, 0, v[1] ?? v[0] ?? 1, 0, 0];
+    else if (t[1] === 'matrix' && v.length === 6) m = v as Mat;
+    else if (t[1] === 'rotate') {
+      const r = ((v[0] || 0) * Math.PI) / 180;
+      const [cos, sin] = [Math.cos(r), Math.sin(r)];
+      const [cx, cy] = [v[1] || 0, v[2] || 0];
+      // rotate about (cx,cy) = translate · rotate · translate⁻¹
+      m = [cos, sin, -sin, cos, cx - cos * cx + sin * cy, cy - sin * cx - cos * cy];
+    }
+    acc = matMul(acc, m);
+  }
+  return acc;
+}
+
 /** Lucide-style icon markup → drawable shapes in the icon's own pixel space. */
 function svgShapes(n: SvgNode, current: RGBA): Shape[] {
   const root = attrs(n.svg.match(/<svg[^>]*>/)?.[0] ?? '');
   const vb = (root.viewBox ?? `0 0 ${n.w} ${n.h}`).split(/[\s,]+/).map(Number);
-  const sx = n.w / (vb[2] || n.w);
-  const sy = n.h / (vb[3] || n.h);
+  let sx = n.w / (vb[2] || n.w);
+  let sy = n.h / (vb[3] || n.h);
+  let [offX, offY] = [0, 0];
+  if (root.preserveAspectRatio !== 'none') {
+    // browsers letterbox (xMidYMid meet) rather than stretch
+    const u = Math.min(sx, sy);
+    offX = (n.w - (vb[2] || n.w) * u) / 2;
+    offY = (n.h - (vb[3] || n.h) * u) / 2;
+    sx = sy = u;
+  }
   const inherit = { fill: root.fill ?? 'black', stroke: root.stroke, 'stroke-width': root['stroke-width'] ?? '1', 'stroke-linecap': root['stroke-linecap'], 'stroke-linejoin': root['stroke-linejoin'] };
-  const groups: Record<string, string | undefined>[] = [inherit];
+  // gradient defs, so url(#id) fills survive as real gradients
+  const gradDefs = new Map<string, Paint>();
+  for (const gm of n.svg.matchAll(/<(linearGradient|radialGradient)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
+    const ga = attrs(gm[2]);
+    if (!ga.id) continue;
+    const stops = [...gm[3].matchAll(/<stop\b([^>]*?)\/?>/g)]
+      .map((sm) => {
+        const sa = attrs(sm[1]);
+        const col = cssColor(sa['stop-color'] ?? '#000', current);
+        if (!col) return null;
+        const op = sa['stop-opacity'] != null ? parseFloat(sa['stop-opacity']) : 1;
+        const raw = sa.offset ?? '0';
+        const pos = raw.endsWith('%') ? parseFloat(raw) / 100 : parseFloat(raw);
+        return { pos: Number.isFinite(pos) ? pos : 0, color: { ...col, a: col.a * op } };
+      })
+      .filter((x): x is NonNullable<typeof x> => !!x);
+    if (stops.length < 2) continue;
+    if (gm[1] === 'linearGradient') {
+      const [x1, y1, x2, y2] = [parseFloat(ga.x1 ?? '0'), parseFloat(ga.y1 ?? '0'), parseFloat(ga.x2 ?? '1'), parseFloat(ga.y2 ?? '0')];
+      gradDefs.set(ga.id, { type: 'GRADIENT_LINEAR', angle: 90 + (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, stops });
+    } else {
+      const r = parseFloat(ga.r ?? '0.5');
+      gradDefs.set(ga.id, { type: 'GRADIENT_RADIAL', angle: 0, stops, cx: parseFloat(ga.cx ?? '0.5'), cy: parseFloat(ga.cy ?? '0.5'), rx: r, ry: r });
+    }
+  }
+  const groups: { attrs: Record<string, string | undefined>; mat: Mat }[] = [{ attrs: inherit, mat: MAT_ID }];
   const out: Shape[] = [];
   const body = n.svg.replace(/<defs[\s\S]*?<\/defs>/g, '');
   for (const m of body.matchAll(/<(\/?)(g|path|circle|ellipse|rect|line|polyline|polygon)\b([^>]*?)(\/?)>/g)) {
     const [, close, tag, rest, selfClose] = m;
     if (tag === 'g') {
       if (close) groups.pop();
-      else if (!selfClose) groups.push({ ...groups[groups.length - 1], ...attrs(rest) });
+      else if (!selfClose) {
+        const ga = attrs(rest);
+        const top = groups[groups.length - 1];
+        groups.push({ attrs: { ...top.attrs, ...ga }, mat: matMul(top.mat, parseSvgTransform(ga.transform)) });
+      }
       continue;
     }
     if (close) continue;
-    const a = { ...groups[groups.length - 1], ...attrs(rest) } as Record<string, string>;
+    const own = attrs(rest);
+    const top = groups[groups.length - 1];
+    const a = { ...top.attrs, ...own } as Record<string, string>;
+    // element transform ∘ group transform, then the viewBox mapping, as one affine
+    const M = matMul(top.mat, parseSvgTransform(own.transform));
+    const F = matMul([sx, 0, 0, sy, offX - vb[0] * sx, offY - vb[1] * sy], M);
+    const detScale = Math.sqrt(Math.abs(F[0] * F[3] - F[1] * F[2]));
     const f = (k: string) => parseFloat(a[k] ?? '0') || 0;
     let d = '';
     if (tag === 'path') d = a.d ?? '';
@@ -320,20 +400,23 @@ function svgShapes(n: SvgNode, current: RGBA): Shape[] {
       d = pts.length >= 4 ? `M${pts[0]},${pts[1]}` + pts.slice(2).reduce((s, v, k) => s + (k % 2 ? `,${v}` : `L${v}`), '') + (tag === 'polygon' ? 'Z' : '') : '';
     }
     const subs = parsePath(d).map((s) => ({
-      start: [(s.start[0] - vb[0]) * sx, (s.start[1] - vb[1]) * sy] as Pt,
+      start: matApply(F, s.start),
       closed: s.closed,
       segs: s.segs.map((g) => {
-        const t = (p: Pt): Pt => [(p[0] - vb[0]) * sx, (p[1] - vb[1]) * sy];
+        const t = (p: Pt): Pt => matApply(F, p);
         return g.kind === 'L' ? { kind: 'L' as const, to: t(g.to) } : { kind: 'C' as const, c1: t(g.c1), c2: t(g.c2), to: t(g.to) };
       }),
     }));
     if (!subs.length) continue;
     const opacity = parseFloat(a.opacity ?? '1') * parseFloat(a['fill-opacity'] ?? '1');
+    const gradRef = a.fill?.match(/url\(['"#]*([\w-]+)/);
+    const fillPaint = gradRef ? gradDefs.get(gradRef[1]) : undefined;
     out.push({
       subs,
-      fill: cssColor(a.fill, current),
+      fillPaint,
+      fill: fillPaint ? null : cssColor(a.fill, current),
       stroke: cssColor(a.stroke, current),
-      strokeW: (parseFloat(a['stroke-width'] ?? '1') || 1) * sx,
+      strokeW: (parseFloat(a['stroke-width'] ?? '1') || 1) * (detScale || sx),
       cap: a['stroke-linecap'] === 'round' ? 'ROUND' : a['stroke-linecap'] === 'square' ? 'SQUARE' : 'NONE',
       join: a['stroke-linejoin'] === 'round' ? 'ROUND' : a['stroke-linejoin'] === 'bevel' ? 'BEVEL' : 'MITER',
       evenodd: a['fill-rule'] === 'evenodd',
@@ -651,7 +734,7 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
     const [x0, y0, x1, y1] = bounds(s.subs);
     const origin: Pt = [x0, y0];
     const size = { x: Math.max(0.01, x1 - x0), y: Math.max(0.01, y1 - y0) };
-    const filled = !!s.fill;
+    const filled = !!s.fill || !!s.fillPaint;
     const v: Change = {
       guid: enc.guid(),
       phase: 'CREATED',
@@ -662,7 +745,7 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
       opacity: s.opacity,
       size,
       transform: { ...IDENTITY, m02: x0, m12: y0 },
-      fillPaints: filled ? [solid(s.fill!)] : [],
+      fillPaints: s.fillPaint ? paints([s.fillPaint]) : filled ? [solid(s.fill!)] : [],
       strokePaints: s.stroke ? [solid(s.stroke)] : [],
       strokeWeight: s.stroke ? s.strokeW : 0,
       strokeAlign: 'CENTER',
