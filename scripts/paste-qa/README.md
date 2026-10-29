@@ -11,3 +11,5 @@ node scripts/paste-qa/lint.mjs    # flags paste risks: overflow (children outgro
 The lint is a triage list, not a verdict: charts are pixel-pinned stacks by
 design, and a marquee track (ticker) legitimately overflows its clipping frame.
 Investigate the big overflows first — they are what shifts on paste.
+
+Note: sweep.mjs needs playwright — run `npm i -D playwright` once, or run the copies kept in the session scratchpad.

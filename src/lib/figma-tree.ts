@@ -319,7 +319,7 @@ function sizing(el: Element, cs: CSSStyleDeclaration, box: { w: number; h: numbe
   return [H, V];
 }
 
-function layoutOf(el: Element, cs: CSSStyleDeclaration, kids: Element[], ctx: Ctx): Pick<FrameNode, 'layout' | 'wrap' | 'gap' | 'crossGap' | 'main' | 'cross'> {
+function layoutOf(el: Element, cs: CSSStyleDeclaration, kids: Element[], ctx: Ctx): Pick<FrameNode, 'layout' | 'wrap' | 'gap' | 'crossGap' | 'main' | 'cross'> & { blockFlow?: boolean } {
   const just = cs.justifyContent;
   const main: FrameNode['main'] = /space/.test(just) ? 'SPACE_BETWEEN' : /center/.test(just) ? 'CENTER' : /(flex-)?end|right/.test(just) ? 'MAX' : 'MIN';
   const ai = cs.alignItems;
@@ -363,8 +363,10 @@ function layoutOf(el: Element, cs: CSSStyleDeclaration, kids: Element[], ctx: Ct
   const rs = flow.map((k) => rectOf(k, ctx));
   const gaps = rs.slice(1).map((r, i) => r.y - (rs[i].y + rs[i].h));
   if (gaps.every((g) => g >= -0.5)) {
-    const g = gaps.map((x) => Math.round(x));
-    if (Math.max(...g) - Math.min(...g) <= 1) return { layout: 'V', gap: Math.max(0, Math.min(...g)), main: 'MIN', cross: crossBlock };
+    // a vertical stack regardless of how even the spacing is: the base gap is the smallest one,
+    // and build() wraps children in Spacing frames for the rest (blockFlow). Margin arithmetic
+    // can't be trusted here (collapsing), so spacing comes from geometry alone.
+    return { layout: 'V', gap: Math.max(0, Math.round(Math.min(...gaps))), main: 'MIN', cross: crossBlock, blockFlow: true };
   }
   const hg = rs.slice(1).map((r, i) => r.x - (rs[i].x + rs[i].w));
   if (hg.every((g) => g >= -0.5) && rs.every((r) => Math.abs(r.y - rs[0].y) < 2)) {
@@ -551,7 +553,8 @@ function build(el: Element, ctx: Ctx, parent: ParentInfo | null, parentRect: { x
       }
       frame.children.push(node);
       const kc = getComputedStyle(c as Element);
-      if (!node.abs && frame.layout !== 'NONE') margined.push({ node, m: [n(kc.marginTop), n(kc.marginRight), n(kc.marginBottom), n(kc.marginLeft)] });
+      // blockFlow spacing is measured from geometry below; collecting margins too would double-count
+      if (!node.abs && frame.layout !== 'NONE' && !(lay as { blockFlow?: boolean }).blockFlow) margined.push({ node, m: [n(kc.marginTop), n(kc.marginRight), n(kc.marginBottom), n(kc.marginLeft)] });
     } else if (isText(c)) {
       // loose text beside elements: wrap it as its own text layer
       const range = document.createRange();
@@ -586,6 +589,23 @@ function build(el: Element, ctx: Ctx, parent: ParentInfo | null, parentRect: { x
   if (frame.clip) {
     const over = frame.children.some((c) => (c.x ?? 0) < -0.5 || (c.y ?? 0) < -0.5 || (c.x ?? 0) + c.w > frame.w + 0.5 || (c.y ?? 0) + c.h > frame.h + 0.5);
     if (!over) frame.clip = false;
+  }
+  // block-flow stacks: any spacing beyond the base gap becomes a transparent Spacing wrapper
+  if ((lay as { blockFlow?: boolean }).blockFlow) {
+    const flow = frame.children.filter((c) => !c.abs);
+    for (let i = 1; i < flow.length; i += 1) {
+      const extra = r1(flow[i].y - (flow[i - 1].y + flow[i - 1].h) - frame.gap);
+      if (extra < 0.75) continue;
+      const child = flow[i];
+      const idx = frame.children.indexOf(child);
+      frame.children[idx] = {
+        t: 'frame', name: 'Spacing', w: child.w, h: r1(child.h + extra), x: child.x, y: r1(child.y - extra),
+        sizeH: child.sizeH === 'FILL' ? 'FILL' : 'HUG', sizeV: child.sizeV === 'FILL' ? 'FILL' : 'HUG',
+        layout: 'V', gap: 0, pad: [extra, 0, 0, 0], main: 'MIN', cross: 'MIN',
+        fills: [], strokes: [], strokeW: 0, radius: [0, 0, 0, 0], effects: [], clip: false,
+        children: [{ ...child, x: 0, y: extra }],
+      };
+    }
   }
   applyMargins(frame, margined);
   fixHugFill(frame);
