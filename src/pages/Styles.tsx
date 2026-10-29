@@ -445,17 +445,15 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
   return (
     <div className="flex flex-col">
       <div className="flex flex-wrap items-center gap-2 px-6 pb-1">
-        <button className="btn h-9" onClick={flipView}>
-          {view === 'screens' ? (
-            <>
-              <Palette size={14} /> View design system
-            </>
-          ) : (
-            <>
-              <Monitor size={14} /> View screens
-            </>
-          )}
-        </button>
+        {view === 'screens' && screens.length > 1 && (
+          <div className="seg-group">
+            {screens.map((sc, i) => (
+              <button key={sc.id} className="seg" data-active={i === screenIdx} onClick={() => setScreenIdx(i)}>
+                {sc.name}
+              </button>
+            ))}
+          </div>
+        )}
         <span className="flex-1" />
         <button
           className="btn h-9"
@@ -487,28 +485,21 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
         <button className="btn h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
           <Copy size={14} /> Copy {fmt === 'css' ? 'CSS' : 'Tailwind'}
         </button>
+        <button className="btn h-9" onClick={flipView}>
+          {view === 'screens' ? (
+            <>
+              <Palette size={14} /> View design system
+            </>
+          ) : (
+            <>
+              <Monitor size={14} /> View screens
+            </>
+          )}
+        </button>
       </div>
 
       <div className="flex flex-col gap-10 p-6 pt-4">
         <div className="flex flex-col gap-3">
-          <div className="flex min-h-8 items-center gap-2">
-            {view === 'screens' && screens.length > 1 && (
-              <div className="seg-group">
-                {screens.map((sc, i) => (
-                  <button key={sc.id} className="seg" data-active={i === screenIdx} onClick={() => setScreenIdx(i)}>
-                    {sc.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="ml-auto flex items-center gap-1.5">
-              {k.tags.map((t) => (
-                <span key={t} className="rounded-full bg-surface px-3 py-1 text-[12px] font-medium text-muted ring-1 ring-line">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
           <div style={{ perspective: 1800 }}>
             <div style={{ transform: turning ? 'rotateY(90deg)' : 'rotateY(0deg)', transition: 'transform 190ms ease' }}>
               {view === 'screens' ? (
