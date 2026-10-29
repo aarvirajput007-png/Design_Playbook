@@ -49,7 +49,9 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
       /* private window */
     }
   }, [slim]);
-  useEffect(() => setHero(null), [page]);
+  // no page-change clearing here: the detail view that set the hero clears it on unmount.
+  // An AppShell-level clear also fires after the detail's mount effect on a fresh page load
+  // and wipes the hero the detail just set.
   const current = NAV.find((n) => n.id === page)!;
   const h = hero ?? current;
 
