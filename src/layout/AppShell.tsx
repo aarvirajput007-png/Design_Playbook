@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, Brush, Calculator, Compass, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes } from 'lucide-react';
+import { BookOpen, Brush, Calculator, ChevronLeft, Compass, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes } from 'lucide-react';
 import type { Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
@@ -22,8 +22,19 @@ export interface PageStat {
 /** The Toolbar reports its live result count here; the page header shows it as the big stat. */
 export const PageStatContext = createContext<(s: PageStat | null) => void>(() => {});
 
+/** A detail view (a kit, an item) can take over the page hero: its own kicker, name and one-liner
+ * replace the section hero, with a back control at the top left. */
+export interface PageHero {
+  kicker: string;
+  headline: string;
+  sub?: string;
+  onBack?: () => void;
+}
+export const PageHeroContext = createContext<(h: PageHero | null) => void>(() => {});
+
 export function AppShell({ page, onNavigate, children }: { page: Page; onNavigate: (p: Page) => void; children: ReactNode }) {
   const [stat, setStat] = useState<PageStat | null>(null);
+  const [hero, setHero] = useState<PageHero | null>(null);
   const [slim, setSlim] = useState(() => {
     try {
       return localStorage.getItem('ui:sidebar') === 'slim';
@@ -38,7 +49,9 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
       /* private window */
     }
   }, [slim]);
+  useEffect(() => setHero(null), [page]);
   const current = NAV.find((n) => n.id === page)!;
+  const h = hero ?? current;
 
   return (
     <div className="app-chrome flex h-full">
@@ -85,10 +98,21 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="flex items-end justify-between gap-8 px-8 pb-6 pt-7 max-lg:px-6">
-            <div className="min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">{current.kicker}</span>
-              <h1 className="mt-2.5 font-display text-[clamp(30px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.04em]">{current.headline}</h1>
-              <p className="mt-2.5 max-w-[560px] text-[14px] leading-relaxed text-muted">{current.sub}</p>
+            <div className="flex min-w-0 items-start gap-4">
+              {hero?.onBack && (
+                <button className="btn mt-1.5 size-10 shrink-0 !px-0" onClick={hero.onBack} aria-label="Back" title="Back">
+                  <ChevronLeft size={18} />
+                </button>
+              )}
+              <div className="min-w-0">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">{h.kicker}</span>
+                <h1 className="mt-2.5 font-display text-[clamp(30px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.04em]">{h.headline}</h1>
+                {h.sub && (
+                  <p className={`mt-2.5 text-[14px] leading-relaxed text-muted ${hero ? 'max-w-[860px] truncate' : 'max-w-[560px]'}`} title={hero ? h.sub : undefined}>
+                    {h.sub}
+                  </p>
+                )}
+              </div>
             </div>
             {stat && (
               <div className="flex shrink-0 items-center gap-3 pb-1 max-md:hidden">
@@ -97,7 +121,9 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
               </div>
             )}
           </div>
-          <PageStatContext.Provider value={setStat}>{children}</PageStatContext.Provider>
+          <PageStatContext.Provider value={setStat}>
+            <PageHeroContext.Provider value={setHero}>{children}</PageHeroContext.Provider>
+          </PageStatContext.Provider>
         </main>
       </div>
     </div>

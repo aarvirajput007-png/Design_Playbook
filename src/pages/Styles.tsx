@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Maximize2, Monitor, Palette, X } from 'lucide-react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, Copy, Maximize2, Monitor, Palette, X } from 'lucide-react';
 import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
 import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput } from '../styles/KitHero';
 import { kitScreens, type KitScreenDef } from '../styles/KitScreens';
 import { copyForFigma, copyForFigmaParts, copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
+import { PageHeroContext } from '../layout/AppShell';
 import { MultiSelect } from '../components/MultiSelect';
 import { FigmaIcon } from '../components/FigmaIcon';
 
@@ -235,6 +236,13 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onBack]);
+  const setHero = useContext(PageHeroContext);
+  useEffect(() => {
+    setHero({ kicker: kit.industry, headline: kit.name, sub: kit.mood, onBack });
+    return () => setHero(null);
+    // the back handler is a stable closure; re-register only when the kit changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kit.id, setHero]);
 
   const systemPanel = (
     <div className="flex flex-col gap-6">
@@ -436,13 +444,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
   return (
     <div className="flex flex-col">
-      <Toolbar
-        lead={
-          <button className="flex items-center gap-2 text-[13.5px] font-medium text-muted hover:text-ink" onClick={onBack}>
-            <ArrowLeft size={16} /> All styles
-          </button>
-        }
-      >
+      <Toolbar>
         <button
           className="btn h-9"
           onClick={async () => {
@@ -476,16 +478,6 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
       </Toolbar>
 
       <div className="flex flex-col gap-10 p-6">
-        <header className="flex flex-wrap items-end gap-4">
-          <div className="min-w-0">
-            <div className="label-caps">{k.industry}</div>
-            <h1 className="mt-1 text-[32px] font-semibold tracking-[-0.02em]">{k.name}</h1>
-            <p className="mt-1 max-w-[860px] truncate text-[14px] text-muted" title={k.mood}>
-              {k.mood}
-            </p>
-          </div>
-        </header>
-
         <div className="flex flex-col gap-3">
           <div className="flex min-h-8 items-center gap-2">
             {view === 'screens' && screens.length > 1 && (
