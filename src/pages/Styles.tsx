@@ -444,7 +444,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-wrap items-center gap-2 px-6 pb-1">
+      <div className="flex flex-wrap items-center gap-2 px-6 pb-2 pt-7">
         {view === 'screens' && screens.length > 1 && (
           <div className="seg-group">
             {screens.map((sc, i) => (
@@ -498,7 +498,7 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-10 p-6 pt-4">
+      <div className="flex flex-col gap-10 p-6 pt-5">
         <div className="flex flex-col gap-3">
           <div style={{ perspective: 1800 }}>
             <div style={{ transform: turning ? 'rotateY(90deg)' : 'rotateY(0deg)', transition: 'transform 190ms ease' }}>
