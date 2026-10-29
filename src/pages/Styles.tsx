@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Copy, Maximize2, Monitor, Palette, X } from 'lucide-react';
+import { Braces, Check, ChevronLeft, ChevronRight, Copy, Layers, Maximize2, Monitor, Palette, X } from 'lucide-react';
 import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
 import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput } from '../styles/KitHero';
 import { kitScreens, type KitScreenDef } from '../styles/KitScreens';
@@ -456,7 +456,9 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
         )}
         <span className="flex-1" />
         <button
-          className="btn h-9"
+          className="btn size-9 !px-0"
+          title="Copy this screen for Figma"
+          aria-label="Copy this screen for Figma"
           onClick={async () => {
             const { el, scale } = hero.current;
             if (!el) return;
@@ -464,10 +466,12 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
             toast('Copied · press ⌘V in Figma to paste with auto layout');
           }}
         >
-          <FigmaIcon size={14} /> Copy page for Figma
+          <FigmaIcon size={15} />
         </button>
         <button
-          className="btn btn-primary h-9"
+          className="btn btn-primary size-9 !px-0"
+          title="Copy full kit for Figma"
+          aria-label="Copy full kit for Figma"
           onClick={async () => {
             const parts = [
               hero.current.el && { el: hero.current.el, scale: hero.current.scale, name: `${k.name} · landing` },
@@ -480,19 +484,25 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
             toast('Copied full kit · press ⌘V in Figma');
           }}
         >
-          <FigmaIcon size={14} /> Copy full kit
+          <Layers size={15} />
         </button>
-        <button className="btn h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
-          <Copy size={14} /> Copy {fmt === 'css' ? 'CSS' : 'Tailwind'}
+        <button
+          className="btn size-9 !px-0"
+          title={`Copy ${fmt === 'css' ? 'CSS variables' : 'Tailwind theme'}`}
+          aria-label="Copy code tokens"
+          onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}
+        >
+          <Braces size={15} />
         </button>
-        <button className="btn h-9" onClick={flipView}>
+        <span className="mx-1 h-5 w-px bg-line" />
+        <button className="btn h-9" onClick={flipView} title={view === 'screens' ? 'View design system' : 'View screens'}>
           {view === 'screens' ? (
             <>
-              <Palette size={14} /> View design system
+              <Palette size={14} /> Design system
             </>
           ) : (
             <>
-              <Monitor size={14} /> View screens
+              <Monitor size={14} /> Screens
             </>
           )}
         </button>

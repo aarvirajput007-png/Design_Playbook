@@ -97,7 +97,7 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
 
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className={`flex items-end justify-between gap-8 px-8 max-lg:px-6 ${hero ? 'pb-6 pt-7' : 'pb-6 pt-7'}`}>
+          <div className={`flex items-end justify-between gap-8 px-8 max-lg:px-6 ${hero ? 'border-b border-line pb-6 pt-7' : 'pb-6 pt-7'}`}>
             {hero ? (
               /* detail hero: one compact row — back, name, industry pill — with a one-line sub */
               <div className="flex min-w-0 flex-col gap-2.5">
