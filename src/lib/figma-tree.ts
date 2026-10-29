@@ -45,6 +45,8 @@ export interface FrameNode extends Base {
   radius: [number, number, number, number];
   effects: Effect[];
   clip: boolean;
+  /** CSS clip-path: path(…) in element-local px; becomes a vector mask in Figma. */
+  clipPathD?: string;
   children: TreeNode[];
 }
 export interface TextRun {
@@ -69,6 +71,10 @@ export interface TextNode extends Base {
 export interface SvgNode extends Base {
   t: 'svg';
   svg: string;
+  /** Corner radii of the svg element itself (it clips to them in the browser). */
+  radius?: [number, number, number, number];
+  /** CSS clip-path: path(…) in element-local px; becomes a vector mask in Figma. */
+  clipPathD?: string;
 }
 export type TreeNode = FrameNode | TextNode | SvgNode;
 export interface FigmaPayload {
@@ -387,7 +393,8 @@ function build(el: Element, ctx: Ctx, parent: ParentInfo | null, parentRect: { x
 
   if (el instanceof SVGSVGElement) {
     const [sH, sV] = sizing(el, cs, { w: sw, h: sh }, parent, 'fixed', false);
-    return { t: 'svg', name: nameOf(el) === 'Frame' ? 'Icon' : nameOf(el), w: r1(sw), h: r1(sh), ...pos, abs, sizeH: sH, sizeV: sV, opacity, svg: svgString(el) };
+    const rad = [n(cs.borderTopLeftRadius), n(cs.borderTopRightRadius), n(cs.borderBottomRightRadius), n(cs.borderBottomLeftRadius)].map((r) => Math.min(r, Math.min(sw, sh) / 2)) as SvgNode['radius'];
+    return { t: 'svg', name: nameOf(el) === 'Frame' ? 'Icon' : nameOf(el), w: r1(sw), h: r1(sh), ...pos, abs, sizeH: sH, sizeV: sV, opacity, svg: svgString(el), radius: rad && rad.some((r) => r > 0) ? rad : undefined, clipPathD: clipD(cs) };
   }
 
   const textual = isTextBlock(el);
@@ -474,6 +481,7 @@ function build(el: Element, ctx: Ctx, parent: ParentInfo | null, parentRect: { x
     radius: [n(cs.borderTopLeftRadius), n(cs.borderTopRightRadius), n(cs.borderBottomRightRadius), n(cs.borderBottomLeftRadius)].map((r) => Math.min(r, Math.min(sw, sh) / 2)) as FrameNode['radius'],
     effects,
     clip: cs.overflow !== 'visible' || cs.overflowX !== 'visible',
+    clipPathD: clipD(cs),
     children: [],
   };
 
@@ -643,6 +651,12 @@ function fixHugFill(frame: FrameNode) {
   const kids = frame.children.filter((c) => !c.abs);
   if (frame.sizeH === 'HUG' && kids.some((c) => c.sizeH === 'FILL')) frame.sizeH = 'FIXED';
   if (frame.sizeV === 'HUG' && kids.some((c) => c.sizeV === 'FILL')) frame.sizeV = 'FIXED';
+}
+
+/** clip-path: path("…") → the raw path data, in element-local px. */
+function clipD(cs: CSSStyleDeclaration): string | undefined {
+  const m = cs.clipPath?.match(/path\((["']?)(.+?)\1\)/);
+  return m ? m[2] : undefined;
 }
 
 /** Layer tree for the component rooted at `root`, ready for the Playbook Figma plugin. */

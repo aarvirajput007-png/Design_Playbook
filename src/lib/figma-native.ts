@@ -559,6 +559,34 @@ class Encoder {
   }
 }
 
+/** A black alpha-mask VECTOR cut from a CSS clip-path, inserted as the first (bottom) child. */
+function maskVector(enc: Encoder, d: string, guid: GUID): void {
+  const subs = parsePath(d);
+  if (!subs.length) return;
+  const [x0, y0, x1, y1] = bounds(subs);
+  const origin: Pt = [x0, y0];
+  enc.changes.push({
+    guid: enc.guid(),
+    phase: 'CREATED',
+    parentIndex: { guid, position: ' ' },
+    type: 'VECTOR',
+    name: 'Mask',
+    visible: true,
+    opacity: 1,
+    mask: true,
+    maskType: 'ALPHA',
+    size: { x: Math.max(0.01, x1 - x0), y: Math.max(0.01, y1 - y0) },
+    transform: { ...IDENTITY, m02: x0, m12: y0 },
+    fillPaints: [solid({ r: 0, g: 0, b: 0, a: 1 })],
+    strokePaints: [],
+    strokeWeight: 0,
+    strokeAlign: 'CENTER',
+    vectorData: { vectorNetworkBlob: enc.blob(networkBlob(subs, origin, true, false)), normalizedSize: { x: Math.max(0.01, x1 - x0), y: Math.max(0.01, y1 - y0) } },
+    fillGeometry: [{ windingRule: 'NONZERO', commandsBlob: enc.blob(commandsBlob(subs, origin)), styleID: 0 }],
+    stackPositioning: 'ABSOLUTE',
+  });
+}
+
 /** Fractional-index positions that sort in child order. */
 const position = (i: number) => String.fromCharCode(33 + Math.floor(i / 90)) + String.fromCharCode(33 + (i % 90));
 
@@ -634,8 +662,10 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
     if (n.children.some((k) => k.t === 'text' && !k.abs) && (hz ? n.sizeV : n.sizeH) === 'HUG') c.stackCounterSizing = 'FIXED';
   }
   childSizing(c, n, parentNode);
+  if (n.clipPathD) c.frameMaskDisabled = true; // the mask does the clipping
   enc.changes.push(c);
-  n.children.forEach((child, i) => node(enc, child, guid, i, n));
+  if (n.clipPathD) maskVector(enc, n.clipPathD, guid);
+  n.children.forEach((child, i) => node(enc, child, guid, i + 1, n));
 }
 
 function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
@@ -711,13 +741,13 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
         c.size = { x: Math.ceil(n.w * 1.06 + 2), y: c.size.y };
         if (n.align === 'LEFT' && parentNode.main === 'CENTER') c.textAlignHorizontal = 'CENTER';
       }
-      // Figma only lays a pasted text out (and draws it) when the paste RESIZES it. If the stored
-      // height already equals what the stretch produces, nothing changes and the text stays blank —
-      // so store it 1px short and let the stretch correct it.
-      c.size = { x: c.size.x, y: Math.max(1, Math.round(c.size.y) - 1) };
+      // Figma only lays a pasted text out (and draws it) when the paste RESIZES it. A "1px short"
+      // nudge can still coincide with the stretch target (15 → 14 in a 14px-inner pill), leaving the
+      // text blank — so store the cross axis at 1px, which no real row or column ever resolves to.
+      c.size = { x: c.size.x, y: 1 };
     } else {
       if (n.sizeH === 'HUG' && n.align === 'LEFT') c.textAlignHorizontal = { MIN: 'LEFT', CENTER: 'CENTER', MAX: 'RIGHT' }[cross];
-      c.size = { x: Math.max(1, Math.round(c.size.x) - 1), y: c.size.y };
+      c.size = { x: 1, y: c.size.y };
     }
   }
   enc.changes.push(c);
@@ -728,9 +758,24 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
   // browsers clip SVG content to the viewport unless overflow is explicitly visible
   const rootTag = n.svg.match(/<svg[^>]*>/)?.[0] ?? '';
   const noClip = /overflow\s*[:=]\s*["']?\s*visible/.test(rootTag);
-  Object.assign(c, { fillPaints: [], frameMaskDisabled: noClip, strokeWeight: 1, strokeAlign: 'INSIDE', strokeJoin: 'MITER' });
+  const [rtl, rtr, rbr, rbl] = n.radius ?? [0, 0, 0, 0];
+  Object.assign(c, {
+    fillPaints: [],
+    frameMaskDisabled: noClip && !n.radius,
+    strokeWeight: 1,
+    strokeAlign: 'INSIDE',
+    strokeJoin: 'MITER',
+    cornerRadius: rtl,
+    rectangleTopLeftCornerRadius: rtl,
+    rectangleTopRightCornerRadius: rtr,
+    rectangleBottomRightCornerRadius: rbr,
+    rectangleBottomLeftCornerRadius: rbl,
+    rectangleCornerRadiiIndependent: !(rtl === rtr && rtr === rbr && rbr === rbl),
+  });
   childSizing(c, n, parentNode);
+  if (n.clipPathD) c.frameMaskDisabled = true;
   enc.changes.push(c);
+  if (n.clipPathD) maskVector(enc, n.clipPathD, guid);
   const current = { r: 0, g: 0, b: 0, a: 1 };
   const cm = n.svg.match(/color\s*[:=]\s*"?([^";]+)/);
   const cur = (cm && cssColor(cm[1].trim(), current)) || current;
@@ -742,7 +787,7 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
     const v: Change = {
       guid: enc.guid(),
       phase: 'CREATED',
-      parentIndex: { guid, position: position(i) },
+      parentIndex: { guid, position: position(i + 1) },
       type: 'VECTOR',
       name: 'Vector',
       visible: true,

@@ -133,7 +133,29 @@ function makeSvg(n) {
   }
   node.name = n.name;
   node.resize(Math.max(1, n.w), Math.max(1, n.h));
+  applyClipPath(node, n);
+  if (n.radius && 'cornerRadius' in node) {
+    const [tl, tr, br, bl] = n.radius;
+    if (tl === tr && tr === br && br === bl) node.cornerRadius = tl;
+    else Object.assign(node, { topLeftRadius: tl, topRightRadius: tr, bottomRightRadius: br, bottomLeftRadius: bl });
+    node.clipsContent = true;
+  }
   return node;
+}
+
+function applyClipPath(f, n) {
+  if (!n.clipPathD) return;
+  try {
+    const m = figma.createNodeFromSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.max(1, n.w)}" height="${Math.max(1, n.h)}"><path d="${n.clipPathD}" fill="#000"/></svg>`);
+    const v = m.children.length === 1 ? m.children[0] : m;
+    v.name = 'Mask';
+    v.isMask = true;
+    f.insertChild(0, v);
+    if (v !== m && !m.removed) m.remove();
+    f.clipsContent = false;
+  } catch (e) {
+    /* unsupported path: fall back to rectangular clip */
+  }
 }
 
 async function makeFrame(n) {
@@ -171,6 +193,7 @@ async function makeFrame(n) {
     f.appendChild(child);
     place(child, c, f);
   }
+  applyClipPath(f, n);
   if (n.layout !== 'NONE') {
     const hz = n.layout === 'H';
     if ((hz ? n.sizeH : n.sizeV) === 'HUG') f.primaryAxisSizingMode = 'AUTO';
