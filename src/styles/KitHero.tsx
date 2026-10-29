@@ -630,7 +630,7 @@ function Markets({ k }: { k: Kit }) {
             <span style={{ width: 7, height: 7, borderRadius: 4, background: gain }} />
             <span style={body(k, 12.5, { color: c.ink, fontWeight: 600, lineHeight: 1 })}>{tv ? 'ON AIR' : 'Live · closes 3:30 PM IST'}</span>
           </span>
-          <span data-goto={tv ? undefined : 'paywall'} style={{ display: 'inline-flex' }}>
+          <span data-goto={tv ? 'live' : 'paywall'} style={{ display: 'inline-flex' }}>
             <KButton k={k} size="sm">
               {k.hero.cta}
             </KButton>
@@ -658,14 +658,16 @@ function Markets({ k }: { k: Kit }) {
           <span style={display(k, 54, { color: c.ink })}>{k.hero.headline}</span>
           <span style={body(k, 17, { color: c.muted, maxWidth: 480 })}>{k.hero.sub}</span>
           <span style={{ display: 'flex', gap: 12, marginTop: 4 }}>
-            <span data-goto={tv ? undefined : 'watchlist'} style={{ display: 'inline-flex' }}>
+            <span data-goto={tv ? 'live' : 'watchlist'} style={{ display: 'inline-flex' }}>
               <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
                 {tv ? 'Watch live' : 'Open watchlist'}
               </KButton>
             </span>
-            <KButton k={k} kind="secondary" size="lg">
-              {k.hero.cta2}
-            </KButton>
+            <span data-goto={tv ? 'schedule' : undefined} style={{ display: 'inline-flex' }}>
+              <KButton k={k} kind="secondary" size="lg">
+                {k.hero.cta2}
+              </KButton>
+            </span>
           </span>
           <span style={{ display: 'flex', gap: 36, marginTop: 8 }}>
             {k.hero.stats.map(([v, l]) => (
@@ -677,7 +679,7 @@ function Markets({ k }: { k: Kit }) {
           </span>
           {tv ? (
             <KCard k={k} pad={16} style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 14 }}>
-              <span style={{ width: 44, height: 44, borderRadius: 12, background: `color-mix(in srgb, ${c.primary} 20%, transparent)`, display: 'grid', placeItems: 'center', color: c.accent, flexShrink: 0 }}>
+              <span data-goto="access" style={{ width: 44, height: 44, borderRadius: 12, background: `color-mix(in srgb, ${c.primary} 20%, transparent)`, display: 'grid', placeItems: 'center', color: c.accent, flexShrink: 0 }}>
                 <Star size={20} />
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
@@ -876,7 +878,7 @@ function Frontpage({ k }: { k: Kit }) {
           <span style={display(k, calm ? 58 : 50, { color: c.ink, lineHeight: 1.05 })}>{k.hero.headline}</span>
           <span style={body(k, 17.5, { color: c.muted, maxWidth: 560, lineHeight: 1.55 })}>{k.hero.sub}</span>
           {!calm && (
-            <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8, border: `1px solid ${c.border}`, background: c.surface, borderRadius: 999, padding: '7px 14px' }}>
+            <span data-goto="liveblog" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8, border: `1px solid ${c.border}`, background: c.surface, borderRadius: 999, padding: '7px 14px' }}>
               <span style={{ width: 8, height: 8, borderRadius: 4, background: c.accent }} />
               <span style={body(k, 12, { color: c.accent, fontWeight: 800, letterSpacing: '0.06em', lineHeight: 1 })}>LIVE BLOG</span>
               <span style={body(k, 12.5, { color: c.ink, fontWeight: 600, lineHeight: 1 })}>Metro corridor clearance · 3 new updates</span>
@@ -886,12 +888,16 @@ function Frontpage({ k }: { k: Kit }) {
             By <b style={{ color: c.ink }}>{calm ? 'Aditi Rao' : 'Priya Nair'}</b> · {calm ? 'World desk · 6 min read' : 'New Delhi · Updated 12:42 IST'}
           </span>
           <span style={{ display: 'flex', gap: 12, marginTop: 2 }}>
-            <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
-              {calm ? k.hero.cta : 'Get breaking alerts'}
-            </KButton>
-            <KButton k={k} kind="secondary" size="lg">
-              {k.hero.cta2}
-            </KButton>
+            <span data-goto={calm ? 'article' : 'liveblog'} style={{ display: 'inline-flex' }}>
+              <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
+                {calm ? k.hero.cta : 'Get breaking alerts'}
+              </KButton>
+            </span>
+            <span data-goto={calm ? 'briefing' : 'liveblog'} style={{ display: 'inline-flex' }}>
+              <KButton k={k} kind="secondary" size="lg">
+                {k.hero.cta2}
+              </KButton>
+            </span>
           </span>
           <span style={{ display: 'flex', gap: calm ? 28 : 20, marginTop: 'auto', paddingTop: 16, borderTop: `1px solid ${c.border}` }}>
             {(calm
@@ -947,7 +953,7 @@ function Frontpage({ k }: { k: Kit }) {
                 <span style={{ width: 40, height: 40, borderRadius: 20, background: c.raised, display: 'grid', placeItems: 'center', color: c.ink, flexShrink: 0 }}>
                   <Play size={16} />
                 </span>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                <span data-goto="briefing" style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                   <span style={body(k, 14, { color: c.ink, fontWeight: 700 })}>The Briefing</span>
                   <span style={body(k, 12.5, { color: c.muted })}>6 stories · 11 min listen</span>
                 </span>
@@ -956,7 +962,7 @@ function Frontpage({ k }: { k: Kit }) {
               <KCard k={k} pad={20} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <span style={body(k, 11.5, { color: c.muted, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' })}>Most read</span>
                 {['What the new rail corridor means for the west coast', 'A field guide to reading central-bank silence', 'The case for one good newspaper a day'].map((t, i) => (
-                  <span key={t} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', paddingTop: i ? 12 : 0, borderTop: i ? `1px solid ${c.border}` : undefined }}>
+                  <span key={t} data-goto="article" style={{ display: 'flex', gap: 14, alignItems: 'flex-start', paddingTop: i ? 12 : 0, borderTop: i ? `1px solid ${c.border}` : undefined }}>
                     <span style={display(k, 24, { color: c.accent, lineHeight: 1, textTransform: 'none' })}>{i + 1}</span>
                     <span style={display(k, 16, { color: c.ink, textTransform: 'none', letterSpacing: '0', lineHeight: 1.35 })}>{t}</span>
                   </span>
@@ -965,7 +971,7 @@ function Frontpage({ k }: { k: Kit }) {
             </>
           ) : (
             <>
-              <div style={{ flex: 1, minHeight: 0, borderRadius: k.radius.lg, overflow: 'hidden', border: `1px solid ${c.border}`, background: `radial-gradient(90% 90% at 80% 0%, ${c.glow}, ${c.primary} 72%)`, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 16, boxShadow: k.shadow }}>
+              <div data-goto="video" style={{ flex: 1, minHeight: 0, borderRadius: k.radius.lg, overflow: 'hidden', border: `1px solid ${c.border}`, background: `radial-gradient(90% 90% at 80% 0%, ${c.glow}, ${c.primary} 72%)`, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 16, boxShadow: k.shadow }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span style={{ width: 36, height: 36, borderRadius: 18, background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.35)', display: 'grid', placeItems: 'center', color: '#ffffff', flexShrink: 0 }}>
                     <Play size={15} fill="#ffffff" />
