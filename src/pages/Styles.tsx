@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Maximize2, Monitor, Palette, X } from 'lucide-react';
 import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
 import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput } from '../styles/KitHero';
 import { kitScreens, type KitScreenDef } from '../styles/KitScreens';
@@ -158,6 +158,15 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
   const screens = useMemo(() => kitScreens(kit), [kit]);
   const [screenIdx, setScreenIdx] = useState(0);
   const [theatre, setTheatre] = useState(false);
+  const [view, setView] = useState<'screens' | 'system'>('screens');
+  const [turning, setTurning] = useState(false);
+  const flipView = () => {
+    setTurning(true);
+    setTimeout(() => {
+      setView((v) => (v === 'screens' ? 'system' : 'screens'));
+      setTurning(false);
+    }, 190);
+  };
   const screen = screens[Math.min(screenIdx, screens.length - 1)];
   const typeRef = useRef<HTMLElement | null>(null);
   const colourRef = useRef<HTMLElement | null>(null);
@@ -179,84 +188,8 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onBack]);
 
-  return (
-    <div className="flex flex-col">
-      <Toolbar
-        lead={
-          <button className="flex items-center gap-2 text-[13.5px] font-medium text-muted hover:text-ink" onClick={onBack}>
-            <ArrowLeft size={16} /> All styles
-          </button>
-        }
-      >
-        <button
-          className="btn h-9"
-          onClick={async () => {
-            const { el, scale } = hero.current;
-            if (!el) return;
-            await copyForFigma(el, scale, `${k.name} · ${screen.name.toLowerCase()}`, 'web');
-            toast('Copied · press ⌘V in Figma to paste with auto layout');
-          }}
-        >
-          <FigmaIcon size={14} /> Copy page for Figma
-        </button>
-        <button
-          className="btn btn-primary h-9"
-          onClick={async () => {
-            const parts = [
-              hero.current.el && { el: hero.current.el, scale: hero.current.scale, name: `${k.name} · landing` },
-              typeRef.current && { el: typeRef.current, name: `${k.name} · typography` },
-              colourRef.current && { el: colourRef.current, name: `${k.name} · colour` },
-              compsRef.current && { el: compsRef.current, name: `${k.name} · components` },
-            ].filter(Boolean) as { el: HTMLElement; scale?: number; name: string }[];
-            if (!parts.length) return;
-            await copyForFigmaParts(parts, `${k.name} · brand kit`, 'web');
-            toast('Copied full kit · press ⌘V in Figma');
-          }}
-        >
-          <FigmaIcon size={14} /> Copy full kit
-        </button>
-        <button className="btn h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
-          <Copy size={14} /> Copy {fmt === 'css' ? 'CSS' : 'Tailwind'}
-        </button>
-      </Toolbar>
-
-      <div className="flex flex-col gap-10 p-6">
-        <header className="flex flex-wrap items-end gap-4">
-          <div className="min-w-0">
-            <div className="label-caps">{k.industry}</div>
-            <h1 className="mt-1 text-[32px] font-semibold tracking-[-0.02em]">{k.name}</h1>
-            <p className="mt-1 max-w-[640px] text-[15px] text-muted">{k.mood}</p>
-          </div>
-          <div className="ml-auto flex flex-wrap gap-1.5">
-            {k.tags.map((t) => (
-              <span key={t} className="rounded-full bg-surface px-3 py-1 text-[12.5px] font-medium ring-1 ring-line">
-                {t}
-              </span>
-            ))}
-          </div>
-        </header>
-
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            {screens.length > 1 && (
-              <div className="seg-group">
-                {screens.map((sc, i) => (
-                  <button key={sc.id} className="seg" data-active={i === screenIdx} onClick={() => setScreenIdx(i)}>
-                    {sc.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            <button className="btn ml-auto h-8 px-3 text-[12.5px]" onClick={() => setTheatre(true)}>
-              <Maximize2 size={13} /> Maximize
-            </button>
-          </div>
-          <div className="overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
-            <Scaled kit={k} screen={screen} onRoot={(el, scale) => (hero.current = { el, scale })} />
-          </div>
-        </div>
-        {theatre && <Theatre kit={k} screens={screens} idx={screenIdx} setIdx={setScreenIdx} onClose={() => setTheatre(false)} />}
-
+  const systemPanel = (
+    <div className="flex flex-col gap-6">
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           {/* type */}
           <section ref={typeRef} className="min-w-0 rounded-2xl bg-surface p-6 ring-1 ring-line">
@@ -450,6 +383,112 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
             <pre className="max-h-[300px] flex-1 overflow-auto rounded-lg bg-[#101515] p-4 font-mono text-[11.5px] leading-relaxed text-[#e8e8e3]">{code}</pre>
           </section>
         </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col">
+      <Toolbar
+        lead={
+          <button className="flex items-center gap-2 text-[13.5px] font-medium text-muted hover:text-ink" onClick={onBack}>
+            <ArrowLeft size={16} /> All styles
+          </button>
+        }
+      >
+        <button
+          className="btn h-9"
+          onClick={async () => {
+            const { el, scale } = hero.current;
+            if (!el) return;
+            await copyForFigma(el, scale, `${k.name} · ${screen.name.toLowerCase()}`, 'web');
+            toast('Copied · press ⌘V in Figma to paste with auto layout');
+          }}
+        >
+          <FigmaIcon size={14} /> Copy page for Figma
+        </button>
+        <button
+          className="btn btn-primary h-9"
+          onClick={async () => {
+            const parts = [
+              hero.current.el && { el: hero.current.el, scale: hero.current.scale, name: `${k.name} · landing` },
+              typeRef.current && { el: typeRef.current, name: `${k.name} · typography` },
+              colourRef.current && { el: colourRef.current, name: `${k.name} · colour` },
+              compsRef.current && { el: compsRef.current, name: `${k.name} · components` },
+            ].filter(Boolean) as { el: HTMLElement; scale?: number; name: string }[];
+            if (!parts.length) return;
+            await copyForFigmaParts(parts, `${k.name} · brand kit`, 'web');
+            toast('Copied full kit · press ⌘V in Figma');
+          }}
+        >
+          <FigmaIcon size={14} /> Copy full kit
+        </button>
+        <button className="btn h-9" onClick={() => copy(code, fmt === 'css' ? 'CSS variables' : 'Tailwind theme')}>
+          <Copy size={14} /> Copy {fmt === 'css' ? 'CSS' : 'Tailwind'}
+        </button>
+      </Toolbar>
+
+      <div className="flex flex-col gap-10 p-6">
+        <header className="flex flex-wrap items-end gap-4">
+          <div className="min-w-0">
+            <div className="label-caps">{k.industry}</div>
+            <h1 className="mt-1 text-[32px] font-semibold tracking-[-0.02em]">{k.name}</h1>
+            <p className="mt-1 max-w-[640px] text-[15px] text-muted">{k.mood}</p>
+          </div>
+          <div className="ml-auto flex flex-wrap gap-1.5">
+            {k.tags.map((t) => (
+              <span key={t} className="rounded-full bg-surface px-3 py-1 text-[12.5px] font-medium ring-1 ring-line">
+                {t}
+              </span>
+            ))}
+          </div>
+        </header>
+
+        <div className="flex flex-col gap-3">
+          <div className="flex min-h-8 items-center gap-2">
+            {view === 'screens' && screens.length > 1 && (
+              <div className="seg-group">
+                {screens.map((sc, i) => (
+                  <button key={sc.id} className="seg" data-active={i === screenIdx} onClick={() => setScreenIdx(i)}>
+                    {sc.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button className="btn ml-auto h-8 px-3 text-[12.5px]" onClick={flipView}>
+              {view === 'screens' ? (
+                <>
+                  <Palette size={13} /> View design system
+                </>
+              ) : (
+                <>
+                  <Monitor size={13} /> View screens
+                </>
+              )}
+            </button>
+          </div>
+          <div style={{ perspective: 1800 }}>
+            <div style={{ transform: turning ? 'rotateY(90deg)' : 'rotateY(0deg)', transition: 'transform 190ms ease' }}>
+              {view === 'screens' ? (
+                <div className="group/screen relative overflow-hidden rounded-2xl shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
+                  <Scaled kit={k} screen={screen} onRoot={(el, scale) => (hero.current = { el, scale })} />
+                  <button
+                    className="absolute right-3 top-3 flex items-center gap-1.5 rounded-lg bg-black/60 px-3 py-1.5 text-[12.5px] font-medium text-white opacity-0 backdrop-blur transition-opacity group-hover/screen:opacity-100 hover:bg-black/80"
+                    onClick={() => setTheatre(true)}
+                  >
+                    <Maximize2 size={13} /> Maximize
+                  </button>
+                </div>
+              ) : (
+                <div className="overflow-y-auto rounded-2xl" style={{ aspectRatio: '1280 / 800' }}>
+                  {systemPanel}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        {theatre && <Theatre kit={k} screens={screens} idx={screenIdx} setIdx={setScreenIdx} onClose={() => setTheatre(false)} />}
+
+        {view === 'screens' && <div aria-hidden className="pointer-events-none fixed top-0 -left-[20000px] w-[1200px]">{systemPanel}</div>}
       </div>
     </div>
   );

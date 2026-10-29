@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import type { Kit } from './kits';
 import { KitHero } from './KitHero';
+import { MC_SCREENS } from './screens-moneycontrol';
 
 export const SCREEN_W = 1280;
 export const SCREEN_H = 800;
@@ -18,6 +19,8 @@ export interface KitScreenDef {
 
 /** Screens per kit id, in flow order. The landing is prepended automatically. */
 export const KIT_SCREENS: Record<string, KitScreenDef[]> = {};
+
+KIT_SCREENS['moneycontrol'] = MC_SCREENS;
 
 /** All screens of a kit, landing first. */
 export function kitScreens(kit: Kit): KitScreenDef[] {
