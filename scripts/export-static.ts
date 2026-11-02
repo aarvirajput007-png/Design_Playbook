@@ -30,6 +30,7 @@ async function logic(): Promise<Record<string, unknown>> {
 const files: Record<string, unknown> = {
   'library.json': await data('library.json', []),
   'logic.json': await logic(),
+  'refs.json': await data('refs.json', {}),
   'icons.json': await data('icons.json', []),
   'ux-laws.json': await data('ux-laws.json', []),
   'discover.json': await data('discover-cache.json', { entries: [], fetchedAt: new Date().toISOString(), errors: [] }),

@@ -20,6 +20,23 @@ export interface Variation {
   code?: { react?: string; swiftui?: string; compose?: string };
 }
 
+/** A real-world example of a pattern ("Seen in"): verified automatically or added by hand. */
+export interface PatternRef {
+  brand: string;
+  /** which variations it applies to; 'all' shows on every platform */
+  platform: Platform | 'all';
+  title: string;
+  url: string;
+  /** screenshot served from /refs/… */
+  image?: string;
+  /** guideline = official design-system docs, product = a live product page, user = added by hand */
+  source: 'guideline' | 'product' | 'user';
+  /** date the link was last verified or added, YYYY-MM-DD */
+  checked: string;
+  /** pin to a single variation instead of every variation on the platform */
+  variationId?: string;
+}
+
 export interface LibraryItem {
   id: string;
   name: string;

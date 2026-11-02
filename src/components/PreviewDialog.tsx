@@ -11,6 +11,7 @@ import { FigmaIcon } from './FigmaIcon';
 import { HAS_CONTEXT } from './ContextScene';
 import { LogicTab, PromptTab, SpecsTab } from './PatternSheet';
 import { useLogic } from '../lib/spec-sheet';
+import { SeenIn } from './SeenIn';
 
 const TABS = ['Variations', 'Specs', 'Logic', 'Prompt'] as const;
 
@@ -253,6 +254,8 @@ export function PreviewDialog({
                     </button>
                     {showCode && <CodeBlock code={codeFor(v)} label={LANG_LABEL[LANG_FOR[platform]]} />}
                   </div>
+
+                  {!flow && <SeenIn componentId={item.id} variation={v} />}
 
                   {eye && (
                     <div className="flex flex-col gap-2">

@@ -1,4 +1,4 @@
-import type { PatternLogic, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, UxLaw } from '../types';
+import type { PatternLogic, PatternRef, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, UxLaw } from '../types';
 
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
@@ -20,6 +20,9 @@ export const api = {
   saved: () => fetch('/api/discover/saved').then(json<DiscoverEntry[]>),
   save: (e: Partial<DiscoverEntry>) => fetch('/api/discover/saved', send('POST', e)).then(json<DiscoverEntry>),
   logic: () => fetch('/api/logic').then(json<Record<string, PatternLogic>>),
+  refs: () => fetch('/api/refs').then(json<Record<string, PatternRef[]>>),
+  addRef: (component: string, ref: Partial<PatternRef> & { image?: string }) => fetch(`/api/refs/${component}`, send('POST', ref)).then(json<PatternRef>),
+  removeRef: (component: string, index: number) => fetch(`/api/refs/${component}/${index}`, send('DELETE')).then(json<{ ok: boolean }>),
   assets: () => fetch('/api/assets').then(json<AssetLibrary>),
   assetUrl: (a: Asset) => `/api/assets/file/${a.file}`,
   createFolder: (name: string) => fetch('/api/assets/folders', send('POST', { name })).then(json<AssetFolder>),

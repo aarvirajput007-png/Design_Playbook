@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/api/library", "destination": "/static-api/library.json" },
     { "source": "/api/logic", "destination": "/static-api/logic.json" },
+    { "source": "/api/refs", "destination": "/static-api/refs.json" },
     { "source": "/api/icons", "destination": "/static-api/icons.json" },
     { "source": "/api/ux-laws", "destination": "/static-api/ux-laws.json" },
     { "source": "/api/discover", "destination": "/static-api/discover.json" },

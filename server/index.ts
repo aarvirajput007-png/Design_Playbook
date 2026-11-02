@@ -1,9 +1,9 @@
 import express from 'express';
-import type { DiscoverEntry, IconEntry, LibraryItem, UxLaw } from '../src/types.ts';
+import type { DiscoverEntry, IconEntry, LibraryItem, PatternRef, UxLaw } from '../src/types.ts';
 import { readJson, writeJson } from './store.ts';
 import { entryId, getDiscover, tagFor } from './discover.ts';
 import { assetsRouter } from './assets.ts';
-import { readdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,6 +27,60 @@ app.post('/api/figma/last', express.json({ limit: '20mb' }), (req, res) => {
 app.get('/api/figma/last', (_req, res) => {
   if (!figmaLast) return void res.status(404).json({ error: 'Nothing copied yet' });
   res.json(figmaLast);
+});
+
+// "Seen in" references: verified by scripts/refs/capture.ts, or added by hand with a pasted screenshot
+const REFS_IMG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/refs');
+app.get('/api/refs', async (_req, res) => {
+  res.json(await readJson<Record<string, PatternRef[]>>('refs.json', {}));
+});
+app.post('/api/refs/:component', express.json({ limit: '12mb' }), async (req, res) => {
+  const { brand, title, url, platform, variationId, image } = req.body as Partial<PatternRef> & { image?: string };
+  let link: URL;
+  try {
+    link = new URL(String(url));
+    if (!/^https?:$/.test(link.protocol)) throw new Error();
+  } catch {
+    res.status(400).json({ error: 'A reference needs a valid http(s) link' });
+    return;
+  }
+  if (!brand?.trim()) {
+    res.status(400).json({ error: 'A reference needs a brand' });
+    return;
+  }
+  const ref: PatternRef = {
+    brand: brand.trim(),
+    title: (title ?? '').trim() || link.hostname,
+    url: link.href,
+    platform: platform === 'ios' || platform === 'android' || platform === 'web' ? platform : 'all',
+    source: 'user',
+    checked: new Date().toISOString().slice(0, 10),
+    ...(variationId ? { variationId } : {}),
+  };
+  const m = typeof image === 'string' ? image.match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/) : null;
+  if (m) {
+    await mkdir(REFS_IMG, { recursive: true });
+    const file = `${req.params.component}--user-${Date.now()}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`;
+    await writeFile(path.join(REFS_IMG, file), Buffer.from(m[2], 'base64'));
+    ref.image = `/refs/${file}`;
+  }
+  const all = await readJson<Record<string, PatternRef[]>>('refs.json', {});
+  (all[req.params.component] ??= []).push(ref);
+  await writeJson('refs.json', all);
+  res.json(ref);
+});
+app.delete('/api/refs/:component/:index', async (req, res) => {
+  const all = await readJson<Record<string, PatternRef[]>>('refs.json', {});
+  const list = all[req.params.component] ?? [];
+  const i = Number(req.params.index);
+  if (!list[i] || list[i].source !== 'user') {
+    res.status(400).json({ error: 'Only references you added can be removed' });
+    return;
+  }
+  const [gone] = list.splice(i, 1);
+  if (gone.image?.startsWith('/refs/')) await unlink(path.join(REFS_IMG, path.basename(gone.image))).catch(() => {});
+  await writeJson('refs.json', all);
+  res.json({ ok: true });
 });
 
 // mounted before the JSON parser so uploads arrive as raw bytes
