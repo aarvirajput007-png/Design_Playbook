@@ -19,6 +19,9 @@ import { LUMEN_SCREENS } from './screens-lumen';
 import { MAISON_SCREENS } from './screens-maison';
 import { HALCYON_SCREENS } from './screens-halcyon';
 import { WAYFARER_SCREENS } from './screens-wayfarer';
+import { RELAY_SCREENS } from './screens-relay';
+import { BRIGHTLY_SCREENS } from './screens-brightly';
+import { MOSAIC_SCREENS } from './screens-mosaic';
 
 export const SCREEN_W = 1280;
 export const SCREEN_H = 800;
@@ -45,6 +48,9 @@ KIT_SCREENS['ai-aurora'] = LUMEN_SCREENS;
 KIT_SCREENS['luxury-dark'] = MAISON_SCREENS;
 KIT_SCREENS['wellness'] = HALCYON_SCREENS;
 KIT_SCREENS['travel-glass'] = WAYFARER_SCREENS;
+KIT_SCREENS['dev-terminal'] = RELAY_SCREENS;
+KIT_SCREENS['kids-play'] = BRIGHTLY_SCREENS;
+KIT_SCREENS['brutal'] = MOSAIC_SCREENS;
 
 /** Landing-page prototype links: KitHero tags elements with neutral roles (brand, nav:<label>,
  * cta, cta2, login, cart…) because one landing layout serves several kits; each kit maps the
@@ -57,6 +63,10 @@ export const LANDING_LINKS: Record<string, Record<string, string>> = {
   'luxury-dark': { 'nav:Rooms': 'rooms', 'nav:Dining': 'dining', cta: 'reserve', cta2: 'rooms', byline: 'suite' },
   wellness: { 'nav:Sessions': 'session', 'nav:Science': 'sleep', 'nav:Pricing': 'plans', cta: 'plans', cta2: 'today', login: 'today', 'card-cta': 'session', 'card-cta2': 'today' },
   editorial: { 'nav:Essays': 'archive', 'nav:Travel': 'archive' },
+  'dev-terminal': { 'nav:Docs': 'docs', 'nav:Pricing': 'pricing', cta: 'deploys', login: 'deploys' },
+  'kids-play': { 'nav:Lessons': 'map', 'nav:Parents': 'parents', 'nav:Schools': 'pricing', 'nav:Pricing': 'pricing', cta: 'map', cta2: 'pricing' },
+  'saas-bento': { 'nav:Product': 'dashboard', 'nav:Pricing': 'pricing', 'nav:Docs': 'changelog', cta: 'onboarding', cta2: 'dashboard', login: 'dashboard' },
+  brutal: { 'nav:Templates': 'templates', 'nav:Community': 'community', 'nav:Pricing': 'pricing', cta: 'pricing', cta2: 'community' },
   'travel-glass': { 'nav:Stays': 'results', 'nav:Experiences': 'trip', 'nav:Guides': 'trip', cta: 'results' },
 };
 

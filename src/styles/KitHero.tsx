@@ -107,7 +107,7 @@ function Wordmark({ k }: { k: Kit }) {
     <div style={{ position: 'relative', height: '100%', background: pedal ? `radial-gradient(90% 70% at 70% 20%, ${c.glow} 0%, ${c.bg} 55%)` : `radial-gradient(70% 60% at 80% 10%, ${c.glow}, ${c.bg} 70%)`, overflow: 'hidden' }}>
       {/* sun rays */}
       {pedal && <div style={{ position: 'absolute', inset: 0, background: 'repeating-conic-gradient(from 200deg at 50% 0%, rgba(255,255,255,0.06) 0 8deg, transparent 8deg 20deg)' }} />}
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 36, height: 88, padding: '0 64px' }}>
+      <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', gap: 36, height: 88, padding: '0 64px' }}>
         <span data-role="brand" style={display(k, 34, { color: pedal ? c.surface : c.ink, textTransform: 'none' })}>{k.hero.brand}</span>
         <span style={{ display: 'flex', gap: 30 }}>
           {k.hero.nav.map((n) => (
@@ -376,12 +376,12 @@ function Bento({ k }: { k: Kit }) {
         <span style={body(k, 18, { color: c.muted, maxWidth: 560 })}>{k.hero.sub}</span>
         <span style={{ display: 'flex', gap: 12 }}>
           <span data-goto={orbit ? 'onboarding' : undefined} style={{ display: 'inline-flex' }}>
-            <KButton k={k} icon={<ArrowRight size={17} />}>
+            <KButton k={k} icon={<ArrowRight size={17} />} role="cta">
               {k.hero.cta}
             </KButton>
           </span>
           <span data-goto={orbit ? 'dashboard' : undefined} style={{ display: 'inline-flex' }}>
-            <KButton k={k} kind="secondary">
+            <KButton k={k} kind="secondary" role="cta2">
               {k.hero.cta2}
             </KButton>
           </span>
