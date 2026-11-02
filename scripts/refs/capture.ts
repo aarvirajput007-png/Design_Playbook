@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CANDIDATES, HIG, M3, POLARIS, type Platform } from './candidates.ts';
+import { ATLASSIAN, CANDIDATES, CARBON, HIG, M3, POLARIS, PRIMER, type Platform } from './candidates.ts';
 import type { PatternRef } from '../../src/types.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -38,6 +38,12 @@ for (const [component, c] of Object.entries(CANDIDATES)) {
   if (c.hig) jobs.push({ component, brand: 'Apple', platform: 'ios', url: HIG(c.hig), label: 'Human Interface Guidelines', match: m, source: 'guideline' });
   if (c.m3) jobs.push({ component, brand: 'Google', platform: 'android', url: M3(c.m3), label: 'Material 3', match: m, source: 'guideline' });
   if (c.polaris) jobs.push({ component, brand: 'Shopify', platform: 'web', url: POLARIS(c.polaris), label: 'Polaris', match: m, source: 'guideline' });
+  // design-system pages are titled with the component's own name: check for the slug's first word
+  // titled with the component's own name; the pattern keyword also counts ("Text field" for textfield)
+  const named = (slug: string) => new RegExp(`${slug.split('-')[0]}${c.match ? `|${c.match}` : ''}`, 'i');
+  if (c.primer) jobs.push({ component, brand: 'GitHub', platform: 'web', url: PRIMER(c.primer), label: 'Primer', match: named(c.primer), source: 'guideline' });
+  if (c.carbon) jobs.push({ component, brand: 'IBM', platform: 'web', url: CARBON(c.carbon), label: 'Carbon', match: named(c.carbon), source: 'guideline' });
+  if (c.atlassian) jobs.push({ component, brand: 'Atlassian', platform: 'web', url: ATLASSIAN(c.atlassian), label: 'Atlassian Design System', match: named(c.atlassian), source: 'guideline' });
   for (const [brand, platform, url, title, match] of c.extra ?? []) jobs.push({ component, brand, platform, url, label: title, match: new RegExp(match, 'i'), source: 'product' });
 }
 
@@ -47,6 +53,8 @@ const today = new Date().toISOString().slice(0, 10);
 await mkdir(IMG_DIR, { recursive: true });
 const existing: Record<string, PatternRef[]> = JSON.parse(await readFile(DATA, 'utf8').catch(() => '{}'));
 const kept: Record<string, PatternRef[]> = {};
+/** network failures prove nothing about the page: those jobs keep their last verified result */
+const unreachable = new Set<string>();
 const rejected: string[] = [];
 
 const browser = await chromium.launch({ executablePath: CHROME });
@@ -98,6 +106,11 @@ async function run(job: Job) {
     });
     console.log('kept    ', job.component.padEnd(18), job.brand.padEnd(8), heading || title);
   } catch (e) {
+    if (/ERR_INTERNET|ERR_NAME|ERR_CONNECTION|ERR_NETWORK|ERR_TIMED_OUT|Timeout \d+ms/.test((e as Error).message)) {
+      unreachable.add(job.url);
+      console.log('offline ', job.component.padEnd(18), job.brand.padEnd(8), 'kept last verified result');
+      return;
+    }
     rejected.push(`${job.component} ${job.brand} ${job.url} — ${(e as Error).message}`);
     console.log('rejected', job.component.padEnd(18), job.brand.padEnd(8), (e as Error).message);
   } finally {
@@ -112,10 +125,11 @@ await browser.close();
 const out: Record<string, PatternRef[]> = { ...existing };
 for (const component of new Set(jobs.map((j) => j.component))) {
   const user = (existing[component] ?? []).filter((r) => r.source === 'user');
-  const auto = kept[component] ?? [];
+  const carried = (existing[component] ?? []).filter((r) => r.source !== 'user' && unreachable.has(r.url));
+  const auto = [...(kept[component] ?? []), ...carried];
   if (user.length || auto.length) out[component] = [...auto, ...user];
   else delete out[component];
 }
 await writeFile(DATA, JSON.stringify(out, null, 1));
-console.log(`\n${jobs.length - rejected.length} kept, ${rejected.length} rejected across ${new Set(jobs.map((j) => j.component)).size} components`);
+console.log(`\n${jobs.length - rejected.length - unreachable.size} kept, ${rejected.length} rejected, ${unreachable.size} unreachable (unchanged) across ${new Set(jobs.map((j) => j.component)).size} components`);
 if (rejected.length) await writeFile(path.join(ROOT, 'scripts/refs/rejected.txt'), rejected.join('\n') + '\n');

@@ -54,7 +54,11 @@ export function SeenIn({ componentId, variation }: { componentId: string; variat
   const list = (all[componentId] ?? [])
     .map((r, index) => ({ r, index }))
     .filter(({ r }) => (r.platform === 'all' || r.platform === variation.platform) && (!r.variationId || r.variationId === variation.id));
-  const elsewhere = (all[componentId] ?? []).filter((r) => r.platform !== 'all' && r.platform !== variation.platform);
+  const elsewhere = (all[componentId] ?? [])
+    .map((r, index) => ({ r, index }))
+    .filter(({ r }) => r.platform !== 'all' && r.platform !== variation.platform && !r.variationId);
+  // nothing for this platform: show the other platforms' references rather than a dead end
+  const shown = list.length ? list : elsewhere;
 
   const remove = async (index: number) => {
     try {
@@ -89,9 +93,12 @@ export function SeenIn({ componentId, variation }: { componentId: string; variat
         />
       )}
 
-      {list.length > 0 ? (
+      {!list.length && elsewhere.length > 0 && (
+        <p className="text-[12px] leading-relaxed text-muted">No {PLATFORM_LABEL[variation.platform]} reference verified yet. The same pattern on other platforms:</p>
+      )}
+      {shown.length > 0 ? (
         <div className="flex flex-col gap-2.5">
-          {list.map(({ r, index }) => (
+          {shown.map(({ r, index }) => (
             <div key={`${r.url}-${index}`} className="group/ref relative overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-[#4a5a4c]">
               <a href={r.url} target="_blank" rel="noreferrer noopener" className="flex flex-col">
                 {r.image && (
@@ -104,6 +111,9 @@ export function SeenIn({ componentId, variation }: { componentId: string; variat
                     <span className="flex items-center gap-2">
                       <span className="text-[13.5px] font-semibold text-ink">{r.brand}</span>
                       <span className="rounded bg-[#242a2b] px-1.5 py-px text-[10px] font-medium uppercase tracking-[0.06em] text-muted">{SOURCE_LABEL[r.source]}</span>
+                      {!list.length && r.platform !== 'all' && (
+                        <span className="rounded bg-[#2b372d] px-1.5 py-px text-[10px] font-semibold uppercase tracking-[0.06em] text-[#c5d5bd]">{PLATFORM_LABEL[r.platform]}</span>
+                      )}
                     </span>
                     <span className="truncate text-[12.5px] text-ink/85">{r.title}</span>
                     <span className="text-[11.5px] text-muted">
@@ -128,8 +138,7 @@ export function SeenIn({ componentId, variation }: { componentId: string; variat
       ) : (
         !adding && (
           <p className="rounded-xl border border-dashed border-line px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
-            No verified {PLATFORM_LABEL[variation.platform]} reference yet
-            {elsewhere.length > 0 && ` — ${[...new Set(elsewhere.map((r) => r.brand))].join(', ')} cover${elsewhere.length === 1 ? 's' : ''} other platforms`}. Add your own capture with a link.
+            No verified reference for this pattern yet — the major design systems don't document it. Add a capture from a product you've seen it in.
           </p>
         )
       )}

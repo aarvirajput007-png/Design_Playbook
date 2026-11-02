@@ -1,1070 +1,2166 @@
 {
-  "button": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Buttons",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
-      "image": "/refs/button--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Button",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button",
-      "image": "/refs/button--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Buttons",
-      "url": "https://m3.material.io/components/buttons/overview",
-      "image": "/refs/button--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "toggle": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Toggles",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/toggles",
-      "image": "/refs/toggle--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Switch",
-      "url": "https://m3.material.io/components/switch/overview",
-      "image": "/refs/toggle--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "tabs": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Tab views",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/tab-views",
-      "image": "/refs/tabs--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Tabs",
-      "url": "https://m3.material.io/components/tabs/overview",
-      "image": "/refs/tabs--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "pricing-table": [
-    {
-      "brand": "Linear",
-      "platform": "web",
-      "title": "Linear · pricing page",
-      "url": "https://linear.app/pricing",
-      "image": "/refs/pricing-table--linear-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Stripe",
-      "platform": "web",
-      "title": "Stripe · pricing page",
-      "url": "https://stripe.com/pricing",
-      "image": "/refs/pricing-table--stripe-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    }
-  ],
-  "text-input": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Text fields",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
-      "image": "/refs/text-input--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Text field",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field",
-      "image": "/refs/text-input--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Text fields",
-      "url": "https://m3.material.io/components/text-fields/overview",
-      "image": "/refs/text-input--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "dropdown": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Pop-up buttons",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons",
-      "image": "/refs/dropdown--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Menus",
-      "url": "https://m3.material.io/components/menus/overview",
-      "image": "/refs/dropdown--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Select",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/select",
-      "image": "/refs/dropdown--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "checkbox": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Checkbox",
-      "url": "https://m3.material.io/components/checkbox/overview",
-      "image": "/refs/checkbox--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Checkbox",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/checkbox",
-      "image": "/refs/checkbox--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "radio": [
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Choice list",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/choice-list",
-      "image": "/refs/radio--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Radio button",
-      "url": "https://m3.material.io/components/radio-button/overview",
-      "image": "/refs/radio--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "table": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Lists and tables",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
-      "image": "/refs/table--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Table",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/table",
-      "image": "/refs/table--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "card": [
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Section",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/section",
-      "image": "/refs/card--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Cards",
-      "url": "https://m3.material.io/components/cards/overview",
-      "image": "/refs/card--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "list-row": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Lists and tables",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
-      "image": "/refs/list-row--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Lists",
-      "url": "https://m3.material.io/components/lists/overview",
-      "image": "/refs/list-row--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "modal": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Alerts",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/alerts",
-      "image": "/refs/modal--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Modal",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/overlays/modal",
-      "image": "/refs/modal--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Dialogs",
-      "url": "https://m3.material.io/components/dialogs/overview",
-      "image": "/refs/modal--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "toast": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Snackbar",
-      "url": "https://m3.material.io/components/snackbar/overview",
-      "image": "/refs/toast--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "bottom-sheet": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Sheets",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/sheets",
-      "image": "/refs/bottom-sheet--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Bottom sheets",
-      "url": "https://m3.material.io/components/bottom-sheets/overview",
-      "image": "/refs/bottom-sheet--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "accordion": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Disclosure controls",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls",
-      "image": "/refs/accordion--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "progress": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Progress indicators",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators",
-      "image": "/refs/progress--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Progress indicators",
-      "url": "https://m3.material.io/components/progress-indicators/overview",
-      "image": "/refs/progress--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Progress",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/progress",
-      "image": "/refs/progress--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "segmented": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Segmented controls",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
-      "image": "/refs/segmented--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Segmented buttons",
-      "url": "https://m3.material.io/components/segmented-buttons/overview",
-      "image": "/refs/segmented--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "search": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Search fields",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/search-fields",
-      "image": "/refs/search--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Search",
-      "url": "https://m3.material.io/components/search/overview",
-      "image": "/refs/search--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "color-picker": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Color wells",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/color-wells",
-      "image": "/refs/color-picker--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Color picker",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/color-picker",
-      "image": "/refs/color-picker--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "date-picker": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Pickers",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
-      "image": "/refs/date-picker--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Date picker",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/date-picker",
-      "image": "/refs/date-picker--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Date pickers",
-      "url": "https://m3.material.io/components/date-pickers/overview",
-      "image": "/refs/date-picker--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "time-picker": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Pickers",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
-      "image": "/refs/time-picker--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Time pickers",
-      "url": "https://m3.material.io/components/time-pickers/overview",
-      "image": "/refs/time-picker--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "fab": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Floating action buttons (FABs)",
-      "url": "https://m3.material.io/components/floating-action-button/overview",
-      "image": "/refs/fab--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "rating": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Rating indicators",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/rating-indicators",
-      "image": "/refs/rating--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "slider": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Sliders",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/sliders",
-      "image": "/refs/slider--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Sliders",
-      "url": "https://m3.material.io/components/sliders/overview",
-      "image": "/refs/slider--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "stepper": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Steppers",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/steppers",
-      "image": "/refs/stepper--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "badge": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Badges",
-      "url": "https://m3.material.io/components/badges/overview",
-      "image": "/refs/badge--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Badge",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/badge",
-      "image": "/refs/badge--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "carousel": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Carousel",
-      "url": "https://m3.material.io/components/carousel/overview",
-      "image": "/refs/carousel--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "chip": [
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Clickable chip",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/clickable-chip",
-      "image": "/refs/chip--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Chips",
-      "url": "https://m3.material.io/components/chips/overview",
-      "image": "/refs/chip--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "divider": [
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Divider",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/divider",
-      "image": "/refs/divider--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Divider",
-      "url": "https://m3.material.io/components/divider/overview",
-      "image": "/refs/divider--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "loading": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Progress indicators",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators",
-      "image": "/refs/loading--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Loading indicator",
-      "url": "https://m3.material.io/components/loading-indicator/overview",
-      "image": "/refs/loading--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Spinner",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/spinner",
-      "image": "/refs/loading--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "side-nav": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Sidebars",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars",
-      "image": "/refs/side-nav--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Navigation rail",
-      "url": "https://m3.material.io/components/navigation-rail/overview",
-      "image": "/refs/side-nav--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "tab-bar": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Tab bars",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
-      "image": "/refs/tab-bar--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Navigation bar",
-      "url": "https://m3.material.io/components/navigation-bar/overview",
-      "image": "/refs/tab-bar--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "toolbar": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Toolbars",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
-      "image": "/refs/toolbar--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Toolbars",
-      "url": "https://m3.material.io/components/toolbars/overview",
-      "image": "/refs/toolbar--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "top-nav": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Toolbars",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
-      "image": "/refs/top-nav--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · App bars",
-      "url": "https://m3.material.io/components/app-bars/overview",
-      "image": "/refs/top-nav--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "action-sheet": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Action sheets",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/action-sheets",
-      "image": "/refs/action-sheet--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "coach-marks": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Onboarding",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/onboarding",
-      "image": "/refs/coach-marks--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "drawer": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Navigation drawer",
-      "url": "https://m3.material.io/components/navigation-drawer/overview",
-      "image": "/refs/drawer--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "tooltip": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Tooltips",
-      "url": "https://m3.material.io/components/tooltips/overview",
-      "image": "/refs/tooltip--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "photo": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Image views",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/image-views",
-      "image": "/refs/photo--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "textarea": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Text views",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/text-views",
-      "image": "/refs/textarea--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "combobox": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Combo boxes",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/combo-boxes",
-      "image": "/refs/combobox--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "multi-select": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Token fields",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/token-fields",
-      "image": "/refs/multi-select--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "toggle-group": [
-    {
-      "brand": "Google",
-      "platform": "android",
-      "title": "Material 3 · Button groups",
-      "url": "https://m3.material.io/components/button-groups/overview",
-      "image": "/refs/toggle-group--google-android.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Button group",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button-group",
-      "image": "/refs/toggle-group--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "tag-input": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Token fields",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/token-fields",
-      "image": "/refs/tag-input--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "keypad": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Virtual keyboards",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/virtual-keyboards",
-      "image": "/refs/keypad--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "line-chart": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Charts",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
-      "image": "/refs/line-chart--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "bar-chart": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Charts",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
-      "image": "/refs/bar-chart--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "donut-chart": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Charts",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
-      "image": "/refs/donut-chart--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "context-menu": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Context menus",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/context-menus",
-      "image": "/refs/context-menu--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "popover": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Popovers",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/popovers",
-      "image": "/refs/popover--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Popover",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/overlays/popover",
-      "image": "/refs/popover--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "notification-center": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Notifications",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/notifications",
-      "image": "/refs/notification-center--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "permission-prompt": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Privacy",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/privacy",
-      "image": "/refs/permission-prompt--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "paywall": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Apple In-App Purchase",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/in-app-purchase",
-      "image": "/refs/paywall--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "review-prompt": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Ratings and reviews",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/ratings-and-reviews",
-      "image": "/refs/review-prompt--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "share-menu": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Activity views",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/activity-views",
-      "image": "/refs/share-menu--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "video-player": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Playing video",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/playing-video",
-      "image": "/refs/video-player--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "mini-player": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Playing audio",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
-      "image": "/refs/mini-player--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "now-playing": [
-    {
-      "brand": "Apple",
-      "platform": "ios",
-      "title": "Human Interface Guidelines · Playing audio",
-      "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
-      "image": "/refs/now-playing--apple-ios.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "command-menu": [
-    {
-      "brand": "Linear",
-      "platform": "web",
-      "title": "Linear · command menu (⌘K)",
-      "url": "https://linear.app/docs/conceptual-model",
-      "image": "/refs/command-menu--linear-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    }
-  ],
-  "card-input": [
-    {
-      "brand": "Stripe",
-      "platform": "web",
-      "title": "Stripe Elements · card entry",
-      "url": "https://docs.stripe.com/payments/elements",
-      "image": "/refs/card-input--stripe-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    }
-  ],
-  "payment-methods": [
-    {
-      "brand": "Stripe",
-      "platform": "web",
-      "title": "Stripe Payment Element",
-      "url": "https://docs.stripe.com/payments/payment-element",
-      "image": "/refs/payment-methods--stripe-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    }
-  ],
-  "status-page": [
-    {
-      "brand": "Linear",
-      "platform": "web",
-      "title": "Linear system status",
-      "url": "https://linearstatus.com",
-      "image": "/refs/status-page--linear-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    },
-    {
-      "brand": "Stripe",
-      "platform": "web",
-      "title": "Stripe system status",
-      "url": "https://status.stripe.com",
-      "image": "/refs/status-page--stripe-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    }
-  ],
-  "avatar": [
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Avatar",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/avatar",
-      "image": "/refs/avatar--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "banner": [
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Banner",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/banner",
-      "image": "/refs/banner--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "file-upload": [
-    {
-      "brand": "Shopify",
-      "platform": "web",
-      "title": "Polaris · Drop zone",
-      "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/drop-zone",
-      "image": "/refs/file-upload--shopify-web.jpg",
-      "source": "guideline",
-      "checked": "2026-11-02"
-    }
-  ],
-  "order-summary": [
-    {
-      "brand": "Stripe",
-      "platform": "web",
-      "title": "Stripe Checkout · order summary",
-      "url": "https://docs.stripe.com/payments/checkout",
-      "image": "/refs/order-summary--stripe-web.jpg",
-      "source": "product",
-      "checked": "2026-11-02"
-    }
-  ]
+ "button": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Buttons",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/buttons",
+   "image": "/refs/button--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Button",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button",
+   "image": "/refs/button--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Buttons",
+   "url": "https://m3.material.io/components/buttons/overview",
+   "image": "/refs/button--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Button",
+   "url": "https://atlassian.design/components/button",
+   "image": "/refs/button--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Button",
+   "url": "https://carbondesignsystem.com/components/button/usage/",
+   "image": "/refs/button--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Button",
+   "url": "https://primer.style/product/components/button/",
+   "image": "/refs/button--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "toggle": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Toggles",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/toggles",
+   "image": "/refs/toggle--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Switch",
+   "url": "https://m3.material.io/components/switch/overview",
+   "image": "/refs/toggle--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Toggle",
+   "url": "https://atlassian.design/components/toggle",
+   "image": "/refs/toggle--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Toggle",
+   "url": "https://carbondesignsystem.com/components/toggle/usage/",
+   "image": "/refs/toggle--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · ToggleSwitch",
+   "url": "https://primer.style/product/components/toggle-switch/",
+   "image": "/refs/toggle--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "tabs": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Tab views",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/tab-views",
+   "image": "/refs/tabs--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Tabs",
+   "url": "https://m3.material.io/components/tabs/overview",
+   "image": "/refs/tabs--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · UnderlineNav",
+   "url": "https://primer.style/product/components/underline-nav/",
+   "image": "/refs/tabs--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Tabs",
+   "url": "https://atlassian.design/components/tabs",
+   "image": "/refs/tabs--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Tabs",
+   "url": "https://carbondesignsystem.com/components/tabs/usage/",
+   "image": "/refs/tabs--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "pricing-table": [
+  {
+   "brand": "Stripe",
+   "platform": "web",
+   "title": "Stripe · pricing page",
+   "url": "https://stripe.com/pricing",
+   "image": "/refs/pricing-table--stripe-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Linear",
+   "platform": "web",
+   "title": "Linear · pricing page",
+   "url": "https://linear.app/pricing",
+   "image": "/refs/pricing-table--linear-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  }
+ ],
+ "text-input": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Text fields",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
+   "image": "/refs/text-input--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Text fields",
+   "url": "https://m3.material.io/components/text-fields/overview",
+   "image": "/refs/text-input--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Text field",
+   "url": "https://atlassian.design/components/textfield",
+   "image": "/refs/text-input--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Text field",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field",
+   "image": "/refs/text-input--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Text input",
+   "url": "https://carbondesignsystem.com/components/text-input/usage/",
+   "image": "/refs/text-input--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · TextInput",
+   "url": "https://primer.style/product/components/text-input/",
+   "image": "/refs/text-input--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "dropdown": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Select",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/select",
+   "image": "/refs/dropdown--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Menus",
+   "url": "https://m3.material.io/components/menus/overview",
+   "image": "/refs/dropdown--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Pop-up buttons",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons",
+   "image": "/refs/dropdown--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Select",
+   "url": "https://primer.style/product/components/select/",
+   "image": "/refs/dropdown--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Select",
+   "url": "https://atlassian.design/components/select",
+   "image": "/refs/dropdown--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Dropdown",
+   "url": "https://carbondesignsystem.com/components/dropdown/usage/",
+   "image": "/refs/dropdown--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "checkbox": [
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Checkbox",
+   "url": "https://m3.material.io/components/checkbox/overview",
+   "image": "/refs/checkbox--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Checkbox",
+   "url": "https://atlassian.design/components/checkbox",
+   "image": "/refs/checkbox--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Checkbox",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/checkbox",
+   "image": "/refs/checkbox--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Checkbox",
+   "url": "https://carbondesignsystem.com/components/checkbox/usage/",
+   "image": "/refs/checkbox--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Checkbox",
+   "url": "https://primer.style/product/components/checkbox/",
+   "image": "/refs/checkbox--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "radio": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Choice list",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/choice-list",
+   "image": "/refs/radio--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Radio",
+   "url": "https://primer.style/product/components/radio/",
+   "image": "/refs/radio--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Radio button",
+   "url": "https://m3.material.io/components/radio-button/overview",
+   "image": "/refs/radio--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Radio button",
+   "url": "https://carbondesignsystem.com/components/radio-button/usage/",
+   "image": "/refs/radio--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Radio",
+   "url": "https://atlassian.design/components/radio",
+   "image": "/refs/radio--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "table": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Lists and tables",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
+   "image": "/refs/table--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Table",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/table",
+   "image": "/refs/table--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Dynamic table",
+   "url": "https://atlassian.design/components/dynamic-table",
+   "image": "/refs/table--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Data table",
+   "url": "https://carbondesignsystem.com/components/data-table/usage/",
+   "image": "/refs/table--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · DataTable",
+   "url": "https://primer.style/product/components/data-table/",
+   "image": "/refs/table--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "card": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Section",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/section",
+   "image": "/refs/card--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Cards",
+   "url": "https://m3.material.io/components/cards/overview",
+   "image": "/refs/card--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Tile",
+   "url": "https://carbondesignsystem.com/components/tile/usage/",
+   "image": "/refs/card--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "list-row": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Lists and tables",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables",
+   "image": "/refs/list-row--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Lists",
+   "url": "https://m3.material.io/components/lists/overview",
+   "image": "/refs/list-row--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · ActionList",
+   "url": "https://primer.style/product/components/action-list/",
+   "image": "/refs/list-row--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Structured list",
+   "url": "https://carbondesignsystem.com/components/structured-list/usage/",
+   "image": "/refs/list-row--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "modal": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Modal",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/overlays/modal",
+   "image": "/refs/modal--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Alerts",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/alerts",
+   "image": "/refs/modal--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Dialogs",
+   "url": "https://m3.material.io/components/dialogs/overview",
+   "image": "/refs/modal--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Modal dialog",
+   "url": "https://atlassian.design/components/modal-dialog",
+   "image": "/refs/modal--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Dialog",
+   "url": "https://primer.style/product/components/dialog/",
+   "image": "/refs/modal--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Modal",
+   "url": "https://carbondesignsystem.com/components/modal/usage/",
+   "image": "/refs/modal--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "toast": [
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Snackbar",
+   "url": "https://m3.material.io/components/snackbar/overview",
+   "image": "/refs/toast--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Flag",
+   "url": "https://atlassian.design/components/flag",
+   "image": "/refs/toast--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Notification",
+   "url": "https://carbondesignsystem.com/components/notification/usage/",
+   "image": "/refs/toast--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "bottom-sheet": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Sheets",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/sheets",
+   "image": "/refs/bottom-sheet--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Bottom sheets",
+   "url": "https://m3.material.io/components/bottom-sheets/overview",
+   "image": "/refs/bottom-sheet--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "accordion": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Disclosure controls",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/disclosure-controls",
+   "image": "/refs/accordion--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Accordion",
+   "url": "https://carbondesignsystem.com/components/accordion/usage/",
+   "image": "/refs/accordion--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "progress": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Progress indicators",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators",
+   "image": "/refs/progress--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Progress indicators",
+   "url": "https://m3.material.io/components/progress-indicators/overview",
+   "image": "/refs/progress--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Progress bar",
+   "url": "https://atlassian.design/components/progress-bar",
+   "image": "/refs/progress--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Progress",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/progress",
+   "image": "/refs/progress--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Progress bar",
+   "url": "https://carbondesignsystem.com/components/progress-bar/usage/",
+   "image": "/refs/progress--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · ProgressBar",
+   "url": "https://primer.style/product/components/progress-bar/",
+   "image": "/refs/progress--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "segmented": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Segmented controls",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls",
+   "image": "/refs/segmented--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Content switcher",
+   "url": "https://carbondesignsystem.com/components/content-switcher/usage/",
+   "image": "/refs/segmented--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Segmented buttons",
+   "url": "https://m3.material.io/components/segmented-buttons/overview",
+   "image": "/refs/segmented--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · SegmentedControl",
+   "url": "https://primer.style/product/components/segmented-control/",
+   "image": "/refs/segmented--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "search": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Search fields",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/search-fields",
+   "image": "/refs/search--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Search",
+   "url": "https://carbondesignsystem.com/components/search/usage/",
+   "image": "/refs/search--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Search",
+   "url": "https://m3.material.io/components/search/overview",
+   "image": "/refs/search--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "color-picker": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Color wells",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/color-wells",
+   "image": "/refs/color-picker--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Color picker",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/color-picker",
+   "image": "/refs/color-picker--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "date-picker": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Pickers",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
+   "image": "/refs/date-picker--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Date picker",
+   "url": "https://carbondesignsystem.com/components/date-picker/usage/",
+   "image": "/refs/date-picker--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Date picker",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/date-picker",
+   "image": "/refs/date-picker--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Date pickers",
+   "url": "https://m3.material.io/components/date-pickers/overview",
+   "image": "/refs/date-picker--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Date time picker",
+   "url": "https://atlassian.design/components/datetime-picker",
+   "image": "/refs/date-picker--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "time-picker": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Pickers",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/pickers",
+   "image": "/refs/time-picker--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Time pickers",
+   "url": "https://m3.material.io/components/time-pickers/overview",
+   "image": "/refs/time-picker--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "rating": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Rating indicators",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/rating-indicators",
+   "image": "/refs/rating--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "slider": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Sliders",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/sliders",
+   "image": "/refs/slider--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Sliders",
+   "url": "https://m3.material.io/components/sliders/overview",
+   "image": "/refs/slider--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Range",
+   "url": "https://atlassian.design/components/range",
+   "image": "/refs/slider--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Slider",
+   "url": "https://carbondesignsystem.com/components/slider/usage/",
+   "image": "/refs/slider--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "stepper": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Steppers",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/steppers",
+   "image": "/refs/stepper--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Number input",
+   "url": "https://carbondesignsystem.com/components/number-input/usage/",
+   "image": "/refs/stepper--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "badge": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Badge",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/badge",
+   "image": "/refs/badge--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Badges",
+   "url": "https://m3.material.io/components/badges/overview",
+   "image": "/refs/badge--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Lozenge",
+   "url": "https://atlassian.design/components/lozenge",
+   "image": "/refs/badge--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Tag",
+   "url": "https://carbondesignsystem.com/components/tag/usage/",
+   "image": "/refs/badge--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Label",
+   "url": "https://primer.style/product/components/label/",
+   "image": "/refs/badge--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "carousel": [
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Carousel",
+   "url": "https://m3.material.io/components/carousel/overview",
+   "image": "/refs/carousel--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "chip": [
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Tag",
+   "url": "https://carbondesignsystem.com/components/tag/usage/",
+   "image": "/refs/chip--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Clickable chip",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/clickable-chip",
+   "image": "/refs/chip--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Chips",
+   "url": "https://m3.material.io/components/chips/overview",
+   "image": "/refs/chip--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Token",
+   "url": "https://primer.style/product/components/token/",
+   "image": "/refs/chip--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Tag",
+   "url": "https://atlassian.design/components/tag",
+   "image": "/refs/chip--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "divider": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Divider",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/divider",
+   "image": "/refs/divider--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Divider",
+   "url": "https://m3.material.io/components/divider/overview",
+   "image": "/refs/divider--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "loading": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Progress indicators",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/progress-indicators",
+   "image": "/refs/loading--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Loading",
+   "url": "https://carbondesignsystem.com/components/loading/usage/",
+   "image": "/refs/loading--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Spinner",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/spinner",
+   "image": "/refs/loading--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Loading indicator",
+   "url": "https://m3.material.io/components/loading-indicator/overview",
+   "image": "/refs/loading--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Spinner",
+   "url": "https://primer.style/product/components/spinner/",
+   "image": "/refs/loading--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Spinner",
+   "url": "https://atlassian.design/components/spinner",
+   "image": "/refs/loading--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "tag-input": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Token fields",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/token-fields",
+   "image": "/refs/tag-input--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Tag",
+   "url": "https://carbondesignsystem.com/components/tag/usage/",
+   "image": "/refs/tag-input--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · TextInputWithTokens",
+   "url": "https://primer.style/product/components/text-input-with-tokens/",
+   "image": "/refs/tag-input--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "keypad": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Virtual keyboards",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/virtual-keyboards",
+   "image": "/refs/keypad--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "line-chart": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Charts",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
+   "image": "/refs/line-chart--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "bar-chart": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Charts",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
+   "image": "/refs/bar-chart--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "donut-chart": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Charts",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
+   "image": "/refs/donut-chart--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "context-menu": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Context menus",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/context-menus",
+   "image": "/refs/context-menu--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · ActionMenu",
+   "url": "https://primer.style/product/components/action-menu/",
+   "image": "/refs/context-menu--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Dropdown menu",
+   "url": "https://atlassian.design/components/dropdown-menu",
+   "image": "/refs/context-menu--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "popover": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Popovers",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/popovers",
+   "image": "/refs/popover--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Popover",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/overlays/popover",
+   "image": "/refs/popover--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Popup",
+   "url": "https://atlassian.design/components/popup",
+   "image": "/refs/popover--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Popover",
+   "url": "https://carbondesignsystem.com/components/popover/usage/",
+   "image": "/refs/popover--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Popover",
+   "url": "https://primer.style/product/components/popover/",
+   "image": "/refs/popover--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "notification-center": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Notifications",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/notifications",
+   "image": "/refs/notification-center--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Flag",
+   "url": "https://atlassian.design/components/flag",
+   "image": "/refs/notification-center--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Notification",
+   "url": "https://carbondesignsystem.com/components/notification/usage/",
+   "image": "/refs/notification-center--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "permission-prompt": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Privacy",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/privacy",
+   "image": "/refs/permission-prompt--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "paywall": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Apple In-App Purchase",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/in-app-purchase",
+   "image": "/refs/paywall--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "review-prompt": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Ratings and reviews",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/ratings-and-reviews",
+   "image": "/refs/review-prompt--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "share-menu": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Activity views",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/activity-views",
+   "image": "/refs/share-menu--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "video-player": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Playing video",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/playing-video",
+   "image": "/refs/video-player--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "mini-player": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Playing audio",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
+   "image": "/refs/mini-player--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "now-playing": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Playing audio",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
+   "image": "/refs/now-playing--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "command-menu": [
+  {
+   "brand": "Linear",
+   "platform": "web",
+   "title": "Linear · command menu (⌘K)",
+   "url": "https://linear.app/docs/conceptual-model",
+   "image": "/refs/command-menu--linear-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  }
+ ],
+ "card-input": [
+  {
+   "brand": "Stripe",
+   "platform": "web",
+   "title": "Stripe Elements · card entry",
+   "url": "https://docs.stripe.com/payments/elements",
+   "image": "/refs/card-input--stripe-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  }
+ ],
+ "payment-methods": [
+  {
+   "brand": "Stripe",
+   "platform": "web",
+   "title": "Stripe Payment Element",
+   "url": "https://docs.stripe.com/payments/payment-element",
+   "image": "/refs/payment-methods--stripe-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  }
+ ],
+ "status-page": [
+  {
+   "brand": "Stripe",
+   "platform": "web",
+   "title": "Stripe system status",
+   "url": "https://status.stripe.com",
+   "image": "/refs/status-page--stripe-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Linear",
+   "platform": "web",
+   "title": "Linear system status",
+   "url": "https://linearstatus.com",
+   "image": "/refs/status-page--linear-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  }
+ ],
+ "avatar": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Avatar",
+   "url": "https://atlassian.design/components/avatar",
+   "image": "/refs/avatar--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Avatar",
+   "url": "https://primer.style/product/components/avatar/",
+   "image": "/refs/avatar--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Avatar",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/avatar",
+   "image": "/refs/avatar--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "banner": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Banner",
+   "url": "https://atlassian.design/components/banner",
+   "image": "/refs/banner--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Notification",
+   "url": "https://carbondesignsystem.com/components/notification/usage/",
+   "image": "/refs/banner--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Banner",
+   "url": "https://primer.style/product/components/banner/",
+   "image": "/refs/banner--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Banner",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/banner",
+   "image": "/refs/banner--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "order-summary": [
+  {
+   "brand": "Stripe",
+   "platform": "web",
+   "title": "Stripe Checkout · order summary",
+   "url": "https://docs.stripe.com/payments/checkout",
+   "image": "/refs/order-summary--stripe-web.jpg",
+   "source": "product",
+   "checked": "2026-11-02"
+  }
+ ],
+ "breadcrumbs": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Breadcrumbs",
+   "url": "https://atlassian.design/components/breadcrumbs",
+   "image": "/refs/breadcrumbs--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Breadcrumb",
+   "url": "https://carbondesignsystem.com/components/breadcrumb/usage/",
+   "image": "/refs/breadcrumbs--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Breadcrumbs",
+   "url": "https://primer.style/product/components/breadcrumbs/",
+   "image": "/refs/breadcrumbs--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "empty-state": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Empty state",
+   "url": "https://atlassian.design/components/empty-state",
+   "image": "/refs/empty-state--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Blankslate",
+   "url": "https://primer.style/product/components/blankslate/",
+   "image": "/refs/empty-state--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "pagination": [
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Pagination",
+   "url": "https://primer.style/product/components/pagination/",
+   "image": "/refs/pagination--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Pagination",
+   "url": "https://carbondesignsystem.com/components/pagination/usage/",
+   "image": "/refs/pagination--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Pagination",
+   "url": "https://atlassian.design/components/pagination",
+   "image": "/refs/pagination--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "callout": [
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · InlineMessage",
+   "url": "https://primer.style/product/components/inline-message/",
+   "image": "/refs/callout--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Section message",
+   "url": "https://atlassian.design/components/section-message",
+   "image": "/refs/callout--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Notification",
+   "url": "https://carbondesignsystem.com/components/notification/usage/",
+   "image": "/refs/callout--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "setup-checklist": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Progress tracker",
+   "url": "https://atlassian.design/components/progress-tracker",
+   "image": "/refs/setup-checklist--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Progress indicator",
+   "url": "https://carbondesignsystem.com/components/progress-indicator/usage/",
+   "image": "/refs/setup-checklist--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "inline-edit": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Inline edit",
+   "url": "https://atlassian.design/components/inline-edit",
+   "image": "/refs/inline-edit--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "comment-thread": [
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Timeline",
+   "url": "https://primer.style/product/components/timeline/",
+   "image": "/refs/comment-thread--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Comment",
+   "url": "https://atlassian.design/components/comment",
+   "image": "/refs/comment-thread--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "error-page": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Empty state",
+   "url": "https://atlassian.design/components/empty-state",
+   "image": "/refs/error-page--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "success-state": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Empty state",
+   "url": "https://atlassian.design/components/empty-state",
+   "image": "/refs/success-state--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "upload-progress": [
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · File uploader",
+   "url": "https://carbondesignsystem.com/components/file-uploader/usage/",
+   "image": "/refs/upload-progress--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "filter-bar": [
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Search",
+   "url": "https://carbondesignsystem.com/components/search/usage/",
+   "image": "/refs/filter-bar--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "hover-card": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Popup",
+   "url": "https://atlassian.design/components/popup",
+   "image": "/refs/hover-card--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Popover",
+   "url": "https://primer.style/product/components/popover/",
+   "image": "/refs/hover-card--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Popover",
+   "url": "https://carbondesignsystem.com/components/popover/usage/",
+   "image": "/refs/hover-card--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "validation-summary": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Section message",
+   "url": "https://atlassian.design/components/section-message",
+   "image": "/refs/validation-summary--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Notification",
+   "url": "https://carbondesignsystem.com/components/notification/usage/",
+   "image": "/refs/validation-summary--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "fieldset": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Form",
+   "url": "https://atlassian.design/components/form",
+   "image": "/refs/fieldset--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Form",
+   "url": "https://carbondesignsystem.com/components/form/usage/",
+   "image": "/refs/fieldset--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "mentions-input": [
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Autocomplete",
+   "url": "https://primer.style/product/components/autocomplete/",
+   "image": "/refs/mentions-input--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "status-dot": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Badge",
+   "url": "https://atlassian.design/components/badge",
+   "image": "/refs/status-dot--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Tag",
+   "url": "https://carbondesignsystem.com/components/tag/usage/",
+   "image": "/refs/status-dot--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "side-nav": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Sidebars",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars",
+   "image": "/refs/side-nav--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Navigation rail",
+   "url": "https://m3.material.io/components/navigation-rail/overview",
+   "image": "/refs/side-nav--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Side navigation",
+   "url": "https://atlassian.design/components/side-navigation",
+   "image": "/refs/side-nav--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · UI shell left panel",
+   "url": "https://carbondesignsystem.com/components/ui-shell-left-panel/usage/",
+   "image": "/refs/side-nav--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · NavList",
+   "url": "https://primer.style/product/components/nav-list/",
+   "image": "/refs/side-nav--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "tab-bar": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Tab bars",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+   "image": "/refs/tab-bar--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Navigation bar",
+   "url": "https://m3.material.io/components/navigation-bar/overview",
+   "image": "/refs/tab-bar--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "toolbar": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Toolbars",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+   "image": "/refs/toolbar--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Toolbars",
+   "url": "https://m3.material.io/components/toolbars/overview",
+   "image": "/refs/toolbar--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "top-nav": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Toolbars",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+   "image": "/refs/top-nav--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · App bars",
+   "url": "https://m3.material.io/components/app-bars/overview",
+   "image": "/refs/top-nav--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · UI shell header",
+   "url": "https://carbondesignsystem.com/components/ui-shell-header/usage/",
+   "image": "/refs/top-nav--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "action-sheet": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Action sheets",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/action-sheets",
+   "image": "/refs/action-sheet--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "coach-marks": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Onboarding",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/onboarding",
+   "image": "/refs/coach-marks--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Onboarding (spotlight)",
+   "url": "https://atlassian.design/components/onboarding",
+   "image": "/refs/coach-marks--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "drawer": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Drawer",
+   "url": "https://atlassian.design/components/drawer",
+   "image": "/refs/drawer--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Navigation drawer",
+   "url": "https://m3.material.io/components/navigation-drawer/overview",
+   "image": "/refs/drawer--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "tooltip": [
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Tooltips",
+   "url": "https://m3.material.io/components/tooltips/overview",
+   "image": "/refs/tooltip--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Tooltip",
+   "url": "https://primer.style/product/components/tooltip/",
+   "image": "/refs/tooltip--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Tooltip",
+   "url": "https://carbondesignsystem.com/components/tooltip/usage/",
+   "image": "/refs/tooltip--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Tooltip",
+   "url": "https://atlassian.design/components/tooltip",
+   "image": "/refs/tooltip--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "photo": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Image views",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/image-views",
+   "image": "/refs/photo--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "textarea": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Text views",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/text-views",
+   "image": "/refs/textarea--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Text input",
+   "url": "https://carbondesignsystem.com/components/text-input/usage/",
+   "image": "/refs/textarea--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Text area",
+   "url": "https://atlassian.design/components/textarea",
+   "image": "/refs/textarea--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Textarea",
+   "url": "https://primer.style/product/components/textarea/",
+   "image": "/refs/textarea--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "combobox": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Combo boxes",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/combo-boxes",
+   "image": "/refs/combobox--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · Autocomplete",
+   "url": "https://primer.style/product/components/autocomplete/",
+   "image": "/refs/combobox--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "multi-select": [
+  {
+   "brand": "Apple",
+   "platform": "ios",
+   "title": "Human Interface Guidelines · Token fields",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/token-fields",
+   "image": "/refs/multi-select--apple-ios.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Dropdown",
+   "url": "https://carbondesignsystem.com/components/dropdown/usage/",
+   "image": "/refs/multi-select--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · SelectPanel",
+   "url": "https://primer.style/product/components/select-panel/",
+   "image": "/refs/multi-select--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "toggle-group": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Button group",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button-group",
+   "image": "/refs/toggle-group--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Button groups",
+   "url": "https://m3.material.io/components/button-groups/overview",
+   "image": "/refs/toggle-group--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Button",
+   "url": "https://atlassian.design/components/button",
+   "image": "/refs/toggle-group--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · Content switcher",
+   "url": "https://carbondesignsystem.com/components/content-switcher/usage/",
+   "image": "/refs/toggle-group--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · ButtonGroup",
+   "url": "https://primer.style/product/components/button-group/",
+   "image": "/refs/toggle-group--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "file-upload": [
+  {
+   "brand": "Shopify",
+   "platform": "web",
+   "title": "Polaris · Drop zone",
+   "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/drop-zone",
+   "image": "/refs/file-upload--shopify-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "IBM",
+   "platform": "web",
+   "title": "Carbon · File uploader",
+   "url": "https://carbondesignsystem.com/components/file-uploader/usage/",
+   "image": "/refs/file-upload--ibm-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "skeleton": [
+  {
+   "brand": "Atlassian",
+   "platform": "web",
+   "title": "Atlassian Design System · Skeleton",
+   "url": "https://atlassian.design/components/skeleton",
+   "image": "/refs/skeleton--atlassian-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  },
+  {
+   "brand": "GitHub",
+   "platform": "web",
+   "title": "Primer · SkeletonBox",
+   "url": "https://primer.style/product/components/skeleton-box/",
+   "image": "/refs/skeleton--github-web.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ],
+ "fab": [
+  {
+   "brand": "Google",
+   "platform": "android",
+   "title": "Material 3 · Floating action buttons (FABs)",
+   "url": "https://m3.material.io/components/floating-action-button/overview",
+   "image": "/refs/fab--google-android.jpg",
+   "source": "guideline",
+   "checked": "2026-11-02"
+  }
+ ]
 }
