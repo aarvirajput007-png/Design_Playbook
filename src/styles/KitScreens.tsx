@@ -16,6 +16,8 @@ import { PEDALYN_SCREENS } from './screens-pedalyn';
 import { NEON_SCREENS } from './screens-neon';
 import { KITE_SCREENS } from './screens-kite';
 import { LUMEN_SCREENS } from './screens-lumen';
+import { MAISON_SCREENS } from './screens-maison';
+import { HALCYON_SCREENS } from './screens-halcyon';
 
 export const SCREEN_W = 1280;
 export const SCREEN_H = 800;
@@ -39,6 +41,8 @@ KIT_SCREENS['pedalyn'] = PEDALYN_SCREENS;
 KIT_SCREENS['neon-lottery'] = NEON_SCREENS;
 KIT_SCREENS['fintech-split'] = KITE_SCREENS;
 KIT_SCREENS['ai-aurora'] = LUMEN_SCREENS;
+KIT_SCREENS['luxury-dark'] = MAISON_SCREENS;
+KIT_SCREENS['wellness'] = HALCYON_SCREENS;
 
 /** Landing-page prototype links: KitHero tags elements with neutral roles (brand, nav:<label>,
  * cta, cta2, login, cart…) because one landing layout serves several kits; each kit maps the
@@ -48,6 +52,9 @@ export const LANDING_LINKS: Record<string, Record<string, string>> = {
   'neon-lottery': { 'nav:Play': 'play', 'nav:Verify': 'winners', cta: 'play', login: 'wallet' },
   'fintech-split': { 'nav:Accounts': 'home', 'nav:Cards': 'card', 'nav:Payouts': 'transfer', cta: 'home', cta2: 'insights', login: 'home', 'card-cta': 'transfer', 'card-cta2': 'transfer' },
   'ai-aurora': { 'nav:Product': 'generate', 'nav:Pricing': 'credits', cta: 'generate' },
+  'luxury-dark': { 'nav:Rooms': 'rooms', 'nav:Dining': 'dining', cta: 'reserve', cta2: 'rooms', byline: 'suite' },
+  wellness: { 'nav:Sessions': 'session', 'nav:Science': 'sleep', 'nav:Pricing': 'plans', cta: 'plans', cta2: 'today', login: 'today', 'card-cta': 'session', 'card-cta2': 'today' },
+  editorial: { 'nav:Essays': 'archive', 'nav:Travel': 'archive' },
 };
 
 /** All screens of a kit, landing first. */

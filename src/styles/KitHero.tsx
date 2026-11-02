@@ -291,12 +291,21 @@ function Editorial({ k }: { k: Kit }) {
   return (
     <div style={{ height: '100%', background: c.bg, display: 'flex', flexDirection: 'column', padding: '0 72px' }}>
       <div style={{ display: 'flex', alignItems: 'center', height: 96, borderBottom: `1px solid ${c.border}`, gap: 32 }}>
-        <span style={body(k, 13, { color: c.muted, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 600 })}>{k.hero.nav.slice(0, 2).join('   ·   ')}</span>
-        <span style={{ flex: 1, textAlign: 'center', ...display(k, 40, { color: c.ink, letterSpacing: lux ? '0.12em' : '-0.02em', textTransform: lux ? 'uppercase' : 'none' }) }}>{k.hero.brand}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 18, ...body(k, 13, { color: c.muted, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 600 }) }}>
+          {k.hero.nav.slice(0, 2).map((n, i) => (
+            <span key={n} style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+              {i > 0 && <span>·</span>}
+              <span data-role={`nav:${n}`}>{n}</span>
+            </span>
+          ))}
+        </span>
+        <span style={{ flex: 1, textAlign: 'center', ...display(k, 40, { color: c.ink, letterSpacing: lux ? '0.12em' : '-0.02em', textTransform: lux ? 'uppercase' : 'none' }) }}>
+          <span data-role="brand">{k.hero.brand}</span>
+        </span>
         <span style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <Search size={18} color={c.ink} />
           <span data-goto={lux ? undefined : 'membership'} style={{ display: 'inline-flex' }}>
-            <KButton k={k} size="sm">
+            <KButton k={k} size="sm" role="cta">
               {k.hero.cta}
             </KButton>
           </span>
@@ -309,13 +318,19 @@ function Editorial({ k }: { k: Kit }) {
           <span style={body(k, 20, { color: c.muted, maxWidth: 560, fontStyle: lux ? 'normal' : 'italic', fontFamily: lux ? undefined : `'${k.fonts.display.family}', serif`, fontSize: lux ? 18 : 24, lineHeight: 1.4 })}>{k.hero.sub}</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 'auto' }}>
             <span data-goto={lux ? undefined : 'essay'} style={{ display: 'inline-flex' }}>
-              <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
+              <KButton k={k} size="lg" icon={<ArrowRight size={18} />} role="cta2">
                 {k.hero.cta2}
               </KButton>
             </span>
-            <span data-goto={lux ? undefined : 'author'} style={body(k, 14, { color: c.muted })}>
-              By <b style={{ color: c.ink }}>{lux ? 'Samir Haddad' : 'Naomi Hale'}</b> · 22 min read
-            </span>
+            {lux ? (
+              <span data-role="byline" style={body(k, 14, { color: c.muted })}>
+                <b style={{ color: c.ink }}>River Suite</b> from €640 a night · breakfast included
+              </span>
+            ) : (
+              <span data-goto="author" style={body(k, 14, { color: c.muted })}>
+                By <b style={{ color: c.ink }}>Naomi Hale</b> · 22 min read
+              </span>
+            )}
           </span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
