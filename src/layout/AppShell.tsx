@@ -32,6 +32,18 @@ export interface PageHero {
 }
 export const PageHeroContext = createContext<(h: PageHero | null) => void>(() => {});
 
+/** Label shown beside a collapsed-rail icon on hover or keyboard focus. */
+function RailTip({ label }: { label: string }) {
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-hover px-2.5 py-1.5 text-[12.5px] font-medium text-ink opacity-0 shadow-lg transition-opacity duration-100 group-hover/rail:opacity-100 group-focus-visible/rail:opacity-100"
+    >
+      {label}
+    </span>
+  );
+}
+
 export function AppShell({ page, onNavigate, children }: { page: Page; onNavigate: (p: Page) => void; children: ReactNode }) {
   const [stat, setStat] = useState<PageStat | null>(null);
   const [hero, setHero] = useState<PageHero | null>(null);
@@ -61,13 +73,14 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
         {slim ? (
           /* collapsed: the logo IS the expand control — it morphs into the panel icon on hover */
           <div className="flex justify-center pb-4 pt-2.5">
-            <button className="group/logo grid size-10 place-items-center rounded-lg hover:bg-hover" onClick={() => setSlim(false)} title="Expand sidebar" aria-label="Expand sidebar">
+            <button className="group/logo group/rail relative grid size-10 place-items-center rounded-lg hover:bg-hover" onClick={() => setSlim(false)} aria-label="Expand sidebar">
               <span className="text-accent group-hover/logo:hidden">
                 <FormMark size={24} />
               </span>
               <span className="hidden text-ink group-hover/logo:block">
                 <PanelLeftOpen size={18} strokeWidth={1.8} />
               </span>
+              <RailTip label="Expand sidebar" />
             </button>
           </div>
         ) : (
@@ -84,9 +97,16 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
         {!slim && <span className="label-caps px-3 pb-2.5">Library</span>}
         <nav className="flex flex-col gap-1">
           {NAV.map((n) => (
-            <button key={n.id} className={`nav-item ${slim ? 'justify-center !px-0' : ''}`} data-active={page === n.id} onClick={() => onNavigate(n.id)} title={slim ? n.label : undefined}>
+            <button
+              key={n.id}
+              className={`nav-item ${slim ? 'group/rail relative justify-center !px-0' : ''}`}
+              data-active={page === n.id}
+              onClick={() => onNavigate(n.id)}
+              aria-label={slim ? n.label : undefined}
+              aria-current={page === n.id ? 'page' : undefined}
+            >
               <n.icon size={18} strokeWidth={1.6} className="shrink-0" />
-              {!slim && n.label}
+              {slim ? <RailTip label={n.label} /> : n.label}
             </button>
           ))}
         </nav>
