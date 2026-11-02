@@ -18,6 +18,7 @@ import { KITE_SCREENS } from './screens-kite';
 import { LUMEN_SCREENS } from './screens-lumen';
 import { MAISON_SCREENS } from './screens-maison';
 import { HALCYON_SCREENS } from './screens-halcyon';
+import { WAYFARER_SCREENS } from './screens-wayfarer';
 
 export const SCREEN_W = 1280;
 export const SCREEN_H = 800;
@@ -43,6 +44,7 @@ KIT_SCREENS['fintech-split'] = KITE_SCREENS;
 KIT_SCREENS['ai-aurora'] = LUMEN_SCREENS;
 KIT_SCREENS['luxury-dark'] = MAISON_SCREENS;
 KIT_SCREENS['wellness'] = HALCYON_SCREENS;
+KIT_SCREENS['travel-glass'] = WAYFARER_SCREENS;
 
 /** Landing-page prototype links: KitHero tags elements with neutral roles (brand, nav:<label>,
  * cta, cta2, login, cart…) because one landing layout serves several kits; each kit maps the
@@ -55,6 +57,7 @@ export const LANDING_LINKS: Record<string, Record<string, string>> = {
   'luxury-dark': { 'nav:Rooms': 'rooms', 'nav:Dining': 'dining', cta: 'reserve', cta2: 'rooms', byline: 'suite' },
   wellness: { 'nav:Sessions': 'session', 'nav:Science': 'sleep', 'nav:Pricing': 'plans', cta: 'plans', cta2: 'today', login: 'today', 'card-cta': 'session', 'card-cta2': 'today' },
   editorial: { 'nav:Essays': 'archive', 'nav:Travel': 'archive' },
+  'travel-glass': { 'nav:Stays': 'results', 'nav:Experiences': 'trip', 'nav:Guides': 'trip', cta: 'results' },
 };
 
 /** All screens of a kit, landing first. */
