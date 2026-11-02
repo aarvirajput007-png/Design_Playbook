@@ -12,6 +12,10 @@ import { CNBC_SCREENS } from './screens-cnbc';
 import { N18_SCREENS } from './screens-news18';
 import { NN_SCREENS } from './screens-newsnext';
 import { ORBIT_SCREENS } from './screens-orbit';
+import { PEDALYN_SCREENS } from './screens-pedalyn';
+import { NEON_SCREENS } from './screens-neon';
+import { KITE_SCREENS } from './screens-kite';
+import { LUMEN_SCREENS } from './screens-lumen';
 
 export const SCREEN_W = 1280;
 export const SCREEN_H = 800;
@@ -31,6 +35,20 @@ KIT_SCREENS['cnbc-tv18'] = CNBC_SCREENS;
 KIT_SCREENS['news18'] = N18_SCREENS;
 KIT_SCREENS['newsnext'] = NN_SCREENS;
 KIT_SCREENS['saas-bento'] = ORBIT_SCREENS;
+KIT_SCREENS['pedalyn'] = PEDALYN_SCREENS;
+KIT_SCREENS['neon-lottery'] = NEON_SCREENS;
+KIT_SCREENS['fintech-split'] = KITE_SCREENS;
+KIT_SCREENS['ai-aurora'] = LUMEN_SCREENS;
+
+/** Landing-page prototype links: KitHero tags elements with neutral roles (brand, nav:<label>,
+ * cta, cta2, login, cart…) because one landing layout serves several kits; each kit maps the
+ * roles to its own screens here. Explicit data-goto attributes still win. */
+export const LANDING_LINKS: Record<string, Record<string, string>> = {
+  pedalyn: { 'nav:Categories': 'catalog', 'nav:Brands': 'catalog', cta: 'catalog', cta2: 'catalog', cart: 'cart', saved: 'catalog' },
+  'neon-lottery': { 'nav:Play': 'play', 'nav:Verify': 'winners', cta: 'play', login: 'wallet' },
+  'fintech-split': { 'nav:Accounts': 'home', 'nav:Cards': 'card', 'nav:Payouts': 'transfer', cta: 'home', cta2: 'insights', login: 'home', 'card-cta': 'transfer', 'card-cta2': 'transfer' },
+  'ai-aurora': { 'nav:Product': 'generate', 'nav:Pricing': 'credits', cta: 'generate' },
+};
 
 /** All screens of a kit, landing first. */
 export function kitScreens(kit: Kit): KitScreenDef[] {

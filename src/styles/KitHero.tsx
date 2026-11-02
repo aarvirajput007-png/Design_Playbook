@@ -20,7 +20,7 @@ const mono = (k: Kit, size: number): CSSProperties => ({ fontFamily: `'${k.fonts
 
 /* ---------- shared kit components (also shown on the detail page) ---------- */
 
-export function KButton({ k, kind = 'primary', children, size = 'md', icon, style }: { k: Kit; kind?: 'primary' | 'secondary' | 'ghost'; children: ReactNode; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode; style?: CSSProperties }) {
+export function KButton({ k, kind = 'primary', children, size = 'md', icon, style, role }: { k: Kit; kind?: 'primary' | 'secondary' | 'ghost'; children: ReactNode; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode; style?: CSSProperties; /** prototype role, mapped to a screen per kit (LANDING_LINKS) */ role?: string }) {
   const h = { sm: 36, md: 46, lg: 56 }[size];
   const c = k.colors;
   const brutal = k.id === 'brutal';
@@ -31,7 +31,7 @@ export function KButton({ k, kind = 'primary', children, size = 'md', icon, styl
         ? { background: 'transparent', color: c.ink, border: `${brutal ? 2 : 1.5}px solid ${brutal ? c.ink : k.id === 'pedalyn' ? 'rgba(28,20,16,0.35)' : c.border}`, boxShadow: brutal ? k.shadow : undefined }
         : { background: 'transparent', color: c.ink, border: '1px solid transparent' };
   return (
-    <span data-m={`button ${kind}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: h, padding: `0 ${size === 'lg' ? 28 : size === 'md' ? 22 : 14}px`, borderRadius: k.radius.button, whiteSpace: 'nowrap', ...body(k, size === 'sm' ? 13.5 : 15.5, { fontWeight: 600, lineHeight: 1 }), ...look, ...style }}>
+    <span data-m={`button ${kind}`} data-role={role} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: h, padding: `0 ${size === 'lg' ? 28 : size === 'md' ? 22 : 14}px`, borderRadius: k.radius.button, whiteSpace: 'nowrap', ...body(k, size === 'sm' ? 13.5 : 15.5, { fontWeight: 600, lineHeight: 1 }), ...look, ...style }}>
       {children}
       {icon}
     </span>
@@ -80,17 +80,17 @@ function Nav({ k, dark, inverse }: { k: Kit; dark?: boolean; inverse?: boolean }
   const ink = inverse ? c.surface : c.ink;
   return (
     <nav data-m="nav" style={{ display: 'flex', alignItems: 'center', gap: 36, height: 84, padding: '0 64px' }}>
-      <span style={display(k, 30, { color: ink, lineHeight: 1, textTransform: 'none', letterSpacing: '-0.03em' })}>{k.hero.brand}</span>
+      <span data-role="brand" style={display(k, 30, { color: ink, lineHeight: 1, textTransform: 'none', letterSpacing: '-0.03em' })}>{k.hero.brand}</span>
       <span style={{ display: 'flex', gap: 30 }}>
         {k.hero.nav.map((n) => (
-          <span key={n} style={body(k, 15, { color: inverse ? 'rgba(255,255,255,0.82)' : c.muted, fontWeight: 500 })}>
+          <span key={n} data-role={`nav:${n}`} style={body(k, 15, { color: inverse ? 'rgba(255,255,255,0.82)' : c.muted, fontWeight: 500 })}>
             {n}
           </span>
         ))}
       </span>
       <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
-        {dark !== undefined && <span style={body(k, 15, { color: ink, fontWeight: 600 })}>Log in</span>}
-        <KButton k={k} size="sm">
+        {dark !== undefined && <span data-role="login" style={body(k, 15, { color: ink, fontWeight: 600 })}>Log in</span>}
+        <KButton k={k} size="sm" role="cta">
           {k.hero.cta}
         </KButton>
       </span>
@@ -108,17 +108,17 @@ function Wordmark({ k }: { k: Kit }) {
       {/* sun rays */}
       {pedal && <div style={{ position: 'absolute', inset: 0, background: 'repeating-conic-gradient(from 200deg at 50% 0%, rgba(255,255,255,0.06) 0 8deg, transparent 8deg 20deg)' }} />}
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 36, height: 88, padding: '0 64px' }}>
-        <span style={display(k, 34, { color: pedal ? c.surface : c.ink, textTransform: 'none' })}>{k.hero.brand}</span>
+        <span data-role="brand" style={display(k, 34, { color: pedal ? c.surface : c.ink, textTransform: 'none' })}>{k.hero.brand}</span>
         <span style={{ display: 'flex', gap: 30 }}>
           {k.hero.nav.map((n) => (
-            <span key={n} style={body(k, 15, { color: pedal ? 'rgba(251,241,228,0.85)' : c.muted, fontWeight: 500 })}>
+            <span key={n} data-role={`nav:${n}`} style={body(k, 15, { color: pedal ? 'rgba(251,241,228,0.85)' : c.muted, fontWeight: 500 })}>
               {n}
             </span>
           ))}
         </span>
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
           {[ShoppingBag, Heart].map((I, i) => (
-            <span key={i} style={{ width: 46, height: 46, borderRadius: 23, display: 'grid', placeItems: 'center', background: pedal ? 'rgba(255,255,255,0.14)' : c.raised, color: pedal ? c.surface : c.ink }}>
+            <span key={i} data-role={i === 0 ? 'cart' : 'saved'} style={{ width: 46, height: 46, borderRadius: 23, display: 'grid', placeItems: 'center', background: pedal ? 'rgba(255,255,255,0.14)' : c.raised, color: pedal ? c.surface : c.ink }}>
               <I size={19} />
             </span>
           ))}
@@ -155,10 +155,10 @@ function Wordmark({ k }: { k: Kit }) {
         <span style={display(k, 58, { color: pedal ? c.surface : c.ink, letterSpacing: '-0.035em', textTransform: 'none' })}>{k.hero.headline}</span>
         <span style={body(k, 18, { color: pedal ? 'rgba(251,241,228,0.85)' : c.muted })}>{k.hero.sub}</span>
         <span style={{ display: 'flex', gap: 12, marginTop: 10 }}>
-          <KButton k={k} size="lg" style={pedal ? { background: c.surface, color: c.ink } : undefined}>
+          <KButton k={k} size="lg" role="cta" style={pedal ? { background: c.surface, color: c.ink } : undefined}>
             {k.hero.cta}
           </KButton>
-          <KButton k={k} kind="secondary" size="lg" style={pedal ? { color: c.surface, borderColor: 'rgba(251,241,228,0.7)' } : undefined}>
+          <KButton k={k} kind="secondary" size="lg" role="cta2" style={pedal ? { color: c.surface, borderColor: 'rgba(251,241,228,0.7)' } : undefined}>
             {k.hero.cta2}
           </KButton>
         </span>
@@ -191,18 +191,18 @@ function GlowDash({ k }: { k: Kit }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 28, height: 76, padding: '0 28px', borderBottom: `1px solid ${c.border}` }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ width: 34, height: 34, borderRadius: 10, background: `linear-gradient(135deg, ${c.primary}, ${c.glow})`, display: 'grid', placeItems: 'center', color: '#fff' }}>{dev ? <Zap size={18} /> : <Trophy size={18} />}</span>
-          <span style={display(k, 18, { color: c.ink, letterSpacing: 0 })}>{k.hero.brand}</span>
+          <span data-role="brand" style={display(k, 18, { color: c.ink, letterSpacing: 0 })}>{k.hero.brand}</span>
         </span>
         {k.hero.nav.map((n) => (
-          <span key={n} style={body(k, 14, { color: c.muted, fontWeight: 600 })}>
+          <span key={n} data-role={`nav:${n}`} style={body(k, 14, { color: c.muted, fontWeight: 600 })}>
             {n}
           </span>
         ))}
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 10 }}>
-          <KButton k={k} kind="secondary" size="sm">
+          <KButton k={k} kind="secondary" size="sm" role="login">
             Log in
           </KButton>
-          <KButton k={k} size="sm" style={{ background: `linear-gradient(135deg, ${c.primary}, ${dev ? c.accent : c.glow})` }}>
+          <KButton k={k} size="sm" role="cta" style={{ background: `linear-gradient(135deg, ${c.primary}, ${dev ? c.accent : c.glow})` }}>
             {dev ? 'Get started' : 'Register'}
           </KButton>
         </span>
@@ -434,10 +434,10 @@ function Split({ k }: { k: Kit }) {
           <span style={display(k, 70, { color: c.ink })}>{k.hero.headline}</span>
           <span style={body(k, 19, { color: c.muted, maxWidth: 480 })}>{k.hero.sub}</span>
           <span style={{ display: 'flex', gap: 12, marginTop: 6 }}>
-            <KButton k={k} size="lg" icon={<ArrowRight size={18} />}>
+            <KButton k={k} size="lg" icon={<ArrowRight size={18} />} role="cta">
               {k.hero.cta}
             </KButton>
-            <KButton k={k} kind="secondary" size="lg">
+            <KButton k={k} kind="secondary" size="lg" role="cta2">
               {k.hero.cta2}
             </KButton>
           </span>
@@ -475,10 +475,10 @@ function Split({ k }: { k: Kit }) {
               </svg>
             )}
             <span style={{ display: 'flex', gap: 8 }}>
-              <KButton k={k} size="sm">
+              <KButton k={k} size="sm" role="card-cta">
                 {well ? 'Play' : 'Send'}
               </KButton>
-              <KButton k={k} size="sm" kind="secondary">
+              <KButton k={k} size="sm" kind="secondary" role="card-cta2">
                 {well ? 'Later' : 'Request'}
               </KButton>
             </span>
@@ -537,7 +537,7 @@ function Aurora({ k }: { k: Kit }) {
                     <span style={body(k, 15.5, { color: c.ink, fontWeight: 600 })}>{b}</span>
                   </span>
                 ))}
-                <KButton k={k} size="lg" icon={<Search size={18} />}>
+                <KButton k={k} size="lg" icon={<Search size={18} />} role="cta">
                   {k.hero.cta}
                 </KButton>
               </>

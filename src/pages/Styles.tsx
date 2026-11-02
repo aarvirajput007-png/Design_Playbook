@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, u
 import { Braces, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Layers, Maximize2, Monitor, Palette, X } from 'lucide-react';
 import { KITS, fontsUrl, kitCss, kitTailwind, type Kit } from '../styles/kits';
 import { HERO_H, HERO_W, KBadge, KButton, KCard, KInput } from '../styles/KitHero';
-import { kitScreens, type KitScreenDef } from '../styles/KitScreens';
+import { LANDING_LINKS, kitScreens, type KitScreenDef } from '../styles/KitScreens';
 import { copyForFigma, copyForFigmaParts, copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
@@ -62,8 +62,17 @@ function ScreenStage({ kit, screens, idx, onRoot }: { kit: Kit; screens: KitScre
     return () => clearTimeout(t);
   }, [idx]);
   const cur = screens[Math.min(idx, screens.length - 1)];
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const links = LANDING_LINKS[kit.id];
+    if (!links || !stage.current) return;
+    stage.current.querySelectorAll<HTMLElement>('[data-role]').forEach((el) => {
+      const to = links[el.dataset.role ?? ''];
+      if (to && !el.hasAttribute('data-goto')) el.setAttribute('data-goto', to);
+    });
+  });
   return (
-    <div style={{ width: HERO_W, height: HERO_H, position: 'relative', overflow: 'hidden' }}>
+    <div ref={stage} style={{ width: HERO_W, height: HERO_H, position: 'relative', overflow: 'hidden' }}>
       {prev && (
         <div key={prev.key} style={{ position: 'absolute', inset: 0 }}>
           {screens[prev.idx].C({ k: kit })}
