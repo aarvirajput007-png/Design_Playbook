@@ -4,6 +4,8 @@ import type { ComponentUse } from '../types';
 import { CHECKS, queue } from '../helpers';
 import { ComponentChip } from './Explore';
 import { Waiting } from '../ui';
+import { DESIGNS } from '../designs';
+import { DesignViewer } from '../designs/Viewer';
 import type { StageProps } from '../Workspace';
 
 const VERDICT: Record<ComponentUse['verdict'], { label: string; cls: string }> = {
@@ -13,6 +15,16 @@ const VERDICT: Record<ComponentUse['verdict'], { label: string; cls: string }> =
 };
 
 export function DesignStage({ p, update, tab }: StageProps) {
+  if (tab === 'final' || !tab) {
+    const d = DESIGNS[p.id];
+    return d ? (
+      <DesignViewer d={d} />
+    ) : (
+      <Waiting title={p.chosen ? 'Jules hasn’t built the final screens yet.' : 'Choose a direction first.'}>
+        {p.chosen ? `Ask Claude Code to build the final design for ${p.title}. Screens are composed from the brief’s intents first, then the brand kit, with every region pinned to its technique.` : 'The final screens are built from the direction you choose in Explore.'}
+      </Waiting>
+    );
+  }
   if (tab === 'checks')
     return (
       <div className="flex flex-col gap-4">

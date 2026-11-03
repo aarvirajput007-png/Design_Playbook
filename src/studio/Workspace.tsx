@@ -35,6 +35,7 @@ export const STAGE_TABS: Record<StageId, readonly { id: string; label: string }[
     { id: 'review', label: 'Review & decision' },
   ],
   design: [
+    { id: 'final', label: 'Final design' },
     { id: 'map', label: 'Component map' },
     { id: 'checks', label: 'Quality checklist' },
     { id: 'notes', label: 'Notes' },

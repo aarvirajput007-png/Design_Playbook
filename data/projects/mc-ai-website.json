@@ -548,9 +548,50 @@
     }
   ],
   "design": {
-    "components": [],
+    "components": [
+      {
+        "component": "ai-summary",
+        "verdict": "adapt",
+        "reason": "Adds the as-of time, numbered sources, stale, empty, locked-bullet and error states the library variants don’t have."
+      },
+      {
+        "component": "ai-command-bar",
+        "verdict": "adapt",
+        "reason": "Variant 3 scoped to one stock: scope chip, no history, Esc closes."
+      },
+      {
+        "component": "ai-citations",
+        "verdict": "reuse",
+        "reason": "Numbered markers and a source list with publisher and time."
+      },
+      {
+        "component": "ai-suggestions",
+        "verdict": "reuse",
+        "reason": "Factual follow-ups only; the advice chip is removed."
+      },
+      {
+        "component": "ai-composer",
+        "verdict": "reuse",
+        "reason": "Single-line, stock-scoped; unscripted questions are logged for the pilot."
+      },
+      {
+        "component": "bottom-sheet",
+        "verdict": "reuse",
+        "reason": "Mobile follow-up, stops at two thirds of the screen."
+      },
+      {
+        "component": "skeleton",
+        "verdict": "reuse",
+        "reason": "Loading state of the card."
+      },
+      {
+        "component": "badge",
+        "verdict": "adapt",
+        "reason": "The outlined “AI” label, kept unlike the Pro badge."
+      }
+    ],
     "checks": {},
-    "notes": ""
+    "notes": "Final design: 4 screens (stock page, follow-up answer, all card states, mobile web), built from three intents (differentiate, sequence, infer) and pinned to Iris techniques. See Design → Final design."
   },
   "discussion": {
     "status": "concluded",
@@ -1097,7 +1138,16 @@
       ]
     }
   },
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "dec-2026-11-03-a",
+      "stage": "explore",
+      "question": "Which direction moves into design?",
+      "choice": "Direction A · Explain in place (hybrid, as concluded)",
+      "rationale": "Going with the team's recommended hybrid A: the AI card on the stock page only, one stock-scoped follow-up surface (no drawer, no history, no MCNav change), the advice chip removed, and a pilot judged on a metric agreed with the PM. Accepted knowingly: the follow-up composer brings in part of B's compliance scope, and q1 (the business goal) is still open.",
+      "at": "2026-11-03T15:32:56Z"
+    }
+  ],
   "stages": {
     "brief": {
       "status": "needs_input",
@@ -1110,7 +1160,8 @@
       "status": "needs_review"
     },
     "design": {
-      "status": "upcoming"
+      "status": "needs_review",
+      "note": "Final screens ready for your review. Approval is yours."
     },
     "deliver": {
       "status": "needs_review",
@@ -1119,7 +1170,7 @@
   },
   "requests": [],
   "createdAt": "2026-11-03T07:30:53Z",
-  "updatedAt": "2026-11-03T09:40:38Z",
+  "updatedAt": "2026-11-03T15:36:35Z",
   "story": {
     "decisions": [
       {
@@ -1459,5 +1510,7 @@
       }
     ],
     "writtenOnVersion": 1
-  }
+  },
+  "chosen": "A",
+  "rationale": "Going with the team's recommended hybrid A: the AI card on the stock page only, one stock-scoped follow-up surface (no drawer, no history, no MCNav change), the advice chip removed, and a pilot judged on a metric agreed with the PM. Accepted knowingly: the follow-up composer brings in part of B's compliance scope, and q1 (the business goal) is still open."
 }

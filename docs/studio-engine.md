@@ -109,3 +109,21 @@ wireframe's structure came from a reference, set `wireframe.inspiredBy` to that 
    makes. Say what already works, too, in the brief's scope.
 3. Directions are two better versions: **A — fix in place** (same structure, issues fixed) and
    **B — rethink** (a different structure), each with wireframes. Then the normal three rounds.
+
+## Final design (after you choose a direction)
+
+Jules builds the final screens in code under `src/studio/designs/<project>.tsx`, registered in
+`src/studio/designs/index.ts`, typed by `designs/types.ts`:
+
+1. **Intents first.** Two to four `intents`, each an Iris operation (differentiate, group,
+   sequence, infer) with what the screens must do for this brief.
+2. **Compose from techniques, then the kit.** Each screen is a 1280×800 component built from the
+   project's brand kit helpers (flex + gap only, so it pastes into Figma as auto layout). Cover the
+   chosen direction's conditions and every state (loading, stale, empty, error, permission/Pro).
+3. **Pin every meaningful region.** Mark the element with `data-pin={n}` and add a pin: Iris
+   technique id, what you see, why it works for this brief, where it could go wrong. A region that
+   serves no intent is cut, not pinned.
+4. **Handover check** (Arthur): which intents are served and how, and what stays open before build
+   (open blockers, unanswered PM questions).
+5. Write `design.components` (reuse/adapt/new), set the design stage to `needs_review`. Approval
+   stays with the owner. Example content is labelled illustrative.

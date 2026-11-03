@@ -703,3 +703,6 @@ export const MC_SCREENS: KitScreenDef[] = [
   { id: 'portfolio', name: 'Portfolio', C: PortfolioScreen },
   { id: 'paywall', name: 'Pro paywall', C: PaywallScreen },
 ];
+
+/* shared with Studio final designs built on this kit */
+export { MCNav, IndexStrip, display, body, num, Tri, gainOf, lossOf, lineD, StatCell, RangeBar, RIL_1D, RIL_LO, RIL_HI };
