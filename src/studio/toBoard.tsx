@@ -159,7 +159,9 @@ function needsRaster(el: Element, cs: CSSStyleDeclaration) {
   const mask = (cs.getPropertyValue('mask-image') || cs.getPropertyValue('-webkit-mask-image') || 'none') !== 'none';
   const outline = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
   const shadows = cs.boxShadow !== 'none' ? cs.boxShadow.split(/,(?![^(]*\))/) : [];
-  const ringShadow = shadows.length > 1 || shadows.some((x) => /inset/.test(x) || /\s-?\d[\d.]*px\s+-?\d[\d.]*px\s+-?\d[\d.]*px\s+[1-9]/.test(x));
+  // every box shadow (several, spread, inset) is a native effect in the Board and in Figma: never a reason to rasterise
+  void shadows;
+  const ringShadow = false;
   // image backgrounds (crops, layered over gradients, filtered) and styled images: let the browser paint them
   const urlBg = /url\(/.test(bi);
   const styledImg = el instanceof HTMLImageElement && (cs.filter !== 'none' || cs.objectFit !== 'fill' || mask);
@@ -508,10 +510,17 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   if (!raster || overflowExtent(cs) === 0) n.clip = cs.overflow === 'hidden' || cs.overflowX === 'hidden';
   n.opacity = parseFloat(cs.opacity);
   if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') n.blend = cs.mixBlendMode;
-  const sh = cs.boxShadow !== 'none' ? cs.boxShadow.match(/(rgba?\([^)]+\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px(?:\s+(-?[\d.]+)px)?/) : null;
-  if (sh && !raster) {
-    const c = rgba(sh[1]);
-    if (c) n.effects = [{ id: nid('e'), type: cs.boxShadow.includes('inset') ? 'INNER_SHADOW' : 'DROP_SHADOW', visible: true, x: +sh[2], y: +sh[3], blur: +sh[4], spread: +(sh[5] ?? 0), color: c.color, opacity: c.opacity } satisfies Effect];
+  // all shadows, in CSS order (the first paints on top, as in the Board's renderer)
+  if (cs.boxShadow !== 'none' && !raster) {
+    const fx: Effect[] = [];
+    for (const part of cs.boxShadow.split(/,(?![^(]*\))/)) {
+      const col = part.match(/rgba?\([^)]+\)/)?.[0];
+      const c = col ? rgba(col) : null;
+      const nums = (part.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+      if (!c || nums.length < 2) continue;
+      fx.push({ id: nid('e'), type: /inset/.test(part) ? 'INNER_SHADOW' : 'DROP_SHADOW', visible: true, x: nums[0], y: nums[1], blur: nums[2] ?? 0, spread: nums[3] ?? 0, color: c.color, opacity: c.opacity } satisfies Effect);
+    }
+    if (fx.length) n.effects = fx;
   }
   // flex → auto layout (sizes stay fixed so the Board reproduces the measured layout)
   if (cs.display.includes('flex') && cs.flexWrap !== 'wrap') {
