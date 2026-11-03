@@ -27,73 +27,32 @@ export interface Combo {
   headline: string;
   /** the one word the loud colour lands on; empty = the loud colour is only on the CTA */
   word: string;
-  source?: 'reel' | 'saved' | 'kit';
+  source?: 'premium' | 'saved';
   note?: string;
   /** set when this is a repaired version: what changed from the original, and which checks it failed */
   adjusted?: { changes: { name: string; from: string; to: string }[]; failed: string[] };
 }
 
-/** From the reel ("Use two quiet colours and let the loud colour do the work"), hexes sampled from the video, not its labels. */
-const REEL: Combo[] = [
-  {
-    id: 'reel-hold-music',
-    name: 'Sapphire · Ocean · Neon Jade',
-    colors: [
-      { name: 'Sapphire Blue', hex: '#0042ac' },
-      { name: 'Ocean Blue', hex: '#00d3fb' },
-      { name: 'Neon Jade', hex: '#83fd80' },
-    ],
-    ink: 'light',
-    headline: 'Skip the hold music.',
-    word: 'Forever.',
-    source: 'reel',
-    note: 'Deep blue into bright blue; jade only on the payoff word and “Book a demo”.',
-  },
-  {
-    id: 'reel-club',
-    name: 'Red Orange · Snowy White · Yellow Punk',
-    colors: [
-      { name: 'Red Orange', hex: '#f42902' },
-      { name: 'Snowy White', hex: '#fdfdff' },
-      { name: 'Yellow Punk', hex: '#c9fa03' },
-    ],
-    ink: 'light',
-    headline: 'Social people,',
-    word: '#club',
-    source: 'reel',
-    note: 'The reel labels Yellow Punk #83FD80 (that’s Neon Jade). The swatch on screen is ≈ #C9FA03.',
-  },
-  {
-    id: 'reel-creators',
-    name: 'Sky Blue · Cloudy White · Amber Red',
-    colors: [
-      { name: 'Sky Blue', hex: '#0099ff' },
-      { name: 'Cloudy White', hex: '#fdfdfe' },
-      { name: 'Amber Red', hex: '#fa2506' },
-    ],
-    ink: 'light',
-    headline: 'We grow creators, not just numbers',
-    word: '',
-    source: 'reel',
-    note: 'The loud colour is only the CTA. The reel labels Amber Red #E0F354 (a yellow-green); on screen it’s ≈ #FA2506.',
-  },
+/**
+ * Hand-picked pairings, each verified against every check below (see scratchpad/pal.ts in the
+ * session that made them). Two quiet colours from one family or one temperature, one loud colour
+ * that is the most saturated thing on the page, white text on every saturated loud colour.
+ */
+const PREMIUM: Combo[] = [
+  { id: "premium-midnight-lime", name: "Midnight · Slate · Electric Lime", colors: [{ name: "Midnight", hex: '#0b1220' }, { name: "Slate", hex: '#1e293b' }, { name: "Electric Lime", hex: '#c6f432' }], ink: 'auto', headline: "Ship faster, sleep better.", word: "Today.", source: 'premium', note: "Dark product sites and dev tools: a near-black and its slate keep it calm; lime is the only thing that glows." },
+  { id: "premium-bone-orange", name: "Bone · Espresso · Burnt Orange", colors: [{ name: "Bone", hex: '#f5f1e8' }, { name: "Espresso", hex: '#2b211c' }, { name: "Burnt Orange", hex: '#c2410c' }], ink: 'auto', headline: "Made slowly, built to last.", word: "For good.", source: 'premium', note: "Warm editorial and craft brands: paper and coffee tones, orange only where you want the click." },
+  { id: "premium-forest-peach", name: "Forest · Moss · Peach", colors: [{ name: "Forest", hex: '#0f2a1d' }, { name: "Moss", hex: '#1f4d36' }, { name: "Peach", hex: '#ffb38a' }], ink: 'auto', headline: "Money that grows quietly.", word: "Every month.", source: 'premium', note: "Calm fintech and wellness: two greens of the same family; peach is soft but unmissable on them." },
+  { id: "premium-navy-amber", name: "Ink Navy · Dusk Blue · Amber", colors: [{ name: "Ink Navy", hex: '#0e1a3a' }, { name: "Dusk Blue", hex: '#2b3a6e' }, { name: "Amber", hex: '#ffb020' }], ink: 'auto', headline: "Markets, made clear.", word: "In seconds.", source: 'premium', note: "Finance and news: serious navy, a muted second blue, amber for the one action. Dusk Blue is deliberately desaturated so Amber stays the loudest." },
+  { id: "premium-porcelain-violet", name: "Porcelain · Charcoal · Electric Violet", colors: [{ name: "Porcelain", hex: '#f7f7f5' }, { name: "Charcoal", hex: '#26262b' }, { name: "Electric Violet", hex: '#6d28d9' }], ink: 'auto', headline: "Design it once.", word: "Use it everywhere.", source: 'premium', note: "Clean SaaS: near-white and charcoal do all the structure; violet carries the brand and the CTA." },
+  { id: "premium-sapphire-jade", name: "Sapphire · Denim · Neon Jade", colors: [{ name: "Sapphire", hex: '#0b2c8c' }, { name: "Denim", hex: '#24408f' }, { name: "Neon Jade", hex: '#5cffa0' }], ink: 'auto', headline: "Skip the hold music.", word: "Forever.", source: 'premium', note: "The reel’s idea, tuned: the reel’s bright Ocean competed with the jade (pop 0.23); a quieter Denim gives the jade the stage (pop 0.56)." },
+  { id: "premium-plum-acid", name: "Plum · Mauve · Acid Yellow", colors: [{ name: "Plum", hex: '#26102e' }, { name: "Mauve", hex: '#46224f' }, { name: "Acid Yellow", hex: '#e8ff4a' }], ink: 'auto', headline: "Turn it up.", word: "Loud.", source: 'premium', note: "Music, events, culture: deep plum tones; acid yellow is the punch." },
+  { id: "premium-sand-crimson", name: "Sand · Deep Teal · Crimson", colors: [{ name: "Sand", hex: '#efe8dc' }, { name: "Deep Teal", hex: '#0e4d52' }, { name: "Crimson", hex: '#c8102e' }], ink: 'auto', headline: "Travel further, worry less.", word: "Book now.", source: 'premium', note: "Travel and hospitality: warm sand and deep teal are classic together; crimson is the only hot colour." },
+  { id: "premium-obsidian-red", name: "Obsidian · Graphite · Signal Red", colors: [{ name: "Obsidian", hex: '#0d0d0f' }, { name: "Graphite", hex: '#232327' }, { name: "Signal Red", hex: '#d42a22' }], ink: 'auto', headline: "Built for the track.", word: "Go.", source: 'premium', note: "Automotive, sport, luxury: black on black, red deep enough to carry white text." },
+  { id: "premium-cream-cobalt", name: "Cream · Ink · Cobalt", colors: [{ name: "Cream", hex: '#f6f1e7' }, { name: "Ink", hex: '#151515' }, { name: "Cobalt", hex: '#2a4bff' }], ink: 'auto', headline: "Read what matters.", word: "Daily.", source: 'premium', note: "Publishing and newsletters: cream and ink like a printed page; cobalt as the single link colour." },
 ];
 
-/** Each kit read the same way: background and brand as the quiet pair, accent as the loud colour. */
-const FROM_KITS: Combo[] = KITS.map((k) => ({
-  id: `kit-${k.id}`,
-  name: k.name,
-  colors: [
-    { name: 'Background', hex: k.colors.bg },
-    { name: 'Brand', hex: k.colors.primary },
-    { name: 'Accent', hex: k.colors.accent },
-  ],
-  ink: 'auto',
-  headline: k.hero.headline,
-  word: '',
-  source: 'kit',
-  note: `${k.name} kit: bg and primary as the quiet pair, accent as the loud colour.`,
-}));
+/** Text on the loud colour, as designers set it: dark only on light loud colours (lime, yellow, mint, peach), white on the rest. */
+export const onLoud = (hex: string) => (oklch(hex).l > 0.72 ? INK_DARK : INK_LIGHT);
 
 const inkFor = (c: Combo) => (c.ink === 'light' ? INK_LIGHT : c.ink === 'dark' ? INK_DARK : bestInk(c.colors[0].hex));
 
@@ -103,7 +62,7 @@ function Hero({ c, loud, rootRef }: { c: Combo; loud: boolean; rootRef?: (el: HT
   const [base, support, accent] = c.colors.map((x) => x.hex);
   const ink = inkFor(c);
   const onSupport = bestInk(support);
-  const onAccent = bestInk(accent);
+  const onAccent = onLoud(accent);
   const cta = loud ? accent : support;
   const onCta = loud ? onAccent : onSupport;
   const display = "'Inter Tight', 'Space Grotesk', system-ui, sans-serif";
@@ -207,8 +166,8 @@ function checks(c: Combo, loudShare: number | null): Result[] {
     const w = contrast(accent, base);
     out.push({ label: 'Loud word on the main colour', value: fmt(w), level: lvl(w, 3), why: 'The highlighted word is large text: 3:1 minimum.' });
   }
-  const l = contrast(bestInk(accent), accent);
-  out.push({ label: 'Button label on the loud colour', value: fmt(l), level: lvl(l, 4.5), why: `Best label colour is ${bestInk(accent) === INK_LIGHT ? 'white' : 'near-black'}.` });
+  const l = contrast(onLoud(accent), accent);
+  out.push({ label: 'Button label on the loud colour', value: fmt(l), level: lvl(l, 4.5), why: `Label in ${onLoud(accent) === INK_LIGHT ? 'white' : 'near-black'}: white on saturated colours, dark only on light ones (lime, yellow, mint). Black on red reads as a warning, not a brand.` });
   const b = contrast(accent, base);
   out.push({ label: 'Button shape against the main colour', value: fmt(b), level: b >= 3 ? 'pass' : 'warn', advisory: true, why: 'Advisory. WCAG 1.4.11 needs 3:1 only when the shape alone identifies the button; a labelled button is identified by its label. Two vivid colours rarely reach it.' });
   const pop = Math.min(deltaE(accent, base), deltaE(accent, support));
@@ -233,7 +192,7 @@ const withHex = (c: Combo, hexes: string[], ink = c.ink): Combo => ({ ...c, ink,
 /** how comfortably it passes: the weakest required check as a multiple of its threshold */
 export function score(c: Combo) {
   const [b, s, l] = c.colors.map((x) => x.hex);
-  return Math.min(contrast(inkFor(c), b) / 4.5, contrast(bestInk(s), s) / 4.5, c.word ? contrast(l, b) / 3 : 9, contrast(bestInk(l), l) / 4.5, Math.min(deltaE(l, b), deltaE(l, s)) / 0.25, oklch(l).c / Math.max(oklch(b).c, oklch(s).c, 1e-6));
+  return Math.min(contrast(inkFor(c), b) / 4.5, contrast(bestInk(s), s) / 4.5, c.word ? contrast(l, b) / 3 : 9, contrast(onLoud(l), l) / 4.5, Math.min(deltaE(l, b), deltaE(l, s)) / 0.25, oklch(l).c / Math.max(oklch(b).c, oklch(s).c, 1e-6));
 }
 
 /** lighter/darker versions of a colour (and, for quiet colours, slightly less saturated ones), closest first */
@@ -294,12 +253,6 @@ export function repair(c: Combo): Combo | null {
   return out;
 }
 
-/** Pairings worth showing: the ones that pass, or their repaired version, strongest first. */
-function usable(list: Combo[]) {
-  const kept = list.map(repair).filter((x): x is Combo => !!x);
-  return { kept: kept.sort((a, b) => score(b) - score(a)), dropped: list.length - kept.length };
-}
-
 /* ---------- page ---------- */
 
 const uid = () => `c-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -307,9 +260,7 @@ const uid = () => `c-${Date.now().toString(36)}${Math.random().toString(36).slic
 export function Combos({ query = '' }: { query?: string }) {
   const toast = useToast();
   const [saved, setSaved] = useState<Combo[]>([]);
-  const reel = useMemo(() => usable(REEL), []);
-  const kits = useMemo(() => usable(FROM_KITS), []);
-  const [c, setC] = useState<Combo>(() => reel.kept[0] ?? REEL[0]);
+  const [c, setC] = useState<Combo>(PREMIUM[0]);
   const [loud, setLoud] = useState(true);
   const [share, setShare] = useState<number | null>(null);
   const hero = useRef<{ el: HTMLDivElement | null; scale: number }>({ el: null, scale: 1 });
@@ -355,7 +306,7 @@ export function Combos({ query = '' }: { query?: string }) {
   const remove = async (id: string) => {
     try {
       await persist(saved.filter((x) => x.id !== id));
-      if (c.id === id) setC(reel.kept[0] ?? REEL[0]);
+      if (c.id === id) setC(PREMIUM[0]);
     } catch {
       toast('Couldn’t delete.');
     }
@@ -364,20 +315,19 @@ export function Combos({ query = '' }: { query?: string }) {
     setC(x);
     setLoud(true);
   };
-  const css = `:root {\n  --quiet-1: ${c.colors[0].hex}; /* ${c.colors[0].name}: main surface */\n  --quiet-2: ${c.colors[1].hex}; /* ${c.colors[1].name}: panels, cards */\n  --loud: ${c.colors[2].hex}; /* ${c.colors[2].name}: one job only */\n  --on-quiet-1: ${inkFor(c)};\n  --on-quiet-2: ${bestInk(c.colors[1].hex)};\n  --on-loud: ${bestInk(c.colors[2].hex)};\n}`;
+  const css = `:root {\n  --quiet-1: ${c.colors[0].hex}; /* ${c.colors[0].name}: main surface */\n  --quiet-2: ${c.colors[1].hex}; /* ${c.colors[1].name}: panels, cards */\n  --loud: ${c.colors[2].hex}; /* ${c.colors[2].name}: one job only */\n  --on-quiet-1: ${inkFor(c)};\n  --on-quiet-2: ${bestInk(c.colors[1].hex)};\n  --on-loud: ${onLoud(c.colors[2].hex)};\n}`;
   const q = query.trim().toLowerCase();
   const match = (x: Combo) => !q || [x.name, ...x.colors.flatMap((k) => [k.name, k.hex])].join(' ').toLowerCase().includes(q);
-  const kind = c.source === 'reel' ? 'From the reel' : c.source === 'saved' ? 'Saved' : c.source === 'kit' ? 'From a kit' : 'Unsaved edit';
+  const kind = c.source === 'premium' ? 'Premium pairing' : c.source === 'saved' ? 'Saved' : 'Unsaved edit';
 
   return (
     <div className="grid gap-8 p-6 xl:grid-cols-[272px_minmax(0,1fr)]">
       <aside className="flex flex-col gap-6 xl:sticky xl:top-6 xl:max-h-[calc(100vh-48px)] xl:self-start xl:overflow-y-auto xl:pr-1 [scrollbar-width:thin]">
         <p className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[12px] leading-relaxed text-muted">
-          Only pairings that pass every check. Ones that didn’t were adjusted, keeping their hues; the card says what changed.
+          A short, hand-picked set. Every pairing passes every check, with white text on every saturated loud colour.
         </p>
-        <Group title="From the reel" items={reel.kept.filter(match)} on={c.id} pick={pick} />
+        <Group title="Premium pairings" items={PREMIUM.filter(match)} on={c.id} pick={pick} />
         <Group title="Saved" items={saved.filter(match)} on={c.id} pick={pick} onDelete={remove} empty={q ? 'No saved pairing matches.' : 'Edit any pairing, then save it here.'} />
-        <Group title="From your kits" items={kits.kept.filter(match)} on={c.id} pick={pick} foot={kits.dropped ? `${kits.dropped} kit pairing${kits.dropped > 1 ? 's' : ''} left out: no lightness change makes ${kits.dropped > 1 ? 'them' : 'it'} pass without changing hue.` : undefined} />
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
@@ -636,13 +586,13 @@ function KitTry({ c }: { c: Combo }) {
   const kit = KITS.find((k) => k.id === kitId) ?? KITS[0];
   const loud = c.colors[2].hex;
   const swapped: Kit = useMemo(
-    () => ({ ...kit, colors: { ...kit.colors, ...(slot === 'primary' ? { primary: loud, onPrimary: bestInk(loud) } : { accent: loud }) } }),
+    () => ({ ...kit, colors: { ...kit.colors, ...(slot === 'primary' ? { primary: loud, onPrimary: onLoud(loud) } : { accent: loud }) } }),
     [kit, slot, loud],
   );
   const screens = useMemo(() => kitScreens(kit), [kit]);
   const swappedScreens = useMemo(() => kitScreens(swapped), [swapped]);
   const i = Math.min(idx, screens.length - 1);
-  const label = contrast(bestInk(loud), loud);
+  const label = contrast(onLoud(loud), loud);
   const edge = contrast(loud, kit.colors.bg);
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
