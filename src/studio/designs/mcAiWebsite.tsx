@@ -10,7 +10,7 @@ import { Clock, CornerDownLeft, Crown, Lock, Plus, RefreshCw, Sparkles, Zap } fr
 import type { Kit } from '../../styles/kits';
 import { KBadge, KButton, KCard } from '../../styles/KitHero';
 import { SCREEN_H, SCREEN_W } from '../../styles/KitScreens';
-import { IndexStrip, MCNav, RIL_1D, RIL_HI, RIL_LO, RangeBar, StatCell, Tri, body, display, gainOf, lineD, lossOf, num } from '../../styles/screens-moneycontrol';
+import { IndexStrip, MCNav, StockScreen, RIL_1D, RIL_HI, RIL_LO, RangeBar, StatCell, Tri, body, display, gainOf, lineD, lossOf, num } from '../../styles/screens-moneycontrol';
 import type { FinalDesign } from './types';
 
 /* ---------- the AI card, in every state ---------- */
@@ -482,7 +482,14 @@ export const MC_AI_DESIGN: FinalDesign = {
     {
       id: 'stock',
       name: 'Stock page with “Why it’s moving”',
+      short: 'Stock page',
       C: StockAi,
+      before: StockScreen,
+      changes: {
+        added: ['The AI card “Why it’s moving” at the top of the left column: headline, three cited points, as-of time and sources.', 'An “Ask about RELIANCE” field and two factual suggested questions.', 'An outlined AI label and “Not investment advice · Report an error”.'],
+        changed: ['The chart is shorter to make room for the card, so the page doesn’t get longer.', 'The Pro card says “Written by our research desk, not AI” to keep the two apart.'],
+        kept: ['Header, price, Watchlist / Buy / Sell row and tabs.', 'Day & valuation card.', 'The Pro card’s look and position.'],
+      },
       pins: [
         { n: 1, tech: 'proximity', what: 'Watchlist, Buy and Sell stay in the header row; the AI card starts below the tabs, a full band away.', why: 'Things close together read as one group. Kept apart, the explanation can’t read as a reason to press Buy.', against: 'Too far and people may not connect the card to the price at all; it still sits directly under it.' },
         { n: 2, tech: 'common-region', what: 'The AI content lives in one bordered card with a blue left rule and its own label.', why: 'One region says “all of this is one thing, the AI summary”, and keeps it separate from the chart and the data.', against: 'Another card on a page already full of cards adds weight; this one replaces chart height instead of adding to the page.' },
@@ -495,7 +502,9 @@ export const MC_AI_DESIGN: FinalDesign = {
     {
       id: 'followup',
       name: 'Follow-up answer, scoped to the stock',
+      short: 'Follow-up',
       C: Followup,
+      changes: { added: ['A command-bar answer panel for one stock: answer, sources with times, next questions, a field to ask more.'], changed: [], kept: ['The stock page stays behind it and comes back on Esc.'] },
       pins: [
         { n: 1, tech: 'familiar-convention', what: 'The answer opens in a command-bar panel: the question on top with the stock as a scope chip, Esc to close.', why: 'It behaves like the search and command palettes people already use, so there’s nothing new to learn.', against: 'It covers the page; that’s fine for a question, but it must never open by itself.' },
         { n: 2, tech: 'reading-path', what: 'Question, then the answer as one paragraph with source numbers, then the sources, then what to ask next.', why: 'The panel reads top to bottom in the order you need it: answer first, proof second, next step last.', against: 'A long answer pushes the sources down; answers are kept short by design.' },
@@ -507,7 +516,9 @@ export const MC_AI_DESIGN: FinalDesign = {
     {
       id: 'states',
       name: 'Every state of the AI card',
+      short: 'States',
       C: States,
+      changes: { added: ['Loading, stale, quiet-day, advice-asked, Pro-locked and error versions of the card, all the same size and place.'], changed: [], kept: [] },
       pins: [
         { n: 1, tech: 'instant-feedback', what: 'While loading, the card says what it’s doing (“Reading today’s filings and news…”) over skeleton lines.', why: 'Immediate feedback tells people it’s working, so they don’t wonder whether the card is broken.', against: 'If it takes more than a few seconds, show the price-driven fallback instead of waiting forever.' },
         { n: 2, tech: 'status-colour', what: 'Stale data shows an amber clock icon and the words “Prices may have moved since 12:42”, with Refresh.', why: 'Icon plus words: the warning works without colour, and amber is never the only signal.', against: 'If it’s shown too often, people stop noticing it; one stale threshold everywhere.' },
@@ -520,7 +531,9 @@ export const MC_AI_DESIGN: FinalDesign = {
     {
       id: 'mobile',
       name: 'Mobile web',
+      short: 'Mobile web',
       C: Mobile,
+      changes: { added: ['The compact card (two points) under the chart.', 'The follow-up as a bottom sheet with a grab handle.'], changed: [], kept: ['Buy / Sell in the sticky bottom bar.'] },
       pins: [
         { n: 1, tech: 'proximity', what: 'The card sits under the chart, and Buy / Sell live in the sticky bar at the very bottom.', why: 'On a small screen the explanation and the trade buttons are as far apart as the screen allows.', against: 'The card pushes news further down; it’s the compact version, two bullets only.' },
         { n: 2, tech: 'one-primary', what: 'The sticky bar holds only Buy and Sell, the page’s own primary actions.', why: 'The AI never competes with the trade actions for the bottom of the screen.', against: 'When the sheet opens, the bar is covered; that’s intended while you read.' },

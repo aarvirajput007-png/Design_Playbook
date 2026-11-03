@@ -705,4 +705,4 @@ export const MC_SCREENS: KitScreenDef[] = [
 ];
 
 /* shared with Studio final designs built on this kit */
-export { MCNav, IndexStrip, display, body, num, Tri, gainOf, lossOf, lineD, StatCell, RangeBar, RIL_1D, RIL_LO, RIL_HI };
+export { StockScreen, MCNav, IndexStrip, display, body, num, Tri, gainOf, lossOf, lineD, StatCell, RangeBar, RIL_1D, RIL_LO, RIL_HI };

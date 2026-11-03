@@ -15,7 +15,12 @@ export interface DesignPin {
 export interface DesignScreen {
   id: string;
   name: string;
+  /** short tab label */
+  short?: string;
   C: (p: { k: Kit }) => ReactNode;
+  /** today's screen, for Before / After; absent for a screen that is new */
+  before?: (p: { k: Kit }) => ReactNode;
+  changes?: { added: string[]; changed: string[]; kept: string[] };
   pins: DesignPin[];
 }
 /** The final design of a Studio project: screens built in a brand kit, from intent first. */
