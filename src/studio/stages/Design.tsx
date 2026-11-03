@@ -4,7 +4,7 @@ import type { ComponentUse } from '../types';
 import { CHECKS, queue } from '../helpers';
 import { ComponentChip } from './Explore';
 import { Waiting } from '../ui';
-import { DESIGNS } from '../designs';
+import { DESIGNS, DESIGN_VERSIONS } from '../designs';
 import { DesignViewer } from '../designs/Viewer';
 import type { StageProps } from '../Workspace';
 
@@ -18,7 +18,7 @@ export function DesignStage({ p, update, tab }: StageProps) {
   if (tab === 'final' || !tab) {
     const d = DESIGNS[p.id];
     return d ? (
-      <DesignViewer d={d} />
+      <DesignViewer d={d} versions={DESIGN_VERSIONS[p.id]} />
     ) : (
       <Waiting title={p.chosen ? 'Jules hasn’t built the final screens yet.' : 'Choose a direction first.'}>
         {p.chosen ? `Ask Claude Code to build the final design for ${p.title}. Screens are composed from the brief’s intents first, then the brand kit, with every region pinned to its technique.` : 'The final screens are built from the direction you choose in Explore.'}

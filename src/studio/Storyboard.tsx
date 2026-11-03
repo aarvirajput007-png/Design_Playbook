@@ -17,7 +17,7 @@ import { allConcerns, fmtDate, inputKindLabel, requestTypeLabel, specialist, STA
 import { Avatar } from './Avatar';
 import { ComponentChip, WireCard } from './stages/Explore';
 import { StatusDot } from './ui';
-import { DESIGNS } from './designs';
+import { DESIGNS, DESIGN_VERSIONS } from './designs';
 import { DesignViewer } from './designs/Viewer';
 
 /** the first n sentences: enough to tell the story, the full text lives in the stage */
@@ -537,7 +537,7 @@ function DesignChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId) => void
       )}
       {DESIGNS[p.id] ? (
         <Block title="Final design · every region pinned to its reason">
-          <DesignViewer d={DESIGNS[p.id]} />
+          <DesignViewer d={DESIGNS[p.id]} versions={DESIGN_VERSIONS[p.id]} />
         </Block>
       ) : (
         <Pending title="Final design" body={p.chosen ? 'Direction chosen. The final screens are drawn here next, in the brand kit, with every state.' : 'The final screens are drawn after you choose a direction. Until then the wireframes in Explore are the latest design.'} />

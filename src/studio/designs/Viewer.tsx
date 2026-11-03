@@ -91,7 +91,9 @@ function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignS
   );
 }
 
-export function DesignViewer({ d, compact }: { d: FinalDesign; compact?: boolean }) {
+export function DesignViewer({ d: current, compact, versions }: { d: FinalDesign; compact?: boolean; versions?: { label: string; d: FinalDesign }[] }) {
+  const [vi, setVi] = useState(0);
+  const d = versions?.[vi]?.d ?? current;
   const toast = useToast();
   // a project without a brand kit still renders; screens then ignore k and carry their own tokens
   const kit = KITS.find((k) => k.id === d.kit) ?? KITS[0];
@@ -137,6 +139,15 @@ export function DesignViewer({ d, compact }: { d: FinalDesign; compact?: boolean
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-3">
+      {versions && versions.length > 1 && (
+        <select className="field h-9 w-auto" value={vi} onChange={(e) => (setVi(Number(e.target.value)), setSi(0))} aria-label="Version">
+          {versions.map((v, i) => (
+            <option key={v.label} value={i}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+      )}
       <div className="seg-group" role="tablist" aria-label="Screens">
         {d.screens.map((x, i) => (
           <button key={x.id} role="tab" aria-selected={si === i} data-active={si === i} className="seg" onClick={() => setSi(i)} title={x.name}>
