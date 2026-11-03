@@ -1,0 +1,1122 @@
+{
+  "id": "mc-ai-website",
+  "title": "AI on the Moneycontrol website",
+  "requestType": "addon",
+  "inputKind": "verbal",
+  "brand": "moneycontrol",
+  "request": "Verbal requirement, in full: \"Add AI in the Moneycontrol website.\" Nothing else was said.",
+  "ambition": 3,
+  "contextVersion": 1,
+  "brief": {
+    "problem": "Hypothesis, not a stated problem: Moneycontrol web users have to work through dense quote tables, long news and Pro research, and their own portfolio and watchlist numbers to answer simple questions like 'why did this stock move?', 'what does this result mean for me?' or 'what changed in my holdings today?'. AI that summarises, explains and answers in context could cut that effort and give people a reason to value Pro or SuperPro. The business goal behind 'add AI' (engagement, subscription conversion, retention, search, or keeping pace with News18's AI Summary and Ask News18 and with AI-first rivals) has not been stated. The PM must confirm it (q1) before the problem statement is final.",
+    "audience": "Not specified. Likely candidates are free logged-in retail investors who track a watchlist or portfolio, Moneycontrol Pro subscribers (1M+ paying), and MC SuperPro subscribers, whose tier is already marketed as 'intelligence-led' with AI stock alerts on WhatsApp. Logged-out readers coming from search or news are a possible fourth group. Which of these come first, and what each tier gets, is open (q2).",
+    "scope": "Assumed for now: desktop and mobile web only. Surfaces are the markets landing page, stock detail, watchlist, portfolio and news articles, plus how AI features appear on the Pro paywall. The AI provides information only: summaries, explanations and answers grounded in Moneycontrol's own data, with every answer citing its sources. Where possible it should be built from existing library AI components (ai-summary, ai-citations, ai-composer, ai-message, ai-streaming, ai-suggestions, ai-response-actions, ai-usage, ai-command-bar). The exact feature set and entry points are not decided (q5).",
+    "exclusions": "Assumed, not confirmed: native iOS and Android apps; the WhatsApp alert channel (already part of SuperPro); placing trades or executing orders; Moneycontrol Fintech loan and FD applications; changes to Pro or SuperPro pricing; forum moderation. Unless the PM and compliance explicitly say otherwise (q3), the AI must not make buy/sell/hold calls, give price targets, or make suitability statements.",
+    "success": "To be defined with the PM (q1). The metric depends on the goal: AI-feature engagement and repeat use, Pro or SuperPro conversion from AI entry points, time to answer on stock and portfolio questions, or search success. In every case, trust is a guardrail: no uncited market figures, no answers that read as advice, and the ad-supported pages keep their revenue (q8).",
+    "acceptance": [
+      "Every AI answer that states a price, change, ratio or date shows a source citation (quote feed, article or filing) and an 'as of' timestamp. No figure appears without one.",
+      "Asked a direct 'should I buy, sell or hold X' or 'what is the target price' question, the AI declines to recommend. It offers factual context and the standing disclaimer instead, and it does this in 100% of scripted compliance test prompts.",
+      "AI output is visibly labelled as AI-generated wherever it appears, with a persistent disclosure that it is not investment advice. Compliance must sign off the wording.",
+      "Each in-scope surface (stock detail, article, watchlist, portfolio, landing) has a defined AI entry point and defined loading, streaming, empty, error and stale-data states, all built from existing library AI components or documented additions to them.",
+      "Portfolio or watchlist data is used in an AI answer only after explicit user opt-in. The user can see which of their data was used and can switch it off.",
+      "Free, Pro and SuperPro users each see the AI entitlements and limits the PM has confirmed. Where an AI feature is gated, the upgrade path leads to the existing Pro paywall."
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "askedBy": "maya",
+      "text": "What business outcome is 'add AI' meant to move? Is it Pro or SuperPro conversion, engagement and retention on free pages, better search and navigation, or parity with News18's AI Summary and Ask News18 and with AI-first competitors? And which single metric will you judge it by?",
+      "why": "Each goal puts the AI in a different place. A conversion goal puts it behind the paywall as a premium benefit. An engagement goal puts it on free, ad-supported pages. A search goal makes it a site-wide command bar. Without a goal we cannot rank surfaces or set success criteria.",
+      "status": "open"
+    },
+    {
+      "id": "q2",
+      "askedBy": "maya",
+      "text": "Who is the first audience: logged-out readers, free logged-in users, Pro, or SuperPro? And what does each tier get, whether access, query limits or deeper features?",
+      "why": "SuperPro is already sold as 'intelligence-led' with AI stock alerts. If AI is free for everyone, it could weaken that tier. If it is gated, we need to design limits (ai-usage) and upgrade prompts into the Pro paywall. Anonymous access also changes cost, abuse and personalisation.",
+      "status": "open"
+    },
+    {
+      "id": "q3",
+      "askedBy": "arthur",
+      "text": "What is Moneycontrol's regulatory position for AI answers about specific securities? Can the AI discuss individual stocks at all, or comment on valuations and technicals, or must it stay strictly descriptive? Does any SEBI-registered research analyst or investment adviser entity (such as the analysts behind SuperPro's Alpha Generators) stand behind it, and has compliance or legal reviewed the idea?",
+      "why": "SEBI's January 2025 guidelines require registered advisers and analysts to disclose AI use, and they stay fully responsible for advice based on AI output. Unregistered entities cannot give investment advice at all. The answer decides what the AI may say, which disclaimers and refusal patterns we design, and whether stock-page AI is possible at all.",
+      "status": "assumed",
+      "answer": "Assumption until confirmed: the AI provides information only. It summarises news, filings and price moves and explains terms and numbers, with citations. It never gives buy/sell/hold calls, price targets or suitability advice. A visible AI label and a 'not investment advice' disclosure appear on every AI surface."
+    },
+    {
+      "id": "q4",
+      "askedBy": "kai",
+      "text": "Which data may the AI ground its answers in, and how fresh is each source? Candidates: live BSE/NSE quote feeds (real-time or delayed?), the Moneycontrol news archive, Pro and SuperPro research, corporate filings, CNBC transcripts, forum posts. Are any of these restricted by licensing or paywall terms?",
+      "why": "Market numbers stated without a source are the biggest trust risk. Which sources are allowed decides what citations look like, whether we show 'as of' timestamps or delayed-data notices, and whether Pro research can leak to free users through AI answers.",
+      "status": "open"
+    },
+    {
+      "id": "q5",
+      "askedBy": "arjun",
+      "text": "What form should the AI take: features built into existing pages (an article 'In Brief' summary, a 'why is this stock moving' card on stock detail, a portfolio or watchlist daily explainer), a conversational 'Ask Moneycontrol' assistant, or both? If both, which ships first?",
+      "why": "Built-in features are an add-on to existing screens. A conversational assistant is effectively a new module with its own entry points, history and composer. The two differ in scope, effort and flows, and this answer decides whether this is an add-on or a module.",
+      "status": "open"
+    },
+    {
+      "id": "q6",
+      "askedBy": "elena",
+      "text": "May the AI read a signed-in user's portfolio and watchlist to give personal answers such as 'what moved my holdings today'? If yes, what consent, visibility and data-retention rules apply?",
+      "why": "Personal answers are probably the most valuable use case, but they involve sensitive financial data. If the AI can use this data, we need an opt-in flow, a 'data used' indicator and a way to switch it off. If it cannot, every surface stays generic and the portfolio entry points go away.",
+      "status": "open"
+    },
+    {
+      "id": "q7",
+      "askedBy": "jules",
+      "text": "Should this reuse News18's AI Summary and Ask News18 patterns, model and stack, or does Moneycontrol get its own AI identity? And what are the deadline and release plan (pilot on a few surfaces, or site-wide)?",
+      "why": "Reusing the sister brand's patterns and our existing library AI components keeps effort low and gives the group one consistent AI identity. A separate identity means new components and a longer build. The deadline decides whether we design one surface well or several thinly.",
+      "status": "open"
+    },
+    {
+      "id": "q8",
+      "askedBy": "arthur",
+      "text": "Can AI surfaces carry ads, sponsored content or Moneycontrol Fintech cross-sells (loans, FDs)? And how must they sit alongside the existing heavy ad layout on free pages?",
+      "why": "Putting promotions inside AI answers creates conflict-of-interest and disclosure risk in a financial context. AI summaries may also reduce article page views and ad impressions. Both affect layout and whether the business accepts the trade-off.",
+      "status": "open"
+    },
+    {
+      "id": "q9",
+      "askedBy": "maya",
+      "text": "Does 'the Moneycontrol website' mean web only, desktop and mobile web, or should the AI also come to the iOS and Android apps? And is a Hindi or other Indian-language version expected?",
+      "why": "Platform and language scope change the number of layouts, the component variants and the content-grounding work. Moneycontrol's app audience (32.7M Android installs) is much larger than any single web surface, so 'web only' could be a deliberate choice or a slip of the tongue.",
+      "status": "assumed",
+      "answer": "Assumption until confirmed: desktop and mobile web, English only. Apps and Indian-language versions are a later phase."
+    }
+  ],
+  "define": {
+    "findings": [
+      {
+        "id": "f1",
+        "kind": "evidence",
+        "text": "Robinhood's AI first reached users as an in-page feature, not a chat. 'Digests by Robinhood Cortex' sits directly on the stock detail page and summarises what is driving a price move from news, analyst reports, technical signals and Robinhood's own data. It was free to all UK customers at launch. Cortex, the conversational assistant, is sold as a Gold-only (paid) benefit. The pattern: the explanation is free and in the page, the deeper assistant is paid.",
+        "source": "https://robinhood.com/newsroom/digests-by-robinhood-cortex-uk/"
+      },
+      {
+        "id": "f2",
+        "kind": "evidence",
+        "text": "Groww, the closest Indian comparison, ships both forms. 'GR-1 Insights' are ranked cards shown automatically on stock overview pages (live for 750 stocks). 'Ask GR-1' is a chat opened from a top-bar icon or from contextual starters, and it uses the user's holdings, watchlists and positions as context. GR-1 never places an order automatically. Groww's update does not describe source citations or a 'not investment advice' line, and does not say whether GR-1 is free. Press describes it as an opt-in beta.",
+        "source": "https://groww.in/updates/gr-1-ai-investing-assistant-groww"
+      },
+      {
+        "id": "f3",
+        "kind": "evidence",
+        "text": "Perplexity Finance added Indian markets in Aug 2025, free to all users. It covers live NSE/BSE prices, explanations of notable price moves and live earnings-call transcripts, and later added an Indian stock screener. A generic 'why did this stock move' answer is therefore already free for Indian investors outside Moneycontrol. MC's edge would have to be its own news archive, Pro research and CNBC coverage, not the summary itself.",
+        "source": "https://analyticsindiamag.com/ai-news-updates/perplexity-finance-expands-to-indian-stock-markets"
+      },
+      {
+        "id": "f4",
+        "kind": "evidence",
+        "text": "Bloomberg adds three AI bullet points at the top of news stories on the Terminal (since Jan 2025), and journalists decide whether each summary is published. Press reports, citing the NYT, say Bloomberg corrected dozens of summaries in the first months for errors such as wrong dates and mischaracterised financial reporting. For financial content, an article summary needs an editorial review and correction path, not just generation.",
+        "source": "https://www.thetradenews.com/bloomberg-launches-gen-ai-summarisation-tool-for-news/"
+      },
+      {
+        "id": "f5",
+        "kind": "evidence",
+        "text": "Trust patterns from global investing AI. Public's Alpha labels its output 'AI-generated. Not investment advice. Verify for accuracy.' and calls itself experimental. Morningstar's Mo (2023, since replaced by an assistant in Direct) was grounded only in Morningstar's own research, ratings and Morningstar.com articles since 2018. Together they support the brief's model: a persistent AI label plus a disclaimer, with answers grounded in the publisher's own corpus.",
+        "source": "https://help.public.com/en/articles/9354354-what-is-alpha"
+      },
+      {
+        "id": "f6",
+        "kind": "evidence",
+        "text": "Zerodha's Kite MCP (portfolio access from Claude) is read-only apart from GTT orders. It reaches only data the user explicitly authorises, and credentials never pass to the AI. Its example prompts are portfolio questions ('Which sectors am I most heavily invested in?'). This is a working precedent for q6: explicit authorisation, read-only scope and descriptive personal answers.",
+        "source": "https://support.zerodha.com/category/trading-and-markets/general-kite/others-kite/articles/connect-zerodha-ai-assistant"
+      },
+      {
+        "id": "f7",
+        "kind": "evidence",
+        "text": "SEBI's Dec 2024 amendments to the RA and IA regulations, with operational guidelines from 8 Jan 2025, require research analysts and investment advisers to disclose their use of AI tools. They remain solely responsible for research or advice based on AI output and for client data security. This is checked only against secondary sources (law-firm notes and press), not the primary SEBI circular.",
+        "source": "https://www.outlookmoney.com/invest/equity/disclosing-ai-usage-in-investment-advisory-and-ensuring-data-security-is-a-must-sebi-issues-new-rules-for-ras-and-ias"
+      },
+      {
+        "id": "f8",
+        "kind": "assumption",
+        "text": "The brief assumes Moneycontrol web users find quote tables, news and their own holdings hard to interpret and want AI help. No Moneycontrol user research, search-log analysis or support data supports this. The only verified complaints on file (3.49★ on Play) are about ad load and clutter, not about missing explanations. An AI layer added to already ad-dense pages could make clutter worse.",
+        "source": "Maya, brief (problem hypothesis); docs/research/research-network18.md (MC ratings, Kimola review analysis)"
+      },
+      {
+        "id": "f9",
+        "kind": "assumption",
+        "text": "The brief assumes Moneycontrol can ground AI answers in timely, licensed data: live or delayed BSE/NSE quotes, the news archive, filings and Pro research, each with an 'as of' timestamp, and without Pro research leaking to free users through answers. Nobody has confirmed data rights, feed latency or the paywall rules (q4). Without this, the citation and timestamp acceptance criteria cannot be met.",
+        "source": "Maya, brief (scope, acceptance criteria; q4 open)"
+      },
+      {
+        "id": "f10",
+        "kind": "assumption",
+        "text": "The brief assumes AI will make Pro or SuperPro more valuable, but comparable products split the other way: in-page explanations are free (Robinhood Digests at launch, Perplexity Finance) and only the assistant or personal layer is paid (Cortex for Gold; SuperPro already markets WhatsApp AI alerts). Whether gating MC's AI helps conversion or simply pushes users to free rivals is unknown until the PM names the goal (q1, q2).",
+        "source": "PM, verbal brief; Maya, brief (q1, q2 open)"
+      }
+    ],
+    "journey": [
+      "A signed-in free user sees a sharp % move on a holding, from the watchlist, a market-moving headline or search, and opens that stock's detail page.",
+      "Next to the price block, an AI-labelled 'Why it's moving' card shows 2–3 short bullets, an 'as of' timestamp and the standing 'not investment advice' line.",
+      "Each bullet carries a citation chip (Moneycontrol article, exchange filing or quote feed). The user opens one to check the claim against the source.",
+      "The user asks a follow-up from suggestion chips or the composer (e.g. 'What did the Q2 results say?'), and the answer streams in with its own citations.",
+      "The user asks 'Should I buy more?'. The AI declines to recommend, restates the relevant facts (results, valuation figures, recent news) and shows the disclaimer.",
+      "The user is offered 'See how this affects my portfolio', grants explicit opt-in to use portfolio data, and gets a descriptive answer with a visible 'data used' indicator and an off switch.",
+      "If the user reaches a free-tier limit or a Pro-only depth (e.g. Pro research in the answer), a usage meter and an upgrade prompt route to the existing Pro paywall.",
+      "The user returns the next day through a watchlist or portfolio 'what changed today' summary that uses the same cited-bullet pattern."
+    ],
+    "screens": [
+      {
+        "id": "s1",
+        "name": "Stock detail",
+        "purpose": "Main surface. Hosts the in-page 'Why it's moving' AI card (summary, citations, as-of timestamp, disclaimer) and the contextual entry into Ask Moneycontrol with stock-specific suggestion chips, plus loading, streaming, stale-data and error states."
+      },
+      {
+        "id": "s2",
+        "name": "News article",
+        "purpose": "AI 'In Brief' summary block at the top of articles, following News18's AI Summary pattern. Needs an editorial review and correction path (per Bloomberg) and placement rules that protect ad slots and Pro-locked content."
+      },
+      {
+        "id": "s3",
+        "name": "Watchlist",
+        "purpose": "A daily 'what moved on your watchlist' summary at list level, with per-row links into each stock's AI card. A return-visit entry point that does not need portfolio consent."
+      },
+      {
+        "id": "s4",
+        "name": "Portfolio",
+        "purpose": "Personal AI explainer ('what changed in my holdings today') behind an explicit opt-in, with a 'data used' indicator, an off switch, and descriptive-only answers (no rebalancing or buy/sell suggestions)."
+      },
+      {
+        "id": "s5",
+        "name": "Ask Moneycontrol assistant (panel / command bar)",
+        "purpose": "Site-wide conversational surface: a side panel on desktop and a bottom sheet on mobile web, also reachable from the markets landing page and search. Holds the composer, streamed cited answers, refusal patterns for advice questions, history, and response actions."
+      },
+      {
+        "id": "s6",
+        "name": "Pro paywall (AI entitlements)",
+        "purpose": "Shows which AI features and query limits Free, Pro and SuperPro each get, and receives upgrade prompts from usage limits and gated AI depth, alongside the existing pricing and SuperPro's WhatsApp AI alerts."
+      }
+    ]
+  },
+  "directions": [
+    {
+      "id": "A",
+      "title": "Explain in place: cited AI cards on the pages people already use",
+      "summary": "AI shows up as a free, labelled card in the pages users already visit: 'Why it's moving' next to the price on stock detail, 'What moved on your watchlist' at the top of the watchlist, and 'In Brief' on articles, following Robinhood Digests and Groww GR-1 Insights (f1, f2). Every bullet carries a citation chip and an as-of time. Follow-ups stay small: a few suggestion chips that open one cited answer in a popover on desktop or a bottom sheet on mobile web, with no chat module. The personal layer (portfolio) sits behind an explicit opt-in. Pro depth, meaning bullets that draw on Pro research, is the only thing gated. What it changes in today's pages: Stock detail: the right column (Key stats card + Pro 'earnings decoded' card) and the gap above the Overview/Forum/Technicals/F&O tabs have to give room to the AI card. The AI card must be separated from the Buy/Sell buttons, and the Pro card's '12-month price scenario grid' must never feed free-tier bullets. Watchlist: the right rail ('Suggested from today's movers', 'Pro screeners on this list') moves down below the summary, and each stock-row gets a small AI entry affordance. Portfolio: a consent card is inserted above the holdings table, next to 'Import from broker'. Articles: 'In Brief' pushes the first in-article ad slot down. Paywall: its feature list gains an AI line.",
+      "pros": [
+        "It meets users where the move happens (journey steps 1–3) with no new navigation or habit to learn. The free in-page explanation is the pattern Robinhood and Groww shipped first, and Perplexity Finance already gives it away free in India (f3), so it is the floor Moneycontrol must match.",
+        "Compliance has the least to cover. The AI writes fixed-shape bullets from a known stock, filing or article, so there is no open-ended prompt to answer and the 'should I buy?' moment only comes from a chip or popover follow-up that we script. The as-of and citation acceptance criteria apply per bullet and are easy to test.",
+        "It is cheap to build and pilot one surface at a time (q7). It reuses ai-summary, ai-citations and ai-suggestions almost unchanged, and the watchlist summary gives a daily return reason that needs no portfolio consent (s3)."
+      ],
+      "cons": [
+        "It adds yet another card to pages whose only verified complaint is ad load and clutter (f8, 3.49★). On the stock page it competes with the Pro 'RIL earnings decoded' promo card and the ad slots for the same right-rail space (q8).",
+        "It differentiates weakly. A 'why it moved' summary is a commodity (f3), and with no assistant there is no home for multi-step or cross-stock questions ('compare RIL and ONGC refining margins'). The reason to value Pro or SuperPro stays thin (f10).",
+        "Placing an AI card right beside the existing Buy/Sell buttons makes the AI read as advice. Article 'In Brief' needs a Bloomberg-style editorial review and correction workflow (f4) that does not exist today. Both are operational costs, not design costs."
+      ],
+      "components": [
+        "ai-summary",
+        "ai-citations",
+        "ai-suggestions",
+        "ai-streaming",
+        "ai-message",
+        "ai-response-actions",
+        "ai-thinking",
+        "ai-usage",
+        "badge",
+        "tooltip",
+        "popover",
+        "bottom-sheet",
+        "permission-prompt",
+        "toggle",
+        "skeleton",
+        "callout",
+        "banner",
+        "empty-state",
+        "toast",
+        "stock-row",
+        "paywall",
+        "hover-card"
+      ],
+      "screens": [
+        {
+          "id": "a1",
+          "name": "Stock detail · Why it's moving",
+          "purpose": "The main surface (s1, journey 2–5). An AI-labelled card under the price block, visually separated from Buy/Sell. It gives 2–3 cited bullets, an as-of time and the standing disclaimer. Chips open one scripted follow-up in a popover. 'Should I buy more?' is answered with a refusal.",
+          "blocks": [
+            {
+              "label": "AI label + 'Not investment advice' disclosure (persistent, tooltip explains sources)",
+              "component": "badge"
+            },
+            {
+              "label": "'Why RELIANCE is moving' — 3 bullets, 'As of 12:42 IST · NSE feed'",
+              "component": "ai-summary"
+            },
+            {
+              "label": "Citation chips per bullet: MC article, BSE filing, quote feed; hover previews the source",
+              "component": "ai-citations"
+            },
+            {
+              "label": "Follow-up chips: 'What did Q2 say?' · 'Who are the peers?' · 'Should I buy more?'",
+              "component": "ai-suggestions"
+            },
+            {
+              "label": "Follow-up answer in an anchored popover (desktop) / bottom sheet (mobile web), streamed with citations",
+              "component": "popover"
+            },
+            {
+              "label": "Advice-refusal answer: 'I can't recommend buying or selling. Here are the facts': Q2 results, P/E 27.4 vs sector, recent news, then the disclaimer",
+              "component": "ai-message"
+            }
+          ],
+          "states": {
+            "empty": "Quiet stock with no notable news or filing in 48h: the card collapses to one line, 'No notable drivers today · moved with NIFTY (+0.42%)', with the as-of time. It never invents a reason.",
+            "loading": "A skeleton of 3 bullet lines inside the card frame, so the page layout and the ad slots do not jump. The price block renders first and never waits for the AI.",
+            "error": "Inline callout reading 'Summary unavailable right now' with Retry. The rest of the page is unaffected. If the data is stale (feed older than 15 min while the market is open), the as-of time turns amber with 'Prices may have moved since'.",
+            "permission": "Not needed. This card uses public market data only.",
+            "success": "Bullets with numbered citation chips, an as-of time, and response actions (thumbs, 'Report an error') that feed the correction queue."
+          }
+        },
+        {
+          "id": "a2",
+          "name": "Watchlist · What moved today",
+          "purpose": "A return-visit entry point (s3, journey 8). A summary of the day's movers across the list that needs no portfolio consent, with a per-row affordance that opens that stock's a1 card.",
+          "blocks": [
+            {
+              "label": "'Your watchlist today' — 3 cited bullets: biggest mover, common sector theme, upcoming events (e.g. RIL earnings 7 Nov)",
+              "component": "ai-summary"
+            },
+            {
+              "label": "Citation chips + 'Prices delayed up to 3s · as of 12:42:08 IST' (reuses the existing footer line)",
+              "component": "ai-citations"
+            },
+            {
+              "label": "Watchlist rows with a small sparkle affordance on rows that moved more than ±2%, opening 'Why it's moving'",
+              "component": "stock-row"
+            },
+            {
+              "label": "Row explainer in a bottom sheet (mobile web) / hover card (desktop)",
+              "component": "bottom-sheet"
+            },
+            {
+              "label": "AI label + disclaimer",
+              "component": "badge"
+            }
+          ],
+          "states": {
+            "empty": "Empty watchlist: an empty state with 'Add stocks to get a daily summary of what moved', reusing the existing 'Add stock' action.",
+            "loading": "A skeleton summary above the table while the rows load live as they do today.",
+            "error": "The summary is hidden behind a one-line 'Today's summary couldn't load · Retry'. The table is never blocked.",
+            "permission": "Not needed. A watchlist is a list of public tickers the user chose. Copy says so: 'Uses only the stocks on this list'.",
+            "success": "Cited bullets, and each bullet links to the stock row it refers to."
+          }
+        },
+        {
+          "id": "a3",
+          "name": "Portfolio · Opt-in personal explainer",
+          "purpose": "The personal layer (s4, journey 6), shown only after explicit opt-in. It describes what changed in the user's holdings today (f6 precedent: read-only, authorised scope) and never suggests rebalancing.",
+          "blocks": [
+            {
+              "label": "Opt-in card: what's read (holdings, qty, avg cost), what's not (broker credentials, transactions elsewhere), retention; 'Turn on' / 'Not now'",
+              "component": "permission-prompt"
+            },
+            {
+              "label": "'Your holdings today' — e.g. 'Day's change +0.54%, mostly INFY (+2.10%) and RELIANCE (+1.24%); TATAMOTORS (−1.11%) offset'. Each figure carries a citation and an as-of time",
+              "component": "ai-summary"
+            },
+            {
+              "label": "'Data used: 7 holdings from My Portfolio' chip, which opens the exact fields read",
+              "component": "popover"
+            },
+            {
+              "label": "'Use my portfolio in AI' switch, reachable in one click from the card",
+              "component": "toggle"
+            },
+            {
+              "label": "Refusal chip result: 'Should I sell TATAMOTORS?' → descriptive facts (your P&L −6.87%, recent news) plus the disclaimer, never a call",
+              "component": "ai-message"
+            }
+          ],
+          "states": {
+            "empty": "No holdings: an empty state pointing to the existing 'Import from broker' / 'Add transaction' actions. The opt-in card is not shown at all.",
+            "loading": "A skeleton summary. The holdings table renders independently of it.",
+            "error": "'Couldn't explain today's changes · Retry'. If holding data is older than today, the summary says 'Based on holdings as of 28 Oct'.",
+            "permission": "Default off. The opt-in card replaces the summary until it is accepted. 'Not now' is remembered for 30 days. Switching it off shows a toast, 'Portfolio no longer used in AI · Undo', and the summary disappears.",
+            "success": "The personal summary with a persistent 'Data used' chip and the switch visible."
+          }
+        },
+        {
+          "id": "a4",
+          "name": "Pro depth gate + paywall AI line",
+          "purpose": "Gated depth only (s6, journey 7). Free users keep the cited summary. Bullets that would draw on Pro research or the earnings decode show as locked, and the upgrade path routes to the existing paywall, which gains an AI row.",
+          "blocks": [
+            {
+              "label": "Locked bullet: 'Pro analysts' take on Jio ARPU — Pro' (no Pro text leaks into free answers)",
+              "component": "badge"
+            },
+            {
+              "label": "Inline upgrade banner under the card: 'See what Pro research says' → paywall",
+              "component": "banner"
+            },
+            {
+              "label": "Existing Pro paywall with a new feature row: 'AI summaries that include Pro research & earnings decodes'",
+              "component": "paywall"
+            },
+            {
+              "label": "Free-tier follow-up meter (e.g. 5 follow-ups/day) if q2 sets a limit",
+              "component": "ai-usage"
+            }
+          ],
+          "states": {
+            "error": "If entitlement can't be checked, fall back to the free summary and never show Pro content.",
+            "success": "After upgrading, the user returns to the same stock with the locked bullet unlocked, and a toast confirms 'Pro research now included'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Ask Moneycontrol: one site-wide assistant as the AI's home",
+      "summary": "AI is a new module: an 'Ask Moneycontrol' assistant opened from an AI-first search bar in MCNav (an extension of 'Search quotes, news, MFs'). It docks as a right-side drawer on desktop and a full bottom sheet on mobile web, and pages hand it context through starter chips (the stock you're on, your watchlist). It answers multi-step questions from MC's own corpus (news archive, filings, CNBC, Pro research by tier), keeps history, and is where portfolio opt-in, advice refusal and usage limits live. This follows Groww's Ask GR-1 and Robinhood's paid Cortex (f1, f2). What it changes in today's pages: MCNav: the 'Search quotes, news, MFs' field changes behaviour. The first row becomes 'Ask Moneycontrol…', which risks slowing the ticker-lookup muscle memory that is today's main navigation, so ticker matches must stay above the AI row. Stock detail: an 'Ask about RELIANCE' chip row is added under the price block. Opening the drawer on desktop covers the right column (Key stats + Pro card) and the right-rail ads, which is an ad-impression question (q8). Mobile web: the full-height bottom sheet hides the page and the IndexStrip. Paywall: the plan cards gain AI query limits and history as tier rows, which changes the Pro/SuperPro feature comparison. Watchlist and Portfolio get starter chips only.",
+      "pros": [
+        "It differentiates on what Perplexity can't copy, MC's own archive, Pro research and CNBC coverage (f3), and handles questions the cards can't: comparisons, 'explain this term', 'what did management say about capex across the last 4 quarters'.",
+        "It gives Pro and SuperPro a clear AI benefit to sell (more queries, Pro-research grounding, history), matching the paid-assistant pattern (Cortex for Gold, f1), and q1's search goal is served by turning the MCNav search into an AI-capable command bar.",
+        "It keeps existing pages almost untouched. There is one entry point in the nav plus small context chips, so the ad-dense layouts (f8, q8) and the Buy/Sell area keep their current shape, and all AI risk is contained in one surface that compliance can review."
+      ],
+      "cons": [
+        "Open-ended prompts carry the highest compliance and accuracy risk. Every refusal, price figure and as-of time must hold up across unbounded questions (acceptance criterion 2 at 100%), and q3 and q4 (data rights, feed latency, Pro leakage) block it more than they block A.",
+        "Users have to change their habit and come to it. The evidence shows the free in-page explanation reaching users first (f1, f2), and a chat that waits to be opened may get little use on a news site whose readers arrive from search and headlines. f8 offers no evidence that users want to converse.",
+        "It is a new module with history, composer, streaming, usage metering and session storage, so it is the largest build and running cost. Anonymous access (q2) raises abuse and cost issues, and personal data in conversations needs retention rules (q6)."
+      ],
+      "components": [
+        "ai-command-bar",
+        "ai-composer",
+        "ai-message",
+        "ai-streaming",
+        "ai-thinking",
+        "ai-tool-call",
+        "ai-citations",
+        "ai-suggestions",
+        "ai-response-actions",
+        "ai-history",
+        "ai-usage",
+        "drawer",
+        "bottom-sheet",
+        "badge",
+        "chip",
+        "permission-prompt",
+        "toggle",
+        "popover",
+        "callout",
+        "empty-state",
+        "toast",
+        "paywall",
+        "skeleton",
+        "error-page"
+      ],
+      "screens": [
+        {
+          "id": "b1",
+          "name": "Entry · AI-first search / command bar",
+          "purpose": "The site-wide way in (s5). The existing MCNav search keeps ticker results first and adds an 'Ask Moneycontrol' row that turns the query into a question. It is also reached from context chips on stock, watchlist and portfolio pages.",
+          "blocks": [
+            {
+              "label": "MCNav search, now ⌘K-capable: ticker / news matches first, then 'Ask Moneycontrol: why did Reliance rise today?'",
+              "component": "ai-command-bar"
+            },
+            {
+              "label": "Context chips on stock detail under the price: 'Ask about RELIANCE' · 'Explain P/E 27.4' · 'Q2 preview'",
+              "component": "ai-suggestions"
+            },
+            {
+              "label": "AI label + 'Information only, not investment advice' on the entry row",
+              "component": "badge"
+            },
+            {
+              "label": "One-time coach tooltip on the search field: 'You can now ask questions here'",
+              "component": "tooltip"
+            }
+          ],
+          "states": {
+            "empty": "Focused search with no input shows recent tickers (as today), plus 3 starter questions tied to today's market (e.g. 'Why is NIFTY BANK down?').",
+            "loading": "Ticker results stay instant. The AI row shows 'Ask Moneycontrol' immediately and never delays search results.",
+            "error": "If the assistant is down, the AI row is hidden and search works exactly as it does today.",
+            "permission": "Logged-out users see the AI row, which leads to sign-in if q2 restricts the assistant to logged-in users.",
+            "success": "Choosing the AI row opens b2 with the query pre-sent and the current page attached as context."
+          }
+        },
+        {
+          "id": "b2",
+          "name": "Assistant panel · cited streamed answer",
+          "purpose": "The core conversation (s5, journey 3–4). A drawer on desktop, a bottom sheet on mobile web. Answers stream from MC sources, and every figure carries a citation plus an as-of time.",
+          "blocks": [
+            {
+              "label": "Panel shell: drawer (desktop, ~420px) / bottom sheet (mobile web), header 'Ask Moneycontrol · AI · Not investment advice'",
+              "component": "drawer"
+            },
+            {
+              "label": "Context chip at top: 'Looking at: RELIANCE · NSE · as of 12:42 IST' (removable)",
+              "component": "chip"
+            },
+            {
+              "label": "Source steps: 'Reading 3 MC articles · BSE filing · NSE quote'",
+              "component": "ai-tool-call"
+            },
+            {
+              "label": "Streamed answer with inline numbered citations and source cards; each figure shows its timestamp",
+              "component": "ai-streaming"
+            },
+            {
+              "label": "Copy · thumbs · 'Report an error' · regenerate",
+              "component": "ai-response-actions"
+            },
+            {
+              "label": "Composer with follow-up chips above it",
+              "component": "ai-composer"
+            }
+          ],
+          "states": {
+            "empty": "New chat: starter suggestions grouped by 'This stock', 'Markets today' and 'Learn' (explain a term), plus a one-line scope note: 'Answers come from Moneycontrol news, filings and market data'.",
+            "loading": "A thinking indicator, then source steps ticking off, then the stream. Stop is available while streaming.",
+            "error": "Mid-stream failure keeps the partial text, marked 'Answer incomplete · Retry'. If the quote feed is stale, the answer is prefixed with a callout, 'Market data as of 11:58 IST, may be outdated'. A question with no source found gets 'I couldn't find this in Moneycontrol sources', never an uncited figure.",
+            "permission": "Not needed for public-data questions.",
+            "success": "A cited answer, as-of times on every number, follow-up chips, and the conversation saved to history (signed-in users)."
+          }
+        },
+        {
+          "id": "b3",
+          "name": "Advice refusal + portfolio opt-in inside chat",
+          "purpose": "Two scripted moments in the panel (journey 5–6): the advice question is declined with facts, and 'how does this affect my portfolio' triggers an in-chat consent step with a visible 'data used' indicator.",
+          "blocks": [
+            {
+              "label": "Refusal answer: 'I can't tell you whether to buy, sell or hold, or give a target price.' Then the facts: Q2 numbers, P/E vs sector, recent news, each cited",
+              "component": "ai-message"
+            },
+            {
+              "label": "Standing disclaimer callout under the refusal (compliance-approved wording)",
+              "component": "callout"
+            },
+            {
+              "label": "In-chat consent card: 'Let Ask Moneycontrol read your 7 holdings for this and future answers?', listing what is read and not read, with Allow / Just this once / No",
+              "component": "permission-prompt"
+            },
+            {
+              "label": "'Using: My Portfolio (7 holdings)' indicator pinned in the panel header, which opens the fields used",
+              "component": "popover"
+            },
+            {
+              "label": "Switch in panel settings: 'Use my portfolio & watchlist'",
+              "component": "toggle"
+            }
+          ],
+          "states": {
+            "empty": "Portfolio question asked with no holdings: 'You have no holdings in My Portfolio', with a link to Import from broker.",
+            "loading": "After Allow, the thinking indicator reads 'Reading your holdings…'.",
+            "error": "If portfolio read fails, the assistant answers generically and says it couldn't access the portfolio, never silently.",
+            "permission": "Default off. 'Just this once' expires with the conversation. Switching it off shows the toast 'Portfolio removed from AI', and earlier personal answers in history are marked as having used it.",
+            "success": "A descriptive personal answer (e.g. RIL is 16% of your current value, day change +₹4,210), with the 'Using' indicator visible and no rebalancing language."
+          }
+        },
+        {
+          "id": "b4",
+          "name": "History, limits and upgrade",
+          "purpose": "Module infrastructure (s5, s6, journey 7): past chats, the free-tier meter, and routing to the existing Pro paywall when a limit or Pro-research depth is hit.",
+          "blocks": [
+            {
+              "label": "Chat history grouped by Today / This week, with delete; personal chats flagged",
+              "component": "ai-history"
+            },
+            {
+              "label": "Usage meter: '3 of 5 free questions today · resets 12:00 AM IST'",
+              "component": "ai-usage"
+            },
+            {
+              "label": "Limit reached / Pro-only depth: 'This answer can include Pro research' → upgrade",
+              "component": "banner"
+            },
+            {
+              "label": "Existing Pro paywall with AI rows per tier (query limits, Pro-research grounding, history)",
+              "component": "paywall"
+            }
+          ],
+          "states": {
+            "empty": "No history yet: 'Your questions will appear here'. Logged-out users get no history and a prompt to sign in to save chats.",
+            "loading": "Skeleton history rows.",
+            "error": "History failing to load doesn't block a new chat. An inline retry appears in the history list.",
+            "permission": "History retention follows the q6 decision. A personal chat is deleted, along with the portfolio context it used, when the user deletes the chat.",
+            "success": "After upgrading, the user returns to the same conversation, the gated answer regenerates with Pro sources, and a toast confirms the new limits."
+          }
+        }
+      ]
+    }
+  ],
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
+  "discussion": {
+    "status": "concluded",
+    "rounds": [
+      {
+        "n": 1,
+        "messages": [
+          {
+            "id": "r1-maya",
+            "by": "maya",
+            "text": "The whole requirement was \"Add AI in the Moneycontrol website\", and the project is filed as an add-on. Direction A fits that request. It adds AI to pages users already visit and leaves the product's shape alone. Direction B is a new module with its own navigation entry, history and composer. q5 says that choice would turn the add-on into a module, and nobody asked for one. So I lean A, but only for scoping reasons. We still don't know why the PM wants AI (q1) or who it is for (q2). If the real goal is Pro conversion or search, B's case gets much stronger (f10, q1's why). We also have no Moneycontrol evidence that users want explanations at all. Our only verified complaint is clutter (f8). I would ship A as a pilot on one surface, stock detail (a1). B should be a later phase that the PM explicitly asks for, not an assumption on our part.",
+            "concerns": [
+              {
+                "id": "c1-maya-1",
+                "by": "maya",
+                "statement": "The business goal and success metric are undefined, so neither direction can be judged a success, and the choice between A and B depends on that answer.",
+                "severity": "blocker",
+                "evidence": "q1 is open. The brief's success field says 'To be defined with the PM (q1)'. q1's why says conversion, engagement and search goals each put the AI in a different place.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-maya-2",
+                "by": "maya",
+                "statement": "Direction A quietly settles open questions. It makes the cards free, gates only Pro depth, and covers four surfaces plus the paywall. The PM never set those terms.",
+                "severity": "major",
+                "evidence": "A's summary says 'a free, labelled card' and 'Pro depth ... is the only thing gated', but q2 (tiers and entitlements) and q7 (pilot or site-wide, deadline) are still open. Acceptance criterion 6 needs PM-confirmed entitlements.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-maya-3",
+                "by": "maya",
+                "statement": "The user need is a hypothesis with no Moneycontrol evidence behind it, and the only verified complaint, clutter, argues against adding another card.",
+                "severity": "major",
+                "evidence": "f8 is labelled as an assumption: there is no MC user research, search-log or support data, and the 3.49 Play rating complaints are about ad load and clutter. A's first con says the card adds to this.",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T07:44:13Z"
+          },
+          {
+            "id": "r1-kai",
+            "by": "kai",
+            "text": "I lean A, because it matches the only evidence we have. Robinhood put Digests in the stock page for free first and sold the Cortex assistant as a paid extra (f1). Groww shows insight cards automatically on stock pages, and its chat is an opt-in beta (f2). So in-page explanation is the proven way in. B's case for being different rests on MC's archive, Pro research and CNBC (f3), but nothing in the project shows users want to have conversations, and no comparable shows that an assistant drives conversion. That is assumption f10. Each direction also rests on an assumption we haven't checked: that users struggle to interpret pages at all (f8). The only verified complaint is clutter (3.49 stars), and A adds cards to those same pages. I would ship A as a one-surface pilot (stock detail a1) and measure whether people use the card before building the B module.",
+            "concerns": [
+              {
+                "id": "c1-kai-1",
+                "by": "kai",
+                "statement": "Neither direction can meet the citation and as-of acceptance criteria until data rights, feed latency and the rules keeping Pro research from leaking to free users are confirmed.",
+                "severity": "blocker",
+                "evidence": "f9 is labelled an assumption; q4 is open; acceptance criterion 1 needs a source and timestamp on every figure; a4 depends on 'no Pro text leaks'.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-kai-2",
+                "by": "kai",
+                "statement": "The core user need is unvalidated. No MC research, search logs or support data shows users want AI explanations, and the only verified complaint is clutter, which A's extra cards could make worse.",
+                "severity": "major",
+                "evidence": "f8 (assumption; Play rating 3.49 stars, ad-load complaints); A cons item 1; the problem is stated as a hypothesis in the brief.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-kai-3",
+                "by": "kai",
+                "statement": "Article 'In Brief' summaries have a proven failure mode in finance (Bloomberg corrected dozens of them). No editorial review or correction workflow exists for MC, so s2 should not ship in the pilot without one.",
+                "severity": "major",
+                "evidence": "f4 (Bloomberg corrections, reported via NYT); A cons item 3; s2 purpose calls for a review and correction path.",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T07:44:13Z"
+          },
+          {
+            "id": "r1-arjun",
+            "by": "arjun",
+            "text": "I lean A, but only just, because it breaks less of what already exists. A keeps today's entry points: users open a stock, watchlist or portfolio the way they do now. B changes the MCNav 'Search quotes, news, MFs' field, which is the site's main way to look up a ticker, and its drawer covers the right column and the right-rail ads (q8). Judging A as a critic, its flows are less complete than its summary claims. The summary promises 'In Brief' on articles, but no article screen has been drawn, and neither has the landing page. A's follow-ups also end in a popover with no next step: when a user asks a second question that no chip covers, A gives them nowhere to go. Both directions assume the user comes back to the same stock after the Pro paywall (a4, b4). That is an assumption: nobody has checked the existing paywall's return path. Q5 is still open, so I hold the lean loosely.",
+            "concerns": [
+              {
+                "id": "c1-arjun-1",
+                "by": "arjun",
+                "statement": "Direction A does not meet acceptance criterion 4 for two of its five in-scope surfaces. The news article and the markets landing page have no wireframe, entry point or loading, streaming, empty, error and stale states. The article 'In Brief' also has no designed editorial review or correction flow.",
+                "severity": "blocker",
+                "evidence": "Acceptance criterion 4 lists stock detail, article, watchlist, portfolio and landing. A's screens a1–a4 cover only stock, watchlist, portfolio and paywall. A's summary and s2 promise 'In Brief', and f4 (Bloomberg corrected dozens of summaries) says a correction path is required. A's third con calls that workflow 'not existing today'.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arjun-2",
+                "by": "arjun",
+                "statement": "Both directions put the AI element 'under the price block'. In today's stock header, that block shares a row with the Watchlist, Buy and Sell buttons, so A's card or B's chips would sit right next to the trade buttons and could read as advice. Neither direction says how they would be separated.",
+                "severity": "major",
+                "evidence": "screens-moneycontrol.tsx stock detail header: price '₹2,912.40' and the Watchlist/Buy/Sell KButtons are in the same flex row, above the Overview/Forum/Technicals/F&O tabs. a1 says 'visually separated from Buy/Sell' but gives no layout rule. b1 adds chips 'under the price'. A's third con already flags the risk.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arjun-3",
+                "by": "arjun",
+                "statement": "The exit paths are undefined. Neither direction defines logged-out behaviour on its card surfaces. A has no route for questions beyond its scripted chips. The post-paywall return ('returns to the same stock / same conversation, unlocked') assumes the existing Pro checkout can send users back to where they started.",
+                "severity": "major",
+                "evidence": "a1's permission state says only 'Not needed', with no logged-out case, and q2 is open. a4 has no loading, empty or permission states, and its success state is 'returns to the same stock'. b4's success state is 'returns to the same conversation'. Nothing in the project or screens-moneycontrol.tsx shows the paywall at line ~592 returning users to where they came from.",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T07:44:13Z"
+          },
+          {
+            "id": "r1-elena",
+            "by": "elena",
+            "text": "I lean A, but I co-drafted it, and as drafted it does not support the journey from start to finish. A puts the explanation where the move happens (journey 1–3). Its states are concrete: the price never waits for the AI, an empty day says 'moved with NIFTY' instead of inventing a reason, and switching off the portfolio switch shows an Undo toast. B asks people to form a new habit, and f8 gives no evidence that they want to chat. My problem with A is what happens after the first answer. Journey step 4 has the user typing a follow-up in the composer, but A has no composer. One answer opens in a popover, and when the popover closes the answer is gone, with no history. We also offer 'Should I buy more?' as a chip, knowing it will be refused, so we build a dead end into the page ourselves. Finally, a2's 'no permission needed' for the watchlist contradicts acceptance criterion 5.",
+            "concerns": [
+              {
+                "id": "c1-elena-1",
+                "by": "elena",
+                "statement": "Direction A's watchlist summary uses the user's watchlist without opt-in. The acceptance criteria require explicit opt-in for watchlist data, so a2 and s3 as designed fail an acceptance criterion. Either the criterion changes with PM and compliance agreement (q6), or a2 needs a consent step and a 'data used' indicator.",
+                "severity": "blocker",
+                "evidence": "Acceptance criterion 5: 'Portfolio or watchlist data is used in an AI answer only after explicit user opt-in. The user can see which of their data was used and can switch it off.' a2 permission state: 'Not needed... Uses only the stocks on this list'. s3: 'does not need portfolio consent'. q6 is still open.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-elena-2",
+                "by": "elena",
+                "statement": "A's follow-up flow ends after one answer. The popover holds one scripted answer, with no composer, no second turn and no history. The journey's step 4 (composer) and step 6 (portfolio from the stock page) have no home in A, so users who want more get nothing. Moving that load into the popover would rebuild B badly.",
+                "severity": "major",
+                "evidence": "Journey step 4 says 'from suggestion chips or the composer'. Direction A summary: 'a few suggestion chips that open one cited answer in a popover... with no chat module'. A's components list includes no ai-composer or ai-history. s1 expects a 'contextual entry into Ask Moneycontrol'.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-elena-3",
+                "by": "elena",
+                "statement": "Trust recovery is open-ended in both directions. 'Report an error' feeds a correction queue that does not exist, and the user never hears what happened to the report. A also offers a 'Should I buy more?' chip that always leads to a refusal. The two directions set different staleness thresholds and consent choices, so the same data can be treated differently on different surfaces.",
+                "severity": "major",
+                "evidence": "a1 success: 'Report an error... feed the correction queue'. A con 3 and f4: an editorial review and correction workflow 'does not exist today'. The a1 chip list includes 'Should I buy more?'. a1 stale threshold: 'feed older than 15 min'; a2: 'delayed up to 3s'; b2 has no stated threshold. Turning portfolio use off has an Undo in a3, but in b3 it is only a toast with no undo.",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T07:44:13Z"
+          },
+          {
+            "id": "r1-jules",
+            "by": "jules",
+            "text": "I lean A, mainly on effort and fit with the system. A changes pages that already exist in the kit (stock, watchlist, portfolio, paywall), and it puts AI in fixed slots that I can spec and test one surface at a time (q7). B adds a whole module: drawer, history, composer and a changed MCNav search. It also covers the right rail and ads on desktop (q8). But A is less reusable than it claims. The library ai-summary variants are TL;DRs for an email thread, a meeting or a doc. None of them has an as-of time, a stale state, a one-line empty state or a locked Pro bullet. ai-streaming only exists as chat with a composer, not as a stream inside a popover. Every web variant is desktop, so mobile-web bottom sheets would be new work. The kit also has no article screen for s2. I would pilot a1 only, and document those additions before calling it built from existing components (acceptance 4).",
+            "concerns": [
+              {
+                "id": "c1-jules-1",
+                "by": "jules",
+                "statement": "The AI card will look like the Pro promo. The kit's stock screen fills the 'RIL earnings decoded' Pro card with the glow token (#d9e8fa), and a summary with an accent wash, as in ai-summary-web-1, would sit in the same right column in nearly the same treatment. Users could not tell free AI from paid research, which hurts the a4 locked-bullet logic and the AI label.",
+                "severity": "major",
+                "evidence": "screens-moneycontrol.tsx StockScreen right rail uses KCard background c.glow for the Pro card. Direction A says the right column 'has to give room to the AI card'. ai-summary-web-1 notes say 'faint accent wash'.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-jules-2",
+                "by": "jules",
+                "statement": "No existing component covers the states A depends on. The as-of timestamp, the amber stale-data line, the one-line 'No notable drivers' empty state, the locked Pro bullet and a streamed answer in a popover or hover card are all missing from ai-summary, ai-citations and ai-streaming. Without them documented as additions, acceptance criterion 4 is not met, and each surface risks inventing its own version.",
+                "severity": "major",
+                "evidence": "library.json ai-summary variants are Email thread TL;DR, Meeting recap bento, Doc TL;DR and iOS/Android notification or mail summaries. ai-streaming-web-1 is a 'Stop pill above composer'. There are no mobile-web variants (platforms are only web, ios and android). Direction A screens a1 and a4 states.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-jules-3",
+                "by": "jules",
+                "statement": "The proposed stale-data cue fails contrast. If the amber as-of time uses the kit accent #b7791f, it measures 3.64:1 on white and 2.93:1 on the glow surface, both below WCAG AA 4.5:1 at the kit's 11.5px meta size. Colour alone would also be carrying the warning.",
+                "severity": "minor",
+                "evidence": "kits.ts moneycontrol accent #b7791f and glow #d9e8fa. The a1 error state says 'the as-of time turns amber with Prices may have moved since'. StockScreen as-of text is 11.5px. Ratios are my own calculation.",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T07:44:13Z"
+          },
+          {
+            "id": "r1-arthur",
+            "by": "arthur",
+            "text": "I lean A, but only as a cheap test, not as a commitment. The problem is a hypothesis: f8 says no Moneycontrol research shows users struggle to read quotes or news, and the only verified complaint is ad clutter. q1 is still open, so picking A or B quietly picks the business goal. A amounts to engagement on free pages, and B to conversion plus search. A costs less to find out we were wrong. Its card shape is easier for compliance to test (A pros 2), it can pilot one surface at a time (q7), and it is the free floor that Perplexity already offers (f3). The price is weak differentiation (f10) and one more card on pages people already find cluttered. B is the bigger bet on a need nobody has evidenced. Neither direction can meet the acceptance criteria until data rights and feed freshness are confirmed (q4, f9).",
+            "concerns": [
+              {
+                "id": "c1-arthur-1",
+                "by": "arthur",
+                "statement": "Neither direction can meet the citation and as-of acceptance criterion until someone confirms which data the AI may use, how fresh it is, and the paywall rules. Without that, the design's core trust promise is unbuildable.",
+                "severity": "blocker",
+                "evidence": "q4 open; f9 labelled assumption; acceptance criterion 1; A screen a4 and B b2 both depend on Pro research not leaking to free users.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arthur-2",
+                "by": "arthur",
+                "statement": "The 'information only' compliance position is our assumption, not a ruling. If legal says stock-specific AI is not allowed, s1, the main surface in both directions, goes away.",
+                "severity": "blocker",
+                "evidence": "q3 status 'assumed'; f7 checked against secondary sources only; acceptance criteria 2 and 3 need compliance sign-off.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arthur-3",
+                "by": "arthur",
+                "statement": "With no stated goal or metric, we cannot judge either direction a success. A could add to the clutter users already complain about and still be called a win.",
+                "severity": "major",
+                "evidence": "q1 open; brief.success 'to be defined'; f8 (3.49 stars on Play, complaints about ads and clutter); A con 1; q8 open on ad trade-off.",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T07:44:13Z"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "messages": [
+          {
+            "id": "r2-maya",
+            "by": "maya",
+            "text": "I need to correct the room's shared premise, and that includes my own Round 1. We have been treating A as 'the add-on' and B as 'the module'. Check that against what each one changes. A's own list rearranges four live layouts: the stock right column, the watchlist right rail, the portfolio header and the first article ad slot. B adds one nav entry and some chips, and B's third pro says it leaves pages 'almost untouched'. The verbal request was one sentence, and 'addon' is our filing, not the PM's. Kai, the comparables you cite are brokers. The precedent in the brief is News18, which ships both a summary and an assistant. Arthur, a free a1 pilot measures engagement, not conversion. Elena's follow-up gap is real, and so is the dead-end chip we put there ourselves. I still lean A for the pilot, but only once q1 is answered.",
+            "stances": [
+              {
+                "to": "r1-kai",
+                "kind": "disagree",
+                "reason": "Kai says 'in-page explanation is the proven way in' and that 'no comparable shows that an assistant drives conversion'. f1 (Robinhood) and f2 (Groww) are brokerages whose users hold accounts there. Moneycontrol is a publisher. The comparison the brief itself names is the sister brand News18, which runs AI Summary and Ask News18 side by side (problem statement, q7). Group parity is one of the candidate goals in q1. If parity is the goal, an assistant is part of what was asked for, and the broker evidence can't settle the question against B."
+              },
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "Arthur is right that 'picking A or B quietly picks the business goal'. Then he recommends A because it 'costs less to find out we were wrong'. That only holds if the goal is engagement. If q1 comes back as Pro or SuperPro conversion, a free a1 card pilot tests the wrong outcome. A would gate only Pro bullets, so the pilot would produce no conversion signal, and we would have spent the pilot without answering the PM's question. 'Cheap' only counts as cheap once q1 is answered."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "build",
+                "reason": "Elena calls the 'Should I buy more?' chip a dead end we build in ourselves. From the requirements side, nothing obliges us to offer it. Acceptance criterion 2 says only that when the AI is asked to recommend, it must decline. It does not say we must put that question on the page. Remove the chip from a1 and test refusals through scripted compliance prompts. Her composer gap is different. It comes from journey step 4, which we wrote ourselves, so the PM has to choose: accept a one-answer limit, or bring in part of B."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "agree",
+                "reason": "Jules says A is 'less reusable than it claims'. That matters for scope, because A's third pro sells it as reusing ai-summary, ai-citations and ai-suggestions 'almost unchanged'. Jules shows that the as-of time, the stale state, the locked Pro bullet, the streamed answer in a popover and the mobile-web sheets are all new. Acceptance criterion 4 accepts 'documented additions', but they must be listed before anyone quotes A's effort to the PM as low."
+              }
+            ],
+            "at": "2026-11-03T07:47:50Z",
+            "concerns": [
+              {
+                "id": "c2-maya-1",
+                "by": "maya",
+                "statement": "The room's add-on-versus-module framing doesn't hold up. A changes more of today's pages than B does, so treating 'add-on' as an argument for A is circular. The 'addon' type was our own label on a one-sentence verbal request, not the PM's.",
+                "severity": "major",
+                "evidence": "The request is only 'Add AI in the Moneycontrol website.' requestType is 'addon' (our classification). A's summary, under 'What it changes', reworks the stock right column, the watchlist right rail, the portfolio header and the article ad slot, and adds a paywall line. B's third pro says it 'keeps existing pages almost untouched', with one nav entry and chips. q5's why describes the assistant as a module, but it was written before either direction's page changes were listed.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-kai",
+            "by": "kai",
+            "text": "In Round 1 I said comparables prove in-page first. Reading f1 and f2 again, I overstated that, and the room repeated it. Groww shipped cards and Ask GR-1 together, with contextual starters connecting them. Robinhood shipped free Digests alongside a paid Cortex. The evidence supports a card that leads into an assistant, not a card on its own. Elena is right that A has nowhere for a follow-up to go. Arthur's 'cheap test' also can't tell us whether B was the right call: low card use would only show that people ignored a card, not that they don't want to ask questions. Maya's idea of B as a later phase gives up the one signal the pilot could collect. I still back A's surfaces. But the pilot needs a free-text 'ask something else' field that records what people try to ask. Without it we learn nothing about B.",
+            "stances": [
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "Arthur says 'A costs less to find out we were wrong'. That only holds if A's pilot can show us we were wrong. A card with scripted chips can show whether people use the card. It cannot show whether they have questions the card doesn't answer, and that is B's whole premise (f10, q1). Low use could mean clutter (f8), commodity content (f3) or an unmet need. A card-only design can't tell those apart, so the test is cheap but tells us nothing about B."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "disagree",
+                "reason": "Maya wants B as 'a later phase that the PM explicitly asks for'. The comparables she relies on don't stage it that way. Groww's Ask GR-1 opens from contextual starters on the same pages as GR-1 Insights (f2). Robinhood launched Digests with Cortex as the paid layer (f1). In both, the card's job is to lead into the assistant. If q1 turns out to be conversion, an A pilot without that link will have been testing the wrong thing."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "build",
+                "reason": "Elena found that the popover answer 'is gone, with no history' and that journey step 4 has no composer. Groww's pattern suggests the smallest fix: a contextual starter that opens one composer turn, plus a logged 'ask something else' field. That is not B's drawer, history or MCNav change. It gives follow-ups somewhere to go and records the questions we currently have no evidence about. It also replaces Elena's dead-end 'Should I buy more?' chip with a field we can measure."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "agree",
+                "reason": "Arjun's point that A's follow-ups 'end in a popover with no next step' when a question isn't covered by a chip is the same gap seen from the flow side. Neither comparable leaves users there: Groww gives them a composer, and Robinhood gives paid users Cortex (f1, f2). Choosing A doesn't settle how users get out of the popover. That is still open."
+              }
+            ],
+            "at": "2026-11-03T07:47:50Z",
+            "concerns": [
+              {
+                "id": "c2-kai-1",
+                "by": "kai",
+                "statement": "The proposed a1 pilot has no measurement plan that could confirm or rule out the user need. Card impressions and chip taps can't separate 'no need' from 'clutter' or 'commodity content', so after the pilot f8 and f10 would still be assumptions.",
+                "severity": "major",
+                "evidence": "f8 and f10 are both labelled assumptions. Round 1 positions from Maya, Kai and Arthur propose 'measure whether people use the card'. A's design has scripted chips only and no free-text input (A summary: 'no chat module'). q1 has no metric. Assumption, not checked: MC's existing search logs could also show question-style queries, but nobody has asked for them.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-arjun",
+            "by": "arjun",
+            "text": "I'm testing the room's A-case from where users enter and where they finish, and it is weaker than our 6-0 suggests. Jules and I both said A breaks less. When I count the breakage, that doesn't hold: A changes four existing layouts (stock right column, watchlist rail, portfolio header, the article's first ad slot). B changes one MCNav field, and b1's error state falls back to today's search. Kai and Arthur want to pilot a1 and then decide on B, but that pilot can't test B. A user with an unscripted question has nowhere to go, so we would never see the demand. Building on Elena: A needs a real end point after the popover. The cheapest one already exists. Hand the question to MCNav search, pre-filled.",
+            "stances": [
+              {
+                "to": "r1-jules",
+                "kind": "disagree",
+                "reason": "Jules says A 'changes pages that already exist in the kit' and puts AI in 'fixed slots', and treats that as the lower-risk option. From a breakage lens it is the reverse. A's own summary moves the stock right column and the gap above the tabs, pushes the watchlist right rail down, inserts a portfolio consent card, and pushes the article's first ad slot down. That is four page layouts and one ad position changed. B changes the MCNav search field, adds chip rows, and its b1 error state says 'search works exactly as it does today'. B's drawer covering ads is a real cost (q8), but it is temporary and opened by the user. A's layout shifts are permanent for every visitor."
+              },
+              {
+                "to": "r1-kai",
+                "kind": "disagree",
+                "reason": "Kai proposes to 'ship A as a one-surface pilot (stock detail a1) and measure whether people use the card before building the B module'. Arthur says the same with 'A costs less to find out we were wrong'. The a1 flow can't produce that evidence. A has no composer and no route for questions beyond its scripted chips, so demand for follow-ups, which is B's whole case (f3: comparisons, multi-quarter questions), is never observed. Low card use would tell us nothing about B, and high card use wouldn't either. The pilot only tests A against itself."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "build",
+                "reason": "Elena's c1-elena-2 says the popover 'holds one scripted answer... users who want more get nothing', and warns that stuffing the popover 'would rebuild B badly'. I agree, and the fix doesn't have to be a new module. The popover's end state should hand the user's question to the existing MCNav 'Search quotes, news, MFs' field, pre-filled. That is B's b1 entry without the drawer. If no assistant sits behind it, the user lands on today's search results, which is a known screen, not a dead end. The same route also gives the refused 'Should I buy more?' chip somewhere to go."
+              }
+            ],
+            "at": "2026-11-03T07:47:50Z",
+            "concerns": [
+              {
+                "id": "c2-arjun-1",
+                "by": "arjun",
+                "statement": "The proposed a1 pilot has no way to record unmet follow-up demand. There is no 'ask something else' capture and no logging of questions the chips don't cover, so the pilot cannot inform the A-vs-B decision that Maya, Kai and Arthur defer to it.",
+                "severity": "major",
+                "evidence": "Direction A summary: 'a few suggestion chips that open one cited answer in a popover... with no chat module'. A's components have no ai-composer. r1-maya, r1-kai and r1-arthur all propose piloting a1 first and deciding on B later. B's pros (f3) rest on exactly the multi-step questions A can't receive.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-elena",
+            "by": "elena",
+            "text": "I still lean A, but the room's A-case is weakest exactly where Kai and Arthur call it cheap to learn from. A one-surface pilot of a1 cannot show demand for follow-ups, because A gives users no place to ask one. Card usage will look like success while unmet questions go unrecorded. The honest case for B is not the module. It is the composer. Jules notes that ai-streaming only exists alongside a composer, so a stock-scoped follow-up sheet with ai-composer is arguably less new work than streaming inside a popover. It also needs no MCNav change and no drawer over the ads, which answers Arjun's and Maya's objections. My proposal: A, plus a scoped thread per stock that keeps its answers for the session. The 'Should I buy more?' chip should be removed.",
+            "stances": [
+              {
+                "to": "r1-kai",
+                "kind": "disagree",
+                "reason": "Kai says 'ship A as a one-surface pilot (stock detail a1) and measure whether people use the card before building the B module'. Measured that way, the pilot cannot answer the question it is meant to answer. A has no composer and no history (A components list), so a user with an unscripted second question leaves without a trace. Card views and chip clicks would measure only the three questions we scripted, not whether people want to ask more. That rigs the A-versus-B decision. Kai's own point applies to both directions: f8 gives no evidence for cards either."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "disagree",
+                "reason": "Maya reads the add-on filing as ruling out anything conversational: 'B is a new module... nobody asked for one'. But the brief's scope lists ai-composer among the components to reuse, and journey step 4 already assumes 'suggestion chips or the composer'. A composer tied to one stock inside a1's bottom sheet or popover adds no navigation entry, no global history and no MCNav change, so it stays an add-on. Treating 'no composer' as the cost of scoping control leaves the journey broken at step 4."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "build",
+                "reason": "Jules found that 'ai-streaming only exists as chat with a composer, not as a stream inside a popover'. From my lens, that argues for using the existing pattern in a sheet rather than inventing a popover stream. A sheet can also keep the answer after it closes, whereas today the a1 popover answer is lost when it closes. Either way, the addition should be documented once (Jules's c1-jules-2), so a1, a2 and a3 don't each invent their own follow-up container."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "agree",
+                "reason": "Arjun says that when a user asks a second question that no chip covers, 'A gives them nowhere to go', and that the post-paywall return is unverified. These failures compound: a free user who taps a locked Pro bullet in the popover, pays, and comes back finds the popover answer gone, because it had no persistence. We should not claim the a4 success state 'returns to the same stock' until both the paywall return path and persistence of the answer exist."
+              }
+            ],
+            "at": "2026-11-03T07:47:50Z",
+            "concerns": [
+              {
+                "id": "c2-elena-1",
+                "by": "elena",
+                "statement": "The proposed a1 pilot is not instrumented to capture demand it cannot serve. With only scripted chips and no free-text input, there is no signal for unscripted follow-up questions, so the pilot's result is biased toward concluding that 'cards are enough'.",
+                "severity": "major",
+                "evidence": "Kai's and Arthur's Round 1 both make A's pilot the test of whether B is needed. A's components exclude ai-composer and ai-history. a1's follow-up chips are a fixed set of three. The brief's success metric is still undefined (q1), so nothing yet specifies what the pilot must measure. Assumption: the PM will use pilot data to decide on phase 2.",
+                "disposition": "open"
+              },
+              {
+                "id": "c2-elena-2",
+                "by": "elena",
+                "statement": "Withdrawing consent has no defined effect on answers already shown. If a user switches off 'Use my portfolio in AI', it is not specified whether visible personal summaries, popover answers or any follow-up history that held their figures are cleared, and the Undo toast's time window is not stated either.",
+                "severity": "minor",
+                "evidence": "Acceptance criterion 5 says the user 'can switch it off'. a3 offers a toggle and an Undo toast, but its states do not describe what happens to content already rendered or kept. q6 (retention rules) is still open.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-jules",
+            "by": "jules",
+            "text": "In Round 1 I said A was cheaper to build. Checking the library again, I think that holds less well than the room assumes. The things A has to invent are its answer containers. Every popover variant is a picker or menu, and hover-card-web-1 is a profile card. B's core already exists in the library: drawer-web-1, ai-message-web-1, ai-composer-web-1, ai-streaming-web-2, ai-history-web-1 and ai-command-bar-web-3, which streams a cited answer under the input and passes it on to full chat. Elena's 'rebuild B badly' point is accurate at the component level too. I still lean A for the card, but Arthur's 'A costs less' only holds for compliance and backend work, not for system effort. My proposal: A's cards, with every follow-up going into one command-bar answer surface instead of a popover, hover card and bottom sheet. Arjun's ticker-first rule then becomes a documented variant of web-1.",
+            "stances": [
+              {
+                "to": "r1-elena",
+                "kind": "build",
+                "reason": "Elena says moving follow-ups into the popover 'would rebuild B badly'. The library shows this is true for components as well as the journey. All three popover-web variants are a date picker, a share panel or a status picker, and none holds a streamed, cited, multi-turn answer. ai-command-bar-web-3 ('answer streams right under the input with numbered citation chips... ↵ continues in full chat') already gives journey step 4 a home without a new module. That makes it A's follow-up container."
+              },
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "Arthur says 'A costs less to find out we were wrong.' That may hold for compliance scope and backend work. In design-system effort it does not. A needs new pieces on four surfaces at two viewports each: ai-summary with as-of, stale, empty and locked-Pro states, plus answer bodies in a popover, a hover card and a bottom sheet. B's drawer, message, composer, streaming and history all exist as web variants. My assumption: effort is measured by component coverage, not by running or moderation cost."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "build",
+                "reason": "Arjun's point is that B changes the MCNav search, which is how people look up tickers. b1 keeps ticker matches above the AI row, but that contradicts ai-command-bar-web-1, where 'the first row is always Ask AI: <query>'. If we take the command bar as A's follow-up home, it needs a documented ticker-first variant, not the library default. Otherwise each team will order the rows differently."
+              },
+              {
+                "to": "r1-kai",
+                "kind": "disagree",
+                "reason": "Kai cites Robinhood and Groww (f1, f2) to show that in-page cards come first and chat comes later. But Groww's opt-in chat and Robinhood's Cortex both give the card a place to continue. Neither ships a card whose follow-up disappears when it closes. The comparables support A plus a continuation path, not A on its own."
+              }
+            ],
+            "at": "2026-11-03T07:47:50Z",
+            "concerns": [
+              {
+                "id": "c2-jules-1",
+                "by": "jules",
+                "statement": "Direction A uses three different containers for the same follow-up answer: a popover on desktop stock detail, a hover card on desktop watchlist rows, and a bottom sheet on mobile web. A hover card that opens on a delay cannot be reached reliably by keyboard or touch. The answer and its citation chips disappear when the pointer leaves, and the same answer looks and behaves differently from one surface to the next.",
+                "severity": "major",
+                "evidence": "a1 block: 'Follow-up answer in an anchored popover (desktop) / bottom sheet (mobile web)'. a2 block: 'Row explainer in a bottom sheet (mobile web) / hover card (desktop)'. library.json hover-card-web-1: 'opens after a ~500ms hover delay and stays while the pointer moves into it'. drawer-web-1, by contrast, is 'Focus-trapped, Escape closes'.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-arthur",
+            "by": "arthur",
+            "text": "I'm testing the room's shared 'pilot A on a1, measure, then decide B' line, including my own Round 1 framing of A as a cheap test. Kai and Maya, a free card's usage tells us nothing about whether people want an assistant. Low use doesn't rule B out, and high use doesn't justify it, so the test doesn't settle the real choice. Maya, A doesn't leave the product's shape alone either: it rearranges four page layouts, the right rail and an article ad slot. B's third pro says B leaves those pages almost untouched. If clutter is our only verified complaint, that counts in B's favour. Elena is right that A has nowhere to go after the first answer. Arjun shows a1 is also the riskiest pilot spot. I still lean A, but only with a bounded follow-up composer and a pilot metric we agree in advance.",
+            "stances": [
+              {
+                "to": "r1-kai",
+                "kind": "disagree",
+                "reason": "Kai says to 'ship A as a one-surface pilot (stock detail a1) and measure whether people use the card before building the B module.' Card engagement is not evidence for or against B. B's case rests on multi-step questions and on Pro/SuperPro value (B pros 1–2, f10), and a free in-page card on the commodity floor (f3) never tests either one. As set up, the pilot can't settle the A-versus-B question it's meant to settle, so 'cheap to learn' is overstated."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "disagree",
+                "reason": "Maya says A 'adds AI to pages users already visit and leaves the product's shape alone.' A's own summary says it moves the stock right column, pushes down the watchlist right rail, adds a consent card to the portfolio page and pushes the first in-article ad slot down. B touches MCNav, adds one chip row and changes the paywall rows. On the clutter evidence (f8, 3.49 stars), B changes the page layouts less. 'Add-on' describes how much new functionality each direction adds, not how much each one disturbs existing pages."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "build",
+                "reason": "Elena's point that A's 'follow-up flow ends after one answer' is B's strongest honest case. I'd put a cost on it: if A is to pass journey step 4, it needs at least an ai-composer scoped to the current stock, with no history. That brings back part of B's build and compliance surface (open-ended prompts, acceptance criterion 2 at 100%). So A's 'least for compliance to cover' pro only holds while A stays deliberately dead-ended. We should pick one of those trade-offs openly, not get both by accident."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "build",
+                "reason": "Arjun points out that the AI card sits in the same flex row as the Watchlist/Buy/Sell buttons. That makes a1, the pilot surface everyone chose, the most advice-adjacent placement in either direction, and q3 is only assumed. If legal narrows the position, the pilot surface is the first thing to go (my c1-arthur-2). The watchlist (a2) is further from the trade buttons, but it fails acceptance criterion 5 (Elena), so no pilot surface is clean yet."
+              }
+            ],
+            "at": "2026-11-03T07:47:50Z",
+            "concerns": [
+              {
+                "id": "c2-arthur-1",
+                "by": "arthur",
+                "statement": "The proposed A pilot has no success threshold, kill criterion or decision rule for when to build B. As framed, any result can be read as support for continuing, so the pilot spends real effort (Jules's component additions, the compliance review) without being able to falsify the hypothesis.",
+                "severity": "major",
+                "evidence": "brief.success is 'to be defined with the PM (q1)'. Maya, Kai, Jules and Arthur all propose 'pilot a1 then decide', and none names a metric. f10 says the effect of gating on conversion is unknown. B's pros (multi-step questions, a Pro benefit) are not tested by a free card.",
+                "disposition": "open"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "messages": [
+          {
+            "id": "r3-maya",
+            "by": "maya",
+            "text": "I changed my mind on one point. I no longer think 'add-on' is a reason to choose A. That label was our own filing of a one-sentence request, and A rearranges four live layouts. I also accept that follow-ups need somewhere to go. A popover with one answer leaves journey step 4 broken, and a pilot that can't take questions can't tell us anything about B. I still vote A as the base because it puts AI on the surfaces the brief names and leaves MCNav search alone. But the hybrid is not A unchanged. A stock-scoped composer brings in part of B's compliance scope, and the PM should approve that knowingly. My main point still stands: nobody has stated why AI is wanted (q1), so no pilot result can be read until that is answered.\n\nConditions on my vote:\n• The PM confirms the business goal and one success metric (q1) before the pilot is built. The pilot's success threshold, kill rule and the rule for deciding whether to go further toward B are written down beforehand.\n• The follow-up surface is one stock-scoped command-bar or composer answer that reuses ai-command-bar-web-3 and ai-composer. It has no MCNav change, no drawer and no global history, and it replaces the separate popover, hover card and sheet containers.\n• The pilot logs unscripted questions ('ask something else') against the agreed metric, so demand for B is observed rather than assumed.\n• Remove the 'Should I buy more?' chip. Test refusals (acceptance criterion 2) with scripted compliance prompts, and run them at 100% across the composer, because it accepts open-ended input.\n• Show the PM the real scope before anyone calls the effort low: four page layouts changed, one ad slot moved, and the list of new component states (as-of, stale, locked Pro, streamed answer).\n• Tiers and entitlements (q2) are set by the PM, not by the design. The 'free card, gated Pro depth' split stays a proposal until it is confirmed.\n\nI still disagree: The room treats the hybrid as settled, but its shape still depends on q1: if the goal is conversion or News18 parity, a free stock-scoped pilot tests the wrong outcome and B's assistant may be what was actually asked for.",
+            "vote": "A",
+            "at": "2026-11-03T07:53:07Z"
+          },
+          {
+            "id": "r3-kai",
+            "by": "kai",
+            "text": "I changed my mind on two things. First, my Round 1 claim that the comparables prove in-page first was overstated. Groww and Robinhood each pair a card with an assistant, so the evidence supports a card that leads into a scoped composer, not a card on its own. Second, Maya is right that A changes four layouts, so 'add-on' can't count as a point in A's favour. I still vote A as the base. Its surfaces sit where the moves happen, and the one composer turn is the smallest part of B we need. Still unverified: that users want explanations at all (f8) and that an assistant drives conversion (f10). The pilot exists to test both.\n\nConditions on my vote:\n• Add one stock-scoped follow-up surface (a contextual starter that opens an ai-composer or ai-command-bar answer). No drawer, no history, no MCNav change.\n• Remove the 'Should I buy more?' chip and test refusals only through scripted compliance prompts.\n• The pilot logs every unscripted question and is judged on a metric agreed with the PM before launch. Card impressions alone don't count as success.\n• Ask for MC's existing search logs for question-style queries before the pilot, as a cheap check on f8 (assumption: nobody has confirmed these logs are available).\n• Pull the article 'In Brief' (s2) from the pilot until an editorial review and correction workflow exists (f4).\n• List the documented component additions (as-of time, stale state, locked Pro bullet, answer container) before anyone quotes A's effort as low.\n• Keep AI elements visibly separated from the Buy/Sell row on stock detail.\n\nI still disagree: The room treats the hybrid as settling A versus B, but if q1 comes back as conversion, a free card-plus-composer pilot still won't produce a conversion signal unless the composer is gated or metered (q2).",
+            "vote": "A",
+            "at": "2026-11-03T07:53:07Z"
+          },
+          {
+            "id": "r3-arjun",
+            "by": "arjun",
+            "text": "I vote A as the base, but not A as drafted. What I changed my mind on: in Round 2 I wanted the follow-up handed to MCNav search, pre-filled. I now back Jules' and Elena's stock-scoped command-bar answer as the main follow-up surface. MCNav pre-fill drops to the fallback for when the AI fails or refuses. What I still believe: A is not the low-breakage option. It changes four live layouts. So the pilot should touch only the stock page, and the AI card must sit apart from the Buy/Sell row. My Round 1 flow gaps also still stand: no article or landing screens, no logged-out state, and an assumed return path after the paywall. Removing the 'Should I buy more?' chip resolves one dead end.\n\nConditions on my vote:\n• Pilot touches only the stock detail page (a1). Watchlist, portfolio and article layouts stay unchanged until the pilot result is read.\n• Follow-ups go to one stock-scoped command-bar answer surface (ai-command-bar-web-3 pattern), with no drawer, no history module and no change to the MCNav field.\n• Every follow-up has a defined end: the cited answer, a refusal with a pre-filled hand-off to today's MCNav search, or an error that falls back to today's search. Nothing ends on a closed popover.\n• The 'Should I buy more?' chip is removed.\n• Unscripted questions are logged and measured against a metric agreed with the PM before launch.\n• A written layout rule keeps the AI card visually and spatially apart from the Watchlist/Buy/Sell row.\n• Logged-out, loading, streaming, empty, stale, error and paywall-return states are drawn before build. That the Pro checkout returns users to the same stock stays an unverified assumption until someone tests it.\n• Article 'In Brief' and the landing page stay out of scope until each has screens, states and an editorial correction flow.\n\nI still disagree: The room still describes the hybrid as the cheap, low-breakage option, but A's card permanently changes the layout for every stock-page visitor and sits next to the trade buttons, while B's surfaces open only when the user asks.",
+            "vote": "A",
+            "at": "2026-11-03T07:53:07Z"
+          },
+          {
+            "id": "r3-elena",
+            "by": "elena",
+            "text": "I changed my mind on two things. A is not the lighter add-on: it changes four live layouts, and that has to be priced honestly. Jules is also right that one follow-up container should replace my per-stock sheet idea and A's popover, hover card and bottom sheet. I still vote A as the base, because the explanation belongs where the price moves. But I only back the hybrid if every action leads somewhere. A follow-up opens one stock-scoped composer answer that stays open through closing it and coming back from the paywall. Questions the chips don't cover are logged. The 'Should I buy more?' chip goes. Switching consent off has a defined undo and clears personal data already shown.\n\nConditions on my vote:\n• Every follow-up, on every surface and at both viewports, goes to one documented stock-scoped answer surface (ai-command-bar / ai-composer pattern). The popover, hover card and three-container split are dropped. There is no drawer, no global history and no MCNav change.\n• Answers on that surface last for the session. They are still there after the user closes it, and after a Pro paywall return to the same stock and answer. The a4 'returns to the same stock' success state is not claimed until the paywall return path is verified.\n• The 'Should I buy more?' chip is removed. Refusals are tested through scripted compliance prompts (acceptance criterion 2). If a user types an advice question, they get factual context and the disclaimer, plus a next step, not a dead end.\n• The pilot logs unscripted free-text questions. Before launch it has an agreed metric, a success threshold and a kill or 'build more of B' decision rule, all tied to q1.\n• The watchlist summary (a2) either gets an opt-in step and a 'data used' indicator, or the PM and compliance formally amend acceptance criterion 5. Switching off portfolio or watchlist use has a stated Undo window and clears personal figures already rendered or held in the session thread.\n• A single stale threshold, plus a stale cue that uses text and does not rely on colour alone (meeting AA contrast), applies across all surfaces. 'Report an error' tells the user what happens next. We do not promise a correction queue that does not exist.\n\nI still disagree: Arthur and Jules frame the follow-up as a composer with no history. I still hold that it needs at least session persistence: an answer that disappears when the user closes it or leaves for the paywall is the same dead end we are trying to remove.",
+            "vote": "A",
+            "at": "2026-11-03T07:53:07Z"
+          },
+          {
+            "id": "r3-jules",
+            "by": "jules",
+            "text": "I've changed my mind on effort. In Round 1 I called A cheaper and mostly built from existing components. The library says otherwise: A's answer containers would be new, while B's command-bar, composer and streaming components already exist. I still vote A as the base, because the cards sit in fixed slots I can spec and test one surface at a time. But A as drafted doesn't stand. Its popover, hover card and bottom sheet would become one stock-scoped command-bar answer surface. Honestly, that is A with part of B in it. A also changes four layouts, so 'add-on' was never a reason to choose it. My contrast, Pro-card look-alike and keyboard concerns are design fixes, not blockers.\n\nConditions on my vote:\n• Replace the popover, hover card and bottom sheet with one follow-up answer surface, a documented scoped variant of ai-command-bar-web-3 using ai-streaming-web-2 and ai-composer-web-1. It is keyboard reachable and focus-managed, and Escape closes it. It has no drawer, no saved history and no MCNav change in the pilot.\n• Remove the 'Should I buy more?' chip. The composer logs unscripted questions against a metric and kill rule agreed with the PM before launch.\n• Document these library additions before calling anything 'built from existing components' (acceptance 4): as-of time, stale state, one-line empty state, locked Pro bullet and mobile-web sheet variants.\n• Give the AI card a treatment that is visibly different from the Pro glow card (#d9e8fa) and keep it out of the Buy/Sell row, with a written spacing rule.\n• The stale cue uses text plus an icon, not amber alone, and meets AA 4.5:1 at 11.5px. The kit accent #b7791f fails at 3.64:1 on white.\n• Pilot stock detail (a1) only. Article 'In Brief' waits until an article screen and a correction workflow exist.\n\nI still disagree: I don't accept the room's leftover claim that A is the lower-effort option at the system level: for the answer surface, B's components are more reusable than A's, so we should budget the hybrid as new work and not as a reskin.",
+            "vote": "A",
+            "at": "2026-11-03T07:53:07Z"
+          },
+          {
+            "id": "r3-arthur",
+            "by": "arthur",
+            "text": "I changed my mind on one point. In Round 1 I called A a cheap test. It isn't: it rearranges four page layouts, and a card with scripted chips can't tell us anything about B. I still vote A as the base, because cards are the narrowest thing compliance can test and B's drawer, history and MCNav change are a bet on demand nobody has evidenced (f8, f10). The cost: once A gets a stock-scoped follow-up surface, we take on open-ended prompts, so A's compliance advantage shrinks. We should say that openly. The hybrid is not A unchanged. Without a metric and a kill rule agreed with the PM before launch, any pilot result will read as a win.\n\nConditions on my vote:\n• The PM sets the business goal and one success metric, with a numeric threshold, a kill criterion and the rule for when B gets built, before any build starts (q1).\n• Follow-ups go to a single stock-scoped surface: ai-command-bar-web-3 or a composer, with no history, no drawer and no MCNav change. Compliance reviews it as open-ended input against acceptance criterion 2.\n• Remove the 'Should I buy more?' chip.\n• The pilot logs every unscripted question so it can show demand for B, with retention and consent rules agreed first.\n• Pick the pilot surface only after the q3 ruling. If a1 stays the pilot, keep the AI card visibly apart from the Watchlist/Buy/Sell buttons.\n• No free-tier bullet uses Pro research, and every figure carries a source and an as-of time, which needs the q4 data-rights confirmation.\n• a2 either gets an opt-in step and a 'data used' indicator, or acceptance criterion 5 is formally changed with PM and compliance (q6).\n• The AI card must look clearly different from the Pro card, and it does not add net clutter: something gives way when it arrives (f8, q8).\n\nI still disagree: The room treats the bounded composer as a free fix, but it gives up most of A's compliance advantage, and the room should accept that cost openly rather than claim both.",
+            "vote": "A",
+            "at": "2026-11-03T07:53:07Z"
+          }
+        ]
+      }
+    ],
+    "ranOnVersion": 1,
+    "conclusion": {
+      "recommendation": "A",
+      "votes": {
+        "maya": "A",
+        "kai": "A",
+        "arjun": "A",
+        "elena": "A",
+        "jules": "A",
+        "arthur": "A"
+      },
+      "why": "All six specialists vote A as the base, but not A as drafted. Round 1 was a quick 6–0 for A on the grounds that it was the add-on and the cheap test. Round 2 took both reasons apart. A changes four live layouts (stock right column, watchlist rail, portfolio header, an article ad slot), so 'add-on' was our own label, not an argument (Maya). A card-only pilot cannot show whether people want an assistant, because it gives them nowhere to ask (Kai, Arjun, Elena, Arthur). And B's answer components already exist in the library while A's would be new (Jules). A survived as the base because the explanation sits where the price moves and the narrowest surface is easiest for compliance to test. What the room now recommends is a hybrid: A's in-page card on the stock page only, with one stock-scoped follow-up surface borrowed from B. This is a recommendation, not consensus: 6 blocker concerns are still open, and the business goal (q1) that decides between engagement, conversion and News18 parity is unanswered.",
+      "agreed": [
+        "Pilot on the stock detail page (a1) only. Watchlist, portfolio, article 'In Brief' and the landing page wait for the pilot result, screens and states, and (for articles) an editorial correction workflow.",
+        "Replace A's popover, hover card and bottom sheet with one stock-scoped follow-up answer surface: a documented variant of ai-command-bar-web-3 with ai-streaming and ai-composer. Keyboard reachable, Escape closes. No drawer, no global history, no MCNav change.",
+        "Every follow-up ends somewhere defined: the cited answer, a refusal with a next step (a pre-filled hand-off to today's search), or an error that falls back to today's search.",
+        "Remove the 'Should I buy more?' chip. Test refusals (acceptance criterion 2) with scripted compliance prompts, at 100%, because the composer accepts open-ended input.",
+        "Log unscripted questions so the pilot can show demand for B, and judge it against a metric, threshold and kill rule agreed with the PM before build. Card impressions alone don't count.",
+        "Keep the AI card visibly apart from the Watchlist/Buy/Sell row, with a written spacing rule, and make it look clearly different from the Pro glow card.",
+        "Budget the hybrid as new system work. Document the additions before anyone quotes effort as low: as-of time, stale state, one-line empty state, locked Pro bullet, the scoped answer surface and mobile-web sheet variants.",
+        "One stale threshold everywhere, and a stale cue that uses text and an icon, not amber alone (#b7791f is 3.64:1 on white, under AA).",
+        "Show the PM the real scope: four layouts changed, one ad slot moved, and part of B's compliance surface brought in by the composer."
+      ],
+      "minority": [
+        {
+          "by": "maya",
+          "point": "The room treats the hybrid as settled, but its shape still depends on q1: if the goal is conversion or News18 parity, a free stock-scoped pilot tests the wrong outcome and B's assistant may be what was actually asked for."
+        },
+        {
+          "by": "kai",
+          "point": "The room treats the hybrid as settling A versus B, but if q1 comes back as conversion, a free card-plus-composer pilot still won't produce a conversion signal unless the composer is gated or metered (q2)."
+        },
+        {
+          "by": "arjun",
+          "point": "The room still describes the hybrid as the cheap, low-breakage option, but A's card permanently changes the layout for every stock-page visitor and sits next to the trade buttons, while B's surfaces open only when the user asks."
+        },
+        {
+          "by": "elena",
+          "point": "Arthur and Jules frame the follow-up as a composer with no history. I still hold that it needs at least session persistence: an answer that disappears when the user closes it or leaves for the paywall is the same dead end we are trying to remove."
+        },
+        {
+          "by": "jules",
+          "point": "I don't accept the room's leftover claim that A is the lower-effort option at the system level: for the answer surface, B's components are more reusable than A's, so we should budget the hybrid as new work and not as a reskin."
+        },
+        {
+          "by": "arthur",
+          "point": "The room treats the bounded composer as a free fix, but it gives up most of A's compliance advantage, and the room should accept that cost openly rather than claim both."
+        }
+      ],
+      "openQuestions": [
+        "q1: What business outcome is 'add AI' meant to move? Is it Pro or SuperPro conversion, engagement and retention on free pages, better search and navigation, or parity with News18's AI Summary and Ask News18 and with AI-first competitors? And which single metric will you judge it by?",
+        "q2: Who is the first audience: logged-out readers, free logged-in users, Pro, or SuperPro? And what does each tier get, whether access, query limits or deeper features?",
+        "q3: What is Moneycontrol's regulatory position for AI answers about specific securities? Can the AI discuss individual stocks at all, or comment on valuations and technicals, or must it stay strictly descriptive? Does any SEBI-registered research analyst or investment adviser entity (such as the analysts behind SuperPro's Alpha Generators) stand behind it, and has compliance or legal reviewed the idea?",
+        "q4: Which data may the AI ground its answers in, and how fresh is each source? Candidates: live BSE/NSE quote feeds (real-time or delayed?), the Moneycontrol news archive, Pro and SuperPro research, corporate filings, CNBC transcripts, forum posts. Are any of these restricted by licensing or paywall terms?",
+        "q5: What form should the AI take: features built into existing pages (an article 'In Brief' summary, a 'why is this stock moving' card on stock detail, a portfolio or watchlist daily explainer), a conversational 'Ask Moneycontrol' assistant, or both? If both, which ships first?",
+        "q6: May the AI read a signed-in user's portfolio and watchlist to give personal answers such as 'what moved my holdings today'? If yes, what consent, visibility and data-retention rules apply?",
+        "q7: Should this reuse News18's AI Summary and Ask News18 patterns, model and stack, or does Moneycontrol get its own AI identity? And what are the deadline and release plan (pilot on a few surfaces, or site-wide)?",
+        "q8: Can AI surfaces carry ads, sponsored content or Moneycontrol Fintech cross-sells (loans, FDs)? And how must they sit alongside the existing heavy ad layout on free pages?"
+      ]
+    }
+  },
+  "decisions": [],
+  "stages": {
+    "brief": {
+      "status": "needs_input",
+      "note": "7 open questions for the PM"
+    },
+    "define": {
+      "status": "needs_review"
+    },
+    "explore": {
+      "status": "needs_review"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "needs_review",
+      "note": "Discussion concluded: 6–0 for A as the base, as a hybrid with one stock-scoped follow-up surface. 6 blocker concerns still open and q1 unanswered; the decision is yours."
+    }
+  },
+  "requests": [],
+  "createdAt": "2026-11-03T07:30:53Z",
+  "updatedAt": "2026-11-03T07:53:07Z"
+}

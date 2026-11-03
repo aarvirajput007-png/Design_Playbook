@@ -24,6 +24,9 @@ interface RoomModule {
   studioScenes: { id: string; name: string }[];
 }
 
+/** a bubble is a nudge, not the question itself: the full text lives in the stage */
+const short = (t: string) => (t.length <= 90 ? t : t.slice(0, t.lastIndexOf(' ', 88)).replace(/[,;:]$/, '') + '…');
+
 const SCENE_KEY = 'studio:scene';
 const stageName = (s: StageId) => STAGES.find((x) => x.id === s)!.name;
 
@@ -122,7 +125,7 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
     const speaker = speakers.length ? speakers[turn % speakers.length] : -1;
     states.forEach((s, i) => {
       r.setActivity(i, s.label, s.busy);
-      r.setBubble(i, i === speaker ? s.bubble : null);
+      r.setBubble(i, i === speaker && s.bubble ? short(s.bubble) : null);
     });
     // only steer the team when the project's own state calls for a meeting, or you called one;
     // otherwise leave them where you sent them (a walk shouldn't be cut short every five seconds)

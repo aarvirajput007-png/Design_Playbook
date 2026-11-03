@@ -98,7 +98,7 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
   const walking=actors.some(a=>a.walking||a.docking||(a.seat>.01&&!a.atWork));
   const st=paused?'Movement paused':meetingMode?(assembled?'Team gathered at the review table':'Team walking to the review table…'):walking?'Stretching their legs…':'Studio at work · typing, reading & refining';
   text(container.querySelector('.motion-state'),st);if(st!==status){status=st;listeners.forEach(f=>f())}
-  els.forEach(({el,speech,activity},i)=>{const a=actors[i];el.style.left=a.x.toFixed(3)+'%';el.style.top=a.y.toFixed(3)+'%';el.style.zIndex=String(Math.round(a.y*10));el.dataset.posture=a.atWork?'seated':a.docking?'docking':a.path.length?'walking':'standing';text(activity,label(a,i));el.classList.toggle('walking',a.walking&&!paused);const b=a.bubble&&(!meetingMode||assembled)?a.bubble:'';speech.hidden=!b;text(speech,b)});
+  els.forEach(({el,speech,activity},i)=>{const a=actors[i];el.style.left=a.x.toFixed(3)+'%';el.style.top=a.y.toFixed(3)+'%';el.style.zIndex=String(Math.round(a.y*10));el.toggleAttribute('data-high',a.y<55);el.dataset.posture=a.atWork?'seated':a.docking?'docking':a.path.length?'walking':'standing';text(activity,label(a,i));el.classList.toggle('walking',a.walking&&!paused);const b=a.bubble&&(!meetingMode||assembled)?a.bubble:'';speech.hidden=!b;text(speech,b)});
   renderer?.draw();
  }
 

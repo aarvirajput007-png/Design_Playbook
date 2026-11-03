@@ -447,6 +447,9 @@ body {
 .forma-room .actor-activity { display: block; font-style: normal; font-size: 0.82em; font-weight: 450; color: #637558; margin-top: 1px; }
 .forma-room .actor-speech { position: absolute; bottom: 104%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 210px; font-size: clamp(8px, 1.05cqw, 12px); line-height: 1.45; text-align: left; background: #fff; border: 1px solid #d5dfc9; box-shadow: 0 3px 15px #22382025; border-radius: 10px 10px 10px 0; padding: 8px 10px; color: #3f5a35; z-index: 1000; white-space: normal; }
 .forma-room .actor-speech[hidden] { display: none; }
+/* keep bubbles inside the room: text is cut to ~90 characters (Room.tsx), and back-row desks speak beside the head, not up into the roof */
+.forma-room .actor-speech { max-width: 220px; }
+.forma-room .room-actor[data-high] .actor-speech { bottom: auto; top: -14%; left: 80%; transform: none; border-radius: 0 10px 10px 10px; }
 .forma-room .monitor-links { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .forma-room .monitor-link { position: absolute; pointer-events: auto; border: 1px solid transparent; background: transparent; transform: skewY(-18deg); border-radius: 4px; cursor: pointer; }
 .forma-room .monitor-link:hover, .forma-room .monitor-link:focus-visible { border-color: #f7f5da; box-shadow: 0 0 0 3px #698a6659; background: #c9e2b321; outline: none; }
