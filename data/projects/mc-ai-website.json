@@ -591,7 +591,7 @@
       }
     ],
     "checks": {},
-    "notes": "Final design: 4 screens (stock page, follow-up answer, all card states, mobile web), built from three intents (differentiate, sequence, infer) and pinned to Iris techniques. See Design → Final design."
+    "notes": "Final design (revised by the owner): stock page unchanged + floating Ask AI with a one-time hint, a stock-scoped side drawer chat, every answer state, mobile web with a floating button and tall sheet. Pinned to Iris techniques."
   },
   "discussion": {
     "status": "concluded",
@@ -1146,6 +1146,15 @@
       "choice": "Direction A · Explain in place (hybrid, as concluded)",
       "rationale": "Going with the team's recommended hybrid A: the AI card on the stock page only, one stock-scoped follow-up surface (no drawer, no history, no MCNav change), the advice chip removed, and a pilot judged on a metric agreed with the PM. Accepted knowingly: the follow-up composer brings in part of B's compliance scope, and q1 (the business goal) is still open.",
       "at": "2026-11-03T15:32:56Z"
+    },
+    {
+      "id": "dec-2026-11-03-fab",
+      "stage": "design",
+      "question": "Where does the AI live on the stock page?",
+      "choice": "Floating Ask AI button + side drawer chat; the page itself unchanged",
+      "rationale": "Owner review of the final design: the in-page card crowds a page users already find cluttered. The stock page stays exactly as today; AI moves to a floating Ask AI button (with a one-time hint) that opens a stock-scoped side drawer chat. Closer to B's module, without B's change to the main search bar. Accepted: discoverability must be measured, and the drawer covers the right rail (Pro, ads) while open.",
+      "at": "2026-11-03T15:55:57Z",
+      "supersedes": "dec-2026-11-03-a"
     }
   ],
   "stages": {
@@ -1170,7 +1179,7 @@
   },
   "requests": [],
   "createdAt": "2026-11-03T07:30:53Z",
-  "updatedAt": "2026-11-03T15:36:35Z",
+  "updatedAt": "2026-11-03T15:55:57Z",
   "story": {
     "decisions": [
       {
@@ -1507,10 +1516,56 @@
           "r3-arthur",
           "r3-maya"
         ]
+      },
+      {
+        "id": "d7",
+        "stage": "design",
+        "question": "Where does the AI live on the stock page?",
+        "choice": "Off the page: a floating “Ask AI” button opens a stock-scoped side drawer chat; the stock page stays exactly as today.",
+        "rejected": "The team’s in-page card (hybrid A): it changed the stock page layout and added a card to a page users already call cluttered.",
+        "proposedBy": "you",
+        "argument": "If I were designing it, the AI wouldn’t sit on the page. A floating button keeps the whole screen the same, and the answer can be hidden; or a side drawer, like a proper chat.",
+        "challenges": [
+          {
+            "by": "arjun",
+            "point": "This is close to what Arjun argued in round 2: B’s surfaces only open when the user asks, while A’s layout changes are permanent for every visitor.",
+            "outcome": "Adopted, without B’s change to the MCNav search."
+          },
+          {
+            "by": "kai",
+            "point": "A floating button is easy to miss; card-only usage would no longer be the signal.",
+            "outcome": "A one-time hint above the button; the pilot measures how many people find it."
+          }
+        ],
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "perception/von-restorff",
+            "label": "Von Restorff effect",
+            "applies": "One blue pill alone in a corner stands out without changing the page around it."
+          },
+          {
+            "kind": "law",
+            "ref": "mental-models/jakob",
+            "label": "Jakob’s law",
+            "applies": "A floating assistant button and a side chat are patterns people already know from other products."
+          },
+          {
+            "kind": "evidence",
+            "ref": "f8",
+            "label": "Clutter is the only verified complaint",
+            "applies": "Leaving the page untouched doesn’t make the one known problem worse."
+          }
+        ],
+        "sources": [
+          "r2-arjun",
+          "r2-maya",
+          "r3-arjun"
+        ]
       }
     ],
     "writtenOnVersion": 1
   },
   "chosen": "A",
-  "rationale": "Going with the team's recommended hybrid A: the AI card on the stock page only, one stock-scoped follow-up surface (no drawer, no history, no MCNav change), the advice chip removed, and a pilot judged on a metric agreed with the PM. Accepted knowingly: the follow-up composer brings in part of B's compliance scope, and q1 (the business goal) is still open."
+  "rationale": "Owner review of the final design: the in-page card crowds a page users already find cluttered. The stock page stays exactly as today; AI moves to a floating Ask AI button (with a one-time hint) that opens a stock-scoped side drawer chat. Closer to B's module, without B's change to the main search bar. Accepted: discoverability must be measured, and the drawer covers the right rail (Pro, ads) while open."
 }

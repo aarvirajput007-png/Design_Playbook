@@ -6,11 +6,11 @@
  * Example content (prices, filings, headlines) is illustrative, like the kit's own screens.
  */
 import type { ReactNode } from 'react';
-import { Clock, CornerDownLeft, Crown, Lock, Plus, RefreshCw, Sparkles, Zap } from 'lucide-react';
+import { Clock, CornerDownLeft, Lock, Minus, RefreshCw, Sparkles, X } from 'lucide-react';
 import type { Kit } from '../../styles/kits';
-import { KBadge, KButton, KCard } from '../../styles/KitHero';
+import { KButton } from '../../styles/KitHero';
 import { SCREEN_H, SCREEN_W } from '../../styles/KitScreens';
-import { IndexStrip, MCNav, StockScreen, RIL_1D, RIL_HI, RIL_LO, RangeBar, StatCell, Tri, body, display, gainOf, lineD, lossOf, num } from '../../styles/screens-moneycontrol';
+import { StockScreen, RIL_1D, RIL_HI, RIL_LO, Tri, body, display, gainOf, lineD, lossOf, num } from '../../styles/screens-moneycontrol';
 import type { FinalDesign } from './types';
 
 /* ---------- the AI card, in every state ---------- */
@@ -143,179 +143,107 @@ export function AiCard({ k, state = 'ready', compact, pins = true }: { k: Kit; s
   );
 }
 
-/* ---------- 1 · stock page ---------- */
+/* ---------- 1 · stock page, untouched, with a floating Ask AI ---------- */
 
-function StockHeader({ k }: { k: Kit }) {
+/** the floating entry point: bottom-right, out of the trade row, with a one-time hint */
+function Fab({ k, hint }: { k: Kit; hint?: boolean }) {
   const c = k.colors;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '16px 32px 0' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
-          <span style={display(k, 25, { color: c.ink })}>RELIANCE</span>
-          <KBadge k={k} tone="neutral">NSE</KBadge>
-        </span>
-        <span style={body(k, 12.5, { color: c.muted })}>Reliance Industries Ltd · Refineries & Oil</span>
-      </div>
-      <span style={{ flex: 1 }} />
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
-        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10 }}>
-          <span style={num(k, 30, { color: c.ink, fontWeight: 700 })}>₹2,912.40</span>
-          <Tri k={k} up text="+35.65 (+1.24%)" size={15} />
-        </span>
-        <span style={body(k, 11.5, { color: c.muted })}>As on 29 Oct 2026, 12:42 IST</span>
-      </div>
-      <span data-pin={1} style={{ display: 'flex', gap: 8 }}>
-        <KButton k={k} kind="secondary" size="sm" icon={<Plus size={14} />}>
-          Watchlist
-        </KButton>
-        <KButton k={k} size="sm" style={{ background: gainOf(k) }}>
-          Buy
-        </KButton>
-        <KButton k={k} kind="secondary" size="sm" style={{ color: lossOf(k), borderColor: lossOf(k) }}>
-          Sell
-        </KButton>
-      </span>
-    </div>
-  );
-}
-
-function Tabs({ k }: { k: Kit }) {
-  const c = k.colors;
-  return (
-    <div style={{ display: 'flex', gap: 26, padding: '10px 32px 0', borderBottom: `1px solid ${c.border}` }}>
-      {['Overview', 'Forum', 'Technicals', 'F&O'].map((t) => (
-        <span key={t} style={{ padding: '6px 2px 9px', borderBottom: `2.5px solid ${t === 'Overview' ? c.primary : 'transparent'}`, ...body(k, 14, { color: t === 'Overview' ? c.primary : c.muted, fontWeight: t === 'Overview' ? 700 : 500, lineHeight: 1 }) }}>{t}</span>
-      ))}
-    </div>
-  );
-}
-
-function Chart({ k, h }: { k: Kit; h: number }) {
-  const c = k.colors;
-  const w = 760;
-  const d = lineD(RIL_1D, w, h, 6, RIL_LO, RIL_HI);
-  return (
-    <KCard k={k} pad={14} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minHeight: 0 }}>
-      <div style={{ display: 'flex', gap: 6 }}>
-        {['1D', '5D', '1M', '6M', '1Y', '5Y'].map((t, i) => (
-          <span key={t} style={{ display: 'inline-flex', alignItems: 'center', height: 24, padding: '0 10px', borderRadius: 999, background: i === 0 ? c.primary : 'transparent', border: `1px solid ${i === 0 ? c.primary : c.border}`, ...num(k, 11, { color: i === 0 ? c.onPrimary : c.muted, fontWeight: 700 }) }}>{t}</span>
-        ))}
-      </div>
-      <div style={{ flex: 1, position: 'relative', minHeight: 0 }}>
-        <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
-          <path d={d} fill="none" stroke={gainOf(k)} strokeWidth="2" strokeLinejoin="round" />
-        </svg>
-      </div>
-    </KCard>
-  );
-}
-
-function ProCard({ k }: { k: Kit }) {
-  const c = k.colors;
-  return (
-    <KCard k={k} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 9, background: c.glow, minHeight: 0 }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ width: 28, height: 28, borderRadius: 8, background: c.surface, display: 'grid', placeItems: 'center', color: c.accent }}>
-          <Crown size={14} />
-        </span>
-        <span style={body(k, 13, { color: c.ink, fontWeight: 800 })}>MONEYCONTROL PRO</span>
-      </span>
-      <span style={display(k, 16.5, { color: c.ink, lineHeight: 1.25 })}>RIL earnings decoded: what the street missed in retail and Jio ARPU</span>
-      <span style={body(k, 12.5, { color: c.muted, lineHeight: 1.45 })}>14-page deep dive with segment models, capex math and a 12-month price scenario grid. Written by our research desk, not AI.</span>
-      <span style={{ flex: 1 }} />
-      <span style={{ display: 'inline-flex' }}>
-        <KButton k={k} size="sm" icon={<Zap size={13} />}>
-          Go Pro · ₹99/mo
-        </KButton>
-      </span>
-    </KCard>
-  );
-}
-
-function StockAi({ k }: { k: Kit }) {
-  const c = k.colors;
-  return (
-    <div style={{ width: SCREEN_W, height: SCREEN_H, overflow: 'hidden', position: 'relative', background: c.bg, display: 'flex', flexDirection: 'column' }}>
-      <MCNav k={k} active="Markets" />
-      <IndexStrip k={k} />
-      <StockHeader k={k} />
-      <Tabs k={k} />
-      <div style={{ flex: 1, display: 'flex', gap: 16, padding: '20px 32px 22px', minHeight: 0 }}>
-        <div style={{ flex: 1.65, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-          <AiCard k={k} />
-          <Chart k={k} h={200} />
+    <div style={{ position: 'absolute', right: 28, bottom: 28, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10 }}>
+      {hint && (
+        <div data-pin={2} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, maxWidth: 300, background: c.surface, border: `1px solid ${c.border}`, borderRadius: 12, padding: '11px 12px 11px 14px', boxShadow: '0 12px 30px -12px rgba(19,34,46,0.35)' }}>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <span style={body(k, 13, { color: c.ink, fontWeight: 600, lineHeight: 1.35 })}>Why is RELIANCE up 1.24% today?</span>
+            <span style={body(k, 11.5, { color: c.muted })}>Ask AI, with sources from filings and news.</span>
+          </span>
+          <X size={14} color={c.muted} style={{ flexShrink: 0, marginTop: 2 }} />
         </div>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-          <KCard k={k} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <span style={body(k, 11.5, { color: c.muted, fontWeight: 700, letterSpacing: '0.07em' })}>DAY & VALUATION</span>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-              <StatCell k={k} label="Open" value="2,884.00" />
-              <StatCell k={k} label="Prev close" value="2,876.75" />
-              <StatCell k={k} label="Volume" value="48.2L" />
-              <StatCell k={k} label="Mkt cap" value="₹19.71L cr" />
-              <StatCell k={k} label="P/E" value="27.4" />
-              <StatCell k={k} label="Div yield" value="0.34%" />
-            </div>
-            <RangeBar k={k} lo="2,869.10" hi="2,918.75" pos={87} />
-          </KCard>
-          <div data-pin={3} style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-            <ProCard k={k} />
-          </div>
-        </div>
-      </div>
+      )}
+      <span data-pin={1} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 46, padding: '0 18px 0 14px', borderRadius: 999, background: c.primary, color: c.onPrimary, boxShadow: '0 14px 30px -10px rgba(11,90,165,0.55)' }}>
+        <Sparkles size={17} />
+        <span style={body(k, 14, { color: c.onPrimary, fontWeight: 700 })}>Ask AI</span>
+      </span>
     </div>
   );
 }
 
-/* ---------- 2 · follow-up answer ---------- */
+function StockFab({ k }: { k: Kit }) {
+  return (
+    <div style={{ width: SCREEN_W, height: SCREEN_H, position: 'relative', overflow: 'hidden' }}>
+      <div data-pin={3} style={{ position: 'absolute', inset: 0 }}>
+        <StockScreen k={k} />
+      </div>
+      <Fab k={k} hint />
+    </div>
+  );
+}
 
-function Followup({ k }: { k: Kit }) {
+/* ---------- 2 · the side drawer chat ---------- */
+
+function Chip({ k, children }: { k: Kit; children: ReactNode }) {
+  return <span style={{ height: 28, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', padding: '0 11px', borderRadius: 999, border: `1px solid ${k.colors.border}`, ...body(k, 12, { color: k.colors.ink, fontWeight: 600 }) }}>{children}</span>;
+}
+
+function Drawer({ k }: { k: Kit }) {
   const c = k.colors;
-  const src = [
-    ['1', 'BSE filing · Q2 FY27 results', 'Yesterday, 18:05'],
-    ['2', 'Reliance Jio · press release', '28 Oct, 10:30'],
-    ['3', 'Moneycontrol · Markets live', 'Today, 12:40'],
+  const src: [number, string, string][] = [
+    [1, 'BSE filing · Q2 FY27 results', 'Yesterday, 18:05'],
+    [2, 'Reliance Jio · press release', '28 Oct, 10:30'],
+    [3, 'Moneycontrol · Markets live', 'Today, 12:40'],
   ];
   return (
     <div style={{ width: SCREEN_W, height: SCREEN_H, position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, filter: 'saturate(0.6)' }}>
-        <StockAiStatic k={k} />
+      <div data-pin={6} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: SCREEN_W - 430 }}>
+        <div style={{ position: 'absolute', inset: 0 }}>
+          <StockScreen k={k} />
+        </div>
       </div>
-      <div data-pin={5} style={{ position: 'absolute', inset: 0, background: 'rgba(19,34,46,0.42)' }} />
-      <div data-pin={1} style={{ position: 'absolute', left: 280, top: 92, width: 720, background: c.surface, borderRadius: 14, boxShadow: '0 30px 70px -20px rgba(19,34,46,0.55)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', borderBottom: `1px solid ${c.border}` }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', height: 24, padding: '0 9px', borderRadius: 6, background: c.raised, ...body(k, 11.5, { color: c.ink, fontWeight: 700 }) }}>RELIANCE</span>
-          <span style={body(k, 15, { color: c.ink, fontWeight: 600 })}>What did Q2 say about Jio?</span>
+      <div data-pin={1} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 430, background: c.surface, borderLeft: `1px solid ${c.border}`, boxShadow: '-24px 0 50px -30px rgba(19,34,46,0.45)', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 18px', borderBottom: `1px solid ${c.border}` }}>
+          <AiLabel k={k} title="ASK MONEYCONTROL" />
+          <span data-pin={2} style={{ display: 'inline-flex', alignItems: 'center', height: 24, padding: '0 9px', borderRadius: 6, background: c.raised, ...body(k, 11.5, { color: c.ink, fontWeight: 700 }) }}>RELIANCE</span>
           <span style={{ flex: 1 }} />
-          <span style={{ ...body(k, 10.5, { color: c.muted }), border: `1px solid ${c.border}`, borderRadius: 4, padding: '1px 5px' }}>Esc</span>
+          <Minus size={17} color={c.muted} />
+          <X size={17} color={c.muted} />
         </div>
-        <div data-pin={2} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 18px' }}>
-          <AiLabel k={k} title="ANSWER · AS OF 12:42 IST" />
-          <span style={body(k, 14, { color: c.ink, lineHeight: 1.6 })}>
-            Jio’s average revenue per user rose to ₹212, up 4% on the quarter<Cite k={k} n={1} />, helped by more 5G users moving to higher plans. The ~10% prepaid tariff rise announced on 28 Oct takes effect from 1 Nov, so it isn’t in these numbers yet<Cite k={k} n={2} />. Subscriber additions slowed to 4.1 million<Cite k={k} n={1} />.
-          </span>
-        </div>
-        <div data-pin={3} style={{ display: 'flex', flexDirection: 'column', gap: 0, margin: '0 18px', border: `1px solid ${c.border}`, borderRadius: 10 }}>
-          {src.map(([n, t, d], i) => (
-            <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderTop: i ? `1px solid ${c.border}` : 'none' }}>
-              <Cite k={k} n={Number(n)} />
-              <span style={body(k, 12.5, { color: c.ink })}>{t}</span>
-              <span style={{ flex: 1 }} />
-              <span style={body(k, 11, { color: c.muted })}>{d}</span>
-            </div>
-          ))}
-        </div>
-        <div data-pin={4} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 18px 16px' }}>
-          <span style={{ display: 'flex', gap: 6 }}>
-            {['How did refining do?', 'Who are the peers?', 'What changes on 1 Nov?'].map((t) => (
-              <span key={t} style={{ height: 28, display: 'inline-flex', alignItems: 'center', padding: '0 11px', borderRadius: 999, border: `1px solid ${c.border}`, ...body(k, 12, { color: c.ink, fontWeight: 600 }) }}>{t}</span>
+        <div data-pin={3} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 14, padding: '18px 18px 0', minHeight: 0 }}>
+          <span style={{ alignSelf: 'flex-end', background: c.raised, borderRadius: '14px 14px 4px 14px', padding: '8px 12px', ...body(k, 13, { color: c.ink }) }}>Why is RELIANCE up today?</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span style={display(k, 16, { color: c.ink, lineHeight: 1.3 })}>Up 1.24%, mostly on results and tariffs</span>
+            {BULLETS.map(([t, n]) => (
+              <span key={n} style={{ display: 'flex', gap: 8, ...body(k, 13, { color: c.ink, lineHeight: 1.5 }) }}>
+                <span style={{ color: c.muted }}>•</span>
+                <span>
+                  {t}
+                  <Cite k={k} n={n} />
+                </span>
+              </span>
             ))}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, ...body(k, 11, { color: c.muted }) }}>
+              <Clock size={11} /> As of 12:42 IST
+            </span>
+          </div>
+          <div data-pin={4} style={{ display: 'flex', flexDirection: 'column', border: `1px solid ${c.border}`, borderRadius: 10 }}>
+            {src.map(([n, t, d], i) => (
+              <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 11px', borderTop: i ? `1px solid ${c.border}` : 'none' }}>
+                <Cite k={k} n={n} />
+                <span style={body(k, 12, { color: c.ink })}>{t}</span>
+                <span style={{ flex: 1 }} />
+                <span style={body(k, 10.5, { color: c.muted })}>{d}</span>
+              </div>
+            ))}
+          </div>
+          <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <Chip k={k}>What did Q2 say about Jio?</Chip>
+            <Chip k={k}>Compare with peers</Chip>
           </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, height: 40, padding: '0 8px 0 12px', borderRadius: k.radius.button, border: `1.5px solid ${c.primary}` }}>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 18 }}>
+          <span data-pin={5} style={{ display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 8px 0 12px', borderRadius: k.radius.button, border: `1.5px solid ${c.primary}` }}>
             <Sparkles size={14} color={c.primary} />
-            <span style={body(k, 13, { color: c.muted })}>Ask something else about RELIANCE</span>
+            <span style={body(k, 13, { color: c.muted })}>Ask about RELIANCE</span>
             <span style={{ flex: 1 }} />
-            <span style={{ width: 28, height: 28, borderRadius: 7, background: c.primary, display: 'grid', placeItems: 'center', color: c.onPrimary }}>
+            <span style={{ width: 30, height: 30, borderRadius: 7, background: c.primary, display: 'grid', placeItems: 'center', color: c.onPrimary }}>
               <CornerDownLeft size={14} />
             </span>
           </span>
@@ -326,26 +254,6 @@ function Followup({ k }: { k: Kit }) {
   );
 }
 
-/** the stock page without its own pins, as a backdrop */
-function StockAiStatic({ k }: { k: Kit }) {
-  const c = k.colors;
-  return (
-    <div style={{ width: SCREEN_W, height: SCREEN_H, overflow: 'hidden', background: c.bg, display: 'flex', flexDirection: 'column' }}>
-      <MCNav k={k} active="Markets" />
-      <IndexStrip k={k} />
-      <div style={{ padding: '16px 32px 0', ...display(k, 25, { color: c.ink }) }}>RELIANCE</div>
-      <Tabs k={k} />
-      <div style={{ display: 'flex', gap: 16, padding: '20px 32px' }}>
-        <div style={{ flex: 1.65 }}>
-          <AiCard k={k} pins={false} />
-        </div>
-        <div style={{ flex: 1, height: 300 }}>
-          <ProCard k={k} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ---------- 3 · states ---------- */
 
@@ -434,26 +342,36 @@ function Mobile({ k }: { k: Kit }) {
   const c = k.colors;
   return (
     <div style={{ width: SCREEN_W, height: SCREEN_H, background: c.raised, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 80 }}>
-      <Phone k={k} label="Stock page · the card under the chart">
+      <Phone k={k} label="Stock page as today · Ask AI above the trade bar">
         <MobileTop k={k} />
-        <div data-pin={1} style={{ padding: '12px 14px' }}>
-          <AiCard k={k} compact pins={false} />
+        <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Line k={k} w="70%" />
+          <Line k={k} w="90%" />
+          <Line k={k} w="60%" />
         </div>
+        <span data-pin={1} style={{ position: 'absolute', right: 14, bottom: 74, display: 'inline-flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px 0 12px', borderRadius: 999, background: c.primary, color: c.onPrimary, boxShadow: '0 10px 24px -8px rgba(11,90,165,0.55)' }}>
+          <Sparkles size={15} />
+          <span style={body(k, 13, { color: c.onPrimary, fontWeight: 700 })}>Ask AI</span>
+        </span>
         <TradeBar k={k} />
       </Phone>
-      <Phone k={k} label="Follow-up · a bottom sheet, page still visible">
+      <Phone k={k} label="Chat as a tall sheet · the stock peeks above">
         <MobileTop k={k} />
         <div style={{ position: 'absolute', inset: 0, background: 'rgba(19,34,46,0.4)' }} />
-        <div data-pin={3} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 470, background: c.surface, borderRadius: '18px 18px 0 0', display: 'flex', flexDirection: 'column', gap: 10, padding: '8px 16px 16px' }}>
+        <div data-pin={3} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 560, background: c.surface, borderRadius: '18px 18px 0 0', display: 'flex', flexDirection: 'column', gap: 10, padding: '8px 16px 16px' }}>
           <span data-pin={4} style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 4, background: c.border, margin: '2px 0 6px' }} />
-          <AiLabel k={k} title="RELIANCE · Q2 AND JIO" />
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <AiLabel k={k} title="ASK MONEYCONTROL" />
+            <span style={{ flex: 1 }} />
+            <X size={16} color={c.muted} />
+          </span>
+          <span style={{ alignSelf: 'flex-end', background: c.raised, borderRadius: 12, padding: '6px 10px', ...body(k, 12, { color: c.ink }) }}>Why is RELIANCE up today?</span>
           <span style={body(k, 13, { color: c.ink, lineHeight: 1.55 })}>
-            Jio’s revenue per user rose to ₹212, up 4% on the quarter<Cite k={k} n={1} />. The ~10% tariff rise starts on 1 Nov, so it isn’t in these numbers yet<Cite k={k} n={2} />.
+            Q2 refining margins beat estimates<Cite k={k} n={1} />, and Jio’s ~10% tariff rise starts on 1 Nov<Cite k={k} n={2} />. Part of it is the market: NIFTY 50 is up 0.9%<Cite k={k} n={3} />.
           </span>
           <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {['How did refining do?', 'Who are the peers?'].map((t) => (
-              <span key={t} style={{ height: 28, display: 'inline-flex', alignItems: 'center', padding: '0 10px', borderRadius: 999, border: `1px solid ${c.border}`, ...body(k, 11.5, { color: c.ink, fontWeight: 600 }) }}>{t}</span>
-            ))}
+            <Chip k={k}>What did Q2 say?</Chip>
+            <Chip k={k}>Peers</Chip>
           </span>
           <span style={{ flex: 1 }} />
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, height: 42, padding: '0 8px 0 12px', borderRadius: k.radius.button, border: `1.5px solid ${c.primary}` }}>
@@ -467,6 +385,7 @@ function Mobile({ k }: { k: Kit }) {
   );
 }
 
+
 /* ---------- the design record ---------- */
 
 export const MC_AI_DESIGN: FinalDesign = {
@@ -474,43 +393,41 @@ export const MC_AI_DESIGN: FinalDesign = {
   direction: 'A',
   by: 'jules',
   intents: [
-    { op: 'differentiate', text: 'The AI explanation must stand out on the stock page, and must never be mistaken for Pro research or for advice next to Buy and Sell.' },
-    { op: 'sequence', text: 'Price → why it moved → ask a follow-up → sources → next question. No step ends in a dead end.' },
-    { op: 'infer', text: 'People should understand without being told that this is AI, how fresh it is, where it came from, and that they can ask more.' },
+    { op: 'differentiate', text: 'The stock page stays exactly as it is today. The AI lives off the page, in its own surface, so it can never be mistaken for Pro research or for advice next to Buy and Sell.' },
+    { op: 'sequence', text: 'Notice → open → why it moved → sources → next question → close. Every step reachable, none forced.' },
+    { op: 'infer', text: 'People should understand without being told that this is AI, which stock it’s about, how fresh it is and where it came from.' },
   ],
   screens: [
     {
       id: 'stock',
-      name: 'Stock page with “Why it’s moving”',
+      name: 'Stock page as today, with a floating Ask AI',
       short: 'Stock page',
-      C: StockAi,
+      C: StockFab,
       before: StockScreen,
       changes: {
-        added: ['The AI card “Why it’s moving” at the top of the left column: headline, three cited points, as-of time and sources.', 'An “Ask about RELIANCE” field and two factual suggested questions.', 'An outlined AI label and “Not investment advice · Report an error”.'],
-        changed: ['The chart is shorter to make room for the card, so the page doesn’t get longer.', 'The Pro card says “Written by our research desk, not AI” to keep the two apart.'],
-        kept: ['Header, price, Watchlist / Buy / Sell row and tabs.', 'Day & valuation card.', 'The Pro card’s look and position.'],
+        added: ['A floating “Ask AI” button, bottom-right.', 'A one-time hint above it with the obvious question: “Why is RELIANCE up 1.24% today?”, dismissable.'],
+        changed: [],
+        kept: ['The whole page: header, price, Buy / Sell, chart, valuation and the Pro card are untouched.'],
       },
       pins: [
-        { n: 1, tech: 'proximity', what: 'Watchlist, Buy and Sell stay in the header row; the AI card starts below the tabs, a full band away.', why: 'Things close together read as one group. Kept apart, the explanation can’t read as a reason to press Buy.', against: 'Too far and people may not connect the card to the price at all; it still sits directly under it.' },
-        { n: 2, tech: 'common-region', what: 'The AI content lives in one bordered card with a blue left rule and its own label.', why: 'One region says “all of this is one thing, the AI summary”, and keeps it separate from the chart and the data.', against: 'Another card on a page already full of cards adds weight; this one replaces chart height instead of adding to the page.' },
-        { n: 3, tech: 'similarity', what: 'The Pro card keeps its tinted glow background; the AI card is plain white with a blue rule.', why: 'Things that look alike are assumed to be alike. Looking different, free AI and paid research can’t be confused.', against: 'If the brand later restyles Pro, this distinction has to be kept on purpose.' },
-        { n: 4, tech: 'size-hierarchy', what: 'One plain-language headline states the move, the bullets are smaller, and the time and sources are smallest.', why: 'You get the answer in one line before deciding whether to read the detail.', against: 'The headline has to stay factual; a dramatic headline would read as advice.' },
-        { n: 5, tech: 'signifier', what: '“Ask about RELIANCE…” is drawn as an input with a cursor-style placeholder, next to two suggested questions.', why: 'It looks like something you can type into, so nobody needs to be told follow-ups exist.', against: 'Suggested questions shape what people ask; they’re factual on purpose, and “Should I buy?” is gone.' },
-        { n: 6, tech: 'familiar-convention', what: 'Each bullet ends with a small numbered source marker.', why: 'Numbered citations are how news and AI search already show sources, so people know to check them.', against: 'Citations only build trust if they open the real source; a dead link does the opposite.' },
+        { n: 1, tech: 'isolation', what: 'One blue “Ask AI” pill floats bottom-right, on its own, away from every other control.', why: 'Alone in a corner it’s easy to find and can’t be confused with Buy, Sell or Pro.', against: 'Floating buttons can cover content at the bottom; it sits over empty card padding and the page scrolls under it.' },
+        { n: 2, tech: 'empty-guidance', what: 'A one-time hint asks the question people already have, with a close button.', why: 'People ignore unexplained floating buttons; showing the actual question once turns it into an invitation.', against: 'If it reappears on every visit it becomes nagging; show it once per user, then never.' },
+        { n: 3, tech: 'familiar-convention', what: 'Everything else is today’s page, unchanged.', why: 'Regular users find everything where it was, and the only verified complaint (clutter) isn’t made worse.', against: 'People who never open it get nothing; the pilot should measure how many find the button.' },
       ],
     },
     {
-      id: 'followup',
-      name: 'Follow-up answer, scoped to the stock',
-      short: 'Follow-up',
-      C: Followup,
-      changes: { added: ['A command-bar answer panel for one stock: answer, sources with times, next questions, a field to ask more.'], changed: [], kept: ['The stock page stays behind it and comes back on Esc.'] },
+      id: 'drawer',
+      name: 'Side drawer chat, scoped to the stock',
+      short: 'Drawer chat',
+      C: Drawer,
+      changes: { added: ['A right-side drawer chat for this stock: the answer with sources, follow-up questions and a field to ask more. Minimise or close.'], changed: [], kept: ['The stock page stays visible on the left, live, and comes back in full on close.'] },
       pins: [
-        { n: 1, tech: 'familiar-convention', what: 'The answer opens in a command-bar panel: the question on top with the stock as a scope chip, Esc to close.', why: 'It behaves like the search and command palettes people already use, so there’s nothing new to learn.', against: 'It covers the page; that’s fine for a question, but it must never open by itself.' },
-        { n: 2, tech: 'reading-path', what: 'Question, then the answer as one paragraph with source numbers, then the sources, then what to ask next.', why: 'The panel reads top to bottom in the order you need it: answer first, proof second, next step last.', against: 'A long answer pushes the sources down; answers are kept short by design.' },
-        { n: 3, tech: 'aesthetic-trust', what: 'Each source has its name and the exact time it was published.', why: 'Seeing a BSE filing from yesterday evening tells you how current and how official the answer is.', against: 'If sources are missing or old, the panel must say so instead of hiding it.' },
-        { n: 4, tech: 'peak-end', what: 'The panel ends with follow-up questions and an open field, plus “Report an error”.', why: 'The end of an exchange is what people remember. Here it always offers a next step, never “that’s all”.', against: 'Every follow-up is open-ended input; compliance has to test refusals here at full coverage.' },
-        { n: 5, tech: 'elevation', what: 'The stock page dims and desaturates behind the raised panel.', why: 'The panel is clearly on top and temporary; the page is still there when you close it.', against: 'Dimming hides the live price while you read; the answer states its own as-of time for that reason.' },
+        { n: 1, tech: 'common-region', what: 'The whole conversation lives in one drawer on the right edge.', why: 'All the AI lives in one place; the page stays the page. Close it and nothing is left behind.', against: 'It covers the right rail, including the Pro card and any ads there (q8); it only opens when someone asks.' },
+        { n: 2, tech: 'signifier', what: 'A “RELIANCE” scope chip in the header.', why: 'You can see what the AI is talking about without being told, and that it won’t drift into other stocks.', against: 'Switching stocks needs a clear rule: the chat follows the page, or starts fresh.' },
+        { n: 3, tech: 'reading-path', what: 'Your question, then a one-line answer, three cited points and the as-of time.', why: 'The answer comes first and short; detail and proof follow in reading order.', against: 'Long answers push the sources and field out of view; answers are kept short by design.' },
+        { n: 4, tech: 'aesthetic-trust', what: 'Each source with its publisher and exact time.', why: 'A BSE filing from yesterday evening tells you how current and how official the answer is.', against: 'Missing or old sources must be shown as such, never hidden.' },
+        { n: 5, tech: 'peak-end', what: 'The drawer always ends in suggested questions and an open field.', why: 'Every exchange ends with a next step, never a dead end.', against: 'It’s open-ended input, so compliance has to test refusals here at full coverage.' },
+        { n: 6, tech: 'peek', what: 'The price, chart and Buy / Sell stay visible and live beside the drawer.', why: 'You haven’t left the stock, so reading the answer next to the chart feels safe and connected.', against: 'Buy and Sell are still on screen next to an AI answer; the answer never recommends, and says so.' },
       ],
     },
     {
@@ -533,26 +450,26 @@ export const MC_AI_DESIGN: FinalDesign = {
       name: 'Mobile web',
       short: 'Mobile web',
       C: Mobile,
-      changes: { added: ['The compact card (two points) under the chart.', 'The follow-up as a bottom sheet with a grab handle.'], changed: [], kept: ['Buy / Sell in the sticky bottom bar.'] },
+      changes: { added: ['An “Ask AI” button floating above the trade bar.', 'The chat as a tall bottom sheet with a grab handle.'], changed: [], kept: ['The stock page and the Buy / Sell bar.'] },
       pins: [
-        { n: 1, tech: 'proximity', what: 'The card sits under the chart, and Buy / Sell live in the sticky bar at the very bottom.', why: 'On a small screen the explanation and the trade buttons are as far apart as the screen allows.', against: 'The card pushes news further down; it’s the compact version, two bullets only.' },
-        { n: 2, tech: 'one-primary', what: 'The sticky bar holds only Buy and Sell, the page’s own primary actions.', why: 'The AI never competes with the trade actions for the bottom of the screen.', against: 'When the sheet opens, the bar is covered; that’s intended while you read.' },
-        { n: 3, tech: 'peek', what: 'The follow-up opens as a bottom sheet with the stock still visible above it.', why: 'You can see you haven’t left the page, so closing it is obviously safe.', against: 'A tall sheet hides most of the page; it stops at about two thirds of the screen.' },
-        { n: 4, tech: 'signifier', what: 'A grab handle at the top of the sheet.', why: 'The handle says “drag me down to close” without words.', against: 'Some people don’t know the gesture; the sheet also closes on tapping outside or Back.' },
+        { n: 1, tech: 'isolation', what: 'The Ask AI pill floats above the sticky Buy / Sell bar, on its own.', why: 'It’s always reachable with a thumb and never mixed in with the trade buttons.', against: 'Two floating layers at the bottom crowd small screens; it hides while scrolling down.' },
+        { n: 3, tech: 'peek', what: 'The chat opens as a tall sheet with the stock still visible above it.', why: 'You can see you haven’t left the page, so closing it is obviously safe.', against: 'A tall sheet hides most of the page; it stops below the price.' },
+        { n: 4, tech: 'signifier', what: 'A grab handle at the top of the sheet.', why: 'The handle says “drag me down to close” without words.', against: 'Some people don’t know the gesture; there’s also a close button and Back works.' },
       ],
     },
   ],
   handover: {
     served: [
-      'Differentiate: the card is its own region (common region), looks unlike Pro (similarity) and sits away from the trade row (proximity).',
-      'Sequence: headline → bullets → ask; question → answer → sources → next question; no state ends without a next step.',
-      'Infer: AI label, as-of time, numbered sources and an input that looks typeable.',
+      'Differentiate: the page is untouched; the AI lives only in its own button and drawer, so it can’t read as Pro research or as advice in the trade row.',
+      'Sequence: hint → button → drawer → answer → sources → next question → close; every state ends with a next step.',
+      'Infer: AI label, stock scope chip, as-of time and numbered sources.',
+      'Revised on the owner’s call: the in-page card (the team’s hybrid A) became a floating button and side drawer, closer to B’s module but without B’s change to the main search bar.',
     ],
     open: [
-      'q1 still decides what the pilot measures; nothing here is success-tested until the PM sets a metric and kill rule.',
-      'Q4 data rights and freshness: citations and as-of times assume licensed, timely feeds.',
-      'Compliance has to review the follow-up field as open-ended input, with refusal tests at full coverage.',
-      'Pilot scope is the stock page only; watchlist, portfolio and article stay as they are.',
+      'Discoverability: the pilot must measure how many people find the button; the one-time hint is the bet.',
+      'The drawer covers the right rail, including Pro and ad slots (q8); the PM and ad sales need to accept that.',
+      'q1 still decides what the pilot measures; no metric or kill rule yet.',
+      'Data rights and freshness (q4), and compliance review of open-ended chat with refusal tests at full coverage.',
     ],
   },
   components: [

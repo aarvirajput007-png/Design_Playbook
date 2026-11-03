@@ -117,12 +117,17 @@ export function DesignViewer({ d, compact }: { d: FinalDesign; compact?: boolean
   useEffect(() => {
     if (!full) return;
     const k = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFull(false);
+      // close only the full-size view, not the stage dialog underneath
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setFull(false);
+      }
       if (e.key === 'ArrowRight') setPi((x) => Math.min(s.pins.length - 1, x + 1));
       if (e.key === 'ArrowLeft') setPi((x) => Math.max(0, x - 1));
     };
-    document.addEventListener('keydown', k, true);
-    return () => document.removeEventListener('keydown', k, true);
+    // window capture runs before the stage dialog's document listener
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
   }, [full, s.pins.length]);
   const onRoot = useRef((el: HTMLElement | null, scale: number) => {
     target.current = { el, scale };
