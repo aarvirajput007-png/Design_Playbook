@@ -130,7 +130,22 @@ function Chapter({ id, stage, n, title, kicker, owners, onOpen, children, tab }:
           <span className="label-caps">{kicker}</span>
           <h2 className="font-display text-[26px] font-medium leading-tight tracking-[-0.025em]">{title}</h2>
         </div>
-        {owners.length > 0 && (
+        {owners.length > 2 ? (
+          // the whole team: a compact stack, so the header keeps one line like every other chapter
+          <div className="flex items-center gap-3" title={owners.map((o) => `${specialist(o).name} · ${specialist(o).role}`).join('\n')}>
+            <span className="flex -space-x-2">
+              {owners.map((o) => (
+                <span key={o} className="rounded-full ring-2 ring-canvas">
+                  <Avatar id={o} size={32} />
+                </span>
+              ))}
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="text-[13px] font-medium">{owners.length === SPECIALISTS.length ? 'The whole team' : `${owners.length} specialists`}</span>
+              <span className="text-[11.5px] text-muted">{owners.map((o) => specialist(o).name).join(', ')}</span>
+            </span>
+          </div>
+        ) : owners.length > 0 && (
           <div className="flex items-center gap-3">
             {owners.map((o) => {
               const s = specialist(o);
