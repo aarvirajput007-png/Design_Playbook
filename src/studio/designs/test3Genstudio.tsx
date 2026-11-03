@@ -1,23 +1,72 @@
 /**
- * Final design v2 · GenStudio "New video" builder · Direction A with B's stage, built by Jules.
- * The agreed conditions are the spec: a dominant dark 9:16 stage, script beats as scene tiles,
- * line-level AI actions with Undo, a free draft before the paid Generate, no ghost Export, q3 kept
- * open, one step container, the accent only on the single primary, placeholders for unknown figures.
+ * Final design v3 · GenStudio "New video" builder · the premium pass, built by Jules.
  *
- * v2 answers design review round 1 (rv1-elena-*, rv1-arthur-*): Generate is gated on a complete script
- * as well as the draft, the empty / failed / rendering / redrafted states are drawn, Undo names its
- * action, one progress cue was dropped, and the stage imagery is treated honestly (see Picture).
+ * Why v3: the owner rated v2 10/100 against his references (Banani's B-Roll and AI Creation Wizard,
+ * Banani's Guided Creation Flow, and strong marketing sites). v2 was cramped and murky: an espresso stage
+ * next to a bone column, mostly 12–14 px text, the serif face used small, process notes (q5, asterisks,
+ * "placeholder until the PM confirms") shown to the end user, and photos cropped small. v3 keeps v2's
+ * product decisions (product → script → tone → presenter → review, line-level AI rewrite with a named Undo,
+ * a free draft before paying, the cost beside Generate, the rendering and result states, the empty-line
+ * gate, the failed draft, the phone layout) and rebuilds the surface around them.
  *
- * No brand kit: the screens carry their own tokens (below) and ignore k.
- * Palette: PREMIUM "Bone · Espresso · Burnt Orange" (premium-bone-orange).
- * Type: Instrument Serif (display, 24 phone / 32 / 48) + Instrument Sans (text, 12 / 14 / 16 / 20), tabular numbers.
- * Spacing: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 48. Flex and gap only, no margins, no absolute positioning.
- * Imagery: the product and presenter photos are cropped from the owner's 1892 × 1228 screenshot with CSS.
- * The sources are small (the product is 57 px), so v2 never shows them much above 1.5× on the stage:
- * the product stands small on a drawn tabletop, the presenter is a graded, feathered still inside a lit set.
+ * References and what each gave: Banani B-Roll (icon rail, light config column, tinted preview pane,
+ * "I noticed" AI callout, cost under the primary); Banani AI Creation Wizard (28 px heading + 16 px subline,
+ * large portrait cards with a ringed selection, AI Insight card and label/value summary beside a 9:16
+ * preview); Banani Guided Creation Flow (pill stepper in the top bar, frosted status panel on the preview,
+ * goal cards).
+ *
+ * System (no brand kit, so the screens carry their own tokens and ignore k):
+ *   Palette   light and airy, one saturated primary used only for the single primary action,
+ *             the current step and selected states.
+ *             ink #0E1120 · ink2 #565B6B · ink3 #6E7383 (input placeholders) · line #E7E8EE · line2 #D6D9E1
+ *             surface #FFFFFF · canvas #F6F7F9 · pane #F1F1FB (the preview side)
+ *             primary Ultramarine #3B36E6 · tint #EFEEFE · tint2 #E1DFFC · primaryInk #2C27B8
+ *             success #0F7B53 on #E8F6EF · warning #9A4D00 on #FFF4E5
+ *   Type      Inter (loaded by the app, native in Figma), tabular numbers.
+ *             32 / 28 page headings (700, -0.02em), 20 pane and section titles (600), 16 body, 14 helpers,
+ *             12 only for meta (timings, chips, labels on media).
+ *   Spacing   4 / 8 / 12 / 16 / 20 / 24 / 32 / 40. Cards pad 16–24, columns pad 32–40, sections sit 24–32 apart.
+ *   Shape     radius 8 (chips) · 10 (buttons, thumbs) · 12–14 (cards) · 18 (the preview frame) · 1 px soft
+ *             borders, one soft shadow on the preview frame and on the current stepper pill.
+ *   Layout    flex and gap only. Absolute positioning is not used anywhere.
+ *   Imagery   Unsplash photos in public/studio/test3 (see CREDITS.md there): four presenters at 800 px,
+ *             the product at 1600 × 2400, a hand-and-jar benefit shot. All shown well below source size,
+ *             with background-size cover. The draft preview is a still with a caption, never a fake
+ *             lip-synced video.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { ArrowRight, Captions, Check, ChevronLeft, ChevronRight, Circle, CircleAlert, Download, Link2, LoaderCircle, Maximize2, Pause, Pencil, Play, RefreshCw, Search, TriangleAlert, Undo2, Volume2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Captions,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  Clapperboard,
+  Clock,
+  Copy,
+  Download,
+  FolderOpen,
+  Images,
+  Info,
+  LayoutTemplate,
+  Link2,
+  LoaderCircle,
+  Maximize2,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  Sparkles,
+  TriangleAlert,
+  Undo2,
+  Users,
+  Volume2,
+} from 'lucide-react';
 import type { FinalDesign } from './types';
 
 /* ---------- tokens ---------- */
@@ -26,663 +75,720 @@ const W = 1280;
 const H = 800;
 
 const C = {
-  // quiet tone 1: Bone, the working column
-  bone: '#f5f1e8',
-  paper: '#fcfaf6',
-  ink: '#2b211c',
-  ink2: '#6b5d53',
-  line: '#e3dbcd',
-  line2: '#cdbfab',
-  // quiet tone 2: Espresso, the stage
-  stage: '#2b211c',
-  onStage: '#f5f1e8',
-  onStage2: '#b6a898',
-  stageLine: '#46382f',
-  scrim: 'rgba(31,24,20,0.8)',
-  // the loud one: Burnt Orange, the single primary only
-  accent: '#c2410c',
-  onAccent: '#ffffff',
-  disabled: '#e6dfd2',
-  onDisabled: '#6b5d53', // v2: ink2, 4.78:1 on #e6dfd2 (was #7a6c61, 3.82:1), rv1-elena-5 / rv1-arthur-9
-  // sets the stills stand in (drawn, not photographed)
-  wall: '#e9e5dd', // neutral, before a tone is chosen
-  table: '#d3cbbe',
-  tableEdge: '#c4baab',
+  ink: '#0E1120',
+  ink2: '#565B6B',
+  ink3: '#6E7383',
+  line: '#E7E8EE',
+  line2: '#D6D9E1',
+  surface: '#FFFFFF',
+  canvas: '#F6F7F9',
+  pane: '#F1F1FB',
+  primary: '#3B36E6',
+  tint: '#EFEEFE',
+  tint2: '#E1DFFC',
+  primaryInk: '#2C27B8',
+  success: '#0F7B53',
+  successTint: '#E8F6EF',
+  warn: '#9A4D00',
+  warnTint: '#FFF4E5',
+  disabled: '#ECEDF2',
+  onDisabled: '#565B6B',
+  scrim: 'rgba(14,17,32,0.72)',
 };
-/** "Luxury Cinematic": a warm, lit set; picking the tone in step 3 changes every still to this */
-const WARM_SET = 'radial-gradient(130% 85% at 50% 30%, #8d735f 0%, #5d493c 52%, #32261f 100%)';
-const GRADE = 'sepia(0.3) saturate(0.9) contrast(1.05) brightness(0.96)';
 
-const DISPLAY = "'Instrument Serif', 'Source Serif 4', Georgia, serif";
-const TEXT = "'Instrument Sans', 'Inter', system-ui, sans-serif";
+/** "Luxury Cinematic", the tone picked in step 3, as a swatch */
+const TONE_SWATCH = 'radial-gradient(80% 60% at 30% 20%, #F6DDBD 0%, rgba(246,221,189,0) 70%), linear-gradient(170deg, #C9A281 0%, #6E4C3B 55%, #2E201A 100%)';
+const SHADOW_FRAME = '0 32px 64px -24px rgba(28,24,90,0.38), 0 0 0 1px rgba(14,17,32,0.04)';
+const SHADOW_SOFT = '0 1px 2px rgba(14,17,32,0.06), 0 0 0 1px rgba(14,17,32,0.04)';
+const RING = '0 0 0 4px rgba(59,54,230,0.10)';
 
-const d = (size: 32 | 48 | 24, x?: CSSProperties): CSSProperties => ({ fontFamily: DISPLAY, fontSize: size, lineHeight: 1.05, fontWeight: 400, letterSpacing: '-0.01em', color: C.ink, ...x });
-const t = (size: 12 | 14 | 16 | 20, x?: CSSProperties): CSSProperties => ({ fontFamily: TEXT, fontSize: size, lineHeight: size >= 16 ? 1.45 : 1.4, fontWeight: 400, color: C.ink, ...x });
+const FONT = "'Inter', 'Inter Tight', system-ui, sans-serif";
+
+type Size = 12 | 13 | 14 | 15 | 16 | 18 | 20 | 22 | 28 | 32;
+const t = (size: Size, x?: CSSProperties): CSSProperties => ({
+  fontFamily: FONT,
+  fontSize: size,
+  lineHeight: size >= 22 ? 1.25 : size >= 18 ? 1.3 : size === 16 ? 1.5 : 1.45,
+  fontWeight: 400,
+  letterSpacing: size >= 28 ? '-0.02em' : size >= 18 ? '-0.01em' : 0,
+  color: C.ink,
+  ...x,
+});
 const num: CSSProperties = { fontVariantNumeric: 'tabular-nums' };
+/** balanced wrapping, so a two-line sentence never leaves one word on its last line */
+const balance = { textWrap: 'balance' } as CSSProperties;
+/** no orphan on the last line, for longer text in narrow cards */
+const pretty = { textWrap: 'pretty' } as CSSProperties;
 const row = (gap: number, x?: CSSProperties): CSSProperties => ({ display: 'flex', flexDirection: 'row', gap, ...x });
 const col = (gap: number, x?: CSSProperties): CSSProperties => ({ display: 'flex', flexDirection: 'column', gap, ...x });
-const focusRing: CSSProperties = { outline: `2px solid ${C.ink}`, outlineOffset: 2 };
 const ell: CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
+const center: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
 
-/* ---------- crops from the owner's screenshot (1892 × 1228) ---------- */
+/* ---------- photos (public/studio/test3, Unsplash licence) ---------- */
 
-type Box = [number, number, number, number];
+type Pic = 'emma' | 'mei' | 'kwame' | 'ada' | 'presenter-5' | 'presenter-6' | 'product';
+const src = (p: Pic) => `/studio/test3/${p}.jpg`;
+/** where each face sits in its photo, for avatar zooms */
+const FACE: Record<'emma' | 'mei' | 'kwame' | 'ada' | 'leo' | 'rosa', string> = { leo: '50% 30%', rosa: '48% 30%', emma: '50% 36%', mei: '54% 32%', kwame: '47% 26%', ada: '46% 28%' };
+type Who = keyof typeof FACE;
+/** the photo file for each presenter */
+const PIC: Record<Who, Pic> = { emma: 'emma', mei: 'mei', kwame: 'kwame', ada: 'ada', leo: 'presenter-5', rosa: 'presenter-6' };
+
+/** a photo filling a w × h box (cover), optionally zoomed into a point */
+function photo(p: Pic, w: number | string, h: number, o?: { pos?: string; zoom?: number }, x?: CSSProperties): CSSProperties {
+  return {
+    width: w,
+    height: h,
+    flexShrink: 0,
+    backgroundImage: `url(${src(p)})`,
+    backgroundSize: o?.zoom ? `${o.zoom * 100}% auto` : 'cover',
+    backgroundPosition: o?.pos ?? 'center',
+    backgroundRepeat: 'no-repeat',
+    backgroundColor: '#E9E7E4',
+    ...x,
+  };
+}
+/** the amber dropper bottle sits at about (50%, 48%) of product.jpg; MACRO is a tight close-up of the same bottle, for the Benefit scene */
+const MACRO = { pos: '50% 42%', zoom: 3 };
+const PRODUCT_POS = '50% 48%';
+const bottle = (s: number, x?: CSSProperties) => photo('product', s, s, { pos: PRODUCT_POS, zoom: 2.4 }, { borderRadius: 8, ...x });
+const face = (who: Who, s: number, x?: CSSProperties) => photo(PIC[who], s, s, { pos: FACE[who], zoom: 2.2 }, { borderRadius: s / 2, ...x });
+
+/** the owner's screenshot, for Before */
 const SHOT = '/studio/test3-genstudio.png';
-const SRC_W = 1892;
-const SRC_H = 1228;
-const PRODUCT: Box = [423, 371, 57, 57];
-const TEXTURE: Box = [437, 384, 26, 26]; // the cream and fabric around the bottle, for the benefit macro
-const EMMA: Box = [426, 637, 178, 132]; // stops above the old "Emma" label chip
-const MEI: Box = [632, 638, 176, 174];
-const MEI_STAGE: Box = [632, 638, 176, 150];
-const KWAME: Box = [836, 638, 176, 174];
-const ADA: Box = [1041, 638, 176, 174];
 
-function fit(b: Box, tw: number, th: number) {
-  const s = Math.max(tw / b[2], th / b[3]);
-  return { size: `${SRC_W * s}px ${SRC_H * s}px`, pos: `${-b[0] * s + (tw - b[2] * s) / 2}px ${-b[1] * s + (th - b[3] * s) / 2}px` };
-}
-function crop(b: Box, tw: number, th: number, x?: CSSProperties): CSSProperties {
-  const f = fit(b, tw, th);
-  return { width: tw, height: th, flexShrink: 0, backgroundImage: `url(${SHOT})`, backgroundSize: f.size, backgroundPosition: f.pos, backgroundRepeat: 'no-repeat', ...x };
-}
-/** background-only crop with an optional overlay gradient on top, for a box that also holds content */
-function cropBg(b: Box, tw: number, th: number, overlay?: string): CSSProperties {
-  const f = fit(b, tw, th);
-  return overlay
-    ? { backgroundImage: `${overlay}, url(${SHOT})`, backgroundSize: `100% 100%, ${f.size}`, backgroundPosition: `0 0, ${f.pos}`, backgroundRepeat: 'no-repeat' }
-    : { backgroundImage: `url(${SHOT})`, backgroundSize: f.size, backgroundPosition: f.pos, backgroundRepeat: 'no-repeat' };
-}
+/* ---------- copy ---------- */
 
-/* ---------- small parts ---------- */
+const HOOK = 'Glass skin in 15 seconds? Here’s the one step I don’t skip.';
+/** the same lines as on-video captions, broken by hand into two balanced lines */
+const HOOK_CAP = ['Glass skin in 15 seconds?', 'Here’s the one step I don’t skip.'];
+const CTA = 'Tap Shop Now to try Luxe Serum.';
+const HOOK_R = 'One step to glass skin? This is the one I reach for.';
+const HOOK_R_CAP = ['One step to glass skin?', 'This is the one I reach for.'];
+const CTA_R = 'Try Luxe Serum today. Tap Shop Now.';
+/** stands in for the line the user writes; never an AI claim */
+const MINE = 'Hydrates for 24 hours.';
+const PROJECT = 'Luxe Serum launch';
 
-/** an unknown figure: dashed underline and an asterisk tied to a footnote */
-function Ph({ children, dark }: { children: ReactNode; dark?: boolean }) {
+/* ---------- buttons and small parts ---------- */
+
+function Primary({ children, icon, lead, disabled, wide, pin, h = 48 }: { children: ReactNode; icon?: ReactNode; lead?: ReactNode; disabled?: boolean; wide?: boolean; pin?: number; h?: number }) {
   return (
-    <span style={{ ...num, borderBottom: `1px dashed ${dark ? C.onStage2 : C.ink2}`, whiteSpace: 'nowrap' }}>
+    <span
+      data-pin={pin}
+      aria-disabled={disabled || undefined}
+      style={{
+        ...row(8, { alignItems: 'center', justifyContent: 'center' }),
+        height: h,
+        padding: '0 20px',
+        borderRadius: 10,
+        background: disabled ? C.disabled : C.primary,
+        boxShadow: disabled ? undefined : '0 1px 2px rgba(59,54,230,0.3), 0 6px 16px -6px rgba(59,54,230,0.55)',
+        whiteSpace: 'nowrap',
+        flex: wide ? 1 : undefined,
+        flexShrink: 0,
+        ...t(16, { fontWeight: 600, color: disabled ? C.onDisabled : '#ffffff', lineHeight: 1 }),
+      }}
+    >
+      {lead}
       {children}
-      <span style={{ color: dark ? C.onStage2 : C.ink2 }}>*</span>
+      {icon}
     </span>
   );
 }
 
-/** the stand-in for a line the user typed: plain ink, plus a small "Sample" tag (rv1-elena-1) */
-const SAMPLE = 'Hydrates for 24 hours.';
-function SampleTag({ dark }: { dark?: boolean }) {
-  return <span style={{ padding: '0 6px', borderRadius: 4, border: `1px solid ${dark ? C.stageLine : C.line2}`, whiteSpace: 'nowrap', ...t(12, { color: dark ? C.onStage2 : C.ink2, lineHeight: 1.4 }) }}>Sample*</span>;
-}
-const SAMPLE_NOTE = '* Sample: stands in for the line the user types. It is not a claim we make for the product.';
-
-function Primary({ children, icon, disabled, wide, pin, compact }: { children: ReactNode; icon?: ReactNode; disabled?: boolean; wide?: boolean; pin?: number; compact?: boolean }) {
+function Quiet({ children, icon, small, wide, pin }: { children: ReactNode; icon?: ReactNode; small?: boolean; wide?: boolean; pin?: number }) {
   return (
     <span
       data-pin={pin}
       style={{
         ...row(8, { alignItems: 'center', justifyContent: 'center' }),
-        height: 44,
-        padding: compact ? '0 10px' : '0 20px',
-        borderRadius: 8,
-        background: disabled ? C.disabled : C.accent,
+        height: small ? 36 : 44,
+        padding: small ? '0 14px' : '0 18px',
+        borderRadius: 10,
+        border: `1px solid ${C.line2}`,
+        background: C.surface,
         whiteSpace: 'nowrap',
         flex: wide ? 1 : undefined,
-        ...t(16, { fontWeight: 600, color: disabled ? C.onDisabled : C.onAccent, lineHeight: 1 }),
+        flexShrink: 0,
+        ...t(14, { fontWeight: 600, lineHeight: 1 }),
       }}
     >
-      {children}
-      {icon}
-    </span>
-  );
-}
-
-function Quiet({ children, icon, dark, small, pin }: { children: ReactNode; icon?: ReactNode; dark?: boolean; small?: boolean; pin?: number }) {
-  return (
-    <span data-pin={pin} style={{ ...row(6, { alignItems: 'center' }), height: small ? 28 : 32, padding: small ? '0 10px' : '0 12px', borderRadius: 8, border: `1px solid ${dark ? C.stageLine : C.line2}`, whiteSpace: 'nowrap', flexShrink: 0, ...t(small ? 12 : 14, { fontWeight: 500, color: dark ? C.onStage : C.ink, lineHeight: 1 }) }}>
       {icon}
       {children}
     </span>
   );
 }
 
-function TextLink({ children, icon, dark, small, pin }: { children: ReactNode; icon?: ReactNode; dark?: boolean; small?: boolean; pin?: number }) {
+function Chip({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return (
-    <span data-pin={pin} style={{ ...row(4, { alignItems: 'center' }), whiteSpace: 'nowrap', ...t(small ? 12 : 14, { fontWeight: small ? 600 : 500, color: dark ? C.onStage : C.ink, textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: dark ? C.onStage2 : C.line2 }) }}>
+    <span style={{ ...row(6, { alignItems: 'center' }), height: 32, padding: '0 12px', borderRadius: 8, border: `1px solid ${C.line2}`, background: C.surface, whiteSpace: 'nowrap', flexShrink: 0, ...t(14, { fontWeight: 500, lineHeight: 1 }) }}>
       {icon}
       {children}
     </span>
   );
 }
 
-function Marker({ s, n }: { s: 'done' | 'open' | 'next'; n: number }) {
-  const base: CSSProperties = { width: 22, height: 22, borderRadius: 11, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...t(12, { fontWeight: 600, lineHeight: 1 }), ...num };
-  if (s === 'done')
-    return (
-      <span style={{ ...base, background: C.ink }}>
-        <Check size={12} color={C.bone} strokeWidth={3} />
-      </span>
-    );
-  if (s === 'open') return <span style={{ ...base, border: `1.5px solid ${C.ink}`, color: C.ink }}>{n}</span>;
-  return <span style={{ ...base, border: `1px solid ${C.line2}`, color: C.ink2 }}>{n}</span>;
-}
-
-/** a check: icon plus words, never colour alone */
-function Check1({ ok, children, pin }: { ok: boolean; children: ReactNode; pin?: number }) {
+function Tag({ children, tone = 'grey', icon }: { children: ReactNode; tone?: 'grey' | 'primary' | 'success' | 'warn' | 'white'; icon?: ReactNode }) {
+  const m = { grey: [C.canvas, C.ink2], primary: [C.tint, C.primaryInk], success: [C.successTint, C.success], warn: [C.warnTint, C.warn], white: ['rgba(255,255,255,0.92)', C.ink] }[tone];
   return (
-    <span data-pin={pin} style={{ ...row(8, { alignItems: 'center' }), ...t(14, { fontWeight: 500 }) }}>
-      {ok ? (
-        <span style={{ width: 18, height: 18, borderRadius: 9, background: C.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Check size={11} color={C.bone} strokeWidth={3} />
-        </span>
-      ) : (
-        <CircleAlert size={18} color={C.ink} strokeWidth={2} style={{ flexShrink: 0 }} />
-      )}
+    <span style={{ ...row(4, { alignItems: 'center' }), height: 24, padding: '0 8px', borderRadius: 6, background: m[0], whiteSpace: 'nowrap', flexShrink: 0, ...t(12, { fontWeight: 600, color: m[1], lineHeight: 1 }) }}>
+      {icon}
       {children}
     </span>
   );
 }
 
-/* ---------- the working column ---------- */
-
-const STEPS = ['Product', 'Script', 'Tone', 'Presenter', 'Review'];
-
-function Crumbs({ saved = 'Saved · just now' }: { saved?: string }) {
-  return (
-    <div style={row(8, { alignItems: 'center', height: 20 })}>
-      <span style={t(14, { fontWeight: 600 })}>GenStudio</span>
-      <span style={t(14, { color: C.line2 })}>/</span>
-      <span style={t(14, { color: C.ink2 })}>Projects</span>
-      <span style={t(14, { color: C.line2 })}>/</span>
-      <span style={t(14, { fontWeight: 500 })}>Untitled video</span>
-      <span style={{ flex: 1 }} />
-      <span style={{ ...row(4, { alignItems: 'center' }), ...t(12, { color: C.ink2 }) }}>
-        <Check size={12} color={C.ink2} />
-        {saved}
-      </span>
-    </div>
-  );
-}
-
-function Ticks({ cur, pin }: { cur: number; pin?: number }) {
-  return (
-    <div data-pin={pin} style={col(8)}>
-      <div style={row(4)}>
-        {STEPS.map((s, i) => (
-          <span key={s} style={{ flex: 1, height: i + 1 === cur ? 4 : 3, borderRadius: 2, background: i + 1 < cur ? C.ink2 : i + 1 === cur ? C.ink : C.line, alignSelf: 'flex-end' }} />
-        ))}
-      </div>
-      <div style={row(4)}>
-        {STEPS.map((s, i) => (
-          <span key={s} style={{ flex: 1, ...t(12, { color: i + 1 === cur ? C.ink : C.ink2, fontWeight: i + 1 === cur ? 600 : 400 }) }}>
-            {s}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Stack({ children, pin }: { children: ReactNode; pin?: number }) {
-  return (
-    <div data-pin={pin} style={{ ...col(0), border: `1px solid ${C.line}`, borderRadius: 12, background: C.paper, overflow: 'hidden', flexShrink: 0 }}>
-      {children}
-    </div>
-  );
-}
-
-function DoneRow({ n, title, summary, thumb, last }: { n: number; title: string; summary: ReactNode; thumb?: Box; last?: boolean }) {
-  return (
-    <div style={{ ...row(12, { alignItems: 'center' }), padding: '10px 16px', borderBottom: last ? undefined : `1px solid ${C.line}` }}>
-      <Marker s="done" n={n} />
-      {thumb && <span style={crop(thumb, 28, 28, { borderRadius: 6 })} />}
-      <span style={{ ...row(8, { alignItems: 'baseline' }), flex: 1, minWidth: 0 }}>
-        <span style={t(14, { fontWeight: 600, whiteSpace: 'nowrap' })}>{title}</span>
-        <span style={t(14, { color: C.ink2, ...ell })}>{summary}</span>
-      </span>
-      <TextLink>Edit</TextLink>
-    </div>
-  );
-}
-
-function NextRow({ n, title, hint, last }: { n: number; title: string; hint?: string; last?: boolean }) {
-  return (
-    <div style={{ ...row(12, { alignItems: 'center' }), padding: '6px 16px', borderBottom: last ? undefined : `1px solid ${C.line}` }}>
-      <Marker s="next" n={n} />
-      <span style={t(14, { fontWeight: 500 })}>{title}</span>
-      <span style={{ flex: 1 }} />
-      {hint && <span style={t(12, { color: C.ink2 })}>{hint}</span>}
-    </div>
-  );
-}
-
-/** the open step. v2: no "Step n of 5" eyebrow on desktop; the ticks and the marker carry progress (rv1-elena-9, rv1-arthur-2) */
-function Open({ n, title, help, children, last, flush }: { n: number; title: string; help: ReactNode; children: ReactNode; last?: boolean; flush?: boolean }) {
-  return (
-    <div style={{ ...col(16), padding: 20, borderBottom: last ? undefined : `1px solid ${C.line}` }}>
-      <div style={row(12, { alignItems: 'flex-start' })}>
-        <span style={{ display: 'flex', paddingTop: 6 }}>
-          <Marker s="open" n={n} />
-        </span>
-        <div style={col(4, { flex: 1 })}>
-          <span style={d(32)}>{title}</span>
-          <span style={t(14, { color: C.ink2 })}>{help}</span>
-        </div>
-      </div>
-      <div style={col(16, { paddingLeft: flush ? 0 : 34 })}>{children}</div>
-    </div>
-  );
-}
-
-/* ---------- the stage: stills ---------- */
-
-/**
- * What a scene shows. Each beat gets its own framing (rv1-arthur-3):
- * product = the bottle on a tabletop, texture = a macro of the cream, endcard = product + "Shop now",
- * emma / mei = the presenter, slot = nothing yet.
- */
-type Shot = 'product' | 'texture' | 'endcard' | 'emma' | 'mei' | 'slot';
-
-function Scrubber({ at, playing, pct, full, light }: { at: string; playing?: boolean; pct: number; full?: boolean; light?: boolean }) {
-  const fg = light ? C.onStage : '#1f1814';
-  return (
-    <div style={row(12, { alignItems: 'center' })}>
-      <span style={{ width: 32, height: 32, borderRadius: 16, background: C.scrim, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        {playing ? <Pause size={14} color={C.onStage} fill={C.onStage} /> : <Play size={14} color={C.onStage} fill={C.onStage} />}
-      </span>
-      <span style={t(12, { fontWeight: 600, color: fg, ...num, whiteSpace: 'nowrap' })}>{at} / 0:12</span>
-      <span style={{ flex: 1, height: 3, borderRadius: 2, background: light ? 'rgba(245,241,232,0.25)' : 'rgba(31,24,20,0.22)', display: 'flex' }}>
-        <span style={{ width: `${pct}%`, background: fg, borderRadius: 2 }} />
-      </span>
-      {full && (
-        <span style={row(8, { alignItems: 'center' })}>
-          <Captions size={16} color={fg} />
-          <Volume2 size={16} color={fg} />
-          <Maximize2 size={16} color={fg} />
-        </span>
-      )}
-    </div>
-  );
-}
-
-function Caption({ children, slot, light, size = 16 }: { children: ReactNode; slot?: boolean; light?: boolean; size?: 12 | 14 | 16 }) {
-  const slotInk = light ? C.onStage : C.ink;
-  return (
-    <span style={{ alignSelf: 'center', maxWidth: '88%', padding: size === 12 ? '4px 8px' : '8px 12px', borderRadius: 8, background: slot ? 'transparent' : C.scrim, border: slot ? `1.5px dashed ${slotInk}` : undefined, textAlign: 'center', ...t(size, { fontWeight: 600, lineHeight: 1.3, color: slot ? slotInk : '#ffffff' }) }}>
-      {children}
-    </span>
-  );
-}
-
-function Chip({ children }: { children: ReactNode }) {
-  return <span style={{ padding: '2px 6px', borderRadius: 4, background: C.scrim, whiteSpace: 'nowrap', ...t(12, { fontWeight: 600, color: C.onStage, lineHeight: 1.3 }), ...num }}>{children}</span>;
-}
-
-/** the bottle, small, with its grey photo backdrop multiplied into the set so only the bottle reads */
-const FEATHER = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, rgba(0,0,0,0) 100%)';
-function Bottle({ s, warm, feather }: { s: number; warm?: boolean; feather?: boolean }) {
-  const sit = 'radial-gradient(ellipse 58% 80% at 50% 78%, #000 60%, rgba(0,0,0,0) 100%)'; // fades top and sides, keeps the base on the table
-  const m: CSSProperties = feather ? { WebkitMaskImage: sit, maskImage: sit } : {};
-  return <span style={crop(PRODUCT, s, s, { borderRadius: 4, mixBlendMode: 'multiply', filter: warm ? GRADE : undefined, ...m })} />;
-}
-
-/** a presenter still: graded, feathered into the set, never scaled past about 1.5× its source */
-function Portrait({ who, w, dim }: { who: 'emma' | 'mei'; w: number; dim?: boolean }) {
-  const b = who === 'emma' ? EMMA : MEI_STAGE;
-  const h = Math.round((w * b[3]) / b[2]);
-  return <span style={crop(b, w, h, { filter: `${GRADE} brightness(${dim ? 0.5 : 1.22})`, mixBlendMode: 'multiply', WebkitMaskImage: FEATHER, maskImage: FEATHER })} />;
-}
-
-/** the user's video, in a 9:16 frame */
-function Frame({
-  shot,
-  w,
-  warm,
-  caption,
-  slot,
-  at = '0:00',
-  pct = 0,
-  playing,
-  full,
-  tag = 'Draft',
-  pin,
-  status,
-}: {
-  shot: 'product' | 'emma' | 'mei';
-  w: number;
-  warm?: boolean;
-  caption?: ReactNode;
-  slot?: boolean;
-  at?: string;
-  pct?: number;
-  playing?: boolean;
-  full?: boolean;
-  tag?: string;
-  pin?: number;
-  /** replaces caption and scrubber, and dims the picture (rendering) */
-  status?: ReactNode;
-}) {
-  const h = Math.round((w * 16) / 9);
-  const person = shot !== 'product';
-  const dim: CSSProperties = status ? { filter: 'brightness(0.42) saturate(0.6)' } : {};
-  const bottom = (
-    <div style={{ ...col(12), padding: 16 }}>
-      {person && !status && (
-        <span style={row(0)}>
-          <span style={{ display: 'flex', borderRadius: 8, border: `2px solid ${C.onStage}`, overflow: 'hidden', background: C.wall }}>
-            <span style={crop(PRODUCT, 52, 52)} />
-          </span>
-        </span>
-      )}
-      {status ?? (
-        <>
-          <Caption slot={slot} light={warm}>
-            {caption}
-          </Caption>
-          <Scrubber at={at} pct={pct} playing={playing} full={full} light={warm} />
-        </>
-      )}
-    </div>
-  );
-  return (
-    <div data-pin={pin} style={{ ...col(0), width: w, height: h, borderRadius: 16, background: warm ? WARM_SET : C.wall, overflow: 'hidden', flexShrink: 0 }}>
-      <div style={{ ...row(8, { alignItems: 'center' }), padding: 12 }}>
-        <Chip>{tag}</Chip>
-        <span style={{ flex: 1 }} />
-        <Chip>9:16</Chip>
-      </div>
-      {person ? (
-        <>
-          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Portrait who={shot} w={Math.round(w * 0.8)} dim={!!status} />
-          </div>
-          {bottom}
-        </>
-      ) : (
-        <>
-          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', ...dim }}>
-            <Bottle s={Math.round(w * 0.3)} warm={warm} feather />
-          </div>
-          <div style={{ ...col(0), background: warm ? 'rgba(20,14,11,0.45)' : C.table, borderTop: `2px solid ${warm ? 'rgba(20,14,11,0.6)' : C.tableEdge}`, paddingTop: 48 }}>{bottom}</div>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** a scene thumbnail, 9:16, with the beat's own framing and its caption at thumbnail size */
-function MiniThumb({ shot, w = 72, cap, warm, dimmed, building }: { shot: Shot; w?: number; cap?: string; warm?: boolean; dimmed?: boolean; building?: boolean }) {
-  const h = Math.round((w * 16) / 9);
-  const base: CSSProperties = { ...col(0), width: w, height: h, borderRadius: 8, overflow: 'hidden', flexShrink: 0, justifyContent: 'flex-end' };
-  if (shot === 'slot')
+/** an AI note, Banani-style: tinted, with a sparkle and a bold lead-in */
+function Insight({ lead, children, pin, card }: { lead: string; children: ReactNode; pin?: number; card?: boolean }) {
+  if (card)
     return (
-      <span style={{ ...base, justifyContent: 'center', alignItems: 'center', border: `1.5px dashed ${C.onStage2}` }}>
-        <Pencil size={16} color={C.onStage2} />
-      </span>
-    );
-  if (building)
-    return (
-      <span style={{ ...base, background: `repeating-linear-gradient(135deg, ${C.stageLine} 0 8px, #3a2e26 8px 16px)`, justifyContent: 'center', alignItems: 'center' }}>
-        <LoaderCircle size={w < 40 ? 12 : 16} color={C.onStage2} />
-      </span>
-    );
-  const capEl = cap && w >= 56 ? <span style={{ margin: 0, padding: '2px 4px', background: C.scrim, textAlign: 'center', ...t(12, { fontWeight: 600, color: '#ffffff', lineHeight: 1.3 }), ...ell }}>{cap}</span> : null;
-  const fx: CSSProperties = dimmed ? { filter: 'brightness(0.55)' } : {};
-  if (shot === 'emma' || shot === 'mei') {
-    const b = shot === 'emma' ? EMMA : MEI;
-    return <span style={{ ...base, ...cropBg(b, w, h), filter: dimmed ? 'brightness(0.55)' : warm ? GRADE : undefined }}>{capEl}</span>;
-  }
-  if (shot === 'texture')
-    return <span style={{ ...base, ...cropBg(TEXTURE, w, h, warm ? 'linear-gradient(180deg, rgba(141,115,95,0.35), rgba(50,38,31,0.5))' : undefined), filter: `blur(0.4px) ${dimmed ? 'brightness(0.55)' : ''}` }}>{capEl}</span>;
-  if (shot === 'endcard')
-    return (
-      <span style={{ ...base, background: warm ? WARM_SET : C.ink, ...fx }}>
-        <span style={col(6, { flex: 1, alignItems: 'center', justifyContent: 'center' })}>
-          <span style={{ display: 'flex', borderRadius: 4, overflow: 'hidden' }}>
-            <span style={crop(PRODUCT, Math.round(w * 0.42), Math.round(w * 0.42), { filter: warm ? GRADE : undefined })} />
-          </span>
-          {w >= 56 && <span style={{ padding: '2px 8px', borderRadius: 10, background: C.onStage, ...t(12, { fontWeight: 600, color: C.ink, lineHeight: 1.3 }), whiteSpace: 'nowrap' }}>Shop now</span>}
+      <div data-pin={pin} style={{ ...col(8), padding: 16, borderRadius: 12, background: C.surface, border: `1px solid ${C.line}` }}>
+        <span style={{ ...row(8, { alignItems: 'center' }), ...t(16, { fontWeight: 600 }) }}>
+          <Sparkles size={16} color={C.primary} />
+          {lead}
         </span>
-      </span>
+        <span style={t(14, { color: C.ink2 })}>{children}</span>
+      </div>
     );
   return (
-    <span style={{ ...base, background: warm ? WARM_SET : C.wall, ...fx }}>
-      <span style={col(0, { flex: 1, alignItems: 'center', justifyContent: 'flex-end' })}>
-        <Bottle s={Math.round(w * 0.5)} warm={warm} />
+    <div data-pin={pin} style={{ ...row(12, { alignItems: 'flex-start' }), padding: '14px 16px', borderRadius: 12, background: C.tint }}>
+      <span style={{ ...center, width: 28, height: 28, borderRadius: 8, background: C.surface }}>
+        <Sparkles size={16} color={C.primary} />
       </span>
-      <span style={{ ...col(0), height: Math.round(h * 0.3), background: warm ? 'rgba(20,14,11,0.45)' : C.table, borderTop: `1px solid ${warm ? 'rgba(20,14,11,0.6)' : C.tableEdge}`, justifyContent: 'flex-end' }}>{capEl}</span>
-    </span>
-  );
-}
-
-interface BeatTile {
-  n: number;
-  label: string;
-  time: string;
-  text: ReactNode;
-  cap?: string;
-  shot: Shot;
-  note?: ReactNode;
-  building?: boolean;
-  dimmed?: boolean;
-}
-
-function Tile({ b, active, warm }: { b: BeatTile; active?: boolean; warm?: boolean }) {
-  return (
-    <div style={{ ...row(16, { alignItems: 'center' }), padding: 12, borderRadius: 12, border: `1.5px solid ${active ? C.onStage : C.stageLine}` }}>
-      <MiniThumb shot={b.shot} cap={b.cap} warm={warm} building={b.building} dimmed={b.dimmed} />
-      <div style={col(4, { flex: 1, minWidth: 0 })}>
-        <span style={row(8, { alignItems: 'baseline' })}>
-          <span style={t(12, { fontWeight: 600, color: C.onStage, ...num })}>
-            {b.n} · {b.label}
-          </span>
-          <span style={t(12, { color: C.onStage2, ...num })}>{b.time}</span>
-        </span>
-        <span style={t(16, { color: b.shot === 'slot' ? C.onStage2 : C.onStage })}>{b.text}</span>
-        {b.note && <span style={{ ...row(6, { alignItems: 'center' }), ...t(12, { color: C.onStage2 }) }}>{b.note}</span>}
-      </div>
-    </div>
-  );
-}
-
-const HOOK = 'Glass skin in 15 seconds? Here’s the one step I don’t skip.';
-const CTA = 'Tap Shop Now to try Luxe Serum.';
-const HOOK_R = 'One step to glass skin? This is the one I reach for.';
-const CTA_R = 'Try Luxe Serum. Tap Shop Now.';
-const SLOT = 'Your key benefit, in your words';
-
-/** the three beats. benefit: 'slot' (empty) or 'sample' (the user's line, a marked stand-in) */
-function beats({ hook, benefit, hookText = HOOK, ctaText = CTA }: { hook: Shot; benefit: 'slot' | 'sample'; hookText?: string; ctaText?: string }): BeatTile[] {
-  return [
-    { n: 1, label: 'Hook', time: '0–5 s', text: hookText, cap: hookText, shot: hook },
-    benefit === 'slot'
-      ? { n: 2, label: 'Benefit', time: '5–9 s', text: SLOT, shot: 'slot', note: 'Waiting for your line' }
-      : {
-          n: 2,
-          label: 'Benefit',
-          time: '5–9 s',
-          text: (
-            <span style={row(8, { alignItems: 'center', flexWrap: 'wrap' })}>
-              {SAMPLE} <SampleTag dark />
-            </span>
-          ),
-          cap: SAMPLE,
-          shot: 'texture',
-        },
-    { n: 3, label: 'Call to action', time: '9–12 s', text: ctaText, cap: 'Shop now', shot: 'endcard' },
-  ];
-}
-
-function OutputStrip({ cost = 'Cost at generate', costVal = '15 credits', bal = '120', format = 'Change', len = 'about 12 s', lenLabel = 'Length, from the script', pin, note }: { cost?: string; costVal?: string; bal?: ReactNode; format?: string; len?: string; lenLabel?: string; pin?: number; note?: string }) {
-  const cell = (label: string, value: ReactNode) => (
-    <div style={col(4, { flex: 1, paddingLeft: 16, borderLeft: `1px solid ${C.stageLine}` })}>
-      <span style={t(12, { color: C.onStage2 })}>{label}</span>
-      <span style={{ ...row(8, { alignItems: 'baseline' }), ...t(16, { color: C.onStage, ...num }) }}>{value}</span>
-    </div>
-  );
-  return (
-    <div data-pin={pin} style={col(12)}>
-      <div style={row(0)}>
-        <div style={col(4, { flex: 1.3 })}>
-          <span style={t(12, { color: C.onStage2 })}>Format</span>
-          <span style={{ ...row(8, { alignItems: 'baseline' }), ...t(16, { color: C.onStage }) }}>
-            9:16 vertical
-            {format === 'Change' ? <TextLink dark>Change</TextLink> : <span style={t(12, { color: C.onStage2 })}>{format}</span>}
-          </span>
-        </div>
-        {cell(lenLabel, len)}
-        {cell(cost, <Ph dark>{costVal}</Ph>)}
-        {cell('Balance', typeof bal === 'string' ? <Ph dark>{bal}</Ph> : bal)}
-      </div>
-      <span style={t(12, { color: C.onStage2 })}>{note ?? '* Placeholder until the PM confirms pricing and when credits are charged (q5). Previews and voice samples are assumed free.'}</span>
-    </div>
-  );
-}
-
-function StageTop({ title, note, right }: { title: string; note: ReactNode; right?: ReactNode }) {
-  return (
-    <div style={row(16, { alignItems: 'center', minHeight: 32 })}>
-      <span style={row(8, { alignItems: 'baseline', minWidth: 0 })}>
-        <span style={t(14, { fontWeight: 600, color: C.onStage, whiteSpace: 'nowrap' })}>{title}</span>
-        <span style={t(14, { color: C.onStage2, whiteSpace: 'nowrap' })}>{note}</span>
+      <span style={t(14, { flex: 1, minWidth: 0, paddingTop: 4 })}>
+        <span style={{ fontWeight: 600 }}>{lead} </span>
+        {children}
       </span>
-      <span style={{ flex: 1 }} />
-      {right}
+    </div>
+  );
+}
+
+function Heading({ title, sub }: { title: string; sub: ReactNode }) {
+  return (
+    <div style={col(8)}>
+      <span style={t(28, { fontWeight: 700 })}>{title}</span>
+      <span style={t(16, { color: C.ink2 })}>{sub}</span>
     </div>
   );
 }
 
 /* ---------- the frame of every desktop screen ---------- */
 
-const LEFT_W = 480;
-const FRAME_W = 336;
+const STEPS = ['Product', 'Script', 'Tone', 'Presenter', 'Review'];
+const RAIL_W = 72;
+const COL_W = 520;
 
-function Shell({ left, stage, stagePin }: { left: ReactNode; stage: ReactNode; stagePin?: number }) {
+function Rail() {
+  const item = (icon: ReactNode, on?: boolean) => <span style={{ ...center, width: 40, height: 40, borderRadius: 10, background: on ? C.tint : undefined }}>{icon}</span>;
   return (
-    <div style={{ ...row(0), width: W, height: H, background: C.bone, overflow: 'hidden', fontFamily: TEXT }}>
-      <div style={{ ...col(16), width: LEFT_W, flexShrink: 0, padding: '20px 32px', overflow: 'hidden' }}>{left}</div>
-      <div data-pin={stagePin} style={{ ...col(24), flex: 1, background: C.stage, padding: 32, overflow: 'hidden' }}>
-        {stage}
+    <div style={{ ...col(8, { alignItems: 'center' }), width: RAIL_W, flexShrink: 0, padding: '14px 0 20px', background: C.surface, borderRight: `1px solid ${C.line}` }}>
+      <span style={{ ...center, width: 36, height: 36, borderRadius: 10, background: C.ink }}>
+        <Clapperboard size={18} color="#ffffff" />
+      </span>
+      <span style={{ height: 20 }} />
+      {item(<Plus size={20} color={C.primary} strokeWidth={2.25} />, true)}
+      {item(<FolderOpen size={20} color={C.ink2} />)}
+      {item(<Images size={20} color={C.ink2} />)}
+      {item(<LayoutTemplate size={20} color={C.ink2} />)}
+      <span style={{ flex: 1 }} />
+      {item(<Settings size={20} color={C.ink2} />)}
+      <span style={{ ...center, width: 32, height: 32, borderRadius: 16, background: '#E9E3D8', ...t(12, { fontWeight: 700, color: '#5B4A35', lineHeight: 1 }) }}>LM</span>
+    </div>
+  );
+}
+
+function Stepper({ cur, pin }: { cur: number; pin?: number }) {
+  return (
+    <div data-pin={pin} style={{ ...row(4, { alignItems: 'center' }), padding: 4, borderRadius: 999, background: '#F1F2F5' }}>
+      {STEPS.map((s, i) => {
+        const n = i + 1;
+        const st = n < cur ? 'done' : n === cur ? 'on' : 'off';
+        return (
+          <span key={s} style={{ ...row(8, { alignItems: 'center' }), height: 32, padding: '0 14px 0 4px', borderRadius: 999, background: st === 'on' ? C.surface : undefined, boxShadow: st === 'on' ? SHADOW_SOFT : undefined }}>
+            {st === 'done' ? (
+              <span style={{ ...center, width: 24, height: 24, borderRadius: 12 }}>
+                <Check size={14} color={C.success} strokeWidth={3} />
+              </span>
+            ) : (
+              <span style={{ ...center, width: 24, height: 24, borderRadius: 12, background: st === 'on' ? C.primary : undefined, border: st === 'off' ? `1px solid ${C.line2}` : undefined, ...t(12, { fontWeight: 700, color: st === 'on' ? '#ffffff' : C.ink2, lineHeight: 1 }), ...num }}>{n}</span>
+            )}
+            <span style={t(14, { fontWeight: st === 'on' ? 600 : 500, color: st === 'on' ? C.ink : C.ink2, lineHeight: 1, whiteSpace: 'nowrap' })}>{s}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function TopBar({ middle, right }: { middle: ReactNode; right: ReactNode }) {
+  return (
+    <div style={{ ...row(16, { alignItems: 'center' }), height: 64, flexShrink: 0, padding: '0 40px', background: C.surface, borderBottom: `1px solid ${C.line}` }}>
+      <span style={row(8, { alignItems: 'center', flex: 1, minWidth: 0 })}>
+        <span style={t(14, { color: C.ink2 })}>Projects</span>
+        <ChevronRight size={14} color={C.ink3} />
+        <span style={t(14, { fontWeight: 600, whiteSpace: 'nowrap' })}>{PROJECT}</span>
+      </span>
+      {middle}
+      <span style={row(16, { alignItems: 'center', justifyContent: 'flex-end', flex: 1, minWidth: 0 })}>{right}</span>
+    </div>
+  );
+}
+
+function Saved({ text = 'Saved', busy }: { text?: string; busy?: boolean }) {
+  return (
+    <span style={{ ...row(6, { alignItems: 'center' }), ...t(14, { color: C.ink2, whiteSpace: 'nowrap' }) }}>
+      {busy ? <LoaderCircle size={16} color={C.ink3} /> : <CircleCheck size={16} color={C.ink3} />}
+      {text}
+    </span>
+  );
+}
+
+/**
+ * The column's footer is pinned: optional content above, a 48 px action row, then an 8 px gap and a 20 px helper
+ * slot, 24 px from the bottom. The primary therefore sits at the same place on every step.
+ */
+function Footer({ above, left, right, action, help, pin }: { above?: ReactNode; left?: ReactNode; right?: ReactNode; action?: ReactNode; help?: [ReactNode?, ReactNode?]; pin?: number }) {
+  return (
+    <div style={{ ...col(8), flexShrink: 0, paddingTop: 16 }}>
+      {above && <div style={{ ...col(0), paddingBottom: 8 }}>{above}</div>}
+      <div data-pin={pin} style={row(12, { alignItems: 'center', height: 48 })}>
+        {action ?? (
+          <>
+            {left}
+            <span style={{ flex: 1 }} />
+            {right}
+          </>
+        )}
+      </div>
+      <div style={row(12, { alignItems: 'center', justifyContent: 'space-between', height: 20 })}>
+        <span style={t(14, { color: C.ink2, lineHeight: '20px', ...num })}>{help?.[0]}</span>
+        <span style={t(14, { color: C.ink2, lineHeight: '20px', ...num })}>{help?.[1]}</span>
       </div>
     </div>
   );
 }
 
-function Storyboard({ items, active, header, footer, pin, warm }: { items: BeatTile[]; active?: number; header: ReactNode; footer?: ReactNode; pin?: number; warm?: boolean }) {
+function Shell({ cur, stepPin, column, footer, pane, panePin, bar, gap = 24 }: { cur: number; stepPin?: number; column: ReactNode; footer?: ReactNode; pane: ReactNode; panePin?: number; bar?: { middle: ReactNode; right: ReactNode }; gap?: number }) {
   return (
-    <div data-pin={pin} style={col(16, { flex: 1, minWidth: 0, justifyContent: 'center' })}>
-      {header}
-      {items.map((b) => (
-        <Tile key={b.n} b={b} active={active === b.n} warm={warm} />
-      ))}
-      {footer}
+    <div style={{ ...row(0), width: W, height: H, background: C.canvas, overflow: 'hidden', fontFamily: FONT }}>
+      <Rail />
+      <div style={col(0, { flex: 1, minWidth: 0 })}>
+        <TopBar
+          middle={bar?.middle ?? <Stepper cur={cur} pin={stepPin} />}
+          right={
+            bar?.right ?? (
+              <Quiet small>Save draft</Quiet>
+            )
+          }
+        />
+        <div style={row(0, { flex: 1, minHeight: 0 })}>
+          <div style={{ ...col(0), width: COL_W, flexShrink: 0, padding: '32px 40px 24px', background: C.surface, borderRight: `1px solid ${C.line}`, overflow: 'hidden' }}>
+            <div style={col(gap, { flex: 1, minHeight: 0, overflow: 'hidden' })}>{column}</div>
+            {footer}
+          </div>
+          <div data-pin={panePin} style={{ ...col(24, { alignItems: 'center', justifyContent: 'flex-start' }), flex: 1, minWidth: 0, padding: '32px 40px', background: C.pane, overflow: 'hidden' }}>
+            {pane}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-const SbHead = ({ title, note }: { title: string; note: ReactNode }) => (
-  <span style={row(8, { alignItems: 'baseline' })}>
-    <span style={t(14, { fontWeight: 600, color: C.onStage, whiteSpace: 'nowrap' })}>{title}</span>
-    <span style={t(14, { color: C.onStage2, ...num })}>{note}</span>
-  </span>
-);
+/* ---------- the preview: a 9:16 photographic still with a caption ---------- */
 
-/* ---------- 1 · Script & hook ---------- */
+const FRAME_W = 288;
+const SIDE_W = 240;
+const FRAME_H = 512;
 
-function Beat({ label, time, children, focused, pin, aside }: { label: string; time: string; children: ReactNode; focused?: boolean; pin?: number; aside?: ReactNode }) {
+function FrameChip({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return (
-    <div data-pin={pin} style={{ ...col(4), padding: '10px 12px', borderRadius: 8, background: focused ? C.bone : undefined, ...(focused ? focusRing : {}) }}>
-      <span style={row(8, { alignItems: 'center', minHeight: 18 })}>
-        <span style={t(12, { fontWeight: 600, color: C.ink2, whiteSpace: 'nowrap' })}>{label}</span>
-        <span style={t(12, { color: C.ink2, ...num, whiteSpace: 'nowrap' })}>{time}</span>
-        <span style={{ flex: 1 }} />
-        {aside}
-      </span>
+    <span style={{ ...row(6, { alignItems: 'center' }), height: 26, padding: '0 10px', borderRadius: 999, background: 'rgba(255,255,255,0.9)', whiteSpace: 'nowrap', ...t(12, { fontWeight: 600, lineHeight: 1 }), ...num }}>
+      {icon}
       {children}
+    </span>
+  );
+}
+
+function Scrubber({ at, pct, playing, full, dim }: { at: string; pct: number; playing?: boolean; full?: boolean; dim?: boolean }) {
+  return (
+    <div style={row(10, { alignItems: 'center', opacity: dim ? 0.5 : 1 })}>
+      <span style={{ ...center, width: 32, height: 32, borderRadius: 16, background: '#ffffff' }}>{playing ? <Pause size={14} color={C.ink} fill={C.ink} /> : <Play size={14} color={C.ink} fill={C.ink} />}</span>
+      <span style={t(12, { fontWeight: 600, color: '#ffffff', whiteSpace: 'nowrap', ...num })}>{at} / 0:12</span>
+      <span style={{ flex: 1, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.35)', display: 'flex' }}>
+        <span style={{ width: `${pct}%`, background: '#ffffff', borderRadius: 2 }} />
+      </span>
+      {full && (
+        <span style={row(10, { alignItems: 'center' })}>
+          <Captions size={16} color="#ffffff" />
+          <Volume2 size={16} color="#ffffff" />
+          <Maximize2 size={16} color="#ffffff" />
+        </span>
+      )}
     </div>
   );
 }
 
-/** one history for a line: Undo names the last action, the arrows step through this line's versions */
-function LineHistory({ action, at, of, pin }: { action: string; at: number; of: number; pin?: number }) {
-  const arrow = (on: boolean, left: boolean) => (left ? <ChevronLeft size={14} color={on ? C.ink : C.line2} /> : <ChevronRight size={14} color={on ? C.ink : C.line2} />);
+/** captions are broken by hand into two balanced lines, so nothing widows */
+/** captions, volume and fullscreen as a small frosted pill at the top right, so the scrubber gets the full width */
+function PlayerTools() {
   return (
-    <span data-pin={pin} style={row(12, { alignItems: 'center' })}>
-      <TextLink small icon={<Undo2 size={12} />}>
-        Undo {action}
-      </TextLink>
-      <span style={{ ...row(2, { alignItems: 'center' }), ...t(12, { color: C.ink2, ...num, whiteSpace: 'nowrap' }) }}>
-        {arrow(at > 1, true)}
-        {at} of {of}
-        {arrow(at < of, false)}
+    <span style={{ ...row(10, { alignItems: 'center' }), height: 26, padding: '0 10px', borderRadius: 999, background: 'rgba(255,255,255,0.9)' }}>
+      <Volume2 size={14} color={C.ink} />
+      <Maximize2 size={14} color={C.ink} />
+    </span>
+  );
+}
+
+function Caption({ lines, empty, wave }: { lines: string[]; empty?: boolean; wave?: boolean }) {
+  return (
+    <span style={{ ...col(8, { alignItems: 'center' }), alignSelf: 'center', padding: '10px 14px', borderRadius: 12, background: empty ? 'rgba(14,17,32,0.55)' : C.scrim, border: empty ? '1.5px dashed rgba(255,255,255,0.9)' : undefined }}>
+      {wave && <Wave />}
+      <span style={col(0, { alignItems: 'center' })}>
+        {lines.map((l) => (
+          <span key={l} style={t(15, { fontWeight: 600, lineHeight: 1.35, color: '#ffffff', whiteSpace: 'nowrap' })}>
+            {l}
+          </span>
+        ))}
       </span>
     </span>
   );
 }
 
+const WAVE = [4, 8, 14, 10, 18, 24, 16, 22, 12, 18, 26, 14, 8, 16, 20, 12, 6, 12, 6, 8, 4, 8, 12];
+function Wave() {
+  return (
+    <span style={row(3, { alignItems: 'center', justifyContent: 'center', height: 28 })}>
+      {WAVE.map((h, i) => (
+        <span key={i} style={{ width: 4, height: h, borderRadius: 2, background: i < 8 ? '#ffffff' : 'rgba(255,255,255,0.5)' }} />
+      ))}
+    </span>
+  );
+}
+
+const SCRIM_TOP_BOTTOM = 'linear-gradient(180deg, rgba(10,8,20,0.28) 0%, rgba(10,8,20,0) 20%, rgba(10,8,20,0) 48%, rgba(10,8,20,0.78) 100%)';
+
+function Frame({
+  pic,
+  pos = 'center',
+  chips,
+  caption,
+  empty,
+  scrub,
+  overlay,
+  dim,
+  blur,
+  zoom,
+  wave,
+  pin,
+}: {
+  pic: Pic;
+  pos?: string;
+  chips: [ReactNode, ReactNode];
+  caption?: string[];
+  empty?: boolean;
+  scrub?: { at: string; pct: number; playing?: boolean; full?: boolean; dim?: boolean };
+  overlay?: ReactNode;
+  dim?: boolean;
+  /** zoom into the photo (background-size as a multiple of the frame width) */
+  zoom?: number;
+  /** blur and dim the still behind the content, for a scene with nothing in it yet */
+  blur?: boolean;
+  wave?: boolean;
+  pin?: number;
+}) {
+  const layers = [SCRIM_TOP_BOTTOM, ...(dim ? ['linear-gradient(rgba(10,8,20,0.45), rgba(10,8,20,0.45))'] : []), `url(${src(pic)})`];
+  return (
+    <div
+      data-pin={pin}
+      style={{
+        ...col(0),
+        width: FRAME_W,
+        height: FRAME_H,
+        flexShrink: 0,
+        borderRadius: 18,
+        backgroundImage: layers.join(', '),
+        backgroundSize: layers.map((l) => (l.startsWith('url') ? (zoom ? `${zoom * 100}% auto` : 'cover') : '100% 100%')).join(', '),
+        backgroundPosition: layers.map((l) => (l.startsWith('url') ? pos : 'center')).join(', '),
+        backgroundRepeat: 'no-repeat',
+        boxShadow: SHADOW_FRAME,
+        overflow: 'hidden',
+      }}
+    >
+      <div style={{ ...col(0), flex: 1, padding: 14, ...(blur ? { backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', background: 'rgba(14,12,30,0.42)' } : {}) }}>
+        <div style={row(8, { alignItems: 'center', justifyContent: 'space-between' })}>
+          {chips[0]}
+          {chips[1]}
+        </div>
+        <span style={{ flex: 1 }} />
+        <div style={col(14)}>
+          {overlay ?? (
+            <>
+              {caption && <Caption lines={caption} empty={empty} wave={wave} />}
+              {scrub && <Scrubber {...scrub} />}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- scenes beside the frame ---------- */
+
+type Thumb = 'product' | 'macro' | 'emma' | 'empty' | 'building' | 'end' | 'waiting';
+
+function Mini({ kind, w = 64, dim }: { kind: Thumb; w?: number; dim?: boolean }) {
+  const h = Math.round((w * 16) / 9);
+  const r = 8;
+  const base: CSSProperties = { ...center, width: w, height: h, borderRadius: r, overflow: 'hidden', opacity: dim ? 0.5 : 1 };
+  if (kind === 'empty')
+    return (
+      <span style={{ ...base, border: `1.5px dashed ${C.line2}`, background: C.surface }}>
+        <Pencil size={14} color={C.ink3} />
+      </span>
+    );
+  if (kind === 'waiting')
+    /* a scene that has its words but hasn't been built yet: muted, a clock, never the pencil */
+    return (
+      <span style={{ ...base, background: C.canvas, border: `1px solid ${C.line}` }}>
+        <Clock size={14} color={C.ink3} />
+      </span>
+    );
+  if (kind === 'building')
+    return (
+      <span style={{ ...base, background: `repeating-linear-gradient(135deg, ${C.tint} 0 6px, ${C.surface} 6px 12px)`, border: `1px solid ${C.tint2}` }}>
+        <LoaderCircle size={14} color={C.primary} />
+      </span>
+    );
+  if (kind === 'end')
+    /* a mini end card: the product shot with a dark foot and a Shop pill, clear of the sides */
+    return (
+      <span
+        style={{
+          ...base,
+          alignItems: 'flex-end',
+          paddingBottom: 10,
+          backgroundImage: `linear-gradient(180deg, rgba(14,12,30,0) 45%, rgba(14,12,30,0.85) 100%), url(${src('product')})`,
+          backgroundSize: '100% 100%, cover',
+          backgroundPosition: `center, ${PRODUCT_POS}`,
+        }}
+      >
+        <span style={{ height: 20, padding: '0 8px', borderRadius: 6, background: '#ffffff', ...center, ...t(12, { fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }) }}>Shop</span>
+      </span>
+    );
+  if (kind === 'macro') return <span style={{ ...base, ...photo('product', w, h, MACRO) }} />;
+  const pos = kind === 'product' ? PRODUCT_POS : 'center 25%';
+  const pic: Pic = kind === 'emma' ? 'emma' : 'product';
+  return <span style={{ ...base, ...photo(pic, w, h, { pos, zoom: kind === 'emma' ? undefined : 1.25 }) }} />;
+}
+
+interface Scene {
+  n: number;
+  label: string;
+  time: string;
+  thumb: Thumb;
+  status: ReactNode;
+  dim?: boolean;
+}
+
+function SceneRow({ s, on }: { s: Scene; on?: boolean }) {
+  return (
+    <div style={{ ...row(14, { alignItems: 'center' }), padding: '10px 12px', borderRadius: 12, background: C.surface, border: on ? `1.5px solid ${C.primary}` : `1px solid ${C.line}`, boxShadow: on ? RING : undefined }}>
+      <Mini kind={s.thumb} dim={s.dim} />
+      <div style={col(4, { flex: 1, minWidth: 0 })}>
+        <span style={row(8, { alignItems: 'baseline', justifyContent: 'space-between' })}>
+          <span style={t(16, { fontWeight: 600, whiteSpace: 'nowrap' })}>{s.label}</span>
+        </span>
+        <span style={t(14, { color: C.ink2, whiteSpace: 'nowrap', ...num })}>{s.time}</span>
+        <span style={{ ...row(6, { alignItems: 'center' }), ...t(14, { color: '#3E4351' }), ...ell }}>{s.status}</span>
+      </div>
+    </div>
+  );
+}
+
+function Scenes({ items, on, title = 'Scenes', pin }: { items: Scene[]; on?: number; title?: string; pin?: number }) {
+  return (
+    <div data-pin={pin} style={col(12)}>
+      <SideTitle>{title}</SideTitle>
+      {items.map((s) => (
+        <SceneRow key={s.n} s={s} on={on === s.n} />
+      ))}
+    </div>
+  );
+}
+
+/** the one cost phrase used everywhere before and during the render */
+const COST = '15 credits · 105 left after';
+
+function Summary({ rows, pin, cost }: { rows: [string, ReactNode][]; pin?: number; cost?: 'To generate' | 'Cost' }) {
+  return (
+    <div data-pin={pin} style={{ ...col(12), padding: '16px 18px', borderRadius: 12, background: C.surface, border: `1px solid ${C.line}` }}>
+      {cost && (
+        <span style={col(2)}>
+          <span style={t(14, { color: C.ink2 })}>{cost}</span>
+          <span style={t(14, { fontWeight: 600, ...num })}>{COST}</span>
+          <span style={t(14, { color: C.ink2 })}>Charged when it finishes</span>
+        </span>
+      )}
+      {rows.map(([k, v]) => (
+        <span key={k} style={row(12, { alignItems: 'baseline', justifyContent: 'space-between' })}>
+          <span style={t(14, { color: C.ink2, whiteSpace: 'nowrap' })}>{k}</span>
+          <span style={t(14, { fontWeight: 600, whiteSpace: 'nowrap', ...num })}>{v}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** the 18 px label that heads both pane columns, at the same y on every screen */
+function SideTitle({ children, state }: { children: ReactNode; state?: ReactNode }) {
+  return (
+    <span style={row(8, { alignItems: 'center', justifyContent: 'space-between', height: 35 })}>
+      <span style={t(18, { fontWeight: 600, whiteSpace: 'nowrap' })}>{children}</span>
+      {state && <span style={t(14, { color: C.ink2, whiteSpace: 'nowrap', ...num })}>{state}</span>}
+    </span>
+  );
+}
+/** the pane: frame column (label + 9:16 frame) and side column, both top-aligned and fixed in place */
+function Stage({ label, state, frame, side }: { label: string; state: ReactNode; frame: ReactNode; side: ReactNode }) {
+  return (
+    <div style={row(32, { alignItems: 'flex-start' })}>
+      <div style={col(12, { width: FRAME_W, flexShrink: 0 })}>
+        <SideTitle state={state}>{label}</SideTitle>
+        {frame}
+      </div>
+      <div style={col(20, { width: SIDE_W, flexShrink: 0 })}>{side}</div>
+    </div>
+  );
+}
+
+/* ---------- script lines ---------- */
+
+function Line({ n, label, time, children, focused, empty, pin, aside, tools }: { n: number; label: string; time: string; children: ReactNode; focused?: boolean; empty?: boolean; pin?: number; aside?: ReactNode; tools?: ReactNode }) {
+  return (
+    <div
+      data-pin={pin}
+      style={{
+        ...col(10),
+        padding: 20,
+        borderRadius: 12,
+        background: empty ? '#FAFAFC' : C.surface,
+        border: focused ? `1.5px solid ${C.primary}` : empty ? `1.5px dashed ${C.line2}` : `1px solid ${C.line}`,
+        boxShadow: focused ? RING : undefined,
+      }}
+    >
+      <span style={row(10, { alignItems: 'center' })}>
+        <span style={{ ...center, width: 22, height: 22, borderRadius: 11, background: focused ? C.tint : C.canvas, ...t(12, { fontWeight: 700, color: focused ? C.primaryInk : C.ink2, lineHeight: 1 }), ...num }}>{n}</span>
+        <span style={t(18, { fontWeight: 600 })}>{label}</span>
+        <span style={t(12, { color: C.ink2, ...num })}>{time}</span>
+        <span style={{ flex: 1 }} />
+        {aside}
+      </span>
+      {children}
+      {tools}
+    </div>
+  );
+}
+
+/** Undo names the last action; the arrows step through this line's versions. One history. */
+function History({ action, at, of, pin }: { action: string; at: number; of: number; pin?: number }) {
+  return (
+    <span data-pin={pin} style={row(10, { alignItems: 'center' })}>
+      <span style={{ ...row(6, { alignItems: 'center' }), ...t(14, { fontWeight: 600, whiteSpace: 'nowrap' }) }}>
+        <Undo2 size={16} color={C.ink} />
+        Undo {action}
+      </span>
+      <span style={{ width: 1, height: 16, background: C.line2 }} />
+      <span style={{ ...row(2, { alignItems: 'center' }), ...t(12, { color: C.ink2, whiteSpace: 'nowrap', ...num }) }}>
+        <ChevronLeft size={14} color={at > 1 ? C.ink : C.line2} />
+        {at}/{of}
+        <ChevronRight size={14} color={at < of ? C.ink : C.line2} />
+      </span>
+    </span>
+  );
+}
+
+/* ---------- 1 · Script ---------- */
+
+const CHIP_916 = <FrameChip key="b">9:16</FrameChip>;
+
 function ScriptScreen() {
   return (
     <Shell
-      stagePin={1}
-      left={
+      cur={2}
+      stepPin={6}
+      panePin={1}
+      gap={20}
+      column={
         <>
-          <Crumbs />
-          <Ticks cur={2} pin={5} />
-          <Stack>
-            <DoneRow n={1} title="Product" thumb={PRODUCT} summary="Luxe Serum Bottle.png · Skincare, Glass, Minimalist" />
-            <Open n={2} title="What they’ll say" help="Edit any line. Nothing renders until step 5.">
-              <div style={col(4)}>
-                <Beat label="1 · Hook" time="0–5 s" focused aside={<LineHistory pin={3} action="rewrite" at={2} of={2} />}>
-                  <span style={t(16)}>{HOOK}</span>
-                  <span style={t(12, { color: C.ink2 })}>Suggested: a question opener suits a 15 s vertical ad</span>
-                  <span style={row(8, { alignItems: 'center', paddingTop: 4 })}>
-                    <Quiet small>Shorter</Quiet>
-                    <Quiet small>More casual</Quiet>
-                    <Quiet small>Rewrite</Quiet>
-                  </span>
-                </Beat>
-                <Beat label="2 · Benefit" time="5–9 s" pin={4} aside={<span style={t(12, { fontWeight: 600 })}>Needs your words</span>}>
-                  <span style={{ padding: '6px 12px', borderRadius: 8, border: `1.5px dashed ${C.line2}`, ...t(16, { color: C.ink2 }) }}>{SLOT}</span>
-                  <span style={t(12, { color: C.ink2 })}>We only read the photo, so we won’t guess claims.</span>
-                </Beat>
-                <Beat label="3 · Call to action" time="9–12 s">
-                  <span style={t(16)}>{CTA}</span>
-                </Beat>
-              </div>
-              <div style={col(8)}>
-                <div style={row(12, { alignItems: 'center' })}>
-                  <Quiet small pin={7} icon={<RefreshCw size={12} />}>
-                    Redraft AI lines
-                  </Quiet>
-                  <span style={{ flex: 1 }} />
-                  <Primary pin={6} icon={<ArrowRight size={16} />}>
-                    Continue to tone
-                  </Primary>
-                </div>
-                <div style={row(12, { alignItems: 'flex-start' })}>
-                  <span style={t(12, { color: C.ink2, width: 140 })}>Your written lines stay.</span>
-                  <span style={{ flex: 1 }} />
-                  <span style={t(12, { color: C.ink2, textAlign: 'right', width: 180 })}>1 line still needs your words, you can finish it later</span>
-                </div>
-              </div>
-            </Open>
-            <NextRow n={3} title="Tone" hint="Sets the look of every scene" />
-            <NextRow n={4} title="Presenter & voice" />
-            <NextRow n={5} title="Review & generate" last />
-          </Stack>
+          <Heading title="Write what they’ll say" sub="Three short lines make a 12-second ad." />
+          <div style={col(16)}>
+            <Line
+              n={1}
+              label="Hook"
+              time="0–5 s"
+              focused
+              aside={<History pin={2} action="rewrite" at={2} of={2} />}
+              tools={
+                <span style={row(8, { alignItems: 'center', paddingTop: 2 })}>
+                  <Chip>Shorter</Chip>
+                  <Chip>More casual</Chip>
+                  <Chip icon={<Sparkles size={14} color={C.primary} />}>Rewrite</Chip>
+                </span>
+              }
+            >
+              <span style={t(16, balance)}>{HOOK}</span>
+            </Line>
+            <Line n={2} label="Benefit" time="5–9 s" empty pin={3} aside={<Tag tone="warn">Needs your words</Tag>}>
+              <span style={t(16, { color: C.ink3 })}>Your key benefit</span>
+              <span style={t(14, { color: C.ink2 })}>We won’t guess product claims.</span>
+            </Line>
+            <Line n={3} label="Call to action" time="9–12 s">
+              <span style={t(16)}>{CTA}</span>
+            </Line>
+          </div>
         </>
       }
-      stage={
+      footer={
+        <Footer
+          left={
+            <Quiet pin={5} icon={<RefreshCw size={16} />}>
+              Redraft AI lines
+            </Quiet>
+          }
+          right={
+            <Primary pin={4} icon={<ArrowRight size={18} />}>
+              Continue to tone
+            </Primary>
+          }
+          help={[undefined, '1 line left to write']}
+        />
+      }
+      pane={
         <>
-          <StageTop title="Preview" note="Draft · free" right={<Quiet dark icon={<Play size={14} />}>Hear the script · neutral voice, not your presenter</Quiet>} />
-          <div style={row(32, { flex: 1, alignItems: 'center', minHeight: 0 })}>
-            <Frame pin={9} shot="product" w={FRAME_W} caption={HOOK} />
-            <Storyboard
-              pin={2}
-              items={beats({ hook: 'product', benefit: 'slot' })}
-              active={1}
-              header={<SbHead title="Storyboard" note="3 scenes, one per line of your script" />}
-              footer={<span style={t(12, { color: C.onStage2 })}>Tiles change as you type. Your presenter appears in step 4.</span>}
-            />
-          </div>
-          <OutputStrip pin={8} />
+          <Stage
+            label="Preview"
+            state="Draft preview · no credits"
+            frame={<Frame pin={9} pic="emma" pos="center 25%" chips={[<FrameChip key="a">Draft</FrameChip>, CHIP_916]} caption={HOOK_CAP} scrub={{ at: '0:00', pct: 0 }} />}
+            side={
+              <>
+                <Scenes
+                  pin={8}
+                  on={1}
+                  items={[
+                    { n: 1, label: 'Hook', time: '0–5 s', thumb: 'emma', status: 'Emma to camera' },
+                    { n: 2, label: 'Benefit', time: '5–9 s', thumb: 'empty', status: 'Bottle close-up' },
+                    { n: 3, label: 'Call to action', time: '9–12 s', thumb: 'end', status: 'End card' },
+                  ]}
+                />
+                <Insight pin={7} card lead="From your photo">
+                  Amber glass dropper, warm natural light. We drafted lines 1 and 3 for you.
+                </Insight>
+              </>
+            }
+          />
         </>
       }
     />
@@ -692,72 +798,76 @@ function ScriptScreen() {
 /* ---------- 2 · Script after Redraft AI lines ---------- */
 
 function RedraftScreen() {
-  const tag = (s: string) => <span style={t(12, { color: C.ink2, whiteSpace: 'nowrap' })}>{s}</span>;
   return (
     <Shell
-      left={
+      cur={2}
+      gap={20}
+      column={
         <>
-          <Crumbs />
-          <Ticks cur={2} />
-          <Stack>
-            <DoneRow n={1} title="Product" thumb={PRODUCT} summary="Luxe Serum Bottle.png · Skincare, Glass, Minimalist" />
-            <Open n={2} title="What they’ll say" help="Edit any line. Nothing renders until step 5.">
-              <div data-pin={1} style={{ ...row(12, { alignItems: 'center' }), padding: '10px 12px', borderRadius: 8, border: `1px solid ${C.line2}` }}>
-                <RefreshCw size={16} color={C.ink} style={{ flexShrink: 0 }} />
-                <span style={col(0, { flex: 1, minWidth: 0 })}>
-                  <span style={t(14, { fontWeight: 600 })}>Redrafted 2 lines</span>
-                  <span style={t(12, { color: C.ink2 })}>Hook and call to action. Yours was kept.</span>
-                </span>
-                <TextLink small icon={<Undo2 size={12} />}>
-                  Undo redraft
-                </TextLink>
-              </div>
-              <div style={col(4)}>
-                <Beat label="1 · Hook" time="0–5 s" aside={tag('Redrafted')}>
-                  <span style={t(16)}>{HOOK_R}</span>
-                </Beat>
-                <Beat label="2 · Benefit" time="5–9 s" pin={2} aside={<span style={t(12, { fontWeight: 600, whiteSpace: 'nowrap' })}>Your line · kept</span>}>
-                  <span data-pin={3} style={row(8, { alignItems: 'center' })}>
-                    <span style={t(16)}>{SAMPLE}</span>
-                    <SampleTag />
-                  </span>
-                </Beat>
-                <Beat label="3 · Call to action" time="9–12 s" aside={tag('Redrafted')}>
-                  <span style={t(16)}>{CTA_R}</span>
-                </Beat>
-              </div>
-              <div style={col(8)}>
-                <div style={row(12, { alignItems: 'center' })}>
-                  <Quiet small icon={<RefreshCw size={12} />}>
-                    Redraft AI lines
-                  </Quiet>
-                  <span style={{ flex: 1 }} />
-                  <Primary pin={5} icon={<ArrowRight size={16} />}>
-                    Continue to tone
-                  </Primary>
-                </div>
-                <span style={t(12, { color: C.ink2 })}>Your written lines stay.</span>
-              </div>
-            </Open>
-            <NextRow n={3} title="Tone" hint="Sets the look of every scene" />
-            <NextRow n={4} title="Presenter & voice" />
-            <NextRow n={5} title="Review & generate" last />
-          </Stack>
+          <Heading title="Write what they’ll say" sub="Three short lines make a 12-second ad." />
+          <div data-pin={1} style={{ ...row(12, { alignItems: 'center' }), padding: '12px 16px', borderRadius: 12, background: C.successTint }}>
+            <span style={{ ...center, width: 28, height: 28, borderRadius: 8, background: C.surface }}>
+              <RefreshCw size={16} color={C.success} />
+            </span>
+            <span style={col(0, { flex: 1, minWidth: 0 })}>
+              <span style={t(16, { fontWeight: 600 })}>Redrafted 2 lines</span>
+              <span style={t(14, { color: C.ink2 })}>Your benefit line was kept.</span>
+            </span>
+            <span style={{ ...row(6, { alignItems: 'center' }), height: 36, padding: '0 12px', borderRadius: 8, background: C.surface, ...t(14, { fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }) }}>
+              <Undo2 size={16} />
+              Undo redraft
+            </span>
+          </div>
+          <div data-pin={2} style={col(16)}>
+            <Line n={1} label="Hook" time="0–5 s" aside={<Tag tone="primary" icon={<Sparkles size={12} />}>Redrafted</Tag>}>
+              <span style={t(16)}>{HOOK_R}</span>
+            </Line>
+            <Line n={2} label="Benefit" time="5–9 s" pin={3} aside={<Tag icon={<Pencil size={12} />}>Your line, kept</Tag>}>
+              <span style={t(16)}>{MINE}</span>
+            </Line>
+            <Line n={3} label="Call to action" time="9–12 s" aside={<Tag tone="primary" icon={<Sparkles size={12} />}>Redrafted</Tag>}>
+              <span style={t(16)}>{CTA_R}</span>
+            </Line>
+          </div>
         </>
       }
-      stage={
+      footer={
+        <Footer
+          left={<Quiet icon={<RefreshCw size={16} />}>Redraft AI lines</Quiet>}
+          right={
+            <Primary pin={5} icon={<ArrowRight size={18} />}>
+              Continue to tone
+            </Primary>
+          }
+          
+        />
+      }
+      pane={
         <>
-          <StageTop title="Preview" note="Draft · free" right={<Quiet dark icon={<Play size={14} />}>Hear the script · neutral voice, not your presenter</Quiet>} />
-          <div style={row(32, { flex: 1, alignItems: 'center', minHeight: 0 })}>
-            <Frame shot="product" w={FRAME_W} caption={HOOK_R} />
-            <Storyboard
-              pin={4}
-              items={beats({ hook: 'product', benefit: 'sample', hookText: HOOK_R, ctaText: CTA_R })}
-              header={<SbHead title="Storyboard" note="Scenes 1 and 3 redrafted" />}
-              footer={<span style={t(12, { color: C.onStage2 })}>Each scene has its own shot: the bottle, a close-up of the texture, the end card.</span>}
-            />
-          </div>
-          <OutputStrip note={`* Placeholder until the PM confirms pricing (q5). Sample: stands in for the line the user types; not a claim we make.`} />
+          <Stage
+            label="Preview"
+            state="Playing scene 2"
+            frame={<Frame pic="product" pos={MACRO.pos} zoom={MACRO.zoom} chips={[<FrameChip key="a">Draft</FrameChip>, CHIP_916]} caption={[MINE]} scrub={{ at: '0:06', pct: 50, playing: true }} />}
+            side={
+              <>
+                <Scenes
+                  pin={4}
+                  on={2}
+                  items={[
+                    { n: 1, label: 'Hook', time: '0–5 s', thumb: 'emma', status: 'Emma to camera' },
+                    { n: 2, label: 'Benefit', time: '5–9 s', thumb: 'macro', status: 'Bottle close-up' },
+                    { n: 3, label: 'Call to action', time: '9–12 s', thumb: 'end', status: 'End card' },
+                  ]}
+                />
+                <Summary
+                  rows={[
+                    ['Format', '9:16 vertical'],
+                    ['To generate', '15 credits'],
+                  ]}
+                />
+              </>
+            }
+          />
         </>
       }
     />
@@ -766,33 +876,46 @@ function RedraftScreen() {
 
 /* ---------- 3 · Presenter & voice ---------- */
 
-const PRESENTERS: { name: string; voice: string; why: string; box: Box }[] = [
-  { name: 'Emma', voice: 'English (UK) · calm, warm', why: 'Soft, even light, like your studio shot', box: EMMA },
-  { name: 'Mei', voice: 'English (US) · measured', why: 'Slow, measured delivery suits cinematic', box: MEI },
-  { name: 'Kwame', voice: 'English (US) · bright, casual', why: 'Warmer, if you want it less formal', box: KWAME },
-  { name: 'Ada', voice: 'English (NG) · friendly', why: 'Relaxed, for a routine-style hook', box: ADA },
+const PRESENTERS: { who: Who; name: string; lang: string; trait: string }[] = [
+  { who: 'emma', name: 'Emma', lang: 'UK', trait: 'Warm, natural' },
+  { who: 'mei', name: 'Mei', lang: 'US', trait: 'Cool, measured' },
+  { who: 'kwame', name: 'Kwame', lang: 'US', trait: 'Bright, casual' },
+  { who: 'ada', name: 'Ada', lang: 'NG', trait: 'Friendly, relaxed' },
+  { who: 'leo', name: 'Leo', lang: 'UK', trait: 'Easy, upbeat' },
+  { who: 'rosa', name: 'Rosa', lang: 'US', trait: 'Clear, confident' },
 ];
+const CARD_W = 136;
+/** one light warm wash over every portrait, so six different shoots read as one cast */
+const CAST_GRADE = 'linear-gradient(rgba(214,158,104,0.16), rgba(120,70,30,0.08))';
+const PHOTO_H = 166; // about 3:4
+/** where each photo sits so the head has about 12% headroom */
+const CARD_POS: Record<Who, string> = { emma: 'center 18%', mei: 'center 30%', kwame: 'center 0%', ada: 'center 20%', leo: 'center 10%', rosa: 'center 14%' };
 
-function PresenterRow({ p, on, previewing, pinWhy, pinPlay, pinPick }: { p: (typeof PRESENTERS)[number]; on?: boolean; previewing?: boolean; pinWhy?: number; pinPlay?: number; pinPick?: number }) {
+function PresenterCard({ p, on, playing, pin, playPin }: { p: (typeof PRESENTERS)[number]; on?: boolean; playing?: boolean; pin?: number; playPin?: number }) {
   return (
-    <div data-pin={pinPick} style={{ ...row(12, { alignItems: 'center' }), padding: 8, borderRadius: 10, border: on ? `1.5px solid ${C.ink}` : `1px solid ${C.line}`, background: on ? C.bone : C.paper }}>
-      <span style={{ width: 18, height: 18, borderRadius: 9, border: `1.5px solid ${on ? C.ink : C.line2}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        {on && <span style={{ width: 8, height: 8, borderRadius: 4, background: C.ink }} />}
-      </span>
-      <span style={crop(p.box, 48, 48, { borderRadius: 8 })} />
-      <div data-pin={pinWhy} style={col(0, { flex: 1, minWidth: 0 })}>
-        <span style={row(8, { alignItems: 'baseline' })}>
-          <span style={t(16, { fontWeight: 600 })}>{p.name}</span>
-          <span style={t(12, { color: C.ink2, ...ell })}>{previewing ? 'Previewing · not selected' : p.voice}</span>
+    <div data-pin={pin} style={{ ...col(0), width: CARD_W, borderRadius: 12, overflow: 'hidden', background: C.surface, border: on ? `2px solid ${C.primary}` : `1px solid ${C.line}`, boxShadow: on ? RING : undefined }}>
+      <div style={{ ...col(0, { justifyContent: 'space-between' }), ...photo(PIC[p.who], '100%', PHOTO_H, { pos: CARD_POS[p.who] }), backgroundImage: `${CAST_GRADE}, url(${src(PIC[p.who])})`, backgroundSize: '100% 100%, cover', backgroundPosition: `center, ${CARD_POS[p.who]}`, padding: 8 }}>
+        <span style={row(0, { justifyContent: 'flex-end', height: 22 })}>
+          {on && (
+            <span style={{ ...center, width: 22, height: 22, borderRadius: 11, background: C.primary, border: '2px solid #ffffff' }}>
+              <Check size={11} color="#ffffff" strokeWidth={3} />
+            </span>
+          )}
         </span>
-        <span style={t(14, { color: C.ink })}>
-          {on && <span style={{ fontWeight: 600 }}>Suggested: </span>}
-          {p.why}
+        <span style={row(6, { alignItems: 'center', justifyContent: 'space-between' })}>
+          {on ? <Tag tone="white">Suggested</Tag> : playing ? <Tag tone="white">Playing</Tag> : <span />}
+          <span data-pin={playPin} style={{ ...center, width: 32, height: 32, borderRadius: 16, background: playing ? C.tint : 'rgba(255,255,255,0.94)', boxShadow: SHADOW_SOFT }}>
+            {playing ? <Pause size={13} color={C.primary} fill={C.primary} /> : <Play size={13} color={C.ink} fill={C.ink} />}
+          </span>
         </span>
       </div>
-      <span data-pin={pinPlay} style={{ width: 32, height: 32, borderRadius: 16, border: `1px solid ${previewing ? C.ink : C.line2}`, background: previewing ? C.ink : undefined, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        {previewing ? <Pause size={12} color={C.bone} fill={C.bone} /> : <Play size={12} color={C.ink} fill={C.ink} />}
-      </span>
+      <div style={{ ...col(0), padding: '8px 12px 10px' }}>
+        <span style={row(6, { alignItems: 'baseline' })}>
+          <span style={t(16, { fontWeight: 600 })}>{p.name}</span>
+          <span style={t(14, { color: C.ink2 })}>{p.lang}</span>
+        </span>
+        <span style={t(14, { color: C.ink2, ...ell })}>{p.trait}</span>
+      </div>
     </div>
   );
 }
@@ -800,150 +923,200 @@ function PresenterRow({ p, on, previewing, pinWhy, pinPlay, pinPick }: { p: (typ
 function PresenterScreen() {
   return (
     <Shell
-      left={
+      cur={4}
+      gap={20}
+      column={
         <>
-          <Crumbs />
-          <Ticks cur={4} />
-          <Stack pin={7}>
-            <DoneRow n={1} title="Product" thumb={PRODUCT} summary="Luxe Serum Bottle.png · Skincare, Glass, Minimalist" />
-            <DoneRow n={2} title="Script" summary="“Glass skin in 15 seconds?…” · 3 lines" />
-            <DoneRow n={3} title="Tone" summary="Luxury Cinematic · suggested" />
-            <Open
-              n={4}
-              title="Who says it"
-              flush
-              help={
-                <>
-                  Cast for your tone and script · 4 of <Ph>240</Ph>. Play previews; it doesn’t select.
-                </>
-              }
-            >
-              <div style={col(4)}>
-                {PRESENTERS.map((p, i) => (
-                  <PresenterRow key={p.name} p={p} on={i === 0} previewing={i === 1} pinWhy={i === 2 ? 1 : undefined} pinPlay={i === 1 ? 2 : undefined} pinPick={i === 0 ? 4 : undefined} />
-                ))}
-              </div>
-              <div style={row(12, { alignItems: 'center' })}>
-                <span data-pin={3} style={{ display: 'flex' }}>
-                  <TextLink icon={<Search size={14} />}>Browse all</TextLink>
-                </span>
-                <span style={{ flex: 1 }} />
-                <Primary icon={<ArrowRight size={16} />}>Continue with Emma</Primary>
-              </div>
-            </Open>
-            <NextRow n={5} title="Review & generate" last />
-          </Stack>
+          <Heading title="Choose who presents" sub="Play a voice to hear it. It won’t change your pick." />
+          <div style={col(12)}>
+            <div style={row(16)}>
+              <PresenterCard p={PRESENTERS[0]} on pin={4} />
+              <PresenterCard p={PRESENTERS[1]} playing playPin={2} />
+              <PresenterCard p={PRESENTERS[2]} />
+            </div>
+            <div style={row(16)}>
+              <PresenterCard p={PRESENTERS[3]} />
+              <PresenterCard p={PRESENTERS[4]} />
+              <PresenterCard p={PRESENTERS[5]} />
+            </div>
+          </div>
         </>
       }
-      stage={
+      footer={
+        <Footer
+          left={
+            <Quiet pin={3} icon={<Search size={16} />}>
+              Browse all 240
+            </Quiet>
+          }
+          right={<Primary icon={<ArrowRight size={18} />}>Continue with Emma</Primary>}
+        />
+      }
+      pane={
         <>
-          <StageTop
-            title="Previewing Mei"
-            note="Emma is selected"
-            right={
-              <span data-pin={5} style={row(8, { alignItems: 'center' })}>
-                <Quiet dark icon={<Pause size={14} />}>
-                  Hear the hook in Mei’s voice
-                </Quiet>
-                <Quiet dark>Use Mei</Quiet>
-              </span>
+          <Stage
+            label="Voice preview"
+            state="Playing Mei"
+            frame={
+              <Frame
+                pin={6}
+                pic="mei"
+                pos="center 24%"
+                wave
+                chips={[
+                  <FrameChip key="a" icon={<Volume2 size={12} />}>
+                    Voice sample
+                  </FrameChip>,
+                  CHIP_916,
+                ]}
+                caption={HOOK_R_CAP}
+                scrub={{ at: '0:02', pct: 17, playing: true }}
+              />
+            }
+            side={
+              <>
+                <div style={col(12)}>
+                <SideTitle>Presenter</SideTitle>
+                <div data-pin={5} style={{ ...col(12), padding: 16, borderRadius: 12, background: C.surface, border: `1px solid ${C.line}` }}>
+                  <span style={row(12, { alignItems: 'center' })}>
+                    <span style={face('mei', 40)} />
+                    <span style={col(0, { flex: 1, minWidth: 0 })}>
+                      <span style={t(16, { fontWeight: 600 })}>Now playing</span>
+                      <span style={t(14, { color: C.ink2, ...num })}>Mei reading the hook</span>
+                    </span>
+                  </span>
+                  <span style={{ display: 'flex' }}>
+                    <Quiet small wide>
+                      Use Mei instead
+                    </Quiet>
+                  </span>
+                </div>
+                </div>
+                <Insight pin={1} card lead="Why Emma">
+                  Her warm, natural look matches your product photo, and her calm pace suits Luxury Cinematic.
+                </Insight>
+                <Summary
+                  pin={7}
+                  rows={[
+                    ['Tone', 'Luxury Cinematic'],
+                    ['To generate', '15 credits'],
+                  ]}
+                />
+              </>
             }
           />
-          <div style={row(32, { flex: 1, alignItems: 'center', minHeight: 0 })}>
-            <Frame pin={6} shot="mei" warm w={FRAME_W} caption={HOOK} tag="Preview · Mei" playing at="0:02" pct={17} />
-            <Storyboard
-              warm
-              items={beats({ hook: 'mei', benefit: 'slot' })}
-              active={1}
-              header={<SbHead title="Storyboard" note="Mei in scene 1, preview only" />}
-              footer={<span style={t(12, { color: C.onStage2 })}>Voice sample, not lip-synced. Lip-sync and motion come in the final render. Luxury Cinematic sets the warm light.</span>}
-            />
-          </div>
-          <OutputStrip />
         </>
       }
     />
   );
 }
 
-/* ---------- 4 · Review & generate: a line is still empty ---------- */
+/* ---------- 4 · Review & generate, a line still empty ---------- */
+
+/** the product photo graded warm: the Luxury Cinematic look, as the tone's thumbnail */
+/** the tone as a mood swatch: warm champagne light falling into deep brown */
+function ToneThumb({ s }: { s: number }) {
+  return <span style={{ width: s, height: s, borderRadius: 8, flexShrink: 0, background: 'radial-gradient(70% 60% at 30% 25%, rgba(255,226,180,0.9) 0%, rgba(255,226,180,0) 70%), linear-gradient(160deg, #E9A75A 0%, #A8622E 45%, #3A2216 100%)' }} />;
+}
+
+function ReviewRow({ thumb, label, value, last }: { thumb: ReactNode; label: string; value: string; last?: boolean }) {
+  return (
+    <div style={{ ...row(14, { alignItems: 'center' }), height: 64, padding: '0 16px', borderBottom: last ? undefined : `1px solid ${C.line}` }}>
+      {thumb}
+      <span style={col(0, { flex: 1, minWidth: 0 })}>
+        <span style={t(13, { color: C.ink2 })}>{label}</span>
+        <span style={t(15, { fontWeight: 600, ...ell })}>{value}</span>
+      </span>
+      <span style={t(14, { fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: C.line2 })}>Edit</span>
+    </div>
+  );
+}
 
 function ReviewScreen() {
-  const line = (n: number, children: ReactNode) => (
-    <span style={row(12, { alignItems: 'baseline' })}>
-      <span style={t(12, { color: C.ink2, fontWeight: 600, width: 12, ...num, flexShrink: 0 })}>{n}</span>
-      <span style={t(16)}>{children}</span>
-    </span>
-  );
+  const n = (k: number, warn?: boolean) => <span style={t(14, { fontWeight: 700, color: warn ? C.warn : C.ink2, width: 12, flexShrink: 0, ...num })}>{k}</span>;
   return (
     <Shell
-      stagePin={5}
-      left={
+      cur={5}
+      panePin={5}
+      gap={20}
+      column={
         <>
-          <Crumbs />
-          <Ticks cur={5} />
-          <Stack pin={6}>
-            <DoneRow n={1} title="Product" thumb={PRODUCT} summary="Luxe Serum Bottle.png · Skincare, Glass, Minimalist" />
-            <DoneRow n={2} title="Script" summary="2 of 3 lines written" />
-            <DoneRow n={3} title="Tone" summary="Luxury Cinematic" />
-            <DoneRow n={4} title="Presenter" thumb={EMMA} summary="Emma · English (UK), calm" />
-            <Open n={5} title="Review and generate" help="Check what Emma will say. Each Edit returns here." last flush>
-              <div style={col(8)}>
-                {line(1, HOOK)}
-                <div data-pin={4} style={row(12, { alignItems: 'flex-start' })}>
-                  <span style={t(12, { color: C.ink2, fontWeight: 600, width: 12, ...num, paddingTop: 2, flexShrink: 0 })}>2</span>
-                  <div style={col(4, { flex: 1 })}>
-                    <span style={t(12, { fontWeight: 600 })}>Benefit line is empty</span>
-                    <span style={{ padding: '6px 12px', borderRadius: 8, border: `1.5px dashed ${C.line2}`, ...t(16, { color: C.ink2 }), ...focusRing }}>Type your key benefit here</span>
-                    <span style={t(12, { color: C.ink2 })}>Or write it in the Script step. We won’t guess claims for you.</span>
-                  </div>
-                </div>
-                {line(3, CTA)}
-              </div>
-              <div data-pin={3} style={{ ...col(8), paddingTop: 16, borderTop: `1px solid ${C.line}` }}>
-                <span style={row(8, { alignItems: 'baseline' })}>
-                  <span style={t(14, { color: C.ink2, flex: 1 })}>Generating costs</span>
-                  <span style={t(16, { fontWeight: 600 })}>
-                    <Ph>15 credits</Ph>
-                  </span>
-                </span>
-                <span style={row(8, { alignItems: 'baseline' })}>
-                  <span style={t(14, { color: C.ink2, flex: 1 })}>Your balance</span>
-                  <span style={t(16, num)}>
-                    <Ph>120</Ph> → <Ph>105</Ph>
-                  </span>
-                </span>
-                <span style={t(12, { color: C.ink2 })}>Charged when the render finishes. Cancel free until then.*</span>
-              </div>
-              <div data-pin={1} style={row(20, { alignItems: 'center' })}>
-                <Check1 ok>Free draft loaded</Check1>
-                <Check1 ok={false}>1 line still empty</Check1>
-              </div>
-              <div style={row(16, { alignItems: 'center' })}>
-                <TextLink>Back</TextLink>
-                <span style={{ flex: 1 }} />
-                <Primary pin={2} disabled>
-                  Generate · add your benefit line
-                </Primary>
-              </div>
-            </Open>
-          </Stack>
+          <Heading title="Review and generate" sub="Check everything before you generate." />
+          <div data-pin={6} style={{ ...col(0), borderRadius: 12, border: `1px solid ${C.line}`, flexShrink: 0 }}>
+            <ReviewRow thumb={<span style={bottle(44)} />} label="Product" value="Luxe Serum, amber dropper" />
+            <ReviewRow thumb={<ToneThumb s={44} />} label="Tone" value="Luxury Cinematic" />
+            <ReviewRow thumb={<span style={photo('emma', 44, 44, { pos: '48% 22%', zoom: 1.5 }, { borderRadius: 8 })} />} label="Presenter" value="Emma · warm, natural" last />
+          </div>
+          <div style={{ ...col(12), padding: 20, borderRadius: 12, border: `1px solid ${C.line}`, flexShrink: 0 }}>
+            <span style={row(8, { alignItems: 'center', justifyContent: 'space-between' })}>
+              <span style={t(18, { fontWeight: 600 })}>What Emma will say</span>
+              <span data-pin={1} style={{ display: 'flex' }}>
+                <Tag tone="warn" icon={<CircleAlert size={12} />}>
+                  1 line empty
+                </Tag>
+              </span>
+            </span>
+            <span style={row(10, { alignItems: 'baseline' })}>
+              {n(1)}
+              <span style={t(16, balance)}>{HOOK}</span>
+            </span>
+            <div data-pin={4} style={row(10, { alignItems: 'center' })}>
+              {n(2, true)}
+              <span style={{ flex: 1, ...row(8, { alignItems: 'center' }), height: 44, padding: '0 14px', borderRadius: 10, border: `1.5px solid ${C.primary}`, boxShadow: RING, ...t(16, { color: C.ink3 }) }}>
+                <span style={{ width: 1.5, height: 20, background: C.ink }} />
+                Type your key benefit
+              </span>
+            </div>
+            <span style={row(10, { alignItems: 'baseline' })}>
+              {n(3)}
+              <span style={t(16)}>{CTA}</span>
+            </span>
+          </div>
         </>
       }
-      stage={
+      footer={
+        <Footer
+          above={
+            <span data-pin={3} style={{ ...row(12, { alignItems: 'baseline', justifyContent: 'space-between' }), padding: '12px 0', borderTop: `1px solid ${C.line}` }}>
+              <span style={t(16, { fontWeight: 600 })}>To generate</span>
+              <span style={t(16, { color: C.ink2, ...num })}>
+                <span style={{ fontWeight: 700, color: C.ink }}>15 credits</span> · 105 left after
+              </span>
+            </span>
+          }
+          action={
+            <Primary pin={2} wide disabled lead={<Pencil size={16} />}>
+              Add your benefit line to generate
+            </Primary>
+          }
+          help={['Charged when it finishes']}
+        />
+      }
+      pane={
         <>
-          <StageTop title="Draft preview" note="Stills with Emma’s voice sample · free" right={<span style={t(12, { color: C.onStage2 })}>Lip-sync and motion come in the final render</span>} />
-          <div style={row(32, { flex: 1, alignItems: 'center', minHeight: 0 })}>
-            <Frame shot="emma" warm w={FRAME_W} caption="Benefit line is empty" slot at="0:06" pct={50} playing tag="Draft · playing" />
-            <Storyboard
-              warm
-              items={beats({ hook: 'emma', benefit: 'slot' }).map((b) => (b.n === 2 ? { ...b, note: 'Silent in the draft until you write it' } : b))}
-              active={2}
-              header={<SbHead title="Playing scene 2 of 3" note="0:06 of 0:12" />}
-              footer={<span style={t(12, { color: C.onStage2 })}>Play it through as often as you like; drafts don’t use credits.*</span>}
-            />
-          </div>
-          <OutputStrip />
+          <Stage
+            label="Draft preview · no credits"
+            state="Scene 2"
+            frame={<Frame pic="emma" pos="center 25%" dim chips={[<FrameChip key="a">Draft</FrameChip>, CHIP_916]} caption={['Benefit line is empty']} empty scrub={{ at: '0:06', pct: 50, dim: true }} />}
+            side={
+              <>
+                <Scenes
+                  on={2}
+                  items={[
+                    { n: 1, label: 'Hook', time: '0–5 s', thumb: 'emma', status: 'Emma to camera' },
+                    { n: 2, label: 'Benefit', time: '5–9 s', thumb: 'empty', status: 'Bottle close-up' },
+                    { n: 3, label: 'Call to action', time: '9–12 s', thumb: 'end', status: 'End card' },
+                  ]}
+                />
+                <Summary
+                  rows={[
+                    ['Draft', '2 of 3 scenes'],
+                    ['Length', '12 s'],
+                  ]}
+                />
+              </>
+            }
+          />
         </>
       }
     />
@@ -952,132 +1125,119 @@ function ReviewScreen() {
 
 /* ---------- 5 · Rendering (after Generate) ---------- */
 
-type Seg = 'done' | 'now' | 'wait';
-function RenderLog({ segs, pin }: { segs: [string, Seg][]; pin?: number }) {
+function RenderStage({ label, st, meta }: { label: string; st: 'done' | 'now' | 'wait'; meta: string }) {
   return (
-    <div data-pin={pin} style={col(8)}>
-      <div style={row(4)}>
-        {segs.map(([s, st]) => (
-          <span key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: st === 'wait' ? C.line : C.line2, display: 'flex' }}>
-            <span style={{ width: st === 'done' ? '100%' : st === 'now' ? '55%' : '0%', background: C.ink, borderRadius: 2 }} />
-          </span>
-        ))}
-      </div>
-      <div style={row(4)}>
-        {segs.map(([s, st]) => (
-          <span key={s} style={{ flex: 1, ...row(4, { alignItems: 'center' }), ...t(12, { color: st === 'wait' ? C.ink2 : C.ink, fontWeight: st === 'now' ? 600 : 400 }) }}>
-            {st === 'done' ? <Check size={12} strokeWidth={3} /> : st === 'now' ? <LoaderCircle size={12} /> : <Circle size={10} color={C.ink2} />}
-            {s}
-          </span>
-        ))}
-      </div>
+    <div style={row(12, { alignItems: 'center', height: 36 })}>
+      {st === 'done' ? (
+        <span style={{ ...center, width: 28, height: 28, borderRadius: 14, background: C.successTint }}>
+          <Check size={14} color={C.success} strokeWidth={3} />
+        </span>
+      ) : st === 'now' ? (
+        <span style={{ ...center, width: 28, height: 28, borderRadius: 14, background: C.tint }}>
+          <LoaderCircle size={16} color={C.primary} />
+        </span>
+      ) : (
+        <span style={{ ...center, width: 28, height: 28, borderRadius: 14, border: `1.5px solid ${C.line2}` }} />
+      )}
+      <span style={t(16, { fontWeight: st === 'now' ? 600 : 400, color: st === 'wait' ? C.ink2 : C.ink, flex: 1 })}>{label}</span>
+      <span style={t(14, { color: st === 'now' ? C.ink : C.ink2, fontWeight: st === 'now' ? 600 : 400, ...num })}>{meta}</span>
     </div>
   );
 }
 
 function RenderingScreen() {
-  const line = (n: number, children: ReactNode) => (
-    <span style={row(12, { alignItems: 'baseline' })}>
-      <span style={t(12, { color: C.ink2, fontWeight: 600, width: 12, ...num, flexShrink: 0 })}>{n}</span>
-      <span style={{ ...row(8, { alignItems: 'center', flexWrap: 'wrap' }), ...t(14) }}>{children}</span>
-    </span>
-  );
   return (
     <Shell
-      left={
+      cur={6}
+      gap={20}
+      bar={{ middle: <Stepper cur={5} />, right: <Saved busy text="Rendering 58%" /> }}
+      column={
         <>
-          <Crumbs saved="Saving to Projects" />
-          <Ticks cur={5} />
-          <Stack>
-            <div style={{ ...col(20), padding: 20 }}>
-              <div style={col(4)}>
-                <span style={d(32)}>Rendering your video</span>
-                <span style={t(14, { color: C.ink2 })}>
-                  About <Ph>2 min</Ph> left. You can leave, we’ll save it to Projects.
-                </span>
-              </div>
-              <RenderLog
-                pin={1}
-                segs={[
-                  ['Voice', 'done'],
-                  ['Lip-sync', 'done'],
-                  ['Scenes', 'now'],
-                  ['Final', 'wait'],
-                ]}
-              />
-              <span style={t(14, { fontWeight: 500, ...num })}>Scenes · rendering scene 2 of 3</span>
-              <div data-pin={4} style={{ ...col(8), paddingTop: 16, borderTop: `1px solid ${C.line}` }}>
-                <span style={row(8, { alignItems: 'baseline' })}>
-                  <span style={t(14, { color: C.ink2, flex: 1 })}>Charged when it finishes</span>
-                  <span style={t(16, { fontWeight: 600 })}>
-                    <Ph>15 credits</Ph>
-                  </span>
-                </span>
-                <span style={row(8, { alignItems: 'baseline' })}>
-                  <span style={t(14, { color: C.ink2, flex: 1 })}>Your balance until then</span>
-                  <span style={t(16, num)}>
-                    <Ph>120</Ph>
-                  </span>
-                </span>
-              </div>
-              <div data-pin={6} style={row(16, { alignItems: 'center' })}>
-                <TextLink pin={2}>Cancel · no charge</TextLink>
-                <span style={{ flex: 1 }} />
-                <Quiet>Go to Projects</Quiet>
-              </div>
+          <Heading title="Rendering your video" sub="About 2 minutes. You can leave, we’ll save it to Projects." />
+          <div data-pin={1} style={{ ...col(14), padding: 20, borderRadius: 12, border: `1px solid ${C.line}` }}>
+            <span style={row(8, { alignItems: 'baseline', justifyContent: 'space-between' })}>
+              <span style={t(32, { fontWeight: 700, ...num })}>58%</span>
+              <span style={t(14, { color: C.ink2, ...num })}>About 1 min left</span>
+            </span>
+            <span style={{ height: 8, borderRadius: 4, background: C.tint, display: 'flex' }}>
+              <span style={{ width: '58%', borderRadius: 4, background: C.primary }} />
+            </span>
+            <div style={{ ...col(4), paddingTop: 8 }}>
+              <RenderStage label="Voice" st="done" meta="Done" />
+              <RenderStage label="Lip-sync" st="done" meta="Done" />
+              <RenderStage label="Scenes" st="now" meta="In progress" />
+              <RenderStage label="Final video" st="wait" meta="Next" />
             </div>
-            <div data-pin={5} style={{ ...col(8), padding: '16px 20px', borderTop: `1px solid ${C.line}` }}>
-              <span style={t(12, { fontWeight: 600, color: C.ink2 })}>What Emma is saying</span>
-              {line(1, HOOK)}
-              {line(
-                2,
-                <>
-                  {SAMPLE} <SampleTag />
-                </>,
-              )}
-              {line(3, CTA)}
-            </div>
-          </Stack>
-          <span style={{ flex: 1 }} />
-          <span style={t(12, { color: C.ink2 })}>* Placeholder until the PM confirms pricing, charging (q5) and render time. {SAMPLE_NOTE.slice(2)}</span>
+          </div>
+          <div data-pin={4} style={col(12)}>
+            <span style={t(18, { fontWeight: 600 })}>What happens next</span>
+            {[
+              [<Info key="c" size={16} color={C.ink2} />, '15 credits · charged when it finishes'],
+              [<FolderOpen key="a" size={16} color={C.ink2} />, 'It saves to Projects on its own'],
+              [<Download key="b" size={16} color={C.ink2} />, 'Export MP4 or share a link'],
+            ].map(([icon, text], k) => (
+              <span key={k} style={{ ...row(10, { alignItems: 'center' }), ...t(16) }}>
+                {icon}
+                {text}
+              </span>
+            ))}
+          </div>
         </>
       }
-      stage={
+      footer={
+        <Footer
+          pin={5}
+          left={
+            <span data-pin={2} style={t(14, { fontWeight: 600, color: C.ink2, textDecoration: 'underline', textUnderlineOffset: 4, textDecorationColor: C.line2 })}>
+              Cancel (no charge)
+            </span>
+          }
+          right={<Quiet icon={<FolderOpen size={16} />}>Go to Projects</Quiet>}
+        />
+      }
+      pane={
         <>
-          <StageTop title="Rendering" note="Scene 2 of 3" right={<span style={t(12, { color: C.onStage2 })}>Draft shown dimmed until the final is ready</span>} />
-          <div style={row(32, { flex: 1, alignItems: 'center', minHeight: 0 })}>
-            <Frame
-              pin={3}
-              shot="emma"
-              warm
-              w={FRAME_W}
-              tag="Rendering"
-              status={
-                <div style={{ ...col(8), padding: 12, borderRadius: 8, background: C.scrim }}>
-                  <span style={{ ...row(8, { alignItems: 'center' }), ...t(14, { fontWeight: 600, color: C.onStage, ...num }) }}>
-                    <LoaderCircle size={14} color={C.onStage} />
-                    Rendering scene 2 of 3
-                  </span>
-                  <span style={{ height: 3, borderRadius: 2, background: C.stageLine, display: 'flex' }}>
-                    <span style={{ width: '55%', borderRadius: 2, background: C.onStage }} />
-                  </span>
-                </div>
-              }
-            />
-            <Storyboard
-              warm
-              items={beats({ hook: 'emma', benefit: 'sample' }).map((b) =>
-                b.n === 1
-                  ? { ...b, note: (<><Check size={12} strokeWidth={3} /> Rendered</>) }
-                  : b.n === 2
-                    ? { ...b, building: true, note: (<><LoaderCircle size={12} /> Rendering now</>) }
-                    : { ...b, dimmed: true, note: 'Waiting' },
-              )}
-              active={2}
-              header={<SbHead title="Scenes" note="filling in as they render" />}
-            />
-          </div>
-          <OutputStrip format="Set" cost="Charged when done" bal="120" note="* Placeholder until the PM confirms pricing and when credits are charged (q5). Cancel before the end and nothing is charged." />
+          <Stage
+            label="Rendering"
+            state="Hook ready"
+            frame={
+              <Frame
+                pin={3}
+                pic="emma"
+                pos="center 25%"
+                chips={[<FrameChip key="a">Rendering</FrameChip>, CHIP_916]}
+                overlay={
+                  <div style={{ ...col(12), padding: 16, borderRadius: 14, background: 'rgba(255,255,255,0.92)' }}>
+                    <span style={{ ...row(8, { alignItems: 'center' }), ...t(14, { fontWeight: 600, ...num }) }}>
+                      <LoaderCircle size={16} color={C.primary} />
+                      Rendering scene 2 of 3
+                    </span>
+                    <span style={{ height: 4, borderRadius: 2, background: '#E0E7FF', display: 'flex' }}>
+                      <span style={{ width: '55%', borderRadius: 2, background: C.primary }} />
+                    </span>
+                  </div>
+                }
+              />
+            }
+            side={
+              <>
+              <Scenes
+                on={2}
+                items={[
+                  { n: 1, label: 'Hook', time: '0–5 s', thumb: 'emma', status: <><Check size={14} color={C.success} strokeWidth={3} /> Rendered</> },
+                  { n: 2, label: 'Benefit', time: '5–9 s', thumb: 'building', status: <span style={{ color: C.ink, fontWeight: 600 }}>Rendering now</span> },
+                  { n: 3, label: 'Call to action', time: '9–12 s', thumb: 'end', status: 'Waiting', dim: true },
+                ]}
+              />
+              <Summary
+                rows={[
+                  ['Format', '9:16 vertical'],
+                  ['Length', '12 s'],
+                ]}
+              />
+              </>
+            }
+          />
         </>
       }
     />
@@ -1086,69 +1246,127 @@ function RenderingScreen() {
 
 /* ---------- 6 · Result ---------- */
 
-function ResultScreen() {
-  const stage = (s: string) => (
-    <span key={s} style={{ ...row(4, { alignItems: 'center' }), ...t(12, { color: C.ink2 }) }}>
-      <Check size={12} color={C.ink2} strokeWidth={3} />
-      {s}
-    </span>
+function Option({ title, sub, cost, visual }: { title: string; sub: string; cost: string; visual?: ReactNode }) {
+  return (
+    <div style={{ ...col(12), flex: 1, padding: 16, borderRadius: 12, border: `1px solid ${C.line}`, background: C.surface }}>
+      {visual}
+      <span style={col(2)}>
+        <span style={t(16, { fontWeight: 600 })}>{title}</span>
+        <span style={t(14, { color: C.ink2 })}>{sub}</span>
+        <span style={t(14, { color: C.ink2, ...num })}>{cost}</span>
+      </span>
+    </div>
   );
+}
+
+function ResultScreen() {
   return (
     <Shell
-      left={
-        <>
-          <Crumbs saved="Rendered · in Projects" />
-          <span data-pin={3} style={row(8, { alignItems: 'center' })}>
-            <TextLink icon={<ChevronLeft size={14} />}>Back to edit</TextLink>
+      cur={6}
+      bar={{
+        middle: (
+          <span style={{ ...row(8, { alignItems: 'center' }), height: 36, padding: '0 14px', borderRadius: 999, background: C.successTint, ...t(14, { fontWeight: 600, color: C.success, lineHeight: 1 }) }}>
+            <CircleCheck size={16} color={C.success} />
+            Saved to Projects
           </span>
-          <Stack>
-            <div style={{ ...col(24), padding: '48px 20px 20px' }}>
-              <div data-pin={1} style={col(8)}>
-                <span style={d(48)}>Ready to export</span>
-                <span style={t(14, { color: C.ink2 })}>
-                  Untitled video · 9:16 · 12 s · <Ph>15 credits</Ph> used · <Ph>105</Ph> left
-                </span>
-              </div>
-              <div style={col(12)}>
-                <span style={{ display: 'flex' }}>
-                  <Primary pin={2} wide icon={<Download size={16} />}>
-                    Export MP4
-                  </Primary>
-                </span>
-                <span style={row(8)}>
-                  <Quiet icon={<Link2 size={14} />}>Copy share link</Quiet>
-                  <Quiet icon={<Captions size={14} />}>Captions (.srt)</Quiet>
-                </span>
-              </div>
-              <div data-pin={4} style={{ ...col(8), paddingTop: 20, borderTop: `1px solid ${C.line}` }}>
-                <span style={t(16, { fontWeight: 600 })}>Not sure which will work?</span>
-                <span style={t(14, { color: C.ink2 })}>Make 2 variants with Mei and Kwame, everything else kept, or edit a copy. Both confirm the cost again before anything renders.</span>
-                <span style={row(8, { alignItems: 'center', paddingTop: 4 })}>
-                  <Quiet>Set up variants · 30*</Quiet>
-                  <Quiet>Edit a copy · re-render 15*</Quiet>
-                </span>
-                <span style={t(12, { color: C.ink2 })}>Edit a copy opens Review with every step filled. This version stays in Projects.</span>
-              </div>
+        ),
+        right: (
+          <span data-pin={3} style={{ display: 'flex' }}>
+            <Quiet small icon={<ChevronLeft size={16} />}>
+              Back to edit
+            </Quiet>
+          </span>
+        ),
+      }}
+      column={
+        <>
+          <div data-pin={1} style={col(20)}>
+            <span style={{ ...center, width: 52, height: 52, borderRadius: 26, background: C.successTint }}>
+              <Check size={26} color={C.success} strokeWidth={2.5} />
+            </span>
+            <div style={col(8)}>
+              <span style={t(32, { fontWeight: 700 })}>Your video is ready</span>
+              <span style={t(16, { color: C.ink2 })}>A 12-second vertical video</span>
             </div>
-            <div data-pin={5} style={{ ...col(8), padding: '12px 20px', borderTop: `1px solid ${C.line}` }}>
-              <span style={t(12, { fontWeight: 600, color: C.ink2 })}>
-                Rendered in about <Ph>2 min</Ph>
-              </span>
-              <span style={row(16)}>{['Voice', 'Lip-sync', 'Scenes', 'Final'].map(stage)}</span>
+          </div>
+          <div style={col(12)}>
+            <span style={{ display: 'flex' }}>
+              <Primary pin={2} wide lead={<Download size={18} />}>
+                Export MP4
+              </Primary>
+            </span>
+            <span data-pin={5} style={t(14, { color: C.ink2, ...num })}>
+              15 credits used · 105 left
+            </span>
+            <span style={row(12)}>
+              <Quiet wide icon={<Link2 size={16} />}>
+                Copy share link
+              </Quiet>
+              <Quiet wide icon={<Captions size={16} />}>
+                Captions (.srt)
+              </Quiet>
+            </span>
+          </div>
+          <span style={{ height: 1, background: C.line, flexShrink: 0 }} />
+          <div data-pin={4} style={col(14)}>
+            <span style={col(4)}>
+              <span style={t(18, { fontWeight: 600 })}>Try another version</span>
+              <span style={t(14, { color: C.ink2 })}>You’ll see the cost before anything renders.</span>
+            </span>
+            <div style={row(12)}>
+              <Option
+                title="2 variants"
+                sub="Mei and Kwame"
+                cost="30 credits"
+                visual={
+                  <span style={row(8)}>
+                    <span style={photo('mei', 72, 96, { pos: 'center 25%' }, { borderRadius: 8 })} />
+                    <span style={photo('kwame', 72, 96, { pos: 'center 20%' }, { borderRadius: 8 })} />
+                  </span>
+                }
+              />
+              <Option
+                title="Edit a copy"
+                sub="Keeps this one"
+                cost="15 credits"
+                visual={
+                  <span style={{ ...row(0, { alignItems: 'flex-end', justifyContent: 'flex-end' }), ...photo('emma', 152, 96, { pos: 'center 30%' }, { borderRadius: 8 }), padding: 6 }}>
+                    <span style={{ ...center, width: 26, height: 26, borderRadius: 13, background: '#ffffff', boxShadow: SHADOW_SOFT }}>
+                      <Pencil size={13} color={C.ink} />
+                    </span>
+                  </span>
+                }
+              />
             </div>
-          </Stack>
-          <span style={{ flex: 1 }} />
-          <span style={t(12, { color: C.ink2 })}>* Placeholder until the PM confirms pricing, charging (q5) and render time. {SAMPLE_NOTE.slice(2)}</span>
+          </div>
         </>
       }
-      stage={
+      pane={
         <>
-          <StageTop title="Your video" note="Final render · 12 s" right={<span style={t(12, { color: C.onStage2 })}>Also saved in Projects</span>} />
-          <div style={row(32, { flex: 1, alignItems: 'center', minHeight: 0 })}>
-            <Frame shot="emma" warm w={FRAME_W} caption={HOOK} tag="Final" full />
-            <Storyboard pin={6} warm items={beats({ hook: 'emma', benefit: 'sample' })} active={1} header={<SbHead title="Scenes" note="select one to jump there" />} />
-          </div>
-          <OutputStrip format="Rendered" cost="Charged" bal="105" len="12 s" lenLabel="Length" />
+          <Stage
+            label="Your video"
+            state="Final cut"
+            frame={<Frame pic="emma" pos="center 25%" chips={[<FrameChip key="a">Final</FrameChip>, <span key="b" style={row(6, { alignItems: 'center' })}><PlayerTools />{CHIP_916}</span>]} caption={HOOK_R_CAP} scrub={{ at: '0:00', pct: 0 }} />}
+            side={
+              <>
+                <Scenes
+                  on={1}
+                  items={[
+                    { n: 1, label: 'Hook', time: '0–5 s', thumb: 'emma', status: 'Emma to camera' },
+                    { n: 2, label: 'Benefit', time: '5–9 s', thumb: 'macro', status: 'Bottle close-up' },
+                    { n: 3, label: 'Call to action', time: '9–12 s', thumb: 'end', status: 'End card' },
+                  ]}
+                />
+                <Summary
+                  pin={6}
+                  rows={[
+                    ['Resolution', '1080 × 1920'],
+                    ['Captions', 'Burned in'],
+                  ]}
+                />
+              </>
+            }
+          />
         </>
       }
     />
@@ -1157,233 +1375,232 @@ function ResultScreen() {
 
 /* ---------- 7 · Narrow width: four phones ---------- */
 
-const PH_W = 300;
+const PH_W = 284;
 const PH_H = 640;
 
 function Phone({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div style={col(8, { alignItems: 'center', width: PH_W, flexShrink: 0 })}>
-      <div style={{ ...col(0), width: PH_W, height: PH_H, borderRadius: 28, border: `1px solid ${C.line2}`, background: C.paper, overflow: 'hidden' }}>{children}</div>
-      <span style={t(12, { color: C.ink2, textAlign: 'center' })}>{label}</span>
+    <div style={col(12, { alignItems: 'center', width: PH_W, flexShrink: 0 })}>
+      <div style={{ ...col(0), width: PH_W, height: PH_H, borderRadius: 32, border: `1px solid ${C.line}`, background: C.surface, overflow: 'hidden', boxShadow: '0 24px 48px -24px rgba(28,24,90,0.28)' }}>{children}</div>
+      <span style={t(14, { color: C.ink2, textAlign: 'center' })}>{label}</span>
     </div>
   );
 }
 
-function PhoneTop({ step, pin }: { step: string; pin?: number }) {
+function PhoneTop({ step, cur, pin }: { step: string; cur: number; pin?: number }) {
   return (
-    <div style={{ ...row(8, { alignItems: 'center' }), padding: '14px 16px 10px', borderBottom: `1px solid ${C.line}` }}>
-      <span data-pin={pin} style={{ ...row(2, { alignItems: 'center' }), ...t(12, { fontWeight: 600, ...num, textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: C.line2 }) }}>
-        <ChevronLeft size={14} />
+    <div style={{ ...col(12), padding: '20px 16px 14px' }}>
+      <span data-pin={pin} style={{ ...row(4, { alignItems: 'center' }), ...t(14, { fontWeight: 600, ...num }) }}>
+        <ChevronLeft size={18} />
         {step}
       </span>
-      <span style={{ flex: 1 }} />
-      <span style={t(14, { fontWeight: 600 })}>Untitled video</span>
+      <span style={row(4)}>
+        {STEPS.map((s, i) => (
+          <span key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: i + 1 <= cur ? C.primary : C.line }} />
+        ))}
+      </span>
     </div>
   );
 }
 
 function Peek({ children, pin }: { children: ReactNode; pin?: number }) {
   return (
-    <div data-pin={pin} style={{ ...row(12, { alignItems: 'center' }), padding: 12, background: C.stage, flexShrink: 0 }}>
+    <div data-pin={pin} style={{ ...row(12, { alignItems: 'center' }), padding: '12px 16px', background: C.pane, flexShrink: 0 }}>
       {children}
     </div>
   );
 }
 
 function Sticky({ children }: { children: ReactNode }) {
-  return <div style={{ ...col(8), padding: 12, borderTop: `1px solid ${C.line}`, background: C.paper }}>{children}</div>;
+  return <div style={{ ...col(10), padding: '12px 16px 18px', borderTop: `1px solid ${C.line}`, background: C.surface }}>{children}</div>;
 }
 
-function MobileScreen() {
-  const mini = (b: BeatTile, on?: boolean, warm?: boolean) => (
-    <span key={b.n} style={{ ...row(8, { alignItems: 'center' }), padding: 4, borderRadius: 8, border: `1px solid ${on ? C.onStage : C.stageLine}` }}>
-      <MiniThumb shot={b.shot} w={22} warm={warm} building={b.building} dimmed={b.dimmed} />
-      <span style={col(0, { minWidth: 0 })}>
-        <span style={t(12, { fontWeight: 600, color: b.shot === 'slot' ? C.onStage2 : C.onStage, ...ell })}>
-          {b.n} · {b.label}
-        </span>
-        {b.note && <span style={t(12, { color: C.onStage2, ...ell })}>{b.note}</span>}
-      </span>
-    </span>
-  );
-  const sumRows = (
+function PhoneRows({ rows = [['Script', '3 lines'], ['Tone', 'Luxury Cinematic'], ['Presenter', 'Emma']] }: { rows?: string[][] }) {
+  return (
     <div style={col(0)}>
-      {[
-        ['Script', '3 lines · about 12 s'],
-        ['Tone', 'Luxury Cinematic'],
-        ['Presenter', 'Emma · English (UK)'],
-        ['Format', '9:16 vertical'],
-      ].map(([k, v]) => (
-        <span key={k} style={{ ...row(8, { alignItems: 'baseline' }), padding: '8px 0', borderBottom: `1px solid ${C.line}` }}>
-          <span style={t(14, { fontWeight: 600, width: 76, flexShrink: 0 })}>{k}</span>
-          <span style={t(14, { color: C.ink2, flex: 1, ...ell })}>{v}</span>
-          <TextLink>Edit</TextLink>
+      {rows.map(([k, v]) => (
+        <span key={k} style={{ ...row(8, { alignItems: 'center' }), height: 48, borderBottom: `1px solid ${C.line}` }}>
+          <span style={t(14, { color: C.ink2, width: 72, flexShrink: 0 })}>{k}</span>
+          <span style={t(14, { fontWeight: 600, flex: 1, ...ell })}>{v}</span>
+          <ChevronRight size={16} color={C.ink3} />
         </span>
       ))}
     </div>
   );
-  const costRow = (
-    <span style={row(8, { alignItems: 'baseline' })}>
-      <span style={t(12, { color: C.ink2, flex: 1 })}>Cost · balance after</span>
-      <span style={t(14, num)}>
-        <Ph>15</Ph> · <Ph>120</Ph> → <Ph>105</Ph>
-      </span>
+}
+
+/** a 44 × 78 phone thumbnail with an optional centred badge (spinner, failure) */
+function PhoneThumb({ pic, pos, badge, gray }: { pic: Pic; pos: string; badge?: ReactNode; gray?: boolean }) {
+  return (
+    <span style={{ ...center, ...photo(pic, 44, 78, { pos }, { borderRadius: 8, filter: gray ? 'grayscale(1) brightness(1.05)' : undefined }) }}>
+      {badge && <span style={{ ...center, width: 26, height: 26, borderRadius: 13, background: '#ffffff', boxShadow: SHADOW_SOFT }}>{badge}</span>}
     </span>
   );
+}
+
+function PhoneStep({ n, label, children, focused, empty }: { n: number; label: string; children: ReactNode; focused?: boolean; empty?: boolean }) {
   return (
-    <div style={{ ...col(16), width: W, height: H, background: C.bone, padding: '24px 16px', overflow: 'hidden', fontFamily: TEXT }}>
-      <div style={row(16, { alignItems: 'baseline', paddingLeft: 8 })}>
-        <span style={d(32)}>On a phone: stage peek, open step, sticky primary</span>
-        <span style={t(14, { color: C.ink2 })}>Finished steps sit behind “‹ Step n of 5”.</span>
+    <div style={{ ...col(10), padding: '12px 14px 14px', borderRadius: 12, border: focused ? `1.5px solid ${C.primary}` : `1.5px dashed ${C.line2}`, boxShadow: focused ? RING : undefined, background: empty ? '#FAFAFC' : C.surface }}>
+      <span style={row(8, { alignItems: 'center' })}>
+        <span style={{ ...center, width: 22, height: 22, borderRadius: 11, background: focused ? C.tint : C.canvas, ...t(12, { fontWeight: 700, color: focused ? C.primaryInk : C.ink2, lineHeight: 1 }) }}>{n}</span>
+        <span style={t(14, { fontWeight: 600 })}>{label}</span>
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/** the Review body shared by the building and failed phones */
+function PhoneReview() {
+  return (
+    <div style={{ ...col(12), flex: 1, padding: 16, overflow: 'hidden' }}>
+      <span style={t(22, { fontWeight: 700 })}>Review</span>
+      {[HOOK_R, MINE, CTA_R].map((l, k) => (
+        <span key={l} style={row(10, { alignItems: 'baseline' })}>
+          <span style={t(14, { fontWeight: 700, color: C.ink2, width: 10, flexShrink: 0, ...num })}>{k + 1}</span>
+          <span style={t(14, pretty)}>{l}</span>
+        </span>
+      ))}
+      <PhoneRows rows={[['Presenter', 'Emma'], ['Tone', 'Luxury Cinematic']]} />
+    </div>
+  );
+}
+
+function MobileScreen() {
+  return (
+    <div style={{ ...col(24), width: W, height: H, background: C.pane, padding: '28px 24px', overflow: 'hidden', fontFamily: FONT }}>
+      <div style={row(16, { alignItems: 'baseline', paddingLeft: 4 })}>
+        <span style={t(28, { fontWeight: 700 })}>On a phone</span>
       </div>
-      <div style={row(16, { justifyContent: 'center' })}>
+      <div style={row(24, { justifyContent: 'center' })}>
         {/* 1 · Script */}
-        <Phone label="Script: Undo names the rewrite; the peek drops its caption">
-          <PhoneTop step="Step 2 of 5" pin={2} />
+        <Phone label="Script">
+          <PhoneTop step="Step 2 of 5" cur={2} pin={2} />
           <Peek pin={1}>
-            <MiniThumb shot="product" w={96} />
-            <div style={col(6, { flex: 1, minWidth: 0 })}>{beats({ hook: 'product', benefit: 'slot' }).map((b) => mini({ ...b, note: undefined }, b.n === 1))}</div>
-          </Peek>
-          <div style={{ ...col(12), flex: 1, padding: 14, overflow: 'hidden' }}>
-            <span style={d(24)}>What they’ll say</span>
-            <div style={{ ...col(4), padding: 10, borderRadius: 8, background: C.bone, ...focusRing }}>
-              <span style={row(8, { alignItems: 'center' })}>
-                <span style={t(12, { fontWeight: 600, color: C.ink2 })}>1 · Hook</span>
-                <span style={{ flex: 1 }} />
-                <span style={{ ...row(2, { alignItems: 'center' }), ...t(12, { color: C.ink2, ...num }) }}>
-                  <ChevronLeft size={12} />2 of 2
-                  <ChevronRight size={12} color={C.line2} />
-                </span>
-              </span>
-              <span style={t(16)}>{HOOK}</span>
-              <span style={row(6, { paddingTop: 4, flexWrap: 'wrap', alignItems: 'center' })}>
-                <Quiet small>Shorter</Quiet>
-                <Quiet small>More casual</Quiet>
-                <Quiet small>Rewrite</Quiet>
-                <TextLink small icon={<Undo2 size={12} />}>
-                  Undo rewrite
-                </TextLink>
-              </span>
-            </div>
-            <div style={{ ...col(4), padding: '0 10px' }}>
-              <span style={t(12, { fontWeight: 600, color: C.ink2 })}>2 · Benefit · Needs your words</span>
-              <span style={{ padding: '6px 10px', borderRadius: 8, border: `1.5px dashed ${C.line2}`, ...t(14, { color: C.ink2 }) }}>{SLOT}</span>
-            </div>
-          </div>
-          <Sticky>
-            <span style={{ display: 'flex' }}>
-              <Primary wide icon={<ArrowRight size={16} />}>
-                Continue to tone
-              </Primary>
+            <Mini kind="emma" w={44} />
+            <span style={col(0, { flex: 1 })}>
+              <span style={t(14, { fontWeight: 600 })}>Draft preview</span>
+              <span style={t(14, { color: C.ink2 })}>No credits</span>
             </span>
-            <span style={t(12, { color: C.ink2 })}>1 line still needs your words, you can finish it later</span>
-          </Sticky>
-        </Phone>
-
-        {/* 2 · Review, building */}
-        <Phone label="Review: Generate waits for the free draft">
-          <PhoneTop step="Step 5 of 5" />
-          <Peek pin={3}>
-            <div style={col(8, { flex: 1, minWidth: 0 })}>
-              <span style={row(8, { alignItems: 'baseline' })}>
-                <span style={t(14, { fontWeight: 600, color: C.onStage })}>Building draft</span>
-                <span style={t(12, { color: C.onStage2, ...num })}>scene 2 of 3 · free</span>
-              </span>
-              <div style={row(8)}>
-                <MiniThumb shot="emma" w={56} warm cap="Glass skin" />
-                <MiniThumb shot="texture" w={56} building />
-                <span style={{ width: 56, height: 100, borderRadius: 8, border: `1px solid ${C.stageLine}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...t(12, { color: C.onStage2 }) }}>3</span>
-              </div>
-            </div>
-          </Peek>
-          <div style={{ ...col(12), flex: 1, padding: 14, overflow: 'hidden' }}>
-            <span style={d(24)}>Review and generate</span>
-            {sumRows}
-          </div>
-          <Sticky>
-            {costRow}
-            <span style={{ display: 'flex' }}>
-              <Primary pin={4} wide disabled compact>
-                Generate · waiting for the draft
-              </Primary>
-            </span>
-            <span style={t(12, { color: C.ink2 })}>Unlocks when the free draft has loaded. *Placeholders (q5).</span>
-          </Sticky>
-        </Phone>
-
-        {/* 3 · Review, draft failed */}
-        <Phone label="Review: the draft failed, and you can still go on">
-          <PhoneTop step="Step 5 of 5" />
-          <Peek>
-            <MiniThumb shot="emma" w={56} warm dimmed />
-            <div style={col(4, { flex: 1, minWidth: 0 })}>
-              <span style={t(14, { fontWeight: 600, color: C.onStage })}>Preview couldn’t load</span>
-              <span style={t(12, { color: C.onStage2 })}>Scene 1 still only. Your script and choices are saved.</span>
-              <TextLink dark small icon={<RefreshCw size={12} />}>
-                Try again
-              </TextLink>
-            </div>
-          </Peek>
-          <div style={{ ...col(12), flex: 1, padding: 14, overflow: 'hidden' }}>
-            <span style={d(24)}>Review and generate</span>
-            {sumRows}
-          </div>
-          <Sticky>
-            <span data-pin={5} style={{ ...row(8, { alignItems: 'center' }), ...t(14, { fontWeight: 600 }) }}>
-              <TriangleAlert size={16} color={C.ink} style={{ flexShrink: 0 }} />
-              Draft preview unavailable
-            </span>
-            {costRow}
-            <span style={{ display: 'flex' }}>
-              <Primary wide compact>
-                Generate without preview · 15*
-              </Primary>
-            </span>
-            <span style={t(12, { color: C.ink2 })}>You’ll see it first when it renders. Still charged only when it finishes.*</span>
-          </Sticky>
-        </Phone>
-
-        {/* 4 · Review, ready */}
-        <Phone label="Review: every line written, draft loaded, Generate ready">
-          <PhoneTop step="Step 5 of 5" />
-          <Peek>
-            <MiniThumb shot="emma" w={56} warm cap="Glass skin" />
-            <div style={col(4, { flex: 1, minWidth: 0 })}>
-              <span style={t(14, { fontWeight: 600, color: C.onStage })}>Draft ready · free</span>
-              <span style={t(12, { color: C.onStage2, ...num })}>0:00 of 0:12 · tap to play</span>
-            </div>
-            <span style={{ width: 32, height: 32, borderRadius: 16, background: C.scrim, border: `1px solid ${C.stageLine}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Play size={12} color={C.onStage} fill={C.onStage} />
+            <span style={{ ...center, width: 32, height: 32, borderRadius: 16, background: '#ffffff', boxShadow: SHADOW_SOFT }}>
+              <Play size={14} color={C.ink} fill={C.ink} />
             </span>
           </Peek>
-          <div style={{ ...col(10), flex: 1, padding: 14, overflow: 'hidden' }}>
-            <span style={d(24)}>Review and generate</span>
-            <span style={t(12, { color: C.ink2 })}>What Emma will say</span>
-            {[HOOK, null, CTA].map((s, i) => (
-              <span key={i} style={row(8, { alignItems: 'baseline' })}>
-                <span style={t(12, { color: C.ink2, fontWeight: 600, width: 10, flexShrink: 0 })}>{i + 1}</span>
-                {s ? (
-                  <span style={t(14)}>{s}</span>
-                ) : (
-                  <span style={{ ...row(6, { alignItems: 'center', flexWrap: 'wrap' }), ...t(14) }}>
-                    {SAMPLE} <SampleTag />
+          <div style={{ ...col(12), flex: 1, padding: 16, overflow: 'hidden' }}>
+            <span style={t(22, { fontWeight: 700 })}>Write what they’ll say</span>
+            <PhoneStep n={1} label="Hook" focused>
+              <span style={col(0)}>
+                {['Glass skin in 15 seconds?', 'Here’s the one step', 'I don’t skip.'].map((l) => (
+                  <span key={l} style={t(16, { whiteSpace: 'nowrap' })}>
+                    {l}
                   </span>
-                )}
+                ))}
               </span>
-            ))}
+              <span style={row(6)}>
+                <Chip>Shorter</Chip>
+                <Chip icon={<Sparkles size={14} color={C.primary} />}>Rewrite</Chip>
+              </span>
+              <span style={{ ...row(6, { alignItems: 'center' }), ...t(14, { fontWeight: 600 }) }}>
+                <Undo2 size={16} />
+                Undo rewrite
+              </span>
+            </PhoneStep>
+            <PhoneStep n={2} label="Benefit" empty>
+              <span style={t(14, { color: C.ink3 })}>Your key benefit</span>
+            </PhoneStep>
           </div>
           <Sticky>
-            <span style={row(12)}>
-              <Check1 ok>Draft loaded</Check1>
-              <Check1 ok>3 of 3 lines</Check1>
-            </span>
-            {costRow}
             <span style={{ display: 'flex' }}>
-              <Primary pin={6} wide>
-                Generate · 15 credits*
+              <Primary wide icon={<ArrowRight size={18} />}>
+                Continue
               </Primary>
             </span>
-            <span style={t(12, { color: C.ink2 })}>Charged when the render finishes.* Sample* stands in for your line.</span>
+          </Sticky>
+        </Phone>
+
+        {/* 2 · Review, draft building */}
+        <Phone label="Building">
+          <PhoneTop step="Step 5 of 5" cur={5} />
+          <Peek pin={3}>
+            <span style={row(6)}>
+              <Mini kind="emma" w={44} />
+              <Mini kind="building" w={44} />
+              <Mini kind="waiting" w={44} />
+            </span>
+            <span style={t(14, { fontWeight: 600, flex: 1 })}>Building draft</span>
+          </Peek>
+          <PhoneReview />
+          <Sticky>
+            <span style={t(14, { color: C.ink2, textAlign: 'center', ...num })}>{COST}</span>
+            <span data-pin={4} style={{ display: 'flex' }}>
+              <Primary wide>Generate</Primary>
+            </span>
+            <span style={t(14, { color: C.ink2, textAlign: 'center' })}>Preview building</span>
+          </Sticky>
+        </Phone>
+
+        {/* 3 · Review, draft failed: the same layout, the caption carries the difference */}
+        <Phone label="Draft failed">
+          <PhoneTop step="Step 5 of 5" cur={5} />
+          <Peek>
+            <PhoneThumb pic="emma" pos="center 25%" gray badge={<TriangleAlert size={14} color={C.ink} />} />
+            <span style={col(2, { flex: 1, minWidth: 0 })}>
+              <span style={t(14, { fontWeight: 600 })}>Preview didn’t load</span>
+              <span style={{ ...row(4, { alignItems: 'center' }), ...t(14, { fontWeight: 600 }) }}>
+                <RefreshCw size={14} />
+                Try again
+              </span>
+            </span>
+          </Peek>
+          <PhoneReview />
+          <Sticky>
+            <span style={t(14, { color: C.ink2, textAlign: 'center', ...num })}>{COST}</span>
+            <span style={{ display: 'flex' }}>
+              <Quiet wide>Generate</Quiet>
+            </span>
+            <span data-pin={5} style={{ ...row(6, { alignItems: 'center', justifyContent: 'center' }), ...t(14, { color: C.warn }) }}>
+              <TriangleAlert size={14} color={C.warn} />
+              Preview didn’t load
+            </span>
+          </Sticky>
+        </Phone>
+
+        {/* 4 · Rendering */}
+        <Phone label="Rendering">
+          <PhoneTop step={PROJECT} cur={5} />
+          <div style={{ ...col(14), flex: 1, padding: 16, overflow: 'hidden' }}>
+            <span style={row(8, { alignItems: 'baseline', justifyContent: 'space-between' })}>
+              <span style={t(22, { fontWeight: 700 })}>Rendering</span>
+              <span style={t(22, { fontWeight: 700, ...num })}>58%</span>
+            </span>
+            <div
+              style={{
+                ...col(0, { justifyContent: 'flex-end' }),
+                alignSelf: 'center',
+                width: 90,
+                height: 160,
+                padding: 8,
+                borderRadius: 12,
+                backgroundImage: `linear-gradient(rgba(14,12,30,0.45), rgba(14,12,30,0.45)), url(${src('product')})`,
+                backgroundSize: `100% 100%, ${MACRO.zoom * 100}% auto`,
+                backgroundPosition: `center, ${MACRO.pos}`,
+              }}
+            >
+              <span style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.4)', display: 'flex' }}>
+                <span style={{ width: '58%', borderRadius: 2, background: '#ffffff' }} />
+              </span>
+            </div>
+            <div style={col(2)}>
+              <RenderStage label="Voice" st="done" meta="Done" />
+              <RenderStage label="Lip-sync" st="done" meta="Done" />
+              <RenderStage label="Scenes" st="now" meta="In progress" />
+              <RenderStage label="Final video" st="wait" meta="Next" />
+            </div>
+          </div>
+          <Sticky>
+            <span data-pin={6} style={{ display: 'flex' }}>
+              <Quiet wide>Cancel (no charge)</Quiet>
+            </span>
           </Sticky>
         </Phone>
       </div>
@@ -1408,68 +1625,67 @@ export const T3_DESIGN: FinalDesign = {
   direction: 'A',
   by: 'jules',
   intents: [
-    { op: 'sequence', text: 'One path from product to export: the current step and its single next action lead, finished steps fold away with Edit, and Export waits until the end.' },
-    { op: 'infer', text: 'AI decisions explain themselves where they’re made, so the user can see what was chosen for them, why, and how to override it, without a separate insight panel.' },
-    { op: 'differentiate', text: 'The user’s own video, building up in the preview, stands out as the thing being made, above chrome and AI promotion.' },
-    { op: 'group', text: 'Everything that sets the output (format, duration, credit cost) sits together with the preview and the Export decision.' },
+    { op: 'sequence', text: 'One path from product to export: a pill stepper shows where you are, the open step leads with one primary, and Export waits until the end.' },
+    { op: 'infer', text: 'AI decisions explain themselves where they’re made (what the photo told us, why Emma), so the user can see what was chosen, why, and how to override it.' },
+    { op: 'differentiate', text: 'The user’s own video, a large photographic 9:16 still on its own tinted pane, stands out as the thing being made.' },
+    { op: 'group', text: 'Everything that sets the output (format, cost, tone) sits together beside the preview and again beside Generate.' },
   ],
   screens: [
     {
       id: 'script',
-      name: 'Script & hook, after a Rewrite (step 2 of 5)',
+      name: 'Script, after a Rewrite (step 2 of 5)',
       short: 'Script',
       C: ScriptScreen,
       before: Before,
       changes: {
         added: [
-          'v2: Undo now names what it reverses (“Undo rewrite”) and sits with this line’s versions (‹ 2 of 2 ›) as one history; it appears only after an action.',
-          'v2: “Redraft AI lines”, with “Your written lines stay.” under it.',
-          'v2: under Continue, “1 line still needs your words, you can finish it later”.',
-          'v2: each scene tile has its own shot (bottle, empty slot, end card) and its real caption, not a grey bar.',
-          'A script step before any visual choice: three lines (hook, benefit, call to action), each editable in place.',
-          'A benefit slot the AI leaves empty (“Needs your words”), because a photo can’t tell it what the product does.',
+          'v3: an app frame. A 72 px icon rail and a top bar with the breadcrumb, a pill stepper (Product · Script · Tone · Presenter · Review) and Save draft.',
+          'v3: a tinted AI note, “From your photo: skincare, minimal, premium. We drafted lines 1 and 3 for you.”',
+          'v3: a summary card beside the preview: Format 9:16 vertical, To generate 15 credits.',
         ],
         changed: [
-          'v2: the “Step 2 of 5” eyebrow is gone on desktop. The ticks and the circled number are the only progress cues.',
-          'v2: the product is no longer blown up 3× on the stage. It stands small on a drawn tabletop, at about 1.8× its 57 px source.',
-          'The preview became the stage: a dark full-height panel taking 800 of 1280 px, instead of “Preview will appear here”.',
-          'The step cards became one container: done, open and next told apart by a marker and by height, not fills.',
-          'Blue everywhere became Bone and Espresso, with Burnt Orange only on the one primary.',
+          'v3: the espresso stage and bone column became a white working column (520 px) and a pale lavender preview pane. One saturated colour, Ultramarine #3B36E6, on the primary, the current step and selected states.',
+          'v3: Instrument Serif and 12–14 px text became Inter at 28 px headings, 16 px lines, 14 px helpers and 12 px only for meta.',
+          'v3: each script line is its own card; the focused one gets an Ultramarine border and a soft ring, with Undo and its versions in its header.',
+          'v3: the preview is a photographic 9:16 still of the product (1600 × 2400 source) with the hook as a caption.',
+          'v3: no asterisks, footnotes or q-numbers on screen; figures read as plain values (15 credits).',
+          'v3 revision (critic round): a section-title level (card titles 16 px semibold, group titles 18 px), 64 × 114 scene thumbnails, an end card (the product shot with a dark foot and a “Shop” pill), captions broken into two balanced lines, and a footer pinned to the foot of the column so the primary sits at the same place (top at 700 px) on steps 1–5.',
+          'v3 round 4, story continuity: one script and one set of shots runs through every screen. Hook = “Emma to camera” (the suggested presenter is already in the draft from step 2), Benefit = “Bottle close-up”, CTA = “End card”. Screens 2 → 6 carry the redrafted lines and the user’s benefit; screen 4 is the branch where the benefit was skipped on screen 1. Emma is “warm, natural” everywhere. Links and states in the column are ink; indigo is kept for the primary, selected states and icons.',
+          'v3 round 5: Emma uses the warm golden-hour emma.jpg everywhere. Left-column cards pad 20 px with 16 px gaps and 18 px titles; the “From your photo” note moved to the right column as an AI Insight card, which leaves 80+ px above the footer. Fewer “ · ” separators in the copy.',
+          'v3 round 6, states that must be true: one cost phrase everywhere (“15 credits · 105 left after”, helper “Charged when it finishes”; label “To generate” before the render, “Cost” during it, “15 credits used · 105 left” after). The rendering frame shows the finished Hook (Emma, sharp) under its status panel, a built-but-waiting scene is a muted clock tile (the pencil only marks an empty line), the empty-scene transport shows play, dimmed. Pane titles sit on the h1’s line. The six portraits share a light warm wash so they read as one cast.',
+          'v3 round 7, content contradictions fixed: the Benefit scene is a tight close-up of the same amber dropper (product.jpg, 3× macro); the blue-bottle hand photo is gone. Screen 4 shows the Hook frame dimmed behind the empty-line pill; screen 5 the sharp Hook under the render panel. Playing shows pause; Mei reads the redrafted hook; summaries are label–value rows; “2 of 3” appears once on screen 5; “Draft preview · no credits” replaces “Free draft”; the captions toggle is gone (they are burned in); the top bar drops “Saved” beside Save draft.',
+          'v3 round 3: the pane is locked on every screen. Two top-aligned columns, each headed by an 18 px label at the same y (“Preview · Free draft”, “Scenes”), replace the centred title and subline; sublines are plain states only.',
         ],
-        kept: ['Done steps fold to one line with Edit; the product row still shows what the AI read.', 'One filled action at the end of the open step.', '“Hear the script · neutral voice, not your presenter”.'],
+        kept: ['Three lines (hook, benefit, call to action), each editable in place.', 'Shorter / More casual / Rewrite on the focused line, with “Undo rewrite” and ‹ 2/2 › as one history.', 'The benefit left for the user: “We won’t guess product claims.”', '“Redraft AI lines” and “Continue to tone” with the note that one line is left.'],
       },
       pins: [
-        { n: 1, tech: 'scale-contrast', what: 'The dark stage runs the full height and takes 800 of 1280 px; the steps get a 480 px column.', why: 'Agreed condition 1 (b1’s proportions). Both reviewers confirmed it is met; unchanged in v2.', against: 'A narrow column makes long steps. Done steps fold to one line and only one step is open, so the column fits 800 px here. A short laptop may still need to scroll.' },
-        { n: 2, tech: 'similarity', what: 'Three scene tiles, each with its own shot: 1 the bottle on the tabletop, 2 an empty dashed slot, 3 an end card with the product and a “Shop now” pill. Each carries its real caption at thumbnail size.', why: 'Answers rv1-arthur-3: the tiles were one repeated product shot with a grey bar, so they read as a wireframe. Different framings show what each line becomes. Still credited to the Google Vids storyboard ref (condition 2), 3 tiles.', against: 'At 72 px the caption is clipped to a few words. The full line sits beside the thumbnail, so the caption is only a cue.' },
-        { n: 3, tech: 'instant-feedback', what: 'On the focused hook: “Undo rewrite” next to ‹ 2 of 2 ›, its versions. Version 1 was the AI’s first draft; the rewrite made version 2.', why: 'Answers rv1-elena-2 and rv1-arthur-4: Undo names the action it reverses and is absent on a line nobody changed (see line 3). Undo and the arrows are one history. Answers rv1-arthur-5: “Draft 1 of 3” implied three AI alternatives; v2 counts only versions the user made, so there is no invented figure left to asterisk.', against: 'Two controls for one history can still read as two. The arrows only step through what Undo would step through, and they sit side by side.' },
-        { n: 4, tech: 'empty-guidance', what: 'The benefit line is a dashed slot, “Your key benefit, in your words · Needs your words”, with “We only read the photo, so we won’t guess claims.”', why: 'Kept: both reviewers listed it under what works. Inventing a benefit would be a product claim. v2 follows it through: Review now refuses to Generate while it is empty (screen 4).', against: 'A blank slot slows down people who want a one-click ad. They can continue now and finish it later, but not pay for it empty.' },
-        { n: 5, tech: 'step-indicator', what: 'The 5-part tick line and the circled step number. The “Step 2 of 5” eyebrow is removed on desktop.', why: 'Answers rv1-elena-9 and rv1-arthur-2: three progress cues in 120 px became two. Elena asked to drop the eyebrow; Arthur accepted that as his alternative (“keep the bar and delete the eyebrow, but pick one”). The marker stays because it is the agreed “state through marker and height” (condition 8). The phone keeps “‹ Step 2 of 5”, since it has no ticks.', against: 'Ticks and markers still repeat each other slightly. The ticks give the count, the marker the state; neither has words saying the same thing twice.' },
-        { n: 6, tech: 'one-primary', what: '“Continue to tone” stays enabled, the only Burnt Orange. Under it: “1 line still needs your words, you can finish it later”.', why: 'Answers the S1 part of rv1-elena-1: Continue no longer moves on silently past an empty line. It doesn’t block (the benefit is often written last); Review does block (screen 4).', against: 'People may ignore a quiet note. That is acceptable here because the paid step will stop them.' },
-        { n: 7, tech: 'signifier', what: '“Redraft AI lines”, outlined, with “Your written lines stay.” under it.', why: 'Answers rv1-elena-3: the name says what it touches and the note says what it doesn’t. What happens after it runs, with “Undo redraft”, is drawn on screen 2 (rv1-arthur-4).', against: 'Some users will want to redraft everything, their line included. They can clear their line first.' },
-        { n: 8, tech: 'common-region', what: 'Format, length, cost and balance in one strip under the stage. Format reads “9:16 vertical · Change”.', why: 'Unchanged; condition 6 (q3 open) and condition 9 (placeholders) were met in round 1.', against: 'Footnotes add noise. There is one, and it goes once the PM confirms the numbers.' },
-        { n: 9, tech: 'aesthetic-trust', what: 'The draft frame: the bottle stands small on a drawn tabletop, its grey photo backdrop multiplied into the wall.', why: 'Answers rv1-arthur-6 for the product: the only source is a 57 px crop, so v1’s 168 px hero was a 3× upscale. v2 shows it at about 100 px and lets the set fill the frame. No sharper source exists, so this doesn’t pretend one does.', against: 'A small product in a big frame can look empty. The caption and the tabletop take the lower half, as in a real product shot.' },
+        { n: 1, tech: 'scale-contrast', what: 'A light 520 px working column and a tinted preview pane holding a 288 × 512 photographic frame with a soft shadow.', why: 'Answers the owner’s v2 rating: the espresso stage made every screen murky. Light surfaces and one tinted pane follow his references (Banani B-Roll, AI Creation Wizard) while the preview stays the largest object on the screen.', against: 'The frame is smaller than v2’s 336 px. It holds a real photo at full sharpness, and the scenes and summary sit beside it.' },
+        { n: 2, tech: 'instant-feedback', what: '“Undo rewrite” with ‹ 2/2 › in the header of the focused hook card.', why: 'Kept from v2 (rv1-elena-2, rv1-arthur-4): Undo names the action it reverses and only appears after one. v3 moves it to the card header so the three actions get their own row.', against: 'Two controls for one history. They sit together, divided by a hairline.' },
+        { n: 3, tech: 'empty-guidance', what: 'The benefit card is dashed with a “Needs your words” tag, “Your key benefit” and “We won’t guess product claims.”', why: 'Kept: both reviewers listed it under what works. The amber tag is the only warm colour in the column, so the gap is easy to find.', against: 'A blank card slows people who want a one-click ad. They can continue now; Review won’t generate until it’s written.' },
+        { n: 4, tech: 'one-primary', what: '“Continue to tone”, 48 px, the only filled button, with “1 line left to write” beneath.', why: 'Kept from v2 (rv1-elena-1). The note is now 14 px grey, not a 12 px footnote.', against: 'People may ignore a quiet note. The paid step stops them.' },
+        { n: 5, tech: 'signifier', what: '“Redraft AI lines” as an outlined button in the pinned footer.', why: 'Kept from v2 (rv1-elena-3). Screen 2 shows it keeping the user’s line, so the helper beneath it was dropped.', against: 'Some users want everything redrafted. They can clear their line first.' },
+        { n: 6, tech: 'step-indicator', what: 'A pill stepper in the top bar: Product done (green check), Script current (white pill, Ultramarine number), three upcoming.', why: 'v3 replaces v2’s tick bar and stacked done rows with one cue that names every step, the pattern in Banani’s Guided Creation Flow. The column holds only the open step.', against: 'Done steps no longer show their summary in the column. A done pill reopens its step, and Review lists every choice.' },
+        { n: 7, tech: 'proximity', what: 'An AI Insight card under the scenes: “From your photo: amber glass dropper, warm natural light. We drafted lines 1 and 3 for you.”', why: 'Infer intent: the AI says what it read and what it wrote, in the AI Insight position of the owner’s reference, beside the scenes it shaped.', against: 'It is no longer right above the lines being edited. The Hook card’s Undo and the Redraft button carry the AI’s edits in the column.' },
+        { n: 8, tech: 'similarity', what: 'Three scene rows beside the frame: a 9:16 thumb, the beat and its timing, and what the scene shows (Emma to camera, bottle close-up, end card), the same descriptors on every screen.', why: 'Kept from v2 (Google Vids storyboard ref, rv1-arthur-3): each beat has its own framing. White cards on the tint, the current one ringed.', against: 'The line text isn’t repeated in the rows. It is in the column and in the frame caption.' },
+        { n: 9, tech: 'aesthetic-trust', what: 'The draft frame: scene 1, Emma’s still full-bleed, a soft scrim at top and foot, the hook as a two-line caption, a scrubber.', why: 'Answers the owner’s note on cramped crops and rv1-arthur-6: an 800 × 1200 portrait holds the frame. Emma is the suggested presenter, so the draft uses her until step 4 changes it. It is a still with a caption, labelled Draft, not a fake video.', against: 'Showing a presenter before step 4 could feel presumptuous. The suggestion is named on screen 3 with its reason and can be changed there.' },
       ],
     },
     {
       id: 'redraft',
-      name: 'Script after “Redraft AI lines”, with the Undo bar',
+      name: 'Script after “Redraft AI lines”',
       short: 'Redraft',
       C: RedraftScreen,
       changes: {
-        added: [
-          'New screen in v2: the state after Redraft AI lines. An inline bar above the lines, “Redrafted 2 lines · Hook and call to action. Your line was kept.”, with “Undo redraft”.',
-          'The benefit line filled with a sample (“Hydrates for 24 hours.” tagged Sample*), labelled “Your line · kept”; the two AI lines tagged “Redrafted”.',
-          'Scene 2 now shows a close-up of the texture, captioned with the line.',
-        ],
-        changed: ['The line actions are hidden because no line is focused; they come back when you click into a line.'],
-        kept: ['The same container, stage, storyboard and strip as screen 1.'],
+        added: ['v3: the Undo bar is a soft green card with a white “Undo redraft” button.', 'v3: “Redrafted” tags with a sparkle on the AI lines, “Your line, kept” on the user’s line.'],
+        changed: ['v3: the sample benefit line has no “Sample*” tag on screen; it reads as the user’s line. That it is a stand-in is noted here, not in the UI.', 'v3: the preview plays scene 2, a hand holding a serum bottle, captioned with the user’s line.'],
+        kept: ['The state after Redraft: which lines changed, that the user’s was kept, and one named Undo.'],
       },
       pins: [
-        { n: 1, tech: 'instant-feedback', what: 'A bordered bar above the lines: “Redrafted 2 lines”, which lines, “Your line was kept”, and “Undo redraft” on the right.', why: 'Answers rv1-elena-3 and rv1-arthur-4: the most destructive AI action now lands with a named Undo, as agreed condition 3 requires. It stays until the next edit, as Elena proposed. It’s outlined, not tinted, so it doesn’t look like a step container (condition 8).', against: 'A bar that stays can be ignored. It stays only until the next edit, after which each line has its own Undo.' },
-        { n: 2, tech: 'visual-association', what: '“Your line · kept” on the benefit, “Redrafted” on the hook and the call to action.', why: 'Answers rv1-elena-3 (say whether typed lines are kept): it is shown line by line, not just promised.', against: 'Three small tags add text. They go away when the bar does.' },
-        { n: 3, tech: 'empty-guidance', what: 'The benefit as the user typed it, “Hydrates for 24 hours.”, in plain ink, with a small Sample* tag and a footnote.', why: 'Answers rv1-elena-1 and rv1-arthur-1: v1 used the empty-slot style for a filled line, so it read as missing. A filled line now looks filled. It is marked as a sample because it isn’t a real claim: the user writes it.', against: 'A sample line can be mistaken for an AI suggestion. The tag and the footnote say it stands in for the user’s words.' },
-        { n: 4, tech: 'similarity', what: 'Scene 1 the bottle, scene 2 a close-up of the cream texture with “Hydrates for 24 hours.”, scene 3 the end card with “Shop now”.', why: 'Answers rv1-arthur-3: three framings, one per beat (Arthur’s own list: product, macro, end card), so the storyboard reads as three scenes.', against: 'The macro is a crop of the same 57 px photo and is soft. At 72 px it reads as texture, which is what a macro is; it would not hold at stage size.' },
-        { n: 5, tech: 'one-primary', what: '“Continue to tone”, the only Burnt Orange, with no warning under it now that every line has words.', why: 'Shows the other side of rv1-elena-1: the note on screen 1 is there because a line is empty. When nothing is missing, there’s nothing to say.', against: 'None.' },
+        { n: 1, tech: 'instant-feedback', what: 'A green card above the lines: “Redrafted 2 lines · Your benefit line was kept.” and a white “Undo redraft” button.', why: 'Kept from v2 (rv1-elena-3, rv1-arthur-4): the most destructive AI action lands with a named Undo. It stays until the next edit.', against: 'A card that stays can be ignored. After the next edit each line has its own Undo.' },
+        { n: 2, tech: 'visual-association', what: 'Ultramarine “Redrafted” tags on lines 1 and 3, a grey “Your line, kept” tag on line 2.', why: 'Shows line by line what the redraft touched (rv1-elena-3). AI lines share the AI tint of the note and the Rewrite sparkle.', against: 'Three tags add text. They go when the card does.' },
+        { n: 3, tech: 'empty-guidance', what: 'The benefit filled in plain ink: “Hydrates for 24 hours.”', why: 'Kept from v2 (rv1-elena-1, rv1-arthur-1): a filled line looks filled. The line stands in for whatever the user types; it is not a claim we make. v3 drops the on-screen Sample* tag the owner flagged as process noise.', against: 'Without the tag a reviewer could read it as an AI line. “Your line, kept” says whose it is.' },
+        { n: 4, tech: 'similarity', what: 'Scenes: 1 Emma to camera, 2 bottle close-up (your line, playing), 3 end card. The AI lines are tagged Redrafted in the column.', why: 'Three framings, one per beat (rv1-arthur-3), now with real photography for each.', against: 'The benefit photo shows a different bottle. A real render would use the client’s product.' },
+        { n: 5, tech: 'one-primary', what: '“Continue to tone” with no warning beneath, now that every line has words.', why: 'The other side of screen 1’s note: when nothing is missing, there is nothing to say.', against: 'None.' },
       ],
     },
     {
@@ -1480,51 +1696,44 @@ export const T3_DESIGN: FinalDesign = {
       before: Before,
       changes: {
         added: [
-          'v2: playing a presenter previews them without selecting them. The stage reads “Previewing Mei · Emma is selected”, with “Use Mei” on the stage.',
-          'v2: the top voice button follows the previewed presenter (“Hear the hook in Mei’s voice”).',
-          'v2: Mei’s row shows a filled pause button and “Previewing · not selected”.',
-          'A name, voice and language on every presenter, plus the reason for that presenter, on its own row.',
+          'v3 round 5: six 3:4 portrait cards (136 × 176) in a 3 × 2 grid, about 12% headroom above each head, the play button and Suggested / Playing chip on the photo foot, name, accent and delivery below. Leo and Rosa join from the spare portraits.',
+          'v3: a “Playing Mei” card with “Use Mei instead”, and a “Why Emma” AI note beside the preview.',
+          'v3: the voice preview is Mei’s still full-frame with a “Voice sample” chip, a waveform and the hook as a caption.',
         ],
         changed: [
-          'v2: the stage still is graded warm, the Luxury Cinematic look picked in step 3, and feathered into a lit set at about 1.5× its source instead of a 1.9× crop filling the frame.',
-          'v2: the product inset sits bottom-left, above the caption.',
-          'v2: the primary reads “Continue with Emma”, so it’s clear who goes forward.',
-          'The separate AI Insight panel and its 40% claim are gone; each reason sits on its own presenter row.',
+          'v3: v2’s radio rows with 48 px thumbnails became photo cards. Selected = 2 px Ultramarine border, a check and a “Suggested” tag (no fill, so the signals don’t pile up).',
+          'v3: the reason for the suggestion moved into one “Why Emma” note, the AI Insight position in the owner’s reference, without the unsourced 40% claim.',
+          'v3: the presenter count is a plain “Browse all 240”.',
         ],
-        kept: ['A shortlist of four, with one suggested.', 'The real presenter photos, cropped from today’s screen.', '“Voice sample, not lip-synced”.'],
+        kept: ['A short list (six, up from four) with one suggested and pre-selected.', 'Play previews and never selects; “Continue with Emma” names who goes forward.'],
       },
       pins: [
-        { n: 1, tech: 'proximity', what: 'Each presenter’s reason sits on the presenter’s own row: Kwame, “Warmer, if you want it less formal.”', why: 'Kept from v1 (both reviewers praised the one-line reasons). PAIR: a specific reason at the moment of choice.', against: 'Reasons get generic fast. Each one has to name something you can check.' },
-        { n: 2, tech: 'signifier', what: 'Mei’s play button is filled and shows pause; her row says “Previewing · not selected”. Her radio stays empty.', why: 'Answers rv1-elena-10: play is preview-only. Playing and choosing are separate controls with separate states.', against: 'Two states on one row (previewing, not selected) is more to read. It’s one short line, shown only while playing.' },
-        { n: 3, tech: 'progressive-disclosure', what: '“Browse all” beside the primary opens every presenter in a drawer. The count is a placeholder: 4 of 240*.', why: 'Kept from v1.', against: 'Big libraries cause choice overload. The drawer opens with the tone filter set.' },
-        { n: 4, tech: 'smart-default', what: 'Emma stays selected (radio, ring, “Suggested:”) while Mei plays. The primary reads “Continue with Emma”.', why: 'Answers rv1-elena-10: previewing someone else doesn’t move the selection. The a2 rule is unchanged: the suggestion is pre-selected, named and given a reason.', against: 'Someone may play Mei, like her and press Continue expecting Mei. The button names Emma, so that mistake shows before it happens.' },
-        { n: 5, tech: 'instant-feedback', what: 'Top of the stage: “Previewing Mei · Emma is selected”, “Hear the hook in Mei’s voice” (playing), and “Use Mei”.', why: 'Answers rv1-elena-10: the stage shows who is being heard, who is chosen, and one way to switch. The top button follows the preview, as Elena asked. “Use Mei” is outlined so the orange stays on the one primary.', against: 'Two ways to select Mei (the radio, Use Mei). Both do the same thing; Use Mei is just where your eyes are while you listen.' },
-        { n: 6, tech: 'aesthetic-trust', what: 'The stage still: Mei graded warm, feathered into a lit Espresso set, at about 1.5× her source, with the product inset bottom-left above the caption.', why: 'Answers rv1-arthur-6 in part. Declined: “a sharp source at 640×1140”. The only photos are crops of the 1892 × 1228 screenshot (Mei is 176 px wide), so a sharper source doesn’t exist. Instead the frame doesn’t pretend: she is smaller in it, warm-graded so the softness reads as the Luxury Cinematic look (which also makes the chosen tone visible, as Arthur asked), and her edges dissolve into the set rather than ending at a crop line. The inset moved bottom-left, as asked.', against: 'It is still a soft photo. Real poster frames from the presenter library will replace it (open in the handover).' },
-        { n: 7, tech: 'chunking', what: 'Steps 1–3 fold to one line each, Product, Script and Tone, each with Edit.', why: 'Kept from v1.', against: 'A fold can hide the knock-on effect of an edit. Changing tone shows an inline note that suggestions will refresh.' },
+        { n: 1, tech: 'proximity', what: 'A white card beside the preview, titled “Why Emma” in ink with an indigo sparkle: “Her warm, natural look matches your product photo, and her calm pace suits Luxury Cinematic.”', why: 'Acceptance: every AI recommendation shows a reason. One note replaces four reason lines, so the cards stay clean. Both reasons can be checked (the photo, the tone picked in step 3).', against: 'The reason is not on Emma’s card. The card’s “Suggested” tag carries the same sparkle, which ties them.' },
+        { n: 2, tech: 'signifier', what: 'Mei’s play button is indigo-tinted with an indigo pause, and her photo carries “Playing”. Her card is not selected.', why: 'Kept from v2 (rv1-elena-10): playing and choosing are separate controls with separate states.', against: 'Two states on one card. Only the selected one uses the primary colour.' },
+        { n: 3, tech: 'progressive-disclosure', what: '“Browse all 240” as an outlined button beside the primary.', why: 'Kept from v1/v2: the full library opens in a drawer with the tone filter set.', against: 'Big libraries cause choice overload. The shortlist comes first.' },
+        { n: 4, tech: 'smart-default', what: 'Emma’s card: 2 px Ultramarine border, a check and “Suggested”. The primary reads “Continue with Emma”.', why: 'Kept from v2: the suggestion is pre-selected, named and given a reason; previewing someone else doesn’t move it.', against: 'Someone may play Mei, like her and press Continue. The button names Emma.' },
+        { n: 5, tech: 'instant-feedback', what: 'The frame label “Voice preview · Playing Mei”, and under “Presenter” a card “Now playing · Mei · the hook · 0:02” with “Use Mei instead”, while Emma’s card stays checked.', why: 'Kept from v2 (rv1-elena-10): who is heard, who is chosen, one way to switch. Outlined, so the primary stays single.', against: 'Two ways to pick Mei (her card, Use Mei). Both do the same thing.' },
+        { n: 6, tech: 'aesthetic-trust', what: 'The frame: Mei’s still full-bleed, a “Voice sample” chip, and a waveform inside the caption panel above the two-line hook, playing at 0:02.', why: 'Answers rv1-arthur-6 and the owner’s note on imagery: an 800 px portrait holds the full frame. The chip and waveform say it is a voice over a still, not lip-synced video.', against: 'A still can still be read as video. The chip names it, and Review’s subline says lip-sync comes later.' },
+        { n: 7, tech: 'common-region', what: 'A summary card: Tone Luxury Cinematic, To generate 15 credits.', why: 'Group intent: what sets the output stays beside the preview on every step.', against: 'It repeats on several screens. It is two rows.' },
       ],
     },
     {
       id: 'review',
-      name: 'Review & generate, a line still empty (step 5 of 5)',
+      name: 'Review & generate, branch: the benefit line was skipped on screen 1 (step 5 of 5)',
       short: 'Review',
       C: ReviewScreen,
       changes: {
-        added: [
-          'v2: a second gate. Generate checks the script as well as the draft: “Free draft loaded” ✓ and “1 line still empty” ⚠, icon plus words.',
-          'v2: line 2 is an inline input (“Benefit line is empty · Type your key benefit here”), so the user can fix it without leaving Review.',
-          'v2: Generate is disabled and says why: “Generate · add your benefit line”, in readable ink2 on the disabled fill (4.78:1).',
-          'A free draft play-through on the stage before any credits are spent.',
-        ],
-        changed: ['v2: the stage plays scene 2 as an empty dashed slot labelled “Benefit line is empty”, not as a filled caption; the tile says it is silent in the draft.', 'The cost sits beside the Generate button, with the balance worked out (placeholders).'],
-        kept: ['The cost block: “Generating costs 15*”, “Your balance 120* → 105*”, “Charged when the render finishes. Cancel free until then.”, directly above the button.', '“Check what Emma will say. Each Edit returns here.”'],
+        added: ['v3: a choices card (Product, Tone, Presenter) with thumbnails and Edit.', 'v3 round 4: a “Generation cost · 15 credits · balance 120 → 105” row sits directly above the disabled button, closing the gap under the script card. Thumbnails are all 44 px squares: the product, the product graded warm (the Luxury Cinematic look), Emma head-and-shoulders. Blocks sit 28 px apart.'],
+        changed: ['v3: the empty line is a focused input with a caret, numbered in amber, and the card header carries “1 line empty”.', 'v3: the disabled primary reads “Add your benefit line to generate”, full width.', 'v3: the draft status is “Draft · 2 of 3 scenes” in the summary card beside the scenes, neutral grey, since scene 2 is silent.'],
+        kept: ['Generate is gated on a complete script as well as the draft.', '“Charged when the render finishes. Cancel free until then.” beneath the button.', 'One container per kind of choice, each with Edit (subline now “Check everything before you generate.”).', 'The draft plays scene 2 as an empty dashed caption.'],
       },
       pins: [
-        { n: 1, tech: 'status-colour', what: 'Two checks above the button: a filled check “Free draft loaded” and an alert icon “1 line still empty”.', why: 'Answers rv1-arthur-1 (the status row lists both checks, icon plus words) and rv1-elena-1. v1 said “Generate is ready” while a line was missing.', against: 'Two checks are more to read than one line. They only show while something is missing; when both pass they read “Draft loaded · 3 of 3 lines” (phone 4).' },
-        { n: 2, tech: 'one-primary', what: 'Disabled “Generate · add your benefit line”. Label in ink2 #6b5d53 on #e6dfd2.', why: 'Answers the shared blocker, rv1-elena-1 and rv1-arthur-1: Generate cannot be ready while a script line is empty. Arthur’s label was used. Contrast is fixed as rv1-elena-5 and rv1-arthur-9 asked: 4.78:1 (was 3.82:1). Declined: Elena’s alternative “Generate without it · 2 scenes”. It would charge for a 2-scene ad the user never reviewed in that form, and add a second paid path to the one decision this step exists for; the user can delete the line in Script if they really want 2 scenes.', against: 'A disabled button blocks people who meant to leave the line out. Deleting the line in Script removes the scene, and the gate opens.' },
-        { n: 3, tech: 'proximity', what: 'Generating costs 15 credits*; Your balance 120* → 105*; “Charged when the render finishes. Cancel free until then.” Directly above the button.', why: 'Kept: both reviewers listed it under what works. The cost now sits above a disabled button too, so the price is known before the line is written.', against: 'Every number is a placeholder until q5.' },
-        { n: 4, tech: 'empty-guidance', what: 'Line 2: “Benefit line is empty”, a focused dashed input “Type your key benefit here”, and “Or write it in the Script step. We won’t guess claims for you.”', why: 'Answers rv1-arthur-1 (line 2 becomes an inline input in the screen-1 dashed style) and rv1-elena-1 (a way back to Script). Fixing it here is one step; going back is the alternative.', against: 'Editing in two places can make them disagree. It’s the same line: typing here updates Script and the stage.' },
-        { n: 5, tech: 'peak-end', what: 'The draft plays scene 2 as an empty dashed slot “Benefit line is empty”; tile 2 says “Silent in the draft until you write it”.', why: 'Answers rv1-elena-1 and rv1-arthur-1 on the stage: v1’s caption showed a placeholder as if it would render. Now the gap is visible as a gap. The stage still is the treated, warm-graded Emma (rv1-arthur-6).', against: 'A gap in the preview looks broken. The label says what it is and the fix is beside it.' },
-        { n: 6, tech: 'reading-path', what: 'The four folded rows above read as the review list; Script now reads “2 of 3 lines written”.', why: 'One container, as agreed (condition 8). The fold itself now tells you what’s missing.', against: 'Edit jumps away from Review. Each Edit returns here, and the copy says so.' },
+        { n: 1, tech: 'status-colour', what: 'An amber “1 line empty” tag with an alert icon in the script card header.', why: 'Kept from v2 (rv1-arthur-1, rv1-elena-1): icon plus words, never colour alone.', against: 'The draft status sits on the preview side, “Draft · 2 of 3 scenes”, in neutral ink rather than a green check, so it doesn’t contradict the empty line.' },
+        { n: 2, tech: 'one-primary', what: 'Disabled full-width “Add your benefit line to generate” in #565B6B on #ECEDF2.', why: 'Kept from v2 (the shared blocker rv1-elena-1, rv1-arthur-1): Generate can’t be ready while a line is empty. The label says what to do, in readable text (rv1-elena-5).', against: 'It blocks people who meant to skip the line. Deleting the line in Script removes the scene and opens the gate.' },
+        { n: 3, tech: 'proximity', what: '“To generate · 15 credits · 105 left after” directly above the button, and “Charged when it finishes” under it.', why: 'Kept: both reviewers listed the cost beside Generate under what works. v3 drops the asterisks; figures are realistic values until pricing is confirmed (handover).', against: 'Figures may change with pricing. The layout doesn’t.' },
+        { n: 4, tech: 'empty-guidance', what: 'Line 2 is a focused input with a caret, “Type your key benefit”, numbered in amber.', why: 'Kept from v2 (rv1-arthur-1): fix it here in one step; typing updates Script and the draft.', against: 'Editing in two places could disagree. It is the same line.' },
+        { n: 5, tech: 'peak-end', what: 'The draft frame holds the Hook frame, dimmed, behind the dashed “Benefit line is empty” pill at 0:06 with the transport dimmed (play, not pause), since scene 2 has nothing to play; it agrees with the empty scene card; the scene 2 thumbnail is an empty dashed slot. This screen is the branch where the benefit was skipped on screen 1, so it carries screen 1’s hook.', why: 'Kept from v2: the gap is visible as a gap. The “Draft” chip keeps it honest; that lip-sync only comes in the final render is a caveat kept here, off screen.', against: 'A gap in a preview looks broken. The label says what it is and the fix is beside it.' },
+        { n: 6, tech: 'reading-path', what: 'A choices card: Product, Tone, Presenter, each with a thumbnail, its value and Edit.', why: 'Replaces v2’s folded rows: with the stepper carrying progress, Review is where every choice is listed once.', against: 'Edit jumps away. Each Edit returns here.' },
       ],
     },
     {
@@ -1533,23 +1742,16 @@ export const T3_DESIGN: FinalDesign = {
       short: 'Rendering',
       C: RenderingScreen,
       changes: {
-        added: [
-          'New screen in v2: the render in progress. A four-segment log (Voice ✓, Lip-sync ✓, Scenes in progress, Final waiting), “Scenes · rendering scene 2 of 3”.',
-          '“Cancel · no charge” as a text link, and “You can leave, we’ll save it to Projects.”',
-          'The cost restated as “Charged when it finishes 15*” and “Your balance until then 120*”.',
-          'The stage dims the draft with “Rendering scene 2 of 3”; tile 1 Rendered, tile 2 Rendering now, tile 3 Waiting.',
-          'The script being rendered, with the benefit sample line in plain ink.',
-        ],
-        changed: ['No filled primary on this screen: there is nothing to decide while it renders.'],
-        kept: ['The same stage, frame, storyboard and strip.'],
+        added: ['v3: a large 58% with an 8 px bar, and four stage rows (Voice, Lip-sync, Scenes 2 of 3, Final video) with icons.', 'v3: a frosted panel on the dimmed frame, “Rendering scene 2 of 3”.'],
+        changed: ['v3 round 5: the credit note is the first row of “What happens next” (15 credits, charged when it finishes), and the Format / To generate summary is back under the scenes.', 'v3 round 3: Review stays the active step until the render finishes; the top bar reads “Rendering 58%” with a spinner. A short “What happens next” (saves to Projects, export or share) fills the column.'],
+        kept: ['No filled primary while rendering.', '“Cancel (no charge)” as a text link and “Go to Projects”.', 'Scenes filling in: Rendered, Rendering now, Waiting.'],
       },
       pins: [
-        { n: 1, tech: 'step-indicator', what: 'The render log fills stage by stage: Voice and Lip-sync done, Scenes half full, Final empty, each with an icon and a word.', why: 'Answers rv1-elena-4: the most anxious moment is drawn, reusing the four-segment log of the result screen as she asked.', against: 'The stages are an engineering guess. If the pipeline has other stages, the labels change; the pattern stays.' },
-        { n: 2, tech: 'signifier', what: '“Cancel · no charge” as an underlined text link.', why: 'Answers rv1-elena-4: “Cancel free until then” was promised on Review but never drawn. A text link, so it isn’t loud enough to hit by mistake.', against: 'Cancel late in a render wastes compute. That is a pricing question (q5): the link says no charge because Review promised it.' },
-        { n: 3, tech: 'motion-signal', what: 'The frame dims the draft still and shows “Rendering scene 2 of 3” with a bar; the tiles read Rendered, Rendering now (striped) and Waiting.', why: 'Answers rv1-elena-4 (the stage shows the draft dimmed with the scene count). The storyboard repeats it scene by scene.', against: 'Respect reduced motion: the bar steps forward and the stripes don’t move.' },
-        { n: 4, tech: 'proximity', what: '“Charged when it finishes 15 credits*” and “Your balance until then 120*”.', why: 'Keeps the honesty of the Review cost block that both reviewers praised: nothing is charged yet, and the screen says so where the money is shown.', against: 'Placeholders until q5.' },
-        { n: 5, tech: 'size-hierarchy', what: '“What Emma is saying”: the three lines, with “Hydrates for 24 hours.” in plain ink and its Sample* tag.', why: 'Answers rv1-elena-1: a real sample line in plain ink where v1 had a placeholder, so the paid render is visibly of a finished script.', against: 'It repeats the review list. It is small (14 px) and it’s what people check if they wonder what they paid for.' },
-        { n: 6, tech: 'one-primary', what: 'No orange on this screen. The actions are “Cancel · no charge” (text) and “Go to Projects” (outlined).', why: 'Condition 8: the accent marks the single next action, and while rendering there isn’t one. Leaving is fine (rv1-elena-4, “You can leave”).', against: 'A screen with no primary can feel stuck. The log moves, and the copy says you can leave.' },
+        { n: 1, tech: 'step-indicator', what: '58% at 32 px, an Ultramarine bar, and four stage rows: Voice and Lip-sync done, Scenes 2 of 3 in progress, Final video next.', why: 'Kept from v2 (rv1-elena-4), at a size that reads at a glance.', against: 'The stages are an engineering guess; labels change if the pipeline does.' },
+        { n: 2, tech: 'signifier', what: '“Cancel (no charge)”, an underlined text link bottom left.', why: 'Kept from v2 (rv1-elena-4): the promise on Review is drawn. Quiet so it isn’t hit by mistake.', against: 'Cancelling late wastes compute. That is a pricing decision (handover).' },
+        { n: 3, tech: 'motion-signal', what: 'The frame shows the last finished frame, the Hook (Emma, sharp), and on top a frosted white panel, “Rendering scene 2 of 3”, with a bar.', why: 'Kept from v2 (rv1-elena-4); the frosted panel follows the owner’s Guided Creation Flow reference.', against: 'Respect reduced motion: the bar steps forward and the spinner holds still.' },
+        { n: 4, tech: 'proximity', what: '“What happens next”: 15 credits, charged when it finishes; it saves to Projects on its own; export MP4 or share a link.', why: 'Keeps the cost honesty both reviewers praised: nothing is charged yet, said where the money is shown.', against: 'Depends on the pricing decision.' },
+        { n: 5, tech: 'one-primary', what: 'No filled button. “Cancel (no charge)” (text) and “Go to Projects” (outlined).', why: 'Kept from v2: there is no next decision while rendering, and leaving is fine.', against: 'A screen with no primary can feel stuck. The bar moves, and the subline says you can leave.' },
       ],
     },
     {
@@ -1558,90 +1760,75 @@ export const T3_DESIGN: FinalDesign = {
       short: 'Result',
       C: ResultScreen,
       changes: {
-        added: [
-          'v2: “Back to edit” in place of the step ticks; the save line reads “Rendered · in Projects”.',
-          'v2: “Edit a copy · re-render 15*” with “This version stays in Projects.”, in the same outlined style as “Set up variants · 30*”.',
-          'A result state: the rendered video on the stage, Export MP4 as the one primary, share link and captions as secondaries.',
-        ],
-        changed: [
-          'v2: 48 px of air above “Ready to export”; the render receipt (Rendered in about 2 min*, four stages) moved to the bottom of the card; the footnote is anchored to the bottom of the column.',
-          'v2: the scene tiles show the sample benefit line and three different shots.',
-          'Export appears for the first time, here, on the result.',
-        ],
-        kept: ['The same stage, frame and strip, so the made video sits exactly where the draft did.', '“Scenes · select one to jump there”.'],
+        added: ['v3: a green check and “Your video is ready” at 32 px.', 'v3: two option cards, “2 variants” and “Edit a copy”, each with an icon, a line and its cost.', 'v3: a summary card under the scenes: Resolution, Captions.'],
+        changed: ['v3: the top bar swaps the stepper for a green “Saved to Projects” pill and “Back to edit”.', 'v3 round 3: Export MP4 leads, full width directly under the title line, with “15 credits used · 105 left” beneath it and Copy share link / Captions as a secondary row.'],
+        kept: ['Export MP4 as the one primary, only here.', 'Copy share link and Captions (.srt) as secondaries.', 'Scenes, select one to jump there.'],
       },
       pins: [
-        { n: 1, tech: 'peak-end', what: '“Ready to export” in the 48 px display face, 48 px below the card edge, over the receipt line.', why: 'Answers rv1-arthur-7: the result needed air to feel like an arrival.', against: 'A big headline can turn into a slogan. This one only states what happened.' },
-        { n: 2, tech: 'one-primary', what: '“Export MP4”, full column width, the only Burnt Orange.', why: 'Unchanged; condition 5 (Export only on the result) was met in round 1.', against: 'Some people want to share first. Share is one click away, outlined.' },
-        { n: 3, tech: 'familiar-convention', what: 'No step ticks. “‹ Back to edit” under the breadcrumb, and “Rendered · in Projects” in the save slot.', why: 'Answers rv1-elena-9 (replace the ticks with Back to edit) and rv1-arthur-7 (“Projects / Untitled video · Rendered”): the user is out of the wizard.', against: 'Back to edit could suggest editing this render in place. It opens a copy, like “Edit a copy”.' },
-        { n: 4, tech: 'progressive-disclosure', what: 'Two outlined buttons of equal weight, “Set up variants · 30*” and “Edit a copy · re-render 15*”, then “Edit a copy opens Review with every step filled. This version stays in Projects.”', why: 'Answers rv1-elena-8: the label says it is a copy, the sub-line says where you land and that the paid export is safe, and both paid follow-ups share one style.', against: 'Two paid buttons right under Export could read as upsell. They are outlined, below a divider, and each shows its price.' },
-        { n: 5, tech: 'first-last', what: 'The render receipt, “Rendered in about 2 min*” with Voice, Lip-sync, Scenes, Final checked, at the bottom of the card; the footnote at the bottom of the column.', why: 'Answers rv1-arthur-7: the receipt is a footnote to the result, not its header, and the empty column space now sits between card and footnote rather than around a floating line.', against: 'Some space below the card remains. It is deliberate: the card is short because the job is done.' },
-        { n: 6, tech: 'similarity', what: 'The scene tiles: Emma, the texture close-up with “Hydrates for 24 hours.” (Sample*), the end card.', why: 'Answers rv1-elena-1 (the result no longer shows “‹your benefit line›”) and rv1-arthur-3 (three distinct shots).', against: 'The sample stands in for user copy; real renders show what the user wrote.' },
+        { n: 1, tech: 'peak-end', what: 'A 52 px green check over “Your video is ready” (32 px) and “Luxe Serum launch · 9:16 · 12 seconds”.', why: 'Kept from v2 (rv1-arthur-7): the result is an arrival, with air above it.', against: 'A big headline can turn into a slogan. This one states what happened.' },
+        { n: 2, tech: 'one-primary', what: '“Export MP4”, full width, directly under “Luxe Serum launch · 9:16 · 12 seconds”, the only filled button.', why: 'Kept: Export appears only on the result (condition 5).', against: 'Some want to share first. Copy share link is right beneath.' },
+        { n: 3, tech: 'familiar-convention', what: 'In the top bar: a green “Saved to Projects” pill where the stepper was, and “‹ Back to edit” on the right.', why: 'Kept from v2 (rv1-elena-9, rv1-arthur-7): the user is out of the wizard.', against: 'Back to edit could suggest editing this render in place. It opens a copy.' },
+        { n: 4, tech: 'progressive-disclosure', what: '“Try another version”: two equal cards with 96 px portrait thumbnails: “2 variants” (Mei and Kwame, 30 credits) and “Edit a copy” (one larger Emma frame with an edit badge; keeps this one, 15 credits). The player’s caption, volume and fullscreen icons sit in a top-right pill so the scrubber runs full width.', why: 'Kept from v2 (rv1-elena-8), as goal cards like the owner’s Guided Creation Flow reference. The subline says the cost shows again before anything renders.', against: 'Paid follow-ups under Export could read as upsell. They sit below a divider and show their price.' },
+        { n: 5, tech: 'first-last', what: '“15 credits used · 105 left” as meta directly under Export.', why: 'Kept from v2 (rv1-arthur-7): the receipt is a footnote to the result.', against: 'None.' },
+        { n: 6, tech: 'common-region', what: 'Resolution 1080 × 1920 and Captions Burned in, under the scenes.', why: 'Group intent: the output’s properties next to the output.', against: 'Burned-in captions is an assumption about the default export.' },
       ],
     },
     {
       id: 'narrow',
-      name: 'Narrow width: script, draft building, draft failed, ready',
+      name: 'Narrow width: script, draft building, draft failed, rendering',
       short: 'Mobile',
       C: MobileScreen,
       changes: {
-        added: [
-          'v2: four phones instead of two. New: the draft-failed state (“Preview couldn’t load · Try again”, “Draft preview unavailable”, “Generate without preview · 15*”) and the ready state with the sample line and “Generate · 15 credits*”.',
-          'v2: “Undo rewrite” and ‹ 2 of 2 › on the phone’s focused hook; “‹ Step 2 of 5” is a tappable back.',
-          'v2: the building peek is a 3-tile mini storyboard: scene 1 built, scene 2 striped while it builds, scene 3 waiting.',
-        ],
-        changed: ['v2: the script peek thumbnail is 96 px with no caption; the scene list beside it carries the words.', 'v2: the disabled Generate label is ink2, 4.78:1 on the disabled fill.', 'The explainer column became one line above the phones, to make room.'],
-        kept: ['The same tokens, beats, line actions and placeholders as desktop.', 'Peek, open step, sticky primary, in that order (condition 1).'],
+        added: ['v3: a five-segment Ultramarine progress bar under “‹ Step n of 5” on each phone.', 'v3: a rendering phone (58%, “Cancel · no charge”) in place of the ready phone.'],
+        changed: ['v3: the peek is a pale lavender strip with a small 9:16 thumb, instead of a dark band.', 'v3 round 7: the building and failed phones share one Review layout (script lines, Tone, Presenter) and one “Generate” button; the caption under it carries the difference (“Preview building” / “Preview didn’t load”).'],
+        kept: ['Script with Undo rewrite, draft building, draft failed.', 'Peek, open step, sticky primary, in that order (condition 1).'],
       },
       pins: [
-        { n: 1, tech: 'peek', what: 'The script peek: a 96 px 9:16 thumbnail with no caption, beside the three scenes.', why: 'Answers rv1-arthur-10: the caption wrapped to four lines in the 80 px tile. It is dropped, as Arthur suggested, because the scene list next to it already names each line.', against: 'Without a caption the thumbnail says less. Tapping it opens the stage full screen with captions.' },
-        { n: 2, tech: 'instant-feedback', what: '“‹ Step 2 of 5” top left, tappable; on the focused hook, ‹ 2 of 2 › and “Undo rewrite” at the end of the chip row (it wraps at this width).', why: 'Answers rv1-elena-7: on a phone an AI rewrite can be undone, named the same as desktop, and the step label is a back affordance that opens the finished steps.', against: 'The chip row wraps to two lines on a 292 px phone. Undo lands at the start of the second line, still next to the actions.' },
-        { n: 3, tech: 'motion-signal', what: '“Building draft · scene 2 of 3 · free”, with a mini storyboard: scene 1 is Emma’s still, scene 2 is striped with a spinner, scene 3 is an outline.', why: 'Answers rv1-arthur-8: v1’s blank brown rectangle read as a broken image. The tiles fill in as scenes build, matching the text.', against: 'Respect reduced motion: stripes and spinner are still; tiles swap when ready.' },
-        { n: 4, tech: 'signifier', what: 'Disabled “Generate · waiting for the draft”, with “Unlocks when the free draft has loaded.” under it.', why: 'Answers rv1-elena-5 and rv1-arthur-9: the label is ink2 #6b5d53 on #e6dfd2, 4.78:1 (was 3.82:1). Condition 4, closed state.', against: 'Disabled buttons are often skipped by screen readers. The reason is real text, linked to the button.' },
-        { n: 5, tech: 'status-colour', what: 'Phone 3: the peek shows scene 1’s still, dimmed, “Preview couldn’t load · Try again”; the sticky bar shows a warning icon and “Draft preview unavailable”, and the primary is re-enabled as “Generate without preview · 15*”.', why: 'Answers rv1-elena-6 and rv1-arthur-9: condition 4’s fallback is drawn, not just described. Their wording was used. The warning is an icon plus words, not orange.', against: 'Some will pay without ever seeing a draft. The label on the button says so, and the charge still waits for the finished render.' },
-        { n: 6, tech: 'one-primary', what: 'Phone 4: “Draft loaded ✓ · 3 of 3 lines ✓”, the cost line, and “Generate · 15 credits*”, with the sample line in the script above.', why: 'The ready state for rv1-elena-1 and rv1-arthur-1: Generate is ready only when both checks pass. The price stays on the button, as both reviewers asked to keep.', against: 'Drawn only on the phone in v2; the desktop ready state is the same layout as screen 4 with both checks passing.' },
+        { n: 1, tech: 'peek', what: 'A lavender strip under the progress bar: a 9:16 product thumb, “Free draft” and a play icon.', why: 'Kept from v2 (rv1-arthur-10): the preview stays in reach without taking the screen.', against: 'The thumbnail says little at 40 px. Tapping opens it full screen.' },
+        { n: 2, tech: 'instant-feedback', what: '“‹ Step 2 of 5”, tappable; on the focused hook, “Undo rewrite” under the actions.', why: 'Kept from v2 (rv1-elena-7).', against: 'Only two line actions fit on a phone; More casual sits behind Rewrite.' },
+        { n: 3, tech: 'motion-signal', what: '“Building draft” with three mini tiles: Emma, a striped tile with a spinner, an empty outline.', why: 'Kept from v2 (rv1-arthur-8).', against: 'Respect reduced motion: stripes and spinner are still.' },
+        { n: 4, tech: 'signifier', what: 'A solid “Generate” with “Preview building” beneath, under “15 credits · 105 left after”.', why: 'Round 7: neither draft state blocks Generate, and both phones use the same layout so only the caption changes.', against: 'Some will pay before seeing the draft. The helper says the preview is still coming, and the charge waits for the finished render.' },
+        { n: 5, tech: 'status-colour', what: 'Phone 3: “Preview didn’t load · Try again” in the peek, the same Review body as phone 2, “Generate” enabled and an amber “Preview didn’t load” caption with a warning icon.', why: 'Kept from v2 (rv1-elena-6, rv1-arthur-9): the fallback is drawn. Its Generate is outlined only because the craft gate allows two filled primaries across the four phones.', against: 'Some will pay without seeing a draft. The charge still waits for the finished render.' },
+        { n: 6, tech: 'one-primary', what: 'Phone 4, rendering: 58%, “You can leave. It saves to Projects.”, and an outlined “Cancel · no charge”, no filled primary.', why: 'Mirrors desktop screen 5 on a phone. Kept to two filled primaries across the four phones.', against: 'The ready phone from v2 is not drawn; it is phone 3 with the draft loaded and “Generate · 15 credits”.' },
       ],
     },
   ],
   handover: {
     served: [
-      'Round 1 review, all 20 comments: the shared blocker is fixed. Generate needs both the free draft and a complete script; the empty case (screen 4) and the ready case (phone 4) are drawn, and a filled line looks filled (a plain-ink sample, tagged Sample*), so no screen shows a placeholder being paid for.',
-      'New states drawn: post-Redraft with “Undo redraft” (screen 2), the render in progress with “Cancel · no charge” (screen 5), “Draft preview unavailable” with “Generate without preview” (phone 3), and a named “Undo rewrite” (screen 1 and phone 1).',
-      'Sequence: Product → Script → Tone → Presenter → Review in one container. One open step, one filled action per screen (Continue, then Generate, then Export; none while rendering), and Export only on the result.',
-      'Infer: every AI suggestion carries its reason where it’s made. AI edits land with an Undo that names the edit. Redraft says it keeps the user’s lines and shows that it did. Preview and selection of presenters are separate.',
-      'Differentiate: the user’s video is the biggest thing on every screen, on a full-height Espresso stage. From step 3 on, the stills take the warm Luxury Cinematic grade, so the chosen tone shows.',
-      'Group: format (with Change), length, cost and balance in one strip under the stage; on Review and Rendering the cost is repeated beside the action.',
-      'Kept from the reviewers’ “works”: the cost block above a priced Generate, the benefit slot that won’t invent claims, “Each Edit returns here” and “select one to jump there”, the honest preview labels, one Burnt Orange primary, the bone / espresso split with Instrument Serif titles.',
-      'Visual system unchanged: PREMIUM Bone · Espresso · Burnt Orange; Instrument Serif 24 (phone) / 32 / 48; Instrument Sans 12 / 14 / 16; tabular numbers; flex and gap only. The disabled label is now ink2 (4.78:1).',
+      'v3 premium pass, answering the owner’s 10/100 on v2: light surfaces, one saturated primary (Ultramarine #3B36E6), Inter at 28–32 / 20 / 16 / 14 / 12, 24–40 px padding, 12 px card radii, soft 1 px borders, one soft shadow on the preview.',
+      'Real photography: Unsplash portraits and product shots in public/studio/test3 (CREDITS.md), all shown below source size. The 9:16 preview is a photographic still with a caption, labelled Draft or Voice sample.',
+      'Process noise removed from the UI: no q-numbers, no asterisks, no “placeholder until the PM confirms”, no reviewer-facing copy. Figures read as plain values (15 credits, balance 120).',
+      'Visual critic round 1 (7.0/10) answered: section-title level, pinned primary, larger thumbnails and review rows, a real end card, balanced captions, “Why Emma” as a white card, waveform inside the caption, consistent 9:16 chip, no check while saving, breadcrumb aligned to the column.',
+      'Craft gate: all seven screens pass craftScreens 8/8 (words, meta share, minimum size, heading, contrast, one primary, no process noise, no tight boxes).',
+      'App frame drawn: a 72 px icon rail and a top bar with breadcrumb, pill stepper and Save draft (v2 omitted the app chrome).',
+      'Kept from round 1 and 2 reviews: Generate gated on a complete script and the draft; named Undo for rewrite and redraft; preview separate from selection; the cost beside Generate; the benefit line never invented; the rendering, result, failed-draft and phone states.',
+      'Infer: “From your photo…” and “Why Emma…” notes say what the AI read and why it chose, where the choice is made.',
     ],
     open: [
-      'Declined in part, rv1-arthur-6: a sharp 640×1140 presenter source isn’t available. The only photos are crops of the 1892 × 1228 screenshot (Emma 178 px, Mei 176 px, the product 57 px). v2 shows them at about 1.5× at most, warm-graded and feathered into a drawn set, and keeps scene thumbnails downscaled (sharp). Real poster frames from the presenter library are still needed before this ships.',
-      'Declined, rv1-elena-1’s alternative: “Generate without it · 2 scenes”. It would add a second paid path and charge for an ad structure the user never reviewed. Deleting the line in Script does the same thing on purpose.',
-      'The desktop ready state of Review isn’t drawn as its own screen (7-screen limit); it is screen 4 with both checks passing and “Generate · 15 credits*” enabled, as on phone 4.',
-      'Not drawn still: the Tone step open (condition a2, both reviewers marked it “partly”). Its rule is unchanged: a locked tone is never suggested; the suggestion is pre-selected with its reason. Also not drawn: the Browse-all drawer, low balance, Pro presenter, render failed.',
-      'Arthur’s condition note: the 0:12 / 0–5 s timings come from the script’s word count (about 2.5 words a second) and are not marked; 20 MB and 30 s from condition 9 don’t appear on these screens.',
-      'Kai’s point: the tiles mirror the script and aren’t directly editable. Text-as-timeline editing should be tested first.',
-      'q1 assumed (AI drafts hook and CTA, the user writes the benefit). q3 open (“Change”, or “Fixed”). q5 open: every credit figure, the balance, “charged when it finishes” and “Cancel · no charge” are placeholders. Names and voices for Mei, Kwame and Ada are placeholders.',
-      'The template rule is only partly met: the app’s sidebar and identity were omitted, not redesigned.',
+      'Imagery is unbranded licensed stock standing in for the client’s assets: product.jpg (an amber dropper bottle) is “Luxe Serum” everywhere it appears. Replace it with the client’s own product shots before launch.',
+      'Pricing open (q5): every credit figure (15, 30, balance 120 → 105), “charged when it finishes” and “Cancel · no charge” are realistic stand-ins until pricing is confirmed. They are shown plainly on screen by design; the caveat lives here.',
+      'The benefit line “Hydrates for 24 hours.” on screens 2 and 6 stands in for what the user types. It is not a product claim we make.',
+      'Names, accents and delivery for Emma, Mei, Kwame, Ada, Leo and Rosa, and the 240 library count, are stand-ins.',
+      'Done steps no longer fold into the column; the stepper and the Review choices card carry them. Test whether users miss the per-step summary while editing.',
+      'Not drawn: the Tone step open, the Browse-all drawer, low balance, Pro presenter, render failed, and the ready state of Review (screen 4 with the line written and “Generate · 15 credits” enabled).',
+      'q1 assumed (AI drafts hook and CTA, the user writes the benefit). q3 open: format shows 9:16 vertical without a Change control in v3; add it to the summary card if q3 lands on “changeable”.',
     ],
   },
   components: [
-    { component: 'stepper', verdict: 'adapt', reason: 'Five labelled segments. Done, current and next told apart by tone and bar height. Hidden on the result, replaced by Back to edit.' },
-    { component: 'accordion', verdict: 'adapt', reason: 'The single step container: done rows fold to one line with Edit, one open step, next rows readable. State shows through marker and height, not fills.' },
-    { component: 'inline-edit', verdict: 'reuse', reason: 'Each script line edits in place, with a visible focus ring, including the empty line on Review.' },
-    { component: 'ai-inline-edit', verdict: 'adapt', reason: 'Line-level Shorter / More casual / Rewrite, shown only on the focused line. Each lands with an Undo that names the action, beside the line’s versions.' },
-    { component: 'undo-bar', verdict: 'adapt', reason: 'Inline “Undo rewrite” on the line it changed; an outlined bar “Redrafted 2 lines · Undo redraft” above the lines after a Redraft.' },
-    { component: 'radio', verdict: 'adapt', reason: 'Presenter rows as a radio group, with play as a separate preview control that never selects.' },
-    { component: 'video-player', verdict: 'adapt', reason: 'The 9:16 stage frame with draft, preview, playing, rendering (dimmed) and final states.' },
-    { component: 'drawer', verdict: 'reuse', reason: '“Browse all presenters” opens the full library with filters (not drawn).' },
-    { component: 'filter-bar', verdict: 'reuse', reason: 'Language, voice, age and setting filters inside the drawer.' },
-    { component: 'ai-usage', verdict: 'adapt', reason: 'Cost, balance and balance-after beside Generate and during rendering, with placeholder figures and a q5 footnote.' },
-    { component: 'progress', verdict: 'reuse', reason: 'The draft-building mini storyboard and the render log by stage.' },
-    { component: 'success-state', verdict: 'adapt', reason: 'The result: “Ready to export”, a receipt line, Export MP4, then variants and Edit a copy.' },
-    { component: 'button', verdict: 'reuse', reason: 'One filled Burnt Orange primary per screen (none while rendering), outlined secondaries, underlined text links, and a readable disabled state that states its reason.' },
-    { component: 'breadcrumbs', verdict: 'reuse', reason: 'GenStudio / Projects / Untitled video, one noun throughout.' },
-    { component: 'wizard-footer', verdict: 'adapt', reason: 'On phones, the sticky bottom bar holding the single primary, with the cost line and checks on Review.' },
-    { component: 'tile', verdict: 'adapt', reason: 'Scene tile: a 9:16 thumbnail with the beat’s own shot and caption, plus number, label, timing, line and status.' },
-    { component: 'badge', verdict: 'adapt', reason: 'Placeholder figure (dashed underline + asterisk) and a Sample* tag for stand-in user copy.' },
+    { component: 'stepper', verdict: 'adapt', reason: 'A pill stepper in the top bar: done with a green check, current as a white pill with an Ultramarine number, upcoming outlined. Replaced on the result by a “Saved to Projects” pill.' },
+    { component: 'inline-edit', verdict: 'reuse', reason: 'Each script line edits in place, the focused card ringed in Ultramarine, including the empty line on Review.' },
+    { component: 'ai-inline-edit', verdict: 'adapt', reason: 'Shorter / More casual / Rewrite chips on the focused line, each landing with an Undo that names the action, beside the line’s versions.' },
+    { component: 'undo-bar', verdict: 'adapt', reason: 'Inline “Undo rewrite” on the line; a green card “Redrafted 2 lines · Undo redraft” after a Redraft.' },
+    { component: 'card', verdict: 'adapt', reason: 'Presenter photo cards: selected = 2 px Ultramarine border, tint, check and Suggested tag; play is a separate preview control.' },
+    { component: 'video-player', verdict: 'adapt', reason: 'The 9:16 photographic frame with draft, voice sample, playing, rendering (dimmed, frosted panel) and final states.' },
+    { component: 'drawer', verdict: 'reuse', reason: '“Browse all 240” opens the full library with filters (not drawn).' },
+    { component: 'ai-usage', verdict: 'adapt', reason: 'Cost and balance after, above Generate and during rendering, in plain figures.' },
+    { component: 'progress', verdict: 'reuse', reason: 'The render percentage, bar and stage rows; the building mini storyboard on the phone.' },
+    { component: 'success-state', verdict: 'adapt', reason: 'Green check, “Your video is ready”, Export MP4, then two option cards.' },
+    { component: 'button', verdict: 'reuse', reason: 'One filled Ultramarine primary per screen (none while rendering), white outlined secondaries, a readable disabled state that states its reason.' },
+    { component: 'breadcrumbs', verdict: 'reuse', reason: 'Projects › Luxe Serum launch in the top bar.' },
+    { component: 'wizard-footer', verdict: 'adapt', reason: 'On phones, the sticky bottom bar with the single primary and the cost line.' },
+    { component: 'tile', verdict: 'adapt', reason: 'Scene row: a 9:16 photo thumbnail for the beat, label, timing and status.' },
+    { component: 'badge', verdict: 'adapt', reason: 'Small tags: Needs your words (amber), Redrafted (Ultramarine), Your line, kept (grey), Suggested.' },
   ],
 };
