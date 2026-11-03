@@ -8,6 +8,7 @@ import { activeStage, allConcerns, approvalBlock, approvedCount, engineAsk, fmtT
 import { Avatar } from './Avatar';
 import { SaveBadge, StatusChip } from './ui';
 import type { SaveState } from './store';
+import { Room } from './Room';
 
 /** a specialist is at work when a stage they own is working, or a discussion round is running */
 export const isWorking = (p: Project, id: SpecialistId) => p.discussion.status === 'running' || STAGES.some((st) => st.owners.includes(id) && p.stages[st.id].status === 'working');
@@ -28,6 +29,8 @@ export function Overview({ p, save, onOpen, onDelete }: { p: Project; save: Save
       </div>
 
       {p.requests.length > 0 && <QueueBanner p={p} />}
+
+      <Room p={p} onOpen={onOpen} />
 
       <ol className="grid grid-cols-5 gap-3 max-xl:grid-cols-3 max-md:grid-cols-2">
         {STAGE_IDS.map((s, i) => {

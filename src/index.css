@@ -428,3 +428,29 @@ body {
 .app-chrome [role='dialog']:focus-visible {
   outline: none;
 }
+
+/* Studio room: Forma's animated studio (public/forma/room.js). The scene is a painted plate with
+   a WebGL layer of rigged characters on top; buttons over each character carry names and state. */
+.forma-room { position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; container-type: inline-size; background: #f0ede4; }
+.forma-room > .room-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.forma-room .character-world { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.forma-room .room-scene-label { position: absolute; top: 14px; left: 14px; z-index: 5; border: 1px solid #ffffff90; background: #fdfbf3d0; backdrop-filter: blur(7px); padding: 5px 10px; border-radius: 20px; font-size: 11px; color: #6f6a58; pointer-events: none; }
+.forma-room .motion-actors { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.forma-room .room-actor { position: absolute; width: 8.6%; aspect-ratio: 1 / 2; border: 0; padding: 0; background: transparent; pointer-events: auto; transform: translate(-50%, -94%) scale(1.12); transform-origin: 50% 94%; overflow: visible; cursor: pointer; }
+.forma-room .room-actor:focus-visible { outline: 2px solid #c5f48b; outline-offset: 2px; border-radius: 8px; }
+.forma-room .actor-name { position: absolute; top: 101%; left: 50%; transform: translateX(-50%); font-size: clamp(7px, 0.95cqw, 12px); font-weight: 600; white-space: nowrap; color: #2b3a31; border: 1px solid #ffffffb0; border-radius: 10px; padding: 3px 8px; background: #fffcf1ee; box-shadow: 0 2px 6px #35412c20; text-align: center; line-height: 1.3; }
+.forma-room .actor-name::before { content: ''; width: 5px; height: 5px; display: inline-block; background: #7d9c63; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.forma-room .room-actor.walking .actor-name::before { background: #c38a52; }
+.forma-room .actor-name small { display: none; color: #7e8873; font-size: 0.85em; padding-left: 5px; font-weight: 500; }
+.forma-room .room-actor:hover .actor-name small, .forma-room .room-actor:focus-visible .actor-name small { display: inline; }
+.forma-room .room-actor:hover .actor-name { background: #fff; box-shadow: 0 0 0 2px #82a76c; }
+.forma-room .actor-activity { display: block; font-style: normal; font-size: 0.82em; font-weight: 450; color: #637558; margin-top: 1px; }
+.forma-room .actor-speech { position: absolute; bottom: 104%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 210px; font-size: clamp(8px, 1.05cqw, 12px); line-height: 1.45; text-align: left; background: #fff; border: 1px solid #d5dfc9; box-shadow: 0 3px 15px #22382025; border-radius: 10px 10px 10px 0; padding: 8px 10px; color: #3f5a35; z-index: 1000; white-space: normal; }
+.forma-room .actor-speech[hidden] { display: none; }
+.forma-room .monitor-links { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.forma-room .monitor-link { position: absolute; pointer-events: auto; border: 1px solid transparent; background: transparent; transform: skewY(-18deg); border-radius: 4px; cursor: pointer; }
+.forma-room .monitor-link:hover, .forma-room .monitor-link:focus-visible { border-color: #f7f5da; box-shadow: 0 0 0 3px #698a6659; background: #c9e2b321; outline: none; }
+.forma-room .monitor-link span { position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%) skewY(18deg); white-space: nowrap; font-size: clamp(8px, 1cqw, 12px); padding: 5px 9px; border-radius: 6px; background: #fffdf0; color: #4c6e40; box-shadow: 0 2px 8px #253e2a28; opacity: 0; pointer-events: none; }
+.forma-room .monitor-link:hover span, .forma-room .monitor-link:focus-visible span { opacity: 1; }
+.forma-room .motion-state { position: absolute; right: 14px; top: 14px; z-index: 5; font-size: 11px; color: #5d6f52; background: #fdfbf3d0; border: 1px solid #ffffff90; padding: 5px 10px; border-radius: 20px; pointer-events: none; }
+.forma-room.render-unavailable::after { content: '3D characters need WebGL. Enable hardware acceleration and reload.'; position: absolute; inset: 40% 15% auto; padding: 18px; border-radius: 10px; background: #fff9eb; z-index: 30; font-size: 12px; text-align: center; color: #856d42; }
