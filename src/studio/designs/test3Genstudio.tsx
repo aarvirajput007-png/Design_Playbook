@@ -693,19 +693,11 @@ function Line({ n, label, time, children, focused, empty, pin, aside, tools }: {
 }
 
 /** Undo names the last action; the arrows step through this line's versions. One history. */
-function History({ action, at, of, pin }: { action: string; at: number; of: number; pin?: number }) {
+function History({ action, pin }: { action: string; pin?: number }) {
   return (
-    <span data-pin={pin} style={row(10, { alignItems: 'center' })}>
-      <span style={{ ...row(6, { alignItems: 'center' }), ...t(14, { fontWeight: 600, whiteSpace: 'nowrap' }) }}>
-        <Undo2 size={16} color={C.ink} />
-        Undo {action}
-      </span>
-      <span style={{ width: 1, height: 16, background: C.line2 }} />
-      <span style={{ ...row(2, { alignItems: 'center' }), ...t(12, { color: C.ink2, whiteSpace: 'nowrap', ...num }) }}>
-        <ChevronLeft size={14} color={at > 1 ? C.ink : C.line2} />
-        {at}/{of}
-        <ChevronRight size={14} color={at < of ? C.ink : C.line2} />
-      </span>
+    <span data-pin={pin} style={{ ...row(6, { alignItems: 'center' }), ...t(14, { fontWeight: 600, whiteSpace: 'nowrap' }) }}>
+      <Undo2 size={16} color={C.ink} />
+      Undo {action}
     </span>
   );
 }
@@ -730,7 +722,7 @@ function ScriptScreen() {
               label="Hook"
               time="0–5 s"
               focused
-              aside={<History pin={2} action="rewrite" at={2} of={2} />}
+              aside={<History pin={2} action="rewrite" />}
               tools={
                 <span style={row(8, { alignItems: 'center', paddingTop: 2 })}>
                   <Chip>Shorter</Chip>
@@ -770,7 +762,7 @@ function ScriptScreen() {
         <>
           <Stage
             label="Preview"
-            state="Draft preview · no credits"
+            state="Draft · no credits"
             frame={<Frame pin={9} pic="emma" pos="center 25%" chips={[<FrameChip key="a">Draft</FrameChip>, CHIP_916]} caption={HOOK_CAP} scrub={{ at: '0:00', pct: 0 }} />}
             side={
               <>
@@ -998,7 +990,7 @@ function PresenterScreen() {
                 <Summary
                   pin={7}
                   rows={[
-                    ['Tone', 'Luxury Cinematic'],
+                    ['Format', '9:16 vertical'],
                     ['To generate', '15 credits'],
                   ]}
                 />
@@ -1095,9 +1087,9 @@ function ReviewScreen() {
       pane={
         <>
           <Stage
-            label="Draft preview · no credits"
-            state="Scene 2"
-            frame={<Frame pic="emma" pos="center 25%" dim chips={[<FrameChip key="a">Draft</FrameChip>, CHIP_916]} caption={['Benefit line is empty']} empty scrub={{ at: '0:06', pct: 50, dim: true }} />}
+            label="Preview"
+            state="Draft · no credits"
+            frame={<Frame pic="product" pos={MACRO.pos} zoom={MACRO.zoom} dim chips={[<FrameChip key="a">Draft</FrameChip>, CHIP_916]} caption={['Benefit line is empty']} empty scrub={{ at: '0:06', pct: 50, dim: true }} />}
             side={
               <>
                 <Scenes
@@ -1110,8 +1102,8 @@ function ReviewScreen() {
                 />
                 <Summary
                   rows={[
-                    ['Draft', '2 of 3 scenes'],
-                    ['Length', '12 s'],
+                    ['Format', '9:16 vertical'],
+                    ['To generate', '15 credits'],
                   ]}
                 />
               </>
@@ -1150,7 +1142,7 @@ function RenderingScreen() {
     <Shell
       cur={6}
       gap={20}
-      bar={{ middle: <Stepper cur={5} />, right: <Saved busy text="Rendering 58%" /> }}
+      bar={{ middle: <Stepper cur={5} />, right: <span /> }}
       column={
         <>
           <Heading title="Rendering your video" sub="About 2 minutes. You can leave, we’ll save it to Projects." />
@@ -1198,22 +1190,21 @@ function RenderingScreen() {
       pane={
         <>
           <Stage
-            label="Rendering"
-            state="Hook ready"
+            label="Scene 2 of 3"
+            state="Bottle close-up"
             frame={
               <Frame
                 pin={3}
-                pic="emma"
-                pos="center 25%"
-                chips={[<FrameChip key="a">Rendering</FrameChip>, CHIP_916]}
+                pic="product"
+                pos={MACRO.pos}
+                zoom={MACRO.zoom}
+                dim
+                chips={[<span key="a" />, CHIP_916]}
                 overlay={
                   <div style={{ ...col(12), padding: 16, borderRadius: 14, background: 'rgba(255,255,255,0.92)' }}>
                     <span style={{ ...row(8, { alignItems: 'center' }), ...t(14, { fontWeight: 600, ...num }) }}>
                       <LoaderCircle size={16} color={C.primary} />
-                      Rendering scene 2 of 3
-                    </span>
-                    <span style={{ height: 4, borderRadius: 2, background: '#E0E7FF', display: 'flex' }}>
-                      <span style={{ width: '55%', borderRadius: 2, background: C.primary }} />
+                      Building this scene
                     </span>
                   </div>
                 }
@@ -1232,7 +1223,7 @@ function RenderingScreen() {
               <Summary
                 rows={[
                   ['Format', '9:16 vertical'],
-                  ['Length', '12 s'],
+                  ['Cost', '15 credits'],
                 ]}
               />
               </>
@@ -1360,8 +1351,8 @@ function ResultScreen() {
                 <Summary
                   pin={6}
                   rows={[
-                    ['Resolution', '1080 × 1920'],
-                    ['Captions', 'Burned in'],
+                    ['Format', '9:16 vertical'],
+                    ['Used', '15 credits'],
                   ]}
                 />
               </>
@@ -1535,14 +1526,14 @@ function MobileScreen() {
             <span data-pin={4} style={{ display: 'flex' }}>
               <Primary wide>Generate</Primary>
             </span>
-            <span style={t(14, { color: C.ink2, textAlign: 'center' })}>Preview building</span>
+            <span style={t(14, { color: C.ink2, textAlign: 'center', height: 20, lineHeight: '20px' })}>Preview building</span>
           </Sticky>
         </Phone>
 
         {/* 3 · Review, draft failed: the same layout, the caption carries the difference */}
         <Phone label="Draft failed">
           <PhoneTop step="Step 5 of 5" cur={5} />
-          <Peek>
+          <Peek pin={5}>
             <PhoneThumb pic="emma" pos="center 25%" gray badge={<TriangleAlert size={14} color={C.ink} />} />
             <span style={col(2, { flex: 1, minWidth: 0 })}>
               <span style={t(14, { fontWeight: 600 })}>Preview didn’t load</span>
@@ -1555,13 +1546,10 @@ function MobileScreen() {
           <PhoneReview />
           <Sticky>
             <span style={t(14, { color: C.ink2, textAlign: 'center', ...num })}>{COST}</span>
-            <span style={{ display: 'flex' }}>
+            <span style={{ display: 'flex', alignItems: 'center', height: 48 }}>
               <Quiet wide>Generate</Quiet>
             </span>
-            <span data-pin={5} style={{ ...row(6, { alignItems: 'center', justifyContent: 'center' }), ...t(14, { color: C.warn }) }}>
-              <TriangleAlert size={14} color={C.warn} />
-              Preview didn’t load
-            </span>
+            <span style={{ ...t(14), height: 20, flexShrink: 0 }} />
           </Sticky>
         </Phone>
 
@@ -1654,13 +1642,14 @@ export const T3_DESIGN: FinalDesign = {
           'v3 round 5: Emma uses the warm golden-hour emma.jpg everywhere. Left-column cards pad 20 px with 16 px gaps and 18 px titles; the “From your photo” note moved to the right column as an AI Insight card, which leaves 80+ px above the footer. Fewer “ · ” separators in the copy.',
           'v3 round 6, states that must be true: one cost phrase everywhere (“15 credits · 105 left after”, helper “Charged when it finishes”; label “To generate” before the render, “Cost” during it, “15 credits used · 105 left” after). The rendering frame shows the finished Hook (Emma, sharp) under its status panel, a built-but-waiting scene is a muted clock tile (the pencil only marks an empty line), the empty-scene transport shows play, dimmed. Pane titles sit on the h1’s line. The six portraits share a light warm wash so they read as one cast.',
           'v3 round 7, content contradictions fixed: the Benefit scene is a tight close-up of the same amber dropper (product.jpg, 3× macro); the blue-bottle hand photo is gone. Screen 4 shows the Hook frame dimmed behind the empty-line pill; screen 5 the sharp Hook under the render panel. Playing shows pause; Mei reads the redrafted hook; summaries are label–value rows; “2 of 3” appears once on screen 5; “Draft preview · no credits” replaces “Free draft”; the captions toggle is gone (they are burned in); the top bar drops “Saved” beside Save draft.',
+          'v3 round 8: every preview frame matches the scene it says it shows (Hook = Emma, Benefit = bottle close-up, CTA = end card). Screen 5 says “Rendering” once in the heading, with one progress bar; summary cards share Format plus To generate / Cost / Used.',
           'v3 round 3: the pane is locked on every screen. Two top-aligned columns, each headed by an 18 px label at the same y (“Preview · Free draft”, “Scenes”), replace the centred title and subline; sublines are plain states only.',
         ],
-        kept: ['Three lines (hook, benefit, call to action), each editable in place.', 'Shorter / More casual / Rewrite on the focused line, with “Undo rewrite” and ‹ 2/2 › as one history.', 'The benefit left for the user: “We won’t guess product claims.”', '“Redraft AI lines” and “Continue to tone” with the note that one line is left.'],
+        kept: ['Three lines (hook, benefit, call to action), each editable in place.', 'Shorter / More casual / Rewrite on the focused line, with a named “Undo rewrite”.', 'The benefit left for the user: “We won’t guess product claims.”', '“Redraft AI lines” and “Continue to tone” with the note that one line is left.'],
       },
       pins: [
         { n: 1, tech: 'scale-contrast', what: 'A light 520 px working column and a tinted preview pane holding a 288 × 512 photographic frame with a soft shadow.', why: 'Answers the owner’s v2 rating: the espresso stage made every screen murky. Light surfaces and one tinted pane follow his references (Banani B-Roll, AI Creation Wizard) while the preview stays the largest object on the screen.', against: 'The frame is smaller than v2’s 336 px. It holds a real photo at full sharpness, and the scenes and summary sit beside it.' },
-        { n: 2, tech: 'instant-feedback', what: '“Undo rewrite” with ‹ 2/2 › in the header of the focused hook card.', why: 'Kept from v2 (rv1-elena-2, rv1-arthur-4): Undo names the action it reverses and only appears after one. v3 moves it to the card header so the three actions get their own row.', against: 'Two controls for one history. They sit together, divided by a hairline.' },
+        { n: 2, tech: 'instant-feedback', what: '“Undo rewrite” in the header of the focused hook card (round 8: the version pager was removed).', why: 'Kept from v2 (rv1-elena-2, rv1-arthur-4): Undo names the action it reverses and only appears after one. v3 moves it to the card header so the three actions get their own row.', against: 'Older versions are reached by repeated Undo only. That keeps one control for one history.' },
         { n: 3, tech: 'empty-guidance', what: 'The benefit card is dashed with a “Needs your words” tag, “Your key benefit” and “We won’t guess product claims.”', why: 'Kept: both reviewers listed it under what works. The amber tag is the only warm colour in the column, so the gap is easy to find.', against: 'A blank card slows people who want a one-click ad. They can continue now; Review won’t generate until it’s written.' },
         { n: 4, tech: 'one-primary', what: '“Continue to tone”, 48 px, the only filled button, with “1 line left to write” beneath.', why: 'Kept from v2 (rv1-elena-1). The note is now 14 px grey, not a 12 px footnote.', against: 'People may ignore a quiet note. The paid step stops them.' },
         { n: 5, tech: 'signifier', what: '“Redraft AI lines” as an outlined button in the pinned footer.', why: 'Kept from v2 (rv1-elena-3). Screen 2 shows it keeping the user’s line, so the helper beneath it was dropped.', against: 'Some users want everything redrafted. They can clear their line first.' },
@@ -1714,7 +1703,7 @@ export const T3_DESIGN: FinalDesign = {
         { n: 4, tech: 'smart-default', what: 'Emma’s card: 2 px Ultramarine border, a check and “Suggested”. The primary reads “Continue with Emma”.', why: 'Kept from v2: the suggestion is pre-selected, named and given a reason; previewing someone else doesn’t move it.', against: 'Someone may play Mei, like her and press Continue. The button names Emma.' },
         { n: 5, tech: 'instant-feedback', what: 'The frame label “Voice preview · Playing Mei”, and under “Presenter” a card “Now playing · Mei · the hook · 0:02” with “Use Mei instead”, while Emma’s card stays checked.', why: 'Kept from v2 (rv1-elena-10): who is heard, who is chosen, one way to switch. Outlined, so the primary stays single.', against: 'Two ways to pick Mei (her card, Use Mei). Both do the same thing.' },
         { n: 6, tech: 'aesthetic-trust', what: 'The frame: Mei’s still full-bleed, a “Voice sample” chip, and a waveform inside the caption panel above the two-line hook, playing at 0:02.', why: 'Answers rv1-arthur-6 and the owner’s note on imagery: an 800 px portrait holds the full frame. The chip and waveform say it is a voice over a still, not lip-synced video.', against: 'A still can still be read as video. The chip names it, and Review’s subline says lip-sync comes later.' },
-        { n: 7, tech: 'common-region', what: 'A summary card: Tone Luxury Cinematic, To generate 15 credits.', why: 'Group intent: what sets the output stays beside the preview on every step.', against: 'It repeats on several screens. It is two rows.' },
+        { n: 7, tech: 'common-region', what: 'A summary card: Format 9:16 vertical, To generate 15 credits, the same rows as every desktop summary card.', why: 'Group intent: what sets the output stays beside the preview on every step.', against: 'It repeats on several screens. It is two rows.' },
       ],
     },
     {
@@ -1732,7 +1721,7 @@ export const T3_DESIGN: FinalDesign = {
         { n: 2, tech: 'one-primary', what: 'Disabled full-width “Add your benefit line to generate” in #565B6B on #ECEDF2.', why: 'Kept from v2 (the shared blocker rv1-elena-1, rv1-arthur-1): Generate can’t be ready while a line is empty. The label says what to do, in readable text (rv1-elena-5).', against: 'It blocks people who meant to skip the line. Deleting the line in Script removes the scene and opens the gate.' },
         { n: 3, tech: 'proximity', what: '“To generate · 15 credits · 105 left after” directly above the button, and “Charged when it finishes” under it.', why: 'Kept: both reviewers listed the cost beside Generate under what works. v3 drops the asterisks; figures are realistic values until pricing is confirmed (handover).', against: 'Figures may change with pricing. The layout doesn’t.' },
         { n: 4, tech: 'empty-guidance', what: 'Line 2 is a focused input with a caret, “Type your key benefit”, numbered in amber.', why: 'Kept from v2 (rv1-arthur-1): fix it here in one step; typing updates Script and the draft.', against: 'Editing in two places could disagree. It is the same line.' },
-        { n: 5, tech: 'peak-end', what: 'The draft frame holds the Hook frame, dimmed, behind the dashed “Benefit line is empty” pill at 0:06 with the transport dimmed (play, not pause), since scene 2 has nothing to play; it agrees with the empty scene card; the scene 2 thumbnail is an empty dashed slot. This screen is the branch where the benefit was skipped on screen 1, so it carries screen 1’s hook.', why: 'Kept from v2: the gap is visible as a gap. The “Draft” chip keeps it honest; that lip-sync only comes in the final render is a caveat kept here, off screen.', against: 'A gap in a preview looks broken. The label says what it is and the fix is beside it.' },
+        { n: 5, tech: 'peak-end', what: 'The frame shows scene 2’s own shot, the bottle close-up, dimmed, behind the dashed “Benefit line is empty” pill at 0:06 with the transport dimmed (play, not pause), since scene 2 has nothing to play; it agrees with the empty scene card; the scene 2 thumbnail is an empty dashed slot. This screen is the branch where the benefit was skipped on screen 1, so it carries screen 1’s hook.', why: 'Kept from v2: the gap is visible as a gap. The “Draft” chip keeps it honest; that lip-sync only comes in the final render is a caveat kept here, off screen.', against: 'A gap in a preview looks broken. The label says what it is and the fix is beside it.' },
         { n: 6, tech: 'reading-path', what: 'A choices card: Product, Tone, Presenter, each with a thumbnail, its value and Edit.', why: 'Replaces v2’s folded rows: with the stepper carrying progress, Review is where every choice is listed once.', against: 'Edit jumps away. Each Edit returns here.' },
       ],
     },
@@ -1749,7 +1738,7 @@ export const T3_DESIGN: FinalDesign = {
       pins: [
         { n: 1, tech: 'step-indicator', what: '58% at 32 px, an Ultramarine bar, and four stage rows: Voice and Lip-sync done, Scenes 2 of 3 in progress, Final video next.', why: 'Kept from v2 (rv1-elena-4), at a size that reads at a glance.', against: 'The stages are an engineering guess; labels change if the pipeline does.' },
         { n: 2, tech: 'signifier', what: '“Cancel (no charge)”, an underlined text link bottom left.', why: 'Kept from v2 (rv1-elena-4): the promise on Review is drawn. Quiet so it isn’t hit by mistake.', against: 'Cancelling late wastes compute. That is a pricing decision (handover).' },
-        { n: 3, tech: 'motion-signal', what: 'The frame shows the last finished frame, the Hook (Emma, sharp), and on top a frosted white panel, “Rendering scene 2 of 3”, with a bar.', why: 'Kept from v2 (rv1-elena-4); the frosted panel follows the owner’s Guided Creation Flow reference.', against: 'Respect reduced motion: the bar steps forward and the spinner holds still.' },
+        { n: 3, tech: 'motion-signal', what: 'The pane is titled “Scene 2 of 3 · Bottle close-up”; the frame shows that scene’s shot dimmed, with a frosted “Building this scene” panel. The only progress bar is the one in the left column.', why: 'Kept from v2 (rv1-elena-4); the frosted panel follows the owner’s Guided Creation Flow reference.', against: 'Respect reduced motion: the bar steps forward and the spinner holds still.' },
         { n: 4, tech: 'proximity', what: '“What happens next”: 15 credits, charged when it finishes; it saves to Projects on its own; export MP4 or share a link.', why: 'Keeps the cost honesty both reviewers praised: nothing is charged yet, said where the money is shown.', against: 'Depends on the pricing decision.' },
         { n: 5, tech: 'one-primary', what: 'No filled button. “Cancel (no charge)” (text) and “Go to Projects” (outlined).', why: 'Kept from v2: there is no next decision while rendering, and leaving is fine.', against: 'A screen with no primary can feel stuck. The bar moves, and the subline says you can leave.' },
       ],
@@ -1770,7 +1759,7 @@ export const T3_DESIGN: FinalDesign = {
         { n: 3, tech: 'familiar-convention', what: 'In the top bar: a green “Saved to Projects” pill where the stepper was, and “‹ Back to edit” on the right.', why: 'Kept from v2 (rv1-elena-9, rv1-arthur-7): the user is out of the wizard.', against: 'Back to edit could suggest editing this render in place. It opens a copy.' },
         { n: 4, tech: 'progressive-disclosure', what: '“Try another version”: two equal cards with 96 px portrait thumbnails: “2 variants” (Mei and Kwame, 30 credits) and “Edit a copy” (one larger Emma frame with an edit badge; keeps this one, 15 credits). The player’s caption, volume and fullscreen icons sit in a top-right pill so the scrubber runs full width.', why: 'Kept from v2 (rv1-elena-8), as goal cards like the owner’s Guided Creation Flow reference. The subline says the cost shows again before anything renders.', against: 'Paid follow-ups under Export could read as upsell. They sit below a divider and show their price.' },
         { n: 5, tech: 'first-last', what: '“15 credits used · 105 left” as meta directly under Export.', why: 'Kept from v2 (rv1-arthur-7): the receipt is a footnote to the result.', against: 'None.' },
-        { n: 6, tech: 'common-region', what: 'Resolution 1080 × 1920 and Captions Burned in, under the scenes.', why: 'Group intent: the output’s properties next to the output.', against: 'Burned-in captions is an assumption about the default export.' },
+        { n: 6, tech: 'common-region', what: 'Format 9:16 vertical and Used 15 credits, the same two rows as every desktop summary card.', why: 'Group intent: the output’s properties next to the output, one consistent card across screens 2–6.', against: 'Captions are burned in by default; that is an assumption about the export.' },
       ],
     },
     {
@@ -1788,7 +1777,7 @@ export const T3_DESIGN: FinalDesign = {
         { n: 2, tech: 'instant-feedback', what: '“‹ Step 2 of 5”, tappable; on the focused hook, “Undo rewrite” under the actions.', why: 'Kept from v2 (rv1-elena-7).', against: 'Only two line actions fit on a phone; More casual sits behind Rewrite.' },
         { n: 3, tech: 'motion-signal', what: '“Building draft” with three mini tiles: Emma, a striped tile with a spinner, an empty outline.', why: 'Kept from v2 (rv1-arthur-8).', against: 'Respect reduced motion: stripes and spinner are still.' },
         { n: 4, tech: 'signifier', what: 'A solid “Generate” with “Preview building” beneath, under “15 credits · 105 left after”.', why: 'Round 7: neither draft state blocks Generate, and both phones use the same layout so only the caption changes.', against: 'Some will pay before seeing the draft. The helper says the preview is still coming, and the charge waits for the finished render.' },
-        { n: 5, tech: 'status-colour', what: 'Phone 3: “Preview didn’t load · Try again” in the peek, the same Review body as phone 2, “Generate” enabled and an amber “Preview didn’t load” caption with a warning icon.', why: 'Kept from v2 (rv1-elena-6, rv1-arthur-9): the fallback is drawn. Its Generate is outlined only because the craft gate allows two filled primaries across the four phones.', against: 'Some will pay without seeing a draft. The charge still waits for the finished render.' },
+        { n: 5, tech: 'status-colour', what: 'Phone 3: “Preview didn’t load · Try again” in the peek, the same Review body as phone 2, “Generate” enabled; the footer sits on the same baseline as phone 2.', why: 'Kept from v2 (rv1-elena-6, rv1-arthur-9): the fallback is drawn. Its Generate is outlined only because the craft gate allows two filled primaries across the four phones.', against: 'Some will pay without seeing a draft. The charge still waits for the finished render.' },
         { n: 6, tech: 'one-primary', what: 'Phone 4, rendering: 58%, “You can leave. It saves to Projects.”, and an outlined “Cancel · no charge”, no filled primary.', why: 'Mirrors desktop screen 5 on a phone. Kept to two filled primaries across the four phones.', against: 'The ready phone from v2 is not drawn; it is phone 3 with the draft loaded and “Generate · 15 credits”.' },
       ],
     },
