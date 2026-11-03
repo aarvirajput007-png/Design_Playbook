@@ -696,7 +696,7 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
     const hug = (s: string) => (s === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED');
     Object.assign(c, {
       stackMode: hz ? 'HORIZONTAL' : 'VERTICAL',
-      stackSpacing: n.main === 'SPACE_BETWEEN' ? 0 : n.gap,
+      stackSpacing: n.gap, // kept under Auto (space-between) too, as Figma does: it returns if spacing is set back to fixed
       stackVerticalPadding: n.pad[0],
       stackPaddingRight: n.pad[1],
       stackPaddingBottom: n.pad[2],

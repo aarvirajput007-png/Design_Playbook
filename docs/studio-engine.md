@@ -127,6 +127,15 @@ Jules builds the final screens in code under `src/studio/designs/<project>.tsx`,
    (open blockers, unanswered PM questions).
 5. Write `design.components` (reuse/adapt/new), set the design stage to `needs_review`. Approval
    stays with the owner. Example content is labelled illustrative.
+6. **Meet the quality bar** in `docs/research/quality-bar.md` before the owner sees anything:
+   - name the reference screens first
+   - use real imagery at its true resolution
+   - pass the automatic craft gate (`craftCheck` / `craftScreens` in `src/studio/fidelity.tsx`)
+     on every screen
+   - score 8 or more from a separate visual-critic agent that sees only the screenshots and the
+     bar
+   Below the bar, the critic's notes go back to Jules; the review loop doesn't start until it
+   passes.
 
 ## The Board is where the owner sees the design
 

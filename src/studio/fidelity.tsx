@@ -214,7 +214,9 @@ export function lintDesign(root: HTMLElement): LintIssue[] {
         const dr = r.right - bw - g.right;
         const dt = g.top - r.top - bw;
         const db = r.bottom - bw - g.bottom;
-        const side = dl < minInset ? `left ${dl.toFixed(0)}px` : dr < minInset && dr > -50 ? `right ${dr.toFixed(0)}px` : dt < 2 ? `top ${dt.toFixed(0)}px` : db < 2 ? `bottom ${db.toFixed(0)}px` : null;
+        // left/right only: a line box's top/bottom is not where the ink is, so vertical insets lie
+        void dt; void db;
+        const side = dl < minInset ? `left ${dl.toFixed(0)}px` : dr < minInset && dr > -50 ? `right ${dr.toFixed(0)}px` : null;
         if (side) {
           issues.push({ rule: 'edge', text: textOf(el), box: rel(r), detail: `text sits ${side} from the container edge (needs ≥${minInset}px inside a bordered/filled box)` });
           break;
@@ -264,6 +266,121 @@ export function lintDesign(root: HTMLElement): LintIssue[] {
     const k = `${i.rule}|${i.box.x},${i.box.y},${i.box.w},${i.box.h}`;
     return !seen.has(k) && seen.add(k);
   });
+}
+
+/* ---------- craft gate: measurable traits shared by the reference-level screens ---------- */
+
+export type Craft = { metric: string; value: number | string; target: string; pass: boolean; where?: string[] }[];
+
+const lum = (c: [number, number, number]) => {
+  const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+};
+const rgbOf = (s: string): [number, number, number, number] | null => {
+  const m = s.match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+  return [p[0], p[1], p[2], p[3] ?? 1];
+};
+/** the solid colour behind a text, or null when it sits on an image/gradient (judged by eye, not by numbers) */
+function bgBehind(el: Element): [number, number, number] | null {
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    const k = getComputedStyle(e);
+    const c = rgbOf(k.backgroundColor);
+    if (c && c[3] > 0.5) return [c[0], c[1], c[2]]; // a scrim counts as its own colour
+    if (/url\(|gradient/.test(k.backgroundImage)) return null;
+    // a positioned sibling image underneath (overlay text on a photo)
+    if (e.parentElement && [...e.parentElement.children].some((s) => s !== e && (s.tagName === 'IMG' || /url\(/.test(getComputedStyle(s).backgroundImage)) && k.position === 'absolute')) return null;
+  }
+  return [255, 255, 255];
+}
+const chroma = (c: [number, number, number, number]) => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
+
+/** Score one rendered screen against the reference bar (Banani-level product UI, good real-world sites). */
+export function craftCheck(root: HTMLElement): Craft {
+  const texts: { el: HTMLElement; fs: number; words: number; text: string }[] = [];
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n: Node | null;
+  while ((n = tw.nextNode())) {
+    const t = n.textContent!.trim();
+    const el = n.parentElement!;
+    if (!t || !el || el.closest('[aria-hidden="true"]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || getComputedStyle(el).visibility === 'hidden') continue;
+    texts.push({ el, fs: parseFloat(getComputedStyle(el).fontSize), words: t.split(/\s+/).length, text: t });
+  }
+  const words = texts.reduce((s, t) => s + t.words, 0);
+  const small = texts.filter((t) => t.fs < 12);
+  const meta = texts.filter((t) => t.fs <= 12).reduce((s, t) => s + t.words, 0);
+  const biggest = Math.max(0, ...texts.map((t) => t.fs));
+  const lowC: string[] = [];
+  for (const t of texts) {
+    const c = rgbOf(getComputedStyle(t.el).color);
+    const bg = bgBehind(t.el);
+    if (!c || !bg || !/[\p{L}\p{N}]/u.test(t.text)) continue;
+    const fg: [number, number, number] = [c[0] * c[3] + bg[0] * (1 - c[3]), c[1] * c[3] + bg[1] * (1 - c[3]), c[2] * c[3] + bg[2] * (1 - c[3])];
+    const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05);
+    const large = t.fs >= 18 || (t.fs >= 14 && parseInt(getComputedStyle(t.el).fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5) && !t.el.closest('[aria-disabled="true"],:disabled')) lowC.push(`${t.text.slice(0, 30)} (${ratio.toFixed(1)})`);
+  }
+  // filled, saturated controls carrying text: the primaries
+  const prim = new Map<string, string[]>();
+  root.querySelectorAll<HTMLElement>('*').forEach((e) => {
+    const c = rgbOf(getComputedStyle(e).backgroundColor);
+    const r = e.getBoundingClientRect();
+    if (!c || c[3] < 0.9 || chroma(c) < 90 || r.height < 28 || r.height > 64 || r.width < 60 || !e.textContent?.trim()) return;
+    const k = `rgb(${c[0]},${c[1]},${c[2]})`;
+    prim.set(k, [...(prim.get(k) ?? []), e.textContent.trim().slice(0, 30)]);
+  });
+  const prims = [...prim.values()].flat();
+  const noise = texts.filter((t) => (/\*|\bq\d+\b/.test(t.text) || /\bPM\b|placeholder|TBD|lorem/i.test(t.text))).map((t) => t.text.slice(0, 40));
+  // bordered/filled boxes holding text with tight inner padding
+  const tight: string[] = [];
+  root.querySelectorAll<HTMLElement>('*').forEach((e) => {
+    const cs = getComputedStyle(e);
+    const r = e.getBoundingClientRect();
+    if (r.width < 160 || r.height < 56) return;
+    const boxed = (parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0) || (rgbOf(cs.backgroundColor)?.[3] ?? 0) > 0.9 && cs.backgroundColor !== getComputedStyle(e.parentElement ?? e).backgroundColor;
+    if (!boxed || !e.textContent?.trim()) return;
+    // inset measured to the ink: the nearest glyph to the left and top edges
+    const g = [e, ...e.querySelectorAll('*')].flatMap((d) => glyphRects(d));
+    if (!g.length) return;
+    const bw = parseFloat(cs.borderLeftWidth) || 0;
+    const il = Math.min(...g.map((q) => q.left)) - r.left - bw;
+    const it = Math.min(...g.map((q) => q.top)) - r.top - bw;
+    if (il < 14 || it < 8) tight.push(`${e.textContent.trim().slice(0, 30)} (inset ${Math.round(it)}/${Math.round(il)})`);
+  });
+  return [
+    { metric: 'words on screen', value: words, target: '≤ 160 (refs: 60–140)', pass: words <= 160 },
+    { metric: 'share of words at ≤12px', value: `${Math.round((meta / Math.max(1, words)) * 100)}%`, target: '≤ 25%', pass: meta / Math.max(1, words) <= 0.25 },
+    { metric: 'text under 12px', value: small.length, target: '0', pass: small.length === 0, where: small.map((t) => t.text.slice(0, 30)) },
+    { metric: 'largest text', value: biggest, target: '≥ 24px (a clear heading)', pass: biggest >= 24 },
+    { metric: 'low-contrast text', value: lowC.length, target: '0 (WCAG AA)', pass: lowC.length === 0, where: lowC.slice(0, 8) },
+    { metric: 'filled primaries', value: prims.length, target: '≤ 1 colour, ≤ 2 controls', pass: prim.size <= 1 && prims.length <= 2, where: prims },
+    { metric: 'process noise in UI', value: noise.length, target: '0 (no *, q5, PM, placeholder)', pass: noise.length === 0, where: noise.slice(0, 8) },
+    { metric: 'tight boxes', value: tight.length, target: '0 (text ≥14px from the side, ≥8px line-box from the top)', pass: tight.length === 0, where: tight.slice(0, 8) },
+  ];
+}
+
+/** Render every screen at 1:1 and run the craft gate. */
+export async function craftScreens(screens: { name: string; C: (p: { k: never }) => unknown }[], kit: unknown, w = 1280, h = 800) {
+  const out = [];
+  for (const s of screens) {
+    const host = document.createElement('div');
+    host.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:${h}px;`;
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
+    flushSync(() => root.render(<C k={kit} />));
+    await document.fonts?.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const checks = craftCheck(host.firstElementChild as HTMLElement);
+    out.push({ screen: s.name, passed: checks.filter((c) => c.pass).length, of: checks.length, checks });
+    root.unmount();
+    host.remove();
+  }
+  return out;
 }
 
 /** Render every screen of a design at 1:1 and lint it. */
