@@ -18,6 +18,7 @@ import type { Project, StoryDecision } from '../studio/types';
 
 const tech = (id: string) => TECHNIQUES.find((t) => t.id === id)!;
 const opOf = (id: OperationId) => OPERATIONS.find((o) => o.id === id)!;
+const INTENT: Record<OperationId, string> = { differentiate: 'focal point', group: 'relationships', sequence: 'reading order', infer: 'meaning' };
 const USED = [...new Set(STUDIES.flatMap((s) => s.pins.map((p) => p.tech)))].map(tech);
 
 /** routes: #/iris/library[/<study>[/<tab>]] */
@@ -110,6 +111,26 @@ export function ReferenceLibrary() {
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input className="field h-10 pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a technique, intention or study" aria-label="Search studies" />
         </label>
+        {view === 'collection' && (
+          <>
+            <select className="field h-10 w-auto" value={op ?? ''} onChange={(e) => (setOp((e.target.value || null) as OperationId | null), setFilter(null))} aria-label="Intention">
+              <option value="">Any intention</option>
+              {OPERATIONS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name} · {INTENT[o.id]}
+                </option>
+              ))}
+            </select>
+            <select className="field h-10 w-auto" value={filter ?? ''} onChange={(e) => (setFilter(e.target.value || null), e.target.value && setFocus(e.target.value))} aria-label="Technique">
+              <option value="">All techniques</option>
+              {USED.filter((t) => !op || t.op === op).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} · {studiesUsing(t.id).length}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <div className="seg-group ml-auto" role="tablist" aria-label="Library view">
           <button role="tab" aria-selected={view === 'collection'} data-active={view === 'collection'} className="seg" onClick={() => setView('collection')}>
             Collection
@@ -119,44 +140,6 @@ export function ReferenceLibrary() {
           </button>
         </div>
       </div>
-
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by technique">
-        <Chip on={!filter} onClick={() => setFilter(null)} label="All techniques" n={STUDIES.length} />
-        {USED.map((t) => (
-          <Chip key={t.id} on={filter === t.id} onClick={() => (setFilter(filter === t.id ? null : t.id), setFocus(t.id))} label={t.name} n={studiesUsing(t.id).length} />
-        ))}
-      </div>
-
-      <section className="flex flex-col gap-3">
-        <span className="label-caps">Start from the task: what does the design need to do?</span>
-        <div className="grid grid-cols-4 gap-3 max-lg:grid-cols-2">
-          {OPERATIONS.map((o) => {
-            const n = USED.filter((t) => t.op === o.id).length;
-            const on = op === o.id;
-            return (
-              <button
-                key={o.id}
-                onClick={() => {
-                  setOp(on ? null : o.id);
-                  const first = USED.find((t) => t.op === o.id);
-                  if (!on && first) setFocus(first.id);
-                }}
-                aria-pressed={on}
-                className="flex flex-col gap-1.5 rounded-2xl border p-4 text-left transition-colors"
-                style={{ borderColor: on ? o.colour : 'var(--color-line)', background: on ? `${o.colour}12` : 'var(--color-surface)' }}
-              >
-                <span className="font-display text-[17px] font-medium" style={{ color: on ? o.colour : undefined }}>
-                  {o.name}
-                </span>
-                <span className="text-[12.5px] text-muted">{o.question}</span>
-                <span className="text-[11.5px] text-muted">
-                  {n} technique{n === 1 ? '' : 's'} in the library
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
 
       {view === 'collection' ? (
         <section className="flex flex-col gap-3">
@@ -178,7 +161,40 @@ export function ReferenceLibrary() {
           )}
         </section>
       ) : (
+        <>
+      <section className="flex flex-col gap-3">
+        <span className="label-caps">Start from the task: what does the design need to do?</span>
+        <div className="grid grid-cols-4 gap-3 max-lg:grid-cols-2">
+          {OPERATIONS.map((o) => {
+            const n = USED.filter((t) => t.op === o.id).length;
+            // the map shows one technique; its operation is the selected card
+            const on = tech(focus).op === o.id;
+            return (
+              <button
+                key={o.id}
+                onClick={() => {
+                  const first = USED.find((t) => t.op === o.id);
+                  if (first) setFocus(first.id);
+                }}
+                aria-pressed={on}
+                className="flex flex-col gap-1.5 rounded-2xl border p-4 text-left transition-colors"
+                style={{ borderColor: on ? o.colour : 'var(--color-line)', background: on ? `${o.colour}12` : 'var(--color-surface)' }}
+              >
+                <span className="font-display text-[17px] font-medium" style={{ color: on ? o.colour : undefined }}>
+                  {o.name}
+                </span>
+                <span className="text-[12.5px] text-muted">{o.question}</span>
+                <span className="text-[11.5px] text-muted">
+                  {n} technique{n === 1 ? '' : 's'} in the library
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
         <FocusedMap t={tech(focus)} setFocus={setFocus} />
+        </>
       )}
 
       <p className="border-t border-line pt-4 text-[12px] leading-relaxed text-muted">
@@ -187,14 +203,6 @@ export function ReferenceLibrary() {
 
       {open && <StudyView s={open} tab={route.tab} />}
     </div>
-  );
-}
-
-function Chip({ on, onClick, label, n }: { on: boolean; onClick: () => void; label: string; n: number }) {
-  return (
-    <button onClick={onClick} aria-pressed={on} className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors ${on ? 'border-transparent bg-accent text-on-accent' : 'border-line hover:bg-hover'}`}>
-      {label} <span className={on ? 'opacity-60' : 'text-muted'}>{n}</span>
-    </button>
   );
 }
 
