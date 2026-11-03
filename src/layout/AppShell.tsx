@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, Brush, Calculator, ChevronLeft, Compass, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes, UsersRound } from 'lucide-react';
+import { BookOpen, Brush, Calculator, ChevronLeft, Compass, Eye, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes, UsersRound } from 'lucide-react';
 import type { Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
@@ -12,6 +12,7 @@ const NAV: { id: Page; label: string; icon: typeof LayoutGrid; kicker: string; h
   { id: 'styles', label: 'Styles', icon: Palette, kicker: 'Complete visual systems', headline: 'Styles that belong together.', sub: 'Type, colour, shape and components from one family — shown as full pages.' },
   { id: 'calculator', label: 'Calculator', icon: Calculator, kicker: 'Frames, grids, spacing', headline: 'Numbers that line up.', sub: 'Layout maths that lands on the pixel, with the working shown.' },
   { id: 'guidelines', label: 'Guidelines', icon: BookOpen, kicker: 'Foundations and patterns', headline: 'Defaults, with reasons.', sub: 'Every rule comes with the why behind it — and the case where it stops applying.' },
+  { id: 'iris', label: 'Iris', icon: Eye, kicker: 'Why designs work', headline: 'See the move behind the design.', sub: 'Four operations, the techniques that serve them, the law behind each one, and real work that uses it.' },
   { id: 'discover', label: 'Discover', icon: Compass, kicker: 'Trends and industry news', headline: 'What design is talking about.', sub: 'Fresh reads pulled from the sources worth following.' },
 ];
 

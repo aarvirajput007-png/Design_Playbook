@@ -38,7 +38,7 @@ export interface Combo {
  * session that made them). Two quiet colours from one family or one temperature, one loud colour
  * that is the most saturated thing on the page, white text on every saturated loud colour.
  */
-const PREMIUM: Combo[] = [
+export const PREMIUM: Combo[] = [
   { id: "premium-midnight-lime", name: "Midnight · Slate · Electric Lime", colors: [{ name: "Midnight", hex: '#0b1220' }, { name: "Slate", hex: '#1e293b' }, { name: "Electric Lime", hex: '#c6f432' }], ink: 'auto', headline: "Ship faster, sleep better.", word: "Today.", source: 'premium', note: "Dark product sites and dev tools: a near-black and its slate keep it calm; lime is the only thing that glows." },
   { id: "premium-bone-orange", name: "Bone · Espresso · Burnt Orange", colors: [{ name: "Bone", hex: '#f5f1e8' }, { name: "Espresso", hex: '#2b211c' }, { name: "Burnt Orange", hex: '#c2410c' }], ink: 'auto', headline: "Made slowly, built to last.", word: "For good.", source: 'premium', note: "Warm editorial and craft brands: paper and coffee tones, orange only where you want the click." },
   { id: "premium-forest-peach", name: "Forest · Moss · Peach", colors: [{ name: "Forest", hex: '#0f2a1d' }, { name: "Moss", hex: '#1f4d36' }, { name: "Peach", hex: '#ffb38a' }], ink: 'auto', headline: "Money that grows quietly.", word: "Every month.", source: 'premium', note: "Calm fintech and wellness: two greens of the same family; peach is soft but unmissable on them." },

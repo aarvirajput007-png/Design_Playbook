@@ -1,4 +1,5 @@
 import { AppShell } from './layout/AppShell';
+import { Iris } from './pages/Iris';
 import { useRoute } from './lib/route';
 import { Library } from './pages/Library';
 import { Kits } from './pages/Kits';
@@ -22,6 +23,7 @@ export function App() {
       {page === 'styles' && <Styles />}
       {page === 'calculator' && <CalculatorPage />}
       {page === 'guidelines' && <Guidelines />}
+      {page === 'iris' && <Iris />}
       {page === 'discover' && <Discover />}
     </AppShell>
   );
