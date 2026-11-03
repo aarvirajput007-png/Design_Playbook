@@ -25,6 +25,7 @@ export interface DesignScreen {
 }
 /** The final design of a Studio project: screens built in a brand kit, from intent first. */
 export interface FinalDesign {
+  /** a Styles kit id, or '' when the project has no brand kit */
   kit: string;
   direction: 'A' | 'B';
   by: SpecialistId;

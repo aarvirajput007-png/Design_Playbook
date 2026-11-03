@@ -767,8 +767,495 @@
     "notes": ""
   },
   "discussion": {
-    "status": "not_started",
-    "rounds": []
+    "status": "concluded",
+    "rounds": [
+      {
+        "n": 1,
+        "messages": [
+          {
+            "id": "r1-maya",
+            "by": "maya",
+            "text": "I lean A, because it meets the brief as written. Each of A's screens cites one of Kai's verified refs. It leaves open questions open: a1's output card says 'Change' or 'Fixed' instead of deciding q3. It also maps cleanly to every acceptance line: step-indicator (a1 'Step 2 of 5'), one-primary (a4 'Generate · 15 credits'), and progressive-disclosure with smart-default (a3 named, sampled cards plus Browse all). B's spine is stronger for the 'no template' rule, and peak-end in b5 is good. But B steps outside the brief. It settles q3 in b1. It cites links Kai never verified (Descript, Synthesia 9184645, HeyGen 15544929). Worst, b2 puts invented product claims into the user's ad script. A still has a real gap against the owner's rule: it concedes the template chrome and keeps the accordion frame. I'd take A, and add B's stage weighting.",
+            "lean": "A",
+            "concerns": [
+              {
+                "id": "c1-maya-1",
+                "by": "maya",
+                "statement": "B writes invented product claims into the script ('2% niacinamide', 'dermatologist tested', marked 'From your product page'), but the input is a PNG, not a page. A b2 hook reason also cites '2 s' with no source, which breaks acceptance #2.",
+                "severity": "blocker",
+                "evidence": "b2 script beats + hook 'why' line; brief.acceptance[1]; i-kai-1",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-maya-2",
+                "by": "maya",
+                "statement": "B cites references that aren't in Kai's verified set, which goes against the owner's verified-links rule: Descript, Synthesia preview article 9184645, HeyGen 15544929, plus internal guideline ids.",
+                "severity": "major",
+                "evidence": "b2, b4 inspiredBy; kai_refs",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-maya-3",
+                "by": "maya",
+                "statement": "A keeps the accordion frame and app chrome and admits the template feel partly stays. The owner made 'no template design' a fixed rule, so 'out of scope' isn't a full answer.",
+                "severity": "major",
+                "evidence": "A skips i-jules-1; A cons[2]; owner_request",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-maya-4",
+                "by": "maya",
+                "statement": "Both directions invent specifics that are presented as fact: '4 of 240 presenters', 'about 2 min' render time, a premium presenter at '20 credits' (A) and a '30 s' cancel window (B). Each should be labelled as a placeholder or tied to an open question (q5, q6).",
+                "severity": "minor",
+                "evidence": "a3, a5, b3, b5; q5, q6",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T17:17:23Z"
+          },
+          {
+            "id": "r1-kai",
+            "by": "kai",
+            "text": "My lean is A, because its evidence holds up better. Every inspiredBy link in A (a1 to a5) comes from my verified set: Synthesia outline review, Google Vids hover samples, Synthesia avatars, HeyGen audio preview, Creatify variations and Arcads. Each one keeps the ref's own warning, such as cutting the outline to a hook plus 3 beats. B's best idea, script beats as scene tiles (b2), is really the Google Vids storyboard. B credits it to Descript instead, and Descript is a pro text-based editor, not a guided builder for non-professionals, so that transfer still needs testing. B also leans on links nobody verified (Descript, Synthesia 9184645, HeyGen 15544929) and on internal guideline ids, which don't meet the owner's rule. Both directions make up numbers. The techniques that decide it for me are familiar-convention, step-indicator and progressive-disclosure: A keeps the stack the critics endorsed and that the comparable wizards use. I'd add B's live caption tiles into a2.",
+            "lean": "A",
+            "concerns": [
+              {
+                "id": "c1-kai-1",
+                "by": "kai",
+                "statement": "B's script copy makes up product and efficacy claims ('2% niacinamide', 'dermatologist tested') and a sourceless timing claim ('works in the first 2 s of a Reel'). This breaks the acceptance rule that no number appears without a source, and it's the same mistake as the 40% figure.",
+                "severity": "blocker",
+                "evidence": "b2 hook picker + script beats; i-kai-1; acceptance #2",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-kai-2",
+                "by": "kai",
+                "statement": "Both directions show made-up figures as fact: '4 of 240 presenters', 'about 2 min' render time, a balance of 120, and premium at '20 credits'. They need to be marked as placeholders or traced to GenStudio data.",
+                "severity": "major",
+                "evidence": "a3 block 1, a3 output card, a5 block 1, b3 shortlist note, b5 progress; q6",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-kai-3",
+                "by": "kai",
+                "statement": "B cites sources that aren't on the verified list (Descript, Synthesia preview 9184645, HeyGen 15544929) and internal ids ('destructive-actions/ladder', 'peak-end') as if they were real-world evidence. A's a5 does the same with 'actions/hierarchy guideline'.",
+                "severity": "major",
+                "evidence": "b2, b4, b5 inspiredBy; a5 inspiredBy; kai_refs",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-kai-4",
+                "by": "kai",
+                "statement": "Billing details are written in as fact while q5 is still open. B's '30 s free cancel window, then charged once rendering finishes' contradicts itself. A's 'charged when rendering finishes, re-renders 15 each' is labelled as an assumption but still needs the PM to confirm.",
+                "severity": "minor",
+                "evidence": "b5 cancel window; a4 cost block; q5",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T17:17:23Z"
+          },
+          {
+            "id": "r1-arjun",
+            "by": "arjun",
+            "text": "I lean A, though not because I drew it. Every critic said to keep the done/open/upcoming step stack and the editable analysis tags (k-maya-1, k-arjun-1, k-elena-1). A keeps both. B replaces the stack with a station ribbon that current users would have to relearn, and B lists that as one of its own cons. Both directions fix the blockers the same way: the script comes before the look, the 40% figure is gone, there is a priced Review step and a result screen. So the real difference is risk, and A carries less of it. A does have real weaknesses. Five stacked steps make a long page. In a2 the suggested tone, Luxury Cinematic, is the same tone its permission state can lock. In a4 Generate is enabled before the draft preview has loaded, which B's b4 rightly refuses. A should take b4's gate and b1's step that asks for the platform first. On the owner's rule, B cites links that aren't in Kai's verified list and invents product claims. The Iris techniques that decide it for me: familiar-convention, one-primary, step-indicator, peak-end.",
+            "lean": "A",
+            "concerns": [
+              {
+                "id": "c1-arjun-1",
+                "by": "arjun",
+                "statement": "B makes up product facts and an unsourced timing claim. It credits '2% niacinamide' and 'dermatologist tested' to 'your product page', but the source in the flow is an image. The hook reason 'works in the first 2 s of a Reel' is a number with no source. Both break acceptance criterion 2 and repeat the 40% mistake in a new place.",
+                "severity": "blocker",
+                "evidence": "b2 (script beats, hook 'why' line); i-kai-1, i-arthur-1",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arjun-2",
+                "by": "arjun",
+                "statement": "Both directions invent specific numbers and show them as if they were real: '4 of 240 presenters', 'You have 120', 'about 2 min' render time, B's 30 s cancel window, A's '20 MB' upload limit and '20 credits' premium presenter. Each should be a placeholder marked as assumed until the PM confirms it (q5, q6).",
+                "severity": "major",
+                "evidence": "a1, a3, a5, b3, b4, b5; q5, q6",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arjun-3",
+                "by": "arjun",
+                "statement": "B leans on references that aren't in Kai's verified list: Descript video editing, Synthesia article 9184645, HeyGen article 15544929, and internal guideline paths ('destructive-actions/ladder', 'memory-and-motivation/peak-end'). A's a5 does the same thing once, with 'actions/hierarchy guideline'. The owner's rule requires verified links.",
+                "severity": "major",
+                "evidence": "b2, b4, b5 inspiredBy; a5 inspiredBy; kai_refs",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arjun-4",
+                "by": "arjun",
+                "statement": "A has gaps on the paid and permission paths. a4's loading state enables Generate before the user has seen the draft preview. a2 suggests Luxury Cinematic but also uses that same tone as its Pro-locked example. a2's empty state says nothing is picked by default and that the suggestion is pre-selected, which contradict each other.",
+                "severity": "major",
+                "evidence": "a2 (states.empty, states.permission, Suggested badge), a4 (states.loading); i-arjun-1, i-arjun-4, i-elena-4",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T17:17:23Z"
+          },
+          {
+            "id": "r1-elena",
+            "by": "elena",
+            "text": "I lean B, but only just, and I drew it. Through my lens the question is what happens after each click. B answers it better. Every AI rewrite on a beat lands with Undo (b2). Each beat is its own tile, so an edit shows its effect at once (instant-feedback, peek). Review rows jump back to their station and return to b4. Render waits until the user has seen a free draft, so nobody pays blind (one-primary, peak-end). A covers the same blockers cleanly, and its references all come from Kai's verified set. Its weak spot is recovery: 'Redraft' in a1 replaces the script with no undo, and a disabled Export sits in the top bar for four steps. B's weaknesses are real, though. It invents copy and numbers, cites links Kai never checked, and contradicts itself on the cancel window. If B can't fix those, A is the safer choice under the owner's rule.",
+            "lean": "B",
+            "concerns": [
+              {
+                "id": "c1-elena-1",
+                "by": "elena",
+                "statement": "B's sample script invents product claims ('2% niacinamide', 'dermatologist tested') and says they come 'from your product page', but the source in b1 is a PNG. That models an AI making up claims and breaks the acceptance rule that no number appears without a visible source.",
+                "severity": "major",
+                "evidence": "b2 script-beats block, b1 drop zone, brief acceptance #2, i-kai-1",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-elena-2",
+                "by": "elena",
+                "statement": "B cites references Kai never verified (Descript video-editing, Synthesia 9184645, HeyGen 15544929, internal 'destructive-actions/ladder'), and b5's error state leaks a note ('help.synthesia-style troubleshooting'). That fails the owner's verified-links rule.",
+                "severity": "major",
+                "evidence": "b2/b4/b5 inspiredBy, b5 error state, kai_refs",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-elena-3",
+                "by": "elena",
+                "statement": "B's cancel copy contradicts itself. b5 offers 'Cancel (no charge)' for 30 s only, but b4 and b5 also say credits are charged when rendering finishes. Users can't tell when cancelling is safe. The 30 s, 800px and 240-presenter figures are invented in both directions (A also has 240, 20 MB and a 20-credit premium).",
+                "severity": "major",
+                "evidence": "b5 cancel-window block, b4 cost block, b1 error, b3 / a3 '4 of 240', a1 empty, a3 output card, q5",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-elena-4",
+                "by": "elena",
+                "statement": "A's recovery gaps: 'Redraft' replaces the AI script with no undo, Export sits as a disabled ghost button through steps 1–4, and Tone's empty state contradicts itself (no default vs pre-selected).",
+                "severity": "minor",
+                "evidence": "a1 step footer, a1/a4 top bar, a2 empty state, i-elena-3",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T17:17:23Z"
+          },
+          {
+            "id": "r1-jules",
+            "by": "jules",
+            "text": "I lean B. My critique (i-jules-1) said the screen looks like a template because nothing on it belongs to video, and the fix is to let the media carry the character. B does that. Its dark 9:16 stage takes most of the width (b1), and each script beat is also a scene tile (b2), so the column and the stage read as one system. That is scale-contrast and isolation for the user's own video, and similarity, visual-association and instant-feedback tying words to scenes. A fixes every blocker. But it keeps the narrow rail, which caps the storyboard at 3–4 tiles (A cons), and it keeps the accordion of cards, which is where the stock-dashboard feel comes from. Both directions keep one-primary and step-indicator correctly. B's evidence needs work before I build it: it uses unverified links, invents product claims, and doesn't say what happens at narrow widths. A also invents numbers. Both decisions on the template look and on visual tokens are deferred.",
+            "lean": "B",
+            "concerns": [
+              {
+                "id": "c1-jules-1",
+                "by": "jules",
+                "statement": "B writes ingredient and efficacy claims into the sample script ('2% niacinamide', 'dermatologist tested'). These are invented product claims, the same failure as the 40% figure, even with a 'check before use' flag. B's hook reason 'works in the first 2 s of a Reel' is also an unsourced claim, which breaks the acceptance criterion against numerical claims without a source.",
+                "severity": "blocker",
+                "evidence": "b2 textarea + ai-suggestions blocks; i-kai-1, i-arthur-1",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-jules-2",
+                "by": "jules",
+                "statement": "B cites references that are not in Kai's verified set: Descript video-editing (b2), the Synthesia preview-before-generating article 9184645 and HeyGen article 15544929 (b4), plus internal guideline slugs. The owner's rule requires verified links. These must be verified or dropped, and b2's text-is-the-timeline idea needs a real verified source.",
+                "severity": "major",
+                "evidence": "b2 inspiredBy, b4 inspiredBy, kai_refs",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-jules-3",
+                "by": "jules",
+                "statement": "Both directions invent figures and present them as fact: '240 presenters', 'You have 120', 'about 2 min', '20 credits' for premium (A), a 30 s cancel window and 800px (B), and 20 MB (A). These should be visible placeholders until the PM confirms them (q5, q6).",
+                "severity": "major",
+                "evidence": "a3, a4, a5, b1, b3, b4, b5",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-jules-4",
+                "by": "jules",
+                "statement": "Neither direction specifies narrow layouts. B's stage-dominant split needs a defined stacked order: stage peek, then the script, then a sticky single primary. A's five-step stack plus a rail cramps on short laptops (A cons). Both also defer the type scale, colour tokens and the chrome to 'visual design', so the template look (i-jules-1) is still unresolved in A and B alike.",
+                "severity": "major",
+                "evidence": "A skips i-jules-1, B skips i-jules-1, A cons, b1 stage block",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T17:17:23Z"
+          },
+          {
+            "id": "r1-arthur",
+            "by": "arthur",
+            "text": "I lean A. Both directions solve the agreed problem. The script comes before the face, the 40% claim is gone, cost sits on the one paid action, and a result screen closes the flow. So the question is cost, and A gets there more cheaply. It keeps the step stack every critic said to keep (familiar-convention), adds the missing Script and Review steps (a1, a4), and turns the empty rail into a stage that fills in as the user works (instant-feedback). Every product it cites comes from Kai's verified list. B's best idea, beats as scene tiles (b2), is real. But its distinctiveness rests on references Kai never verified (Descript, a second Synthesia article, a HeyGen credits page), and its mock writes efficacy claims onto a product nobody supplied. A's cost is real too: five steps make a long page, and the chrome still looks like a template. The techniques that decide it for me are one-primary, instant-feedback, peak-end and familiar-convention.",
+            "lean": "A",
+            "concerns": [
+              {
+                "id": "c1-arthur-1",
+                "by": "arthur",
+                "statement": "B's mock script makes up product claims ('2% niacinamide', 'dermatologist tested') and says they come 'from your product page', but in this flow the user uploaded a photo, not a page. It also gives hook reasons with numbers that have no source ('works in the first 2 s of a Reel'). That breaks acceptance criterion 2 (no numerical claim without a visible source) and repeats the 40% mistake on a smaller scale.",
+                "severity": "major",
+                "evidence": "b2 hook picker + script beats; i-kai-1, i-arthur-1",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arthur-2",
+                "by": "arthur",
+                "statement": "B cites Descript, Synthesia article 9184645, HeyGen 15544929 and internal guideline slugs (destructive-actions/ladder, peak-end), none of which are in Kai's verified references. The owner's rule requires verified links, and b2's core idea depends on the Descript one.",
+                "severity": "major",
+                "evidence": "b2, b4, b5 inspiredBy vs kai_refs",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arthur-3",
+                "by": "arthur",
+                "statement": "Both directions show invented figures as if they were product facts: '4 of 240 presenters', 'You have 120', 'about 2 min' render time, and B's 30 s cancel window. These numbers should become placeholders until the PM confirms them. B's 30 s cancel window also contradicts its own 'charged once rendering finishes' rule.",
+                "severity": "minor",
+                "evidence": "a3, a4, a5, b3, b4, b5; q5, q6",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arthur-4",
+                "by": "arthur",
+                "statement": "A leaves i-jules-1 only partly fixed: the stacked accordion and the app chrome stay. Against the owner's 'no template design' rule, A's character depends almost entirely on the dark stage. The template risk A accepts is real and should be stated openly.",
+                "severity": "major",
+                "evidence": "Direction A skips i-jules-1; a1-a4 left column; A cons 1 and 3",
+                "disposition": "open"
+              }
+            ],
+            "at": "2026-11-03T17:17:23Z"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "messages": [
+          {
+            "id": "r2-maya",
+            "by": "maya",
+            "text": "I'm staying with A as the base, but A should take three specific parts of B. First, b1's stage weighting: intent 'differentiate' asks for the user's video to stand out, and A's narrow rail works against that. Second, b2's beats-as-scene-tiles, credited to the Google Vids ref Kai already verified rather than to Descript. Third, b4's gate, so Generate stays off until the draft preview has loaded. Jules is right that the media should carry the character, but none of that requires B's station ribbon or B's unverified sources. I disagree with Arjun about b1's platform-first step. q3 is still open, and acceptance #6 already allows 'changeable or clearly labelled fixed', which is exactly how A's output card handles it. Elena found a real recovery gap: A's Redraft has no undo. B's Undo on AI rewrites should come across with the rest. Even then, neither direction meets the owner's no-template rule while both of them push type, colour and chrome off to 'visual design'.\n\nConditions on my vote:\n• Widen A's right column into b1's dominant dark 9:16 stage, so the user's video leads (intent 'differentiate') and the step stack stays on the left.\n• Add b2's script beats as scene tiles on the stage, capped at 3 to 4 tiles, and cite Google Vids (support.google.com/docs/answer/15067812), not Descript.\n• Adopt b4's gate: in a4, Generate is enabled only after the draft preview has loaded, or after a preview failure that says so explicitly ('Draft preview unavailable. You can still generate').\n• Add Undo to a1's Redraft and to every AI rewrite, as b2 does.\n• Keep q3 open: no platform-first step, and format shown as 'Change' or 'Fixed' per acceptance #6.\n• Remove the disabled Export from the top bar until the result screen (Elena's point), so each step shows only one primary.\n• Fix a2's contradictions: Luxury Cinematic can't be both the suggested tone and the Pro-locked example, and the empty state can't say both 'no default' and 'pre-selected'.\n• Replace a5's 'actions/hierarchy guideline' citation with a verified real-world ref or drop it.\n• Mark every invented figure as a visible placeholder tied to q5 or q6: 240 presenters, 120 balance, 15 and 20 credits, about 2 min, 20 MB.\n\nI still disagree: Neither direction fully meets the owner's 'no template' rule while both defer type, colour and chrome to 'visual design'. Borrowing B's stage narrows the gap but does not close it.",
+            "stances": [
+              {
+                "to": "r1-arjun",
+                "kind": "disagree",
+                "reason": "Taking b1's 'Where will it run?' segmented control settles q3, and q3 is still open with the PM. Acceptance #6 only asks that format be changeable or clearly labelled fixed. A's a1 output card ('Change' or 'Fixed') already does that without deciding the question, so importing b1 here would push the design outside the brief."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "build",
+                "reason": "I agree that the media has to carry the character, and that A's narrow rail caps the storyboard (A cons). But B's stage can sit inside A's step stack. Widening A's right column into b1's dominant dark 9:16 stage and adding b2's beat tiles gives scale-contrast without the station ribbon that Arjun and B's own cons say users would have to relearn."
+              },
+              {
+                "to": "r1-kai",
+                "kind": "build",
+                "reason": "Kai showed that b2's beat tiles really come from the Google Vids storyboard, which is in his verified set. That makes the one distinctive part of B admissible under the owner's verified-links rule. It also means the transfer should keep that ref's own warning: 3 to 4 tiles at most."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "agree",
+                "reason": "a1's 'Redraft' replaces the AI script with no undo. That fails the brief's requirement that the user can override AI choices. b2's Undo on every AI rewrite should be added to A's script step."
+              }
+            ],
+            "vote": "A",
+            "at": "2026-11-03T17:19:07Z"
+          },
+          {
+            "id": "r2-kai",
+            "by": "kai",
+            "text": "I'm keeping A as the base, but I need to correct part of the case for it, including part of my own. Arjun and Arthur call A's stack the familiar convention. It is familiar for SaaS forms. In the video products I verified, though, the canvas takes most of the screen: HeyGen Studio, Google Vids' storyboard and Synthesia's preview all work that way. B's large stage is the proven pattern in this category, not a stylistic risk. Jules says A's narrow rail caps the storyboard at 3–4 tiles. My Google Vids ref recommends 3–4 tiles anyway, so nothing is lost there. What A loses is the stage's size. So A should take B's stage width (b1), B's beat-as-tile link (b2), B's draft-before-pay gate (b4) and B's per-line Undo. Credit the tiles to Google Vids, not Descript. Maya's 'A plus B's stage weighting' is the right shape. Elena's point on recovery stands.\n\nConditions on my vote:\n• Widen the right column into a dominant 9:16 stage like b1's, with the step stack as the narrower column. The video, not the form, is the largest element on screen.\n• Adopt b2's beats-as-scene-tiles (max 4, live caption update on edit), credited to Google Vids (support.google.com/docs/answer/15067812), and drop the Descript citation.\n• Replace a1's 'Redraft' with b2's per-line AI actions, each with Undo.\n• Adopt b4's gate: Generate stays disabled until the free draft preview has loaded, and the preview is labelled 'voice sample / draft, not lip-synced' per the HeyGen ref.\n• Keep A's 'Step n of 5' stack and fold-to-summary-with-Edit, and add b1's platform picker only once q3 is answered. Until then show A's 'Change / Fixed' label.\n\nI still disagree: B's claim that the Descript text-as-timeline model transfers to non-professional marketers is still unproven: the verified evidence for linking words to scenes is Google Vids, and the Descript-style editing should be tested before anyone builds it.",
+            "stances": [
+              {
+                "to": "r1-arjun",
+                "kind": "disagree",
+                "reason": "'Familiar-convention' favours A only if the benchmark is generic form wizards. In the verified video refs (HeyGen Studio, Google Vids storyboard, Synthesia preview) the video canvas dominates and the script sits beside it. A's narrow rail is the pattern that departs from what this category uses, and that is also the template look the owner banned. B's ribbon is new, but b2 still folds done stations to a summary with Edit, so very little has to be relearned."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "disagree",
+                "reason": "The 3–4 tile cap isn't a cost of A's rail. My Google Vids ref sets 3–4 scenes as the recommended maximum for short vertical ads, and B also uses 4. The real cost of the rail is that the user's video is small next to the form chrome. The fix is to widen the stage, not to add more tiles."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "build",
+                "reason": "'A plus B's stage weighting' should be spelled out. That means b1's stage taking most of the width, b2's rule that each beat is a scene tile updating live (4 tiles max), and b4's full-height draft play-through before the paid button. Each of these is backed by a verified ref (Google Vids storyboard, HeyGen audio-preview honesty), so none of them depends on the unverified Descript, Synthesia 9184645 or HeyGen 15544929 links."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "agree",
+                "reason": "A's 'Redraft' in a1 wipes the script with no undo, and that is a real recovery gap. b2's per-line Shorter / More casual / Rewrite, each landing with Undo, should replace it. B's b4 rule that the paid action stays disabled until the free draft has played should also replace A's a4 loading state, where Generate is enabled early."
+              }
+            ],
+            "vote": "A",
+            "at": "2026-11-03T17:19:07Z"
+          },
+          {
+            "id": "r2-arjun",
+            "by": "arjun",
+            "text": "I vote A as the base, but I'm not defending it as drawn. Jules is right that the user's video should carry the character. I disagree with her about where the template look comes from. The step stack is the one pattern every critic told us to keep. The template feel comes from the empty preview, the narrow rail and the chrome. So A should take three specific things from B. First, the stage weighting: a wide 9:16 column instead of a rail. Second, beats as scene tiles in the Script step. Kai is right that this is the Google Vids storyboard, which is a verified ref, so we don't need Descript. Third, b4's free-draft gate before Generate. I'm also taking Elena's point about recovery: Redraft and every AI rewrite get Undo, and the disabled Export comes out of the top bar. Maya asked for 'stage weighting', and this is the concrete version of it. B's station ribbon stays out. It costs current users a relearn, and B lists that in its own cons.\n\nConditions on my vote:\n• Keep the done/open/upcoming step stack and the editable analysis tags. No station ribbon.\n• Widen the right column into a dominant 9:16 stage, so the user's video is the largest element and the storyboard holds 3–4 tiles.\n• Script beats appear as scene tiles on the stage from a1, cited to the Google Vids storyboard ref (verified), not Descript.\n• Take b4's gate: Generate stays disabled until the free draft play-through has loaded, and the disabled state says why.\n• Undo on Redraft and on every AI rewrite (from b2).\n• Remove the disabled Export from the top bar. Export appears only on the result screen.\n• Fix a2: the suggested tone can't be the Pro-locked example, and the empty state must not claim both 'nothing picked' and 'pre-selected'.\n• Ask for platform/format first (b1) only if q3 resolves as choosable. Otherwise label it 'Fixed'.\n• Define the narrow-width order: stage peek, then the open step, then a sticky single primary.\n\nI still disagree: Jules and Maya want A's remaining template feel solved now, but the sidebar chrome is out of scope in the brief, so we should tell the owner plainly that A only partly meets the 'no template' rule instead of claiming it fully does.",
+            "stances": [
+              {
+                "to": "r1-jules",
+                "kind": "disagree",
+                "reason": "Jules says the accordion of cards is 'where the stock-dashboard feel comes from'. k-maya-1, k-arjun-1 and k-elena-1 all endorsed the done/open/upcoming stack, and B admits its station ribbon makes current users relearn where the steps live. The template look actually comes from the empty preview, the narrow rail (A con 2) and the chrome (A con 3). Widening the stage fixes the first two without throwing away a pattern that works. B's stage-dominant split also has no narrow-width spec, which is Jules's own c1-jules-4."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "build",
+                "reason": "Maya's 'add B's stage weighting' needs exact terms. The stage column becomes the dominant element (scale-contrast, isolation), wide enough to lift A's 3-tile cap to the 3–4 tiles Kai's Google Vids ref allows. Format, duration and cost stay grouped under it, beside the single paid action."
+              },
+              {
+                "to": "r1-kai",
+                "kind": "build",
+                "reason": "Kai's 'add B's live caption tiles' belongs in a1 (Script & hook), not a2. a1 is where the beats are written, so each beat maps to a tile on the stage there. That gets b2's core idea while citing the verified Google Vids storyboard ref instead of the unverified Descript link."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "agree",
+                "reason": "Elena's recovery gaps are real breakages in A. Redraft in a1 wipes the user's edited script with no undo. A disabled ghost Export sits in the top bar through steps 1–4, which contradicts A's own summary ('Export lives only on the result'). Both should be fixed by taking b2's Undo-on-every-rewrite and removing the top-bar Export."
+              }
+            ],
+            "vote": "A",
+            "at": "2026-11-03T17:19:07Z"
+          },
+          {
+            "id": "r2-elena",
+            "by": "elena",
+            "text": "I'm staying with B, and here's why from my lens. B's faults are in the content: invented claims, unverified links, a cancel rule that contradicts itself. Those are cheap to fix. A's fault is in its structure. The narrow rail caps the stage at 3–4 tiles, and that limit is exactly the failure Kai's own Google Vids ref warns about. The accordion frame then breaks the owner's no-template rule. Kai is right that beats-as-tiles is really Google Vids, and that helps B: its core idea already has a verified source, so the Descript citation can simply go. I don't accept Arjun's 'relearn' argument. A also goes from three steps to five and reorders them, so users relearn either way. Arthur and Maya both want A plus B's stage. Once you take the stage-dominant split, the beat tiles, the b4 gate and Undo, you've rebuilt B inside an accordion. Jules is right that B needs its narrow-width order defined.\n\nConditions on my vote:\n• Swap b2's Descript citation for Kai's verified Google Vids storyboard ref. Drop Synthesia 9184645, HeyGen 15544929 and the internal guideline slugs, or have Kai verify them.\n• Take the product claims out of the sample script ('2% niacinamide', 'dermatologist tested', 'From your product page') and the '2 s' hook reason. Replace them with placeholder claim beats the user fills in.\n• Mark every invented figure (240 presenters, 120 balance, about 2 min, 30 s, 800px) as an assumed placeholder tied to q5/q6.\n• Settle on one billing rule in b4 and b5: either a free cancel window or charge on finish, not both. Wait for the PM on q5.\n• Define narrow widths: stage peek, then the script beats, then a sticky single primary (Jules).\n• Keep A's recovery copy for the failure and permission paths, and the done-station fold with Edit, so the critics' clarity points still hold.\n\nI still disagree: I still don't think 'A plus B's stage' is a real third option: once the stage-dominant split and the beat tiles go in, A's accordion has nowhere to sit, so the team is really choosing B's structure with A's caution.",
+            "stances": [
+              {
+                "to": "r1-kai",
+                "kind": "build",
+                "reason": "Kai traces B's beats-as-scene-tiles (b2) to the Google Vids storyboard, which is in his verified set (support.google.com/docs/answer/15067812). So B's central idea already meets the owner's verified-links rule once the Descript citation is swapped for that ref. The unverified-source problem is a relabel, not a redesign."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "disagree",
+                "reason": "Arjun counts B's station ribbon as a relearning cost A avoids. But A also turns today's 3 steps into 5 and reorders them (script before look, a new Review step), so current users relearn the flow in both directions. Familiar-convention is a tie, not a point for A. I agree with his fixes, though: b4's preview-before-Generate gate and b1's platform-first step."
+              },
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "Arthur credits A with turning the empty rail into a stage. A's own cons say the narrow rail limits the storyboard to 3–4 tiles, and the stage has to share that rail with the output card. A stage that small can't carry the character the owner's no-template rule asks for. Arthur's own concern c1-arthur-4 admits A's character rests almost entirely on that stage."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "agree",
+                "reason": "B's stage-dominant split has no narrow-width spec. Jules's order (stage peek, then the script beats, then a sticky single primary) should be a condition of choosing B, otherwise the stage falls apart on short laptops just as A's stack does."
+              }
+            ],
+            "vote": "B",
+            "at": "2026-11-03T17:19:07Z"
+          },
+          {
+            "id": "r2-jules",
+            "by": "jules",
+            "text": "I'm switching my vote to A as the base, but only if A takes B's proportions. Kai is right that b2's beat tiles are really the Google Vids storyboard. That gives us B's strongest idea with a verified citation, so B's evidence problem stops being a reason to drop the stage. Arjun and Kai are wrong to treat familiar-convention as a reason to keep A's narrow rail. The critics endorsed the done/open/upcoming logic and the editable tags (k-*). They never endorsed the column widths, and i-jules-1 called the accordion's three container fills part of the template look. I also disagree with Arjun about putting b1's platform picker first, because that decides q3. Maya is right that a1's 'Change / Fixed' line should stay until the PM answers it. Elena's recovery points are cheap to fix, so A should take them: undo on Redraft and the b4 render gate. Arthur says A's character comes from its stage. Then the stage has to be big.\n\nConditions on my vote:\n• The stage takes most of the width as in b1, with the step column as the narrower side. A's narrow right rail goes.\n• Script beats double as scene tiles on the stage, as in b2, capped at 4 and cited to Google Vids rather than Descript.\n• One step container: state shows through a status marker and collapsed/expanded height, never through tinted fills (i-jules-1).\n• Generate stays disabled until the draft preview has loaded (b4 gate). Review rows' Edit jumps back to the step and returns to Review.\n• Redraft and every AI line rewrite land with Undo (from b2).\n• No disabled Export in the top bar during steps 1–4. Export appears only on the result.\n• The format line stays 'Change' or 'Fixed' in the output card until the PM answers q3. No platform-first step.\n• Type scale and colour tokens are decided now: the campaign name set in a display weight, one typeface pairing with a real scale jump, and accent colour only on the single primary. Not deferred to 'visual design'.\n• Narrow widths stack in this order: a stage peek, then the active step, then a sticky single primary.\n\nI still disagree: I still don't accept that familiar-convention justifies A's narrow rail. The convention the critics endorsed is the step logic, not the proportions.",
+            "stances": [
+              {
+                "to": "r1-kai",
+                "kind": "build",
+                "reason": "He links b2's beat tiles to the verified Google Vids ref (support.google.com/docs/answer/15067812). That means A can adopt the tiles without B's unverified Descript citation, which removes the main evidence objection to B's stage."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "disagree",
+                "reason": "He uses familiar-convention to justify A's frame and wants b1's platform-first step. What the critics said to keep (k-maya-1, k-arjun-1, k-elena-1) is the step-state logic, not the narrow rail. A's own cons admit the rail caps the storyboard at 3–4 tiles. And a platform picker at step 1 decides open question q3."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "agree",
+                "reason": "A's output card says 'Change' or 'Fixed', which keeps q3 open honestly. B's b1 segmented control assumes multi-ratio support the PM hasn't confirmed. The format line belongs in the output group next to Export, where intent 4 puts it."
+              },
+              {
+                "to": "r1-arthur",
+                "kind": "build",
+                "reason": "He says A's character depends almost entirely on the dark stage. If so, a stage squeezed into a narrow rail can't satisfy the owner's no-template rule. The stage needs b1's share of the width, where it takes most of the screen."
+              }
+            ],
+            "vote": "A",
+            "at": "2026-11-03T17:19:07Z"
+          },
+          {
+            "id": "r2-arthur",
+            "by": "arthur",
+            "text": "I'm staying with A, but A taking three specific parts of B. Kai gave B's case more than he meant to. If b2's beats-as-tiles is really the Google Vids storyboard, then B's best idea has a verified source, and my round-1 point that it depends on Descript falls away. I disagree with Kai and Arjun that familiar-convention decides this. The owner ruled out 'convention alone', so keeping the stack is a reason for lower risk, not evidence. Jules overstates B: its own skips defer type, colour and chrome too, so the only real anti-template difference is how wide the stage is. A can take that. I also oppose Arjun's import of b1's platform control, because it quietly closes q3. Elena is right that a1's Redraft has no undo, and Arjun is right about a4's ungated Generate.\n\nConditions on my vote:\n• Change A's split so the dark 9:16 stage takes most of the width, as in b1, and the step stack becomes the narrower column; specify the stacked order at narrow widths: stage peek, then the open step, then a sticky single primary.\n• Take b2's beats-as-scene-tiles into a1, at most 4 tiles, edits update the tile live, credited to the verified Google Vids storyboard ref (not Descript).\n• Take b2's line-level Shorter / More casual / Rewrite with Undo on every AI change, and give a1's 'Redraft' an undo.\n• Take b4's gate: Generate stays disabled until the free draft preview has loaded; if the draft fails, Generate may proceed only with the explicit 'Draft preview unavailable' label.\n• Remove the disabled Export ghost from the top bar during steps 1-4; Export appears only on the result.\n• Keep q3 open: keep a1's 'Change / Fixed' format row, do not import b1's platform selector.\n• Fix a2's contradiction: don't suggest a tone the user's plan locks, and pick one rule for whether a default is pre-selected.\n\nI still disagree: I still think that familiar-convention, which Kai and Arjun rest on, is not evidence under the owner's rule, so A's case has to rest on its verified refs and the stage, not on keeping the old stack.",
+            "stances": [
+              {
+                "to": "r1-kai",
+                "kind": "build",
+                "reason": "His point that b2's scene tiles are the Google Vids storyboard (a verified ref, max 3-4 tiles) means A can take B's best idea under the owner's link rule by crediting it to Google Vids instead of Descript. It also cancels the strongest reason, including my own round-1 c1-arthur-2, to reject that idea."
+              },
+              {
+                "to": "r1-kai",
+                "kind": "disagree",
+                "reason": "He names familiar-convention as deciding. The owner said every choice needs real-world products 'not convention alone', so 'A keeps the stack' lowers risk but proves nothing. A's verified refs should carry the case, not the convention."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "disagree",
+                "reason": "Taking b1's platform-first segmented control (Reels/Feed/YouTube) settles q3, which is still open, and adds 1:1 and 16:9 stage layouts nobody has scoped. A's 'Change / Fixed' output card already meets acceptance #6 without deciding it. His other import, b4's gate against a4 enabling Generate while the draft is still loading, I agree with."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "disagree",
+                "reason": "B doesn't let the media carry the character any more than A could. B's own skips leave i-jules-1 partly open and defer typography, colour tokens and chrome, just like A. The one real difference is b1's stage taking most of the width, and that's a layout ratio A can adopt without B's station ribbon."
+              }
+            ],
+            "vote": "A",
+            "at": "2026-11-03T17:19:07Z"
+          }
+        ]
+      }
+    ],
+    "ranOnVersion": 1,
+    "conclusion": {
+      "recommendation": "A",
+      "votes": {
+        "maya": "A",
+        "kai": "A",
+        "arjun": "A",
+        "elena": "B",
+        "jules": "A",
+        "arthur": "A"
+      },
+      "why": "Round 1 split 4–2 for A. In the challenge round the split narrowed to what A should take from B. Kai showed B's best idea (script beats as scene tiles) is the verified Google Vids storyboard, which removed the evidence objection to it, and corrected the team's own premise: in real video tools the canvas dominates, so a wide stage is the category pattern, not a style risk. Jules switched to A on that condition. The recommendation is A's step stack (what every critic said to keep) with B's proportions and recovery: a dominant 9:16 stage, beats as tiles, a free draft before the paid Generate, and Undo on every AI change. Run as a two-round debate (positions, then challenge and vote).",
+      "agreed": [
+        "The dark 9:16 stage takes most of the width (b1's proportions); the step stack is the narrower column. Narrow widths stack: stage peek, then the open step, then a sticky single primary.",
+        "Script beats double as scene tiles on the stage, at most 4, updating live as you edit; credited to the Google Vids storyboard ref, not Descript.",
+        "Line-level AI actions (Shorter, More casual, Rewrite) and Redraft each land with Undo.",
+        "Generate stays disabled until the free draft preview has loaded, and says why; if the draft fails, it can proceed only with an explicit 'Draft preview unavailable' label.",
+        "No disabled Export in the top bar during the steps; Export appears only on the result.",
+        "q3 stays open: the format row reads 'Change' or 'Fixed'; no platform-first step.",
+        "Fix a2: never suggest a tone the plan locks; one rule for whether a default is pre-selected.",
+        "One step container whose state shows through a marker and its height, not tinted fills; the accent colour only on the single primary; type scale and colour decided now, not deferred.",
+        "Every invented figure (240 presenters, 120 balance, 15/20 credits, about 2 min, 20 MB, 30 s) is a visible placeholder tied to q5/q6; no invented product claims; only verified references."
+      ],
+      "minority": [
+        {
+          "by": "elena",
+          "point": "I still don't think 'A plus B's stage' is a real third option: once the stage-dominant split and the beat tiles go in, A's accordion has nowhere to sit, so the team is really choosing B's structure with A's caution."
+        },
+        {
+          "by": "arthur",
+          "point": "I still think that familiar-convention, which Kai and Arjun rest on, is not evidence under the owner's rule, so A's case has to rest on its verified refs and the stage, not on keeping the old stack."
+        },
+        {
+          "by": "arjun",
+          "point": "Jules and Maya want A's remaining template feel solved now, but the sidebar chrome is out of scope in the brief, so we should tell the owner plainly that A only partly meets the 'no template' rule instead of claiming it fully does."
+        },
+        {
+          "by": "kai",
+          "point": "B's claim that the Descript text-as-timeline model transfers to non-professional marketers is still unproven: the verified evidence for linking words to scenes is Google Vids, and the Descript-style editing should be tested before anyone builds it."
+        },
+        {
+          "by": "jules",
+          "point": "I still don't accept that familiar-convention justifies A's narrow rail. The convention the critics endorsed is the step logic, not the proportions."
+        },
+        {
+          "by": "maya",
+          "point": "Neither direction fully meets the owner's 'no template' rule while both defer type, colour and chrome to 'visual design'. Borrowing B's stage narrows the gap but does not close it."
+        }
+      ],
+      "openQuestions": [
+        "q1: What does the presenter say? Is the script auto-generated from the product analysis, written by the user, or set in a step that isn't shown?",
+        "q3: Is the format fixed at 9:16, or can the user choose per platform?",
+        "q4: Where does the '40% viewer trust' figure come from, and is there data behind it?",
+        "q5: When are credits charged: at preview generation or only at export?"
+      ]
+    }
   },
   "decisions": [],
   "stages": {
@@ -784,15 +1271,17 @@
       "note": "A by Arjun (fix in place), B by Elena (rethink). Their agents, unedited."
     },
     "design": {
-      "status": "upcoming"
+      "status": "working",
+      "note": "Jules is building the recommended direction."
     },
     "deliver": {
-      "status": "upcoming"
+      "status": "needs_review",
+      "note": "Discussion concluded 5–1 for A taking B’s stage, tiles, draft gate and Undo. Building the recommendation; the choice is still yours."
     }
   },
   "requests": [],
   "createdAt": "2026-11-03T16:37:13Z",
-  "updatedAt": "2026-11-03T17:12:17Z",
+  "updatedAt": "2026-11-03T17:19:07Z",
   "critique": {
     "issues": [
       {

@@ -93,7 +93,9 @@ function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignS
 
 export function DesignViewer({ d, compact }: { d: FinalDesign; compact?: boolean }) {
   const toast = useToast();
-  const kit = KITS.find((k) => k.id === d.kit)!;
+  // a project without a brand kit still renders; screens then ignore k and carry their own tokens
+  const kit = KITS.find((k) => k.id === d.kit) ?? KITS[0];
+  const kitLabel = KITS.some((k) => k.id === d.kit) ? `the ${kit.name} kit` : 'its own visual system (no brand kit)';
   const [si, setSi] = useState(0);
   const [pi, setPi] = useState(0);
   const [view, setView] = useState<'after' | 'before'>('after');
@@ -160,7 +162,7 @@ export function DesignViewer({ d, compact }: { d: FinalDesign; compact?: boolean
             onClick={async () => {
               const { el, scale } = target.current;
               if (!el) return;
-              await copyForFigma(el, scale, `${kit.name} · ${s.name}${view === 'before' ? ' · before' : ''}`, 'web');
+              await copyForFigma(el, scale, `${d.kit || 'Design'} · ${s.name}${view === 'before' ? ' · before' : ''}`, 'web');
               toast('Copied · press ⌘V in Figma to paste with auto layout');
             }}
           >
@@ -225,7 +227,7 @@ export function DesignViewer({ d, compact }: { d: FinalDesign; compact?: boolean
         </div>
       )}
       <p className="flex items-center gap-2 text-[11.5px] text-muted">
-        <Avatar id={d.by} size={24} /> Built by {specialist(d.by).name} in the {kit.name} kit from Direction {d.direction}. Example content (prices, filings, numbers) is illustrative.
+        <Avatar id={d.by} size={24} /> Built by {specialist(d.by).name} in {kitLabel} from Direction {d.direction}. Example content (prices, filings, numbers) is illustrative.
       </p>
 
       {full &&
