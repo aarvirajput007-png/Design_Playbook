@@ -393,7 +393,7 @@ export function Combos({ query = '' }: { query?: string }) {
           <FixNote c={c} onUse={(x) => setC(x)} />
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
             <span className="label-caps">The three colours</span>
             {(['Main · quiet', 'Support · quiet', 'Loud · one job'] as const).map((role, i) => (
@@ -415,8 +415,10 @@ export function Combos({ query = '' }: { query?: string }) {
                 <input className="field" value={c.headline} onChange={(e) => setC({ ...c, headline: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1.5 text-[12.5px] font-medium">
-                Loud word <span className="-mt-1 font-normal text-muted">Empty = CTA only</span>
-                <input className="field" value={c.word} onChange={(e) => setC({ ...c, word: e.target.value })} />
+                <span className="flex items-baseline justify-between gap-2">
+                  Loud word <span className="text-[11.5px] font-normal text-muted">Optional</span>
+                </span>
+                <input className="field" value={c.word} onChange={(e) => setC({ ...c, word: e.target.value })} placeholder="Leave empty: loud colour on the CTA only" />
               </label>
             </div>
           </section>
