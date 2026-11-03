@@ -1,7 +1,7 @@
 /** Studio landing: every project as a card, and the short form that starts one. */
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, BookOpen, Check, MessagesSquare, MoreHorizontal, Pencil, Trash2, FileText, Link2, Mic, Plus, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ImagePlus, MessagesSquare, MoreHorizontal, Pencil, Trash2, FileText, Link2, Mic, Plus, X } from 'lucide-react';
 import { KITS } from '../styles/kits';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
@@ -287,7 +287,7 @@ function EmptyStudio({ onNew }: { onNew: () => void }) {
 
 function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const toast = useToast();
-  const ids = { title: useId(), request: useId(), brand: useId(), url: useId(), note: useId(), head: useId() };
+  const ids = { title: useId(), request: useId(), brand: useId(), url: useId(), note: useId(), head: useId(), shot: useId() };
   const [title, setTitle] = useState('');
   const [type, setType] = useState<RequestType>('module');
   const [kind, setKind] = useState<InputKind>('prd');
@@ -295,18 +295,21 @@ function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreat
   const [brand, setBrand] = useState('');
   const [url, setUrl] = useState('');
   const [note, setNote] = useState('');
+  const [shot, setShot] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
-  const missing = [!title.trim() && 'a title', !request.trim() && 'the requirement'].filter(Boolean) as string[];
+  const critique = type === 'critique';
+  const missing = [!title.trim() && 'a title', critique ? !shot && !url.trim() && 'a screenshot or a link' : !request.trim() && 'the requirement'].filter(Boolean) as string[];
 
   const create = async () => {
     setTried(true);
     if (missing.length) return;
     setBusy(true);
     try {
-      const p = newProject({ title, requestType: type, inputKind: kind, request: request.trim(), brand, existingScreen: { url: url.trim() || undefined, note: note.trim() || undefined } });
+      const ask = request.trim() || (critique ? 'Critique this design: what works, what doesn’t and why, and propose a better version.' : '');
+      const p = newProject({ title, requestType: type, inputKind: kind, request: ask, brand, existingScreen: { url: url.trim() || undefined, note: note.trim() || undefined, image: critique ? shot ?? undefined : undefined } });
       await api.saveProject(p);
-      toast('Project created · Maya’s brief draft is queued');
+      toast(critique ? 'Project created · the team’s critique is queued' : 'Project created · Maya’s brief draft is queued');
       onCreated(p.id);
     } catch {
       toast('Couldn’t create the project — is the Form API running?');
@@ -336,7 +339,7 @@ function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreat
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[12.5px] font-medium">What kind of request is it?</legend>
-          <div className="grid grid-cols-3 gap-2.5 max-md:grid-cols-1">
+          <div className="grid grid-cols-2 gap-2.5 max-md:grid-cols-1">
             {REQUEST_TYPES.map((r) => (
               <label key={r.id} className={`relative flex cursor-pointer flex-col gap-1.5 rounded-xl border p-3.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${type === r.id ? 'border-accent/60 bg-accent/[0.07]' : 'border-line bg-surface hover:bg-hover'}`}>
                 <input type="radio" name="rtype" className="sr-only" checked={type === r.id} onChange={() => setType(r.id)} />
@@ -348,6 +351,8 @@ function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreat
             ))}
           </div>
         </fieldset>
+
+        {critique && <ShotPicker id={ids.shot} shot={shot} setShot={setShot} url={url} setUrl={setUrl} urlId={ids.url} />}
 
         {type === 'addon' && (
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-panel p-4 max-md:grid-cols-1">
@@ -371,7 +376,9 @@ function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreat
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
-            <FieldLabel htmlFor={ids.request}>The requirement</FieldLabel>
+            <FieldLabel htmlFor={ids.request} hint={critique ? 'Optional' : undefined}>
+              {critique ? 'What should the team focus on?' : 'The requirement'}
+            </FieldLabel>
             <div className="seg-group h-8" role="radiogroup" aria-label="Where it came from">
               {INPUT_KINDS.map((k) => (
                 <button key={k.id} role="radio" aria-checked={kind === k.id} data-active={kind === k.id} className="seg !h-[26px]" onClick={() => setKind(k.id)} title={k.hint}>
@@ -383,11 +390,11 @@ function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreat
           </div>
           <textarea
             id={ids.request}
-            className="field h-auto min-h-[200px] resize-y py-3 text-[13.5px] leading-relaxed"
+            className={`field h-auto ${critique ? 'min-h-[110px]' : 'min-h-[200px]'} resize-y py-3 text-[13.5px] leading-relaxed`}
             value={request}
             onChange={(e) => setRequest(e.target.value)}
-            placeholder={kind === 'prd' ? 'Paste the PRD, or write down what was said' : 'Write down what was said — who asked, what they want, any constraints they mentioned'}
-            aria-invalid={tried && !request.trim()}
+            placeholder={critique ? 'e.g. The checkout drops off at this step. Who is it for, what must stay, any constraints' : kind === 'prd' ? 'Paste the PRD, or write down what was said' : 'Write down what was said — who asked, what they want, any constraints they mentioned'}
+            aria-invalid={tried && !critique && !request.trim()}
           />
         </div>
 
@@ -408,7 +415,7 @@ function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreat
 
       <footer className="flex shrink-0 items-center gap-3 border-t border-line bg-panel px-7 py-4">
         <span className={`text-[12.5px] ${tried && missing.length ? 'text-[#f1c45c]' : 'text-muted'}`}>
-          {tried && missing.length ? `Add ${missing.join(' and ')} to start.` : 'Maya drafts the brief and her questions next.'}
+          {tried && missing.length ? `Add ${missing.join(' and ')} to start.` : critique ? 'The team reads the design, critiques it, then proposes a better version.' : 'Maya drafts the brief and her questions next.'}
         </span>
         <button className="btn ml-auto h-9" onClick={onClose}>
           Cancel
@@ -418,5 +425,56 @@ function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreat
         </button>
       </footer>
     </Modal>
+  );
+}
+
+/** Screenshot (paste, drop or choose) and/or a link to the design being critiqued. */
+function ShotPicker({ id, shot, setShot, url, setUrl, urlId }: { id: string; shot: string | null; setShot: (s: string | null) => void; url: string; setUrl: (s: string) => void; urlId: string }) {
+  const toast = useToast();
+  const [over, setOver] = useState(false);
+  const read = (f?: File | null) => {
+    if (!f) return;
+    if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) return toast('Use a PNG, JPG or WebP screenshot.');
+    if (f.size > 8 * 1024 * 1024) return toast('That image is over 8 MB. Try a smaller screenshot.');
+    const r = new FileReader();
+    r.onload = () => setShot(String(r.result));
+    r.readAsDataURL(f);
+  };
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4">
+      <span className="text-[12.5px] font-medium">The design to critique</span>
+      {shot ? (
+        <div className="relative overflow-hidden rounded-lg border border-line">
+          <img src={shot} alt="The screenshot you added" className="max-h-[260px] w-full object-contain bg-canvas" />
+          <button type="button" className="icon-btn absolute right-2 top-2 bg-canvas/90" onClick={() => setShot(null)} aria-label="Remove screenshot">
+            <X size={15} />
+          </button>
+        </div>
+      ) : (
+        <label
+          htmlFor={id}
+          tabIndex={0}
+          onPaste={(e) => read([...e.clipboardData.files][0])}
+          onDragOver={(e) => (e.preventDefault(), setOver(true))}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => (e.preventDefault(), setOver(false), read(e.dataTransfer.files[0]))}
+          className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-7 text-center outline-none transition-colors focus-visible:border-accent ${over ? 'border-accent bg-accent/[0.06]' : 'border-[#3d4747] hover:bg-hover'}`}
+        >
+          <ImagePlus size={20} className="text-muted" />
+          <span className="text-[13px]">Drop a screenshot, paste it (click here, then ⌘V), or choose a file</span>
+          <span className="text-[11.5px] text-muted">PNG, JPG or WebP · up to 8 MB</span>
+          <input id={id} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => read(e.target.files?.[0])} />
+        </label>
+      )}
+      <div className="flex flex-col gap-1.5">
+        <FieldLabel htmlFor={urlId} hint={shot ? 'Optional' : 'Or instead of a screenshot'}>
+          Link to the live page
+        </FieldLabel>
+        <div className="relative">
+          <Link2 size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input id={urlId} className="field pl-8" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" inputMode="url" />
+        </div>
+      </div>
+    </div>
   );
 }

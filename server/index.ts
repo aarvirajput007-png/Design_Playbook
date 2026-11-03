@@ -32,6 +32,8 @@ app.get('/api/figma/last', (_req, res) => {
 // Studio projects: one JSON file each under data/projects/, so Claude Code can write specialist
 // work (drafts, questions, discussion rounds) into the same file the app edits
 const PROJECTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/projects');
+// screenshots brought into critique / add-on projects
+const STUDIO_IMG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/studio');
 const projectFile = (id: string) => (/^[a-z0-9-]{1,80}$/.test(id) ? path.join(PROJECTS_DIR, `${id}.json`) : null);
 app.get('/api/projects', async (_req, res) => {
   const files = (await readdir(PROJECTS_DIR).catch(() => [] as string[])).filter((f) => f.endsWith('.json'));
@@ -70,7 +72,15 @@ app.put('/api/projects/:id', express.json({ limit: '12mb' }), async (req, res) =
   } catch {
     /* new project */
   }
-  const saved = { ...body, updatedAt: new Date().toISOString() };
+  const saved = { ...body, updatedAt: new Date().toISOString() } as typeof body & { existingScreen?: { image?: string } };
+  // a pasted or uploaded screenshot arrives as a data URL; store it as a file, keep the path
+  const shot = saved.existingScreen?.image?.match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/);
+  if (shot && saved.existingScreen) {
+    await mkdir(STUDIO_IMG, { recursive: true });
+    const name = `${req.params.id}-${Date.now()}.${shot[1] === 'jpeg' ? 'jpg' : shot[1]}`;
+    await writeFile(path.join(STUDIO_IMG, name), Buffer.from(shot[2], 'base64'));
+    saved.existingScreen.image = `/studio/${name}`;
+  }
   await mkdir(PROJECTS_DIR, { recursive: true });
   const tmp = `${file}.tmp`;
   await writeFile(tmp, JSON.stringify(saved, null, 2) + '\n');

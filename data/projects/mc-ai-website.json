@@ -28,7 +28,8 @@
       "askedBy": "maya",
       "text": "What business outcome is 'add AI' meant to move? Is it Pro or SuperPro conversion, engagement and retention on free pages, better search and navigation, or parity with News18's AI Summary and Ask News18 and with AI-first competitors? And which single metric will you judge it by?",
       "why": "Each goal puts the AI in a different place. A conversion goal puts it behind the paywall as a premium benefit. An engagement goal puts it on free, ad-supported pages. A search goal makes it a site-wide command bar. Without a goal we cannot rank surfaces or set success criteria.",
-      "status": "open"
+      "status": "answered",
+      "answer": "It will be for the Pro users only and we can give a few credits to the free users for 1-2 time so they can use it and see how AI helps them "
     },
     {
       "id": "q2",
@@ -1118,5 +1119,345 @@
   },
   "requests": [],
   "createdAt": "2026-11-03T07:30:53Z",
-  "updatedAt": "2026-11-03T07:53:07Z"
+  "updatedAt": "2026-11-03T09:40:38Z",
+  "story": {
+    "decisions": [
+      {
+        "id": "d1",
+        "stage": "explore",
+        "question": "Where does the AI meet people first?",
+        "choice": "In place, on the stock page where the price moves, not in a separate assistant.",
+        "rejected": "B as the base: a new Ask Moneycontrol module asks people to form a new habit, and nothing in the research shows Moneycontrol users want to chat (f8). B’s conversion case rests on f10, which is an assumption.",
+        "proposedBy": "kai",
+        "argument": "The comparables put AI where the question comes up. Robinhood shipped Digests inside the stock page for free and sold the Cortex assistant on top. Groww shows GR-1 Insights automatically on stock pages, and its chat is an opt-in beta. People already go to the stock page to understand a move, so the explanation should be there.",
+        "challenges": [
+          {
+            "by": "maya",
+            "point": "“Add-on” was our own label on a one-sentence verbal request. A rearranges four live layouts, so it isn’t the smaller change, and that can’t be a reason to pick it.",
+            "outcome": "Accepted. The add-on argument was dropped; A survived on placement and testability, not size."
+          },
+          {
+            "by": "kai",
+            "point": "Kai corrected himself in round 2: both comparables pair the card with an assistant. The evidence supports a card that leads into a follow-up, not a card on its own.",
+            "outcome": "Led to D2: A gains one stock-scoped follow-up surface."
+          }
+        ],
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "mental-models/jakob",
+            "label": "Jakob’s law",
+            "applies": "People look for an explanation where they already look at the stock. Explaining the move in place uses the habit they have instead of teaching a new one."
+          },
+          {
+            "kind": "product",
+            "ref": "f1",
+            "label": "Robinhood · Digests in the stock page",
+            "applies": "AI first reached users as an in-page feature; the assistant (Cortex) came as a paid layer on top."
+          },
+          {
+            "kind": "product",
+            "ref": "f2",
+            "label": "Groww · GR-1 Insights and Ask GR-1",
+            "applies": "The closest Indian comparison: insight cards on stock pages, with chat as an opt-in path from them."
+          },
+          {
+            "kind": "evidence",
+            "ref": "f8",
+            "label": "The user need is a hypothesis",
+            "applies": "No Moneycontrol research shows people struggle to read the page. Both directions rest on this, which is why the pilot has to test it (D6)."
+          }
+        ],
+        "sources": [
+          "r1-kai",
+          "r2-maya",
+          "r2-kai",
+          "r3-kai",
+          "r3-maya"
+        ]
+      },
+      {
+        "id": "d2",
+        "stage": "design",
+        "question": "Where does a follow-up answer live?",
+        "choice": "One stock-scoped answer surface: a scoped version of the library’s command-bar answer, replacing A’s popover, hover card and bottom sheet.",
+        "rejected": "A as drafted: three containers for the same answer. The hover card opens on a ~500 ms hover, so keyboard and touch users can’t reach it reliably, and the answer disappears when it closes.",
+        "proposedBy": "jules",
+        "argument": "The library already has the answer pattern: ai-command-bar-web-3 streams a cited answer under the input and can continue in full chat. Every popover in the library is a picker or a menu; none holds a streamed, cited, multi-turn answer. Using the existing pattern is less new work than inventing three containers, and it gives journey step 4 a home without building B’s module.",
+        "challenges": [
+          {
+            "by": "elena",
+            "point": "An answer that vanishes when you close it, or when you come back from the Pro paywall, is the same dead end we are removing. It needs at least session persistence.",
+            "outcome": "Still open. Recorded in the minority report."
+          },
+          {
+            "by": "arthur",
+            "point": "A composer accepts open-ended input, so A gives up most of its compliance advantage. The room should accept that cost openly rather than claim both.",
+            "outcome": "Accepted openly: refusal tests run at 100% against the composer."
+          },
+          {
+            "by": "arjun",
+            "point": "If no assistant answers, the user must still land somewhere. Hand the question to today’s MCNav search, pre-filled.",
+            "outcome": "Kept as the fallback for refusals and errors."
+          }
+        ],
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "perception/similarity",
+            "label": "Law of similarity",
+            "applies": "The same answer must look and behave the same everywhere. Three containers for one answer teach three behaviours."
+          },
+          {
+            "kind": "guideline",
+            "ref": "accessibility/focus",
+            "label": "Form · Accessibility · Focus",
+            "applies": "When the answer surface opens, focus moves into it, and returns to the chip that opened it. A hover card can’t meet that for keyboard users."
+          },
+          {
+            "kind": "guideline",
+            "ref": "https://developer.apple.com/design/human-interface-guidelines/popovers",
+            "label": "Apple HIG · Popovers",
+            "applies": "Apple positions popovers for a small amount of transient content; a cited answer people want to read and follow up is neither.",
+            "image": "/refs/popover--apple-ios.jpg"
+          },
+          {
+            "kind": "guideline",
+            "ref": "https://m3.material.io/components/bottom-sheets/overview",
+            "label": "Material 3 · Bottom sheets",
+            "applies": "On mobile web the same surface becomes a bottom sheet: one pattern, adapted to the viewport, not a different container.",
+            "image": "/refs/bottom-sheet--google-android.jpg"
+          }
+        ],
+        "sources": [
+          "r2-jules",
+          "r2-elena",
+          "r3-jules",
+          "r3-elena",
+          "r3-arthur",
+          "r3-arjun"
+        ],
+        "wireframe": {
+          "id": "w-d2",
+          "name": "Ask about RELIANCE",
+          "purpose": "Opens from a chip on the AI card. Stock-scoped, keyboard reachable, Escape closes, and the answer stays for the session.",
+          "blocks": [
+            {
+              "label": "Header: “Ask about RELIANCE” · as of 12:42 IST · AI label",
+              "component": "ai-command-bar"
+            },
+            {
+              "label": "Streamed answer, 2–3 bullets",
+              "component": "ai-streaming"
+            },
+            {
+              "label": "Citation chips per bullet: MC article, BSE filing, quote feed",
+              "component": "ai-citations"
+            },
+            {
+              "label": "Suggestions: “What did Q2 say?”, “Who are the peers?” (no advice chip)",
+              "component": "ai-suggestions"
+            },
+            {
+              "label": "Composer, scoped to this stock; unscripted questions logged",
+              "component": "ai-composer"
+            },
+            {
+              "label": "“Not investment advice” · Report an error",
+              "component": "callout"
+            }
+          ],
+          "inspiredBy": {
+            "kind": "guideline",
+            "ref": "#/library?q=ai-command-bar",
+            "label": "Form library · AI command bar, variant 3",
+            "applies": "Answer streams under the input with numbered citation chips; Enter continues in full chat."
+          }
+        }
+      },
+      {
+        "id": "d3",
+        "stage": "explore",
+        "question": "What happens when someone asks “Should I buy more?”",
+        "choice": "Remove the chip. A typed advice question gets factual context, the disclaimer and a next step, never a bare refusal.",
+        "rejected": "Keep the chip and rely on the AI refusing: that builds a dead end into the page ourselves.",
+        "proposedBy": "elena",
+        "argument": "We were offering a question we knew would be refused. The acceptance criterion only says the AI must decline to recommend; it does not say we must put that question on the page. Refusals are tested with scripted compliance prompts instead.",
+        "challenges": [
+          {
+            "by": "maya",
+            "point": "Maya built on it: nothing in the brief obliges us to offer the chip, so this is a design choice, not a compliance requirement.",
+            "outcome": "Agreed by all six in round 3."
+          }
+        ],
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/peak-end",
+            "label": "Peak–end rule",
+            "applies": "An exchange that ends in “I can’t answer that” is the moment people remember. If the end must be a decline, it has to offer a way forward."
+          },
+          {
+            "kind": "evidence",
+            "ref": "f7",
+            "label": "SEBI: AI use in advice is regulated",
+            "applies": "Advisers stay responsible for advice based on AI output, so the interface should not invite advice-shaped questions."
+          },
+          {
+            "kind": "evidence",
+            "ref": "f5",
+            "label": "Public’s Alpha: “Not investment advice”",
+            "applies": "A persistent label plus a disclaimer is the trust pattern comparable investing AI uses."
+          }
+        ],
+        "sources": [
+          "r1-elena",
+          "r2-maya",
+          "r3-elena"
+        ]
+      },
+      {
+        "id": "d4",
+        "stage": "design",
+        "question": "Where does the AI card sit on the stock page?",
+        "choice": "Visibly apart from the Watchlist / Buy / Sell row, with a written spacing rule, and styled unlike the Pro research card.",
+        "proposedBy": "arjun",
+        "argument": "In today’s stock header the price block shares a row with the Watchlist, Buy and Sell buttons. A card “under the price” would sit right beside the trade buttons and read as advice. Neither direction said how to separate them.",
+        "challenges": [
+          {
+            "by": "jules",
+            "point": "Jules added the second half: the Pro card already uses the glow surface, and an AI summary with an accent wash would look the same. People couldn’t tell free AI from paid research.",
+            "outcome": "Both rules adopted: spacing from the trade row, and a treatment distinct from Pro."
+          }
+        ],
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "perception/proximity",
+            "label": "Law of proximity",
+            "applies": "Things close together are read as one group. An explanation beside Buy reads as a reason to buy."
+          },
+          {
+            "kind": "law",
+            "ref": "perception/similarity",
+            "label": "Law of similarity",
+            "applies": "If the free AI card looks like the paid Pro card, people assume they are the same kind of thing."
+          },
+          {
+            "kind": "evidence",
+            "ref": "f7",
+            "label": "SEBI: AI use in advice is regulated",
+            "applies": "Placement is part of whether the screen reads as advice, which is the line compliance has to hold."
+          }
+        ],
+        "sources": [
+          "r1-arjun",
+          "r1-jules",
+          "r3-arjun",
+          "r3-jules"
+        ],
+        "wireframe": {
+          "id": "w-d4",
+          "name": "Stock detail · header",
+          "purpose": "The AI card sits in its own group below the tabs line, never in the trade row.",
+          "blocks": [
+            {
+              "label": "RELIANCE ₹2,912.40 +1.24%  |  Watchlist · Buy · Sell"
+            },
+            {
+              "label": "Overview · Forum · Technicals · F&O tabs"
+            },
+            {
+              "label": "— clear gap: the AI card is a separate group —"
+            },
+            {
+              "label": "AI card: “Why it’s moving” · 3 cited bullets · as of 12:42 IST",
+              "component": "ai-summary"
+            },
+            {
+              "label": "Right rail: Pro research card (glow surface, kept distinct)",
+              "component": "card"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d5",
+        "stage": "design",
+        "question": "How does the page say the data is stale?",
+        "choice": "Text plus an icon (“Prices may have moved since 12:42”), not amber alone; one stale threshold on every surface.",
+        "rejected": "Turning the as-of time amber: the kit accent #b7791f is 3.64:1 on white and 2.93:1 on the glow surface, below 4.5:1 at 11.5 px, and colour alone carries the warning.",
+        "proposedBy": "jules",
+        "argument": "Jules measured the proposed cue against the kit and it fails contrast. Elena then found the directions used different thresholds on different surfaces (a 15-minute stale threshold on the stock card, a “delayed up to 3 s” note on the watchlist, none on B’s answers), so the same data could be stale in one place and fresh in another.",
+        "challenges": [
+          {
+            "by": "elena",
+            "point": "One threshold everywhere, or the same price is “fresh” on the watchlist and “stale” on the stock page.",
+            "outcome": "Adopted."
+          }
+        ],
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "visual-design/contrast",
+            "label": "Form · Contrast (WCAG 1.4.3)",
+            "applies": "Body text needs 4.5:1. The amber as-of time doesn’t reach it at the kit’s meta size."
+          },
+          {
+            "kind": "guideline",
+            "ref": "visual-design/colour",
+            "label": "Form · Colour roles",
+            "applies": "Don’t rely on colour alone; no one knows what amber means here. The warning needs words."
+          }
+        ],
+        "sources": [
+          "r1-jules",
+          "r3-jules",
+          "r3-elena"
+        ]
+      },
+      {
+        "id": "d6",
+        "stage": "deliver",
+        "question": "What does the pilot have to prove, and how will we know?",
+        "choice": "Pilot the stock page only. Log every unscripted question. Agree a metric, a threshold and a kill rule with the PM before anything is built.",
+        "rejected": "“Ship a card and see if people use it”: card impressions can’t separate “no need” from clutter or commodity content, and a card with scripted chips can’t show demand for B.",
+        "proposedBy": "kai",
+        "argument": "A card-only pilot tests A against itself. Logging what people try to ask, beyond the chips, is the only way the pilot can show whether an assistant is wanted.",
+        "challenges": [
+          {
+            "by": "arthur",
+            "point": "Without a success threshold and a kill rule agreed first, any result will read as a win.",
+            "outcome": "Adopted as a condition on every vote."
+          },
+          {
+            "by": "maya",
+            "point": "If the goal turns out to be conversion or News18 parity (q1), a free stock-page pilot tests the wrong outcome.",
+            "outcome": "Still open. q1 has to be answered before the pilot is designed."
+          }
+        ],
+        "backing": [
+          {
+            "kind": "evidence",
+            "ref": "f8",
+            "label": "The user need is a hypothesis",
+            "applies": "No research, search-log or support data shows the need yet. The pilot is how it gets tested."
+          },
+          {
+            "kind": "evidence",
+            "ref": "f10",
+            "label": "“AI makes Pro more valuable” is an assumption",
+            "applies": "No comparable shows an assistant driving conversion, so the pilot must measure it rather than assume it."
+          }
+        ],
+        "sources": [
+          "r2-kai",
+          "r2-arthur",
+          "r3-arthur",
+          "r3-maya"
+        ]
+      }
+    ],
+    "writtenOnVersion": 1
+  }
 }

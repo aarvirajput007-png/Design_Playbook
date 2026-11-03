@@ -13,8 +13,9 @@ export type SpecialistId = 'maya' | 'kai' | 'arjun' | 'elena' | 'jules' | 'arthu
 /** queued → working → needs_input / needs_review → approved; edits upstream make later stages stale */
 export type StageStatus = 'upcoming' | 'working' | 'needs_input' | 'needs_review' | 'approved' | 'stale' | 'failed';
 
-/** fresh product · new module inside an existing system · add-on to an existing screen */
-export type RequestType = 'fresh' | 'module' | 'addon';
+/** fresh product · new module inside an existing system · add-on to an existing screen ·
+ * critique = an existing design (screenshot or link) the team reviews and improves */
+export type RequestType = 'fresh' | 'module' | 'addon' | 'critique';
 /** where the requirement came from */
 export type InputKind = 'prd' | 'verbal';
 
@@ -58,6 +59,55 @@ export interface WireScreen {
   blocks: WireBlock[];
   /** default / empty / loading / error / permission notes for this screen */
   states?: Partial<Record<'empty' | 'loading' | 'error' | 'permission' | 'success', string>>;
+  /** the reference this screen's structure was taken from, shown beside the wireframe */
+  inspiredBy?: Backing;
+}
+
+/**
+ * What a design decision rests on. law / guideline: a Form Guidelines link "<article>/<section>"
+ * (e.g. "choice-and-complexity/hick"); product / evidence: an https url, or a finding id (f3).
+ */
+export interface Backing {
+  kind: 'law' | 'guideline' | 'product' | 'evidence';
+  ref: string;
+  /** "Hick’s law", "Apple HIG · Sheets", "Groww · GR-1" */
+  label: string;
+  /** how it applies to this decision, in one or two sentences */
+  applies: string;
+  /** screenshot, e.g. a verified Seen-in image under /refs/ */
+  image?: string;
+}
+
+/** One design decision, told for the storyboard: who proposed it, the argument, who pushed back, what backs it. */
+export interface StoryDecision {
+  id: string;
+  stage: StageId;
+  /** the design question, e.g. "Where does a follow-up answer live?" */
+  question: string;
+  choice: string;
+  /** the alternative that lost, and why */
+  rejected?: string;
+  proposedBy: SpecialistId;
+  argument: string;
+  challenges?: { by: SpecialistId; point: string; outcome?: string }[];
+  backing: Backing[];
+  /** discussion message ids where it was argued (r2-elena …) */
+  sources?: string[];
+  /** a rough wireframe of the decision, with its inspiration if it has one */
+  wireframe?: WireScreen;
+}
+
+/** critique projects: what the team found wrong with the design you brought */
+export interface CritiqueIssue {
+  id: string;
+  by: SpecialistId;
+  /** where on the screen: "Header", "Price block", "Primary CTA" */
+  area: string;
+  issue: string;
+  severity: 'blocker' | 'major' | 'minor';
+  backing: Backing[];
+  /** what the better version does instead */
+  fix: string;
 }
 
 export interface Direction {
@@ -146,7 +196,7 @@ export interface Decision {
 /** something you asked Claude Code to do; the engine clears it when done */
 export interface EngineRequest {
   id: string;
-  kind: 'draft_brief' | 'questions' | 'define' | 'directions' | 'discussion_round' | 'design_map';
+  kind: 'draft_brief' | 'questions' | 'define' | 'directions' | 'discussion_round' | 'design_map' | 'story' | 'critique';
   round?: 1 | 2 | 3;
   at: string;
 }
@@ -183,6 +233,10 @@ export interface Project {
   decisions: Decision[];
   stages: Record<StageId, StageState>;
   requests: EngineRequest[];
+  /** the decision logic told in the storyboard; written by the engine after the discussion */
+  story?: { decisions: StoryDecision[]; writtenOnVersion: number };
+  /** critique projects: the issues found in existingScreen */
+  critique?: { issues: CritiqueIssue[] };
   createdAt: string;
   updatedAt: string;
   /** true for the seeded example project */

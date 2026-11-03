@@ -5,13 +5,13 @@
  * chapter links back to the stage where the work lives.
  */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, Check, CircleDashed, HelpCircle, Minus, Plus, TriangleAlert } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookMarked, Check, CircleDashed, FlaskConical, HelpCircle, Landmark, Minus, Plus, Scale, TriangleAlert } from 'lucide-react';
 import { KITS, fontsUrl, type Kit } from '../styles/kits';
 import { KIT_SCREENS } from '../styles/KitScreens';
 import { HERO_W, HERO_H } from '../styles/KitHero';
 import { api } from '../lib/api';
 import type { PatternRef } from '../types';
-import { SPECIALISTS, STAGES, type Message, type Project, type SpecialistId, type StageId } from './types';
+import { SPECIALISTS, STAGES, type Backing, type Message, type Project, type SpecialistId, type StageId, type StoryDecision, type WireScreen } from './types';
 import { allConcerns, fmtDate, inputKindLabel, requestTypeLabel, specialist, STATUS_LABEL } from './helpers';
 import { Avatar } from './Avatar';
 import { ComponentChip, WireCard } from './stages/Explore';
@@ -32,25 +32,29 @@ const CHAPTERS = [
   { id: 'explore', n: '03', label: 'Explore' },
   { id: 'design', n: '04', label: 'Design' },
   { id: 'deliver', n: '05', label: 'Deliver' },
+  { id: 'why', n: '?', label: 'Why: decisions' },
   { id: 'outcome', n: '→', label: 'Outcome' },
 ] as const;
 
 export function Storyboard({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: string) => void }) {
   const kit = KITS.find((k) => k.id === p.brand);
-  const [on, setOn] = useState<string>('brief');
+  const chapters = p.requestType === 'critique' ? [{ id: 'critique', n: '00', label: 'The design' }, ...CHAPTERS] : CHAPTERS;
+  const [on, setOn] = useState<string>(chapters[0].id);
   // highlight the chapter in view
   useEffect(() => {
-    const els = CHAPTERS.map((c) => document.getElementById(`sb-${c.id}`)).filter(Boolean) as HTMLElement[];
+    const els = chapters.map((c) => document.getElementById(`sb-${c.id}`)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setOn(e.target.id.slice(3))), { rootMargin: '-30% 0px -60% 0px' });
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
-  }, []);
+    // chapters only change with the project type
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.requestType]);
   return (
     <div className="px-8 pb-24 pt-6 max-lg:px-6">
       <div className="mx-auto grid max-w-[1240px] gap-10 xl:grid-cols-[168px_minmax(0,1fr)]">
         <nav aria-label="Storyboard chapters" className="sticky top-6 self-start max-xl:hidden">
           <ol className="flex flex-col gap-0.5 border-l border-line">
-            {CHAPTERS.map((c) => (
+            {chapters.map((c) => (
               <li key={c.id}>
                 <a href={`#sb-${c.id}`} onClick={(e) => (e.preventDefault(), document.getElementById(`sb-${c.id}`)?.scrollIntoView({ behavior: 'smooth' }))} className={`-ml-px flex items-center gap-3 border-l py-1.5 pl-4 text-[13px] transition-colors ${on === c.id ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
                   <span className="w-5 font-mono text-[10.5px]">{c.n}</span>
@@ -62,12 +66,14 @@ export function Storyboard({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab
         </nav>
         <div className="flex min-w-0 flex-col gap-16">
           <Hero p={p} kit={kit} />
+          {p.requestType === 'critique' && <CritiqueChapter p={p} />}
           <BriefChapter p={p} onOpen={onOpen} />
           <DefineChapter p={p} onOpen={onOpen} />
           <Moodboard p={p} kit={kit} />
           <ExploreChapter p={p} onOpen={onOpen} />
           <DesignChapter p={p} onOpen={onOpen} />
           <DeliverChapter p={p} onOpen={onOpen} />
+          <WhyChapter p={p} />
           <Outcome p={p} onOpen={onOpen} />
         </div>
       </div>
@@ -456,8 +462,9 @@ function ExploreChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: 
                           <ArrowRight size={15} />
                         </li>
                       )}
-                      <li>
+                      <li className="flex flex-col gap-2">
                         <WireCard s={s} n={k + 1} state="default" />
+                        {s.inspiredBy && <Inspiration b={s.inspiredBy} p={p} />}
                       </li>
                     </Fragment>
                   ))}
@@ -718,6 +725,242 @@ function Outcome({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: string)
         </span>
         Six perspectives, one shared context. Every section links back to the stage where the work lives.
       </p>
+    </Chapter>
+  );
+}
+
+/* ---------- backing: laws, guidelines, products, evidence ---------- */
+
+const BACKING_META: Record<Backing['kind'], { label: string; icon: typeof Scale; tone: string }> = {
+  law: { label: 'UX law', icon: Scale, tone: 'text-[#b9a6f5] border-[#4b4070] bg-[#221e33]' },
+  guideline: { label: 'Guideline', icon: BookMarked, tone: 'text-[#8fc7f0] border-[#2f4b63] bg-[#18232d]' },
+  product: { label: 'In a real product', icon: Landmark, tone: 'text-[#f1c45c] border-[#5c4a22] bg-[#2a2416]' },
+  evidence: { label: 'Evidence', icon: FlaskConical, tone: 'text-accent border-[#42523b] bg-[#1c231d]' },
+};
+
+/** Resolves a backing ref to a link: Guidelines article/section, a finding id, or a url. */
+function backingHref(b: Backing, p: Project): { href: string; external: boolean } | null {
+  if (b.ref.startsWith('#/')) return { href: b.ref, external: false };
+  if (b.kind === 'law' || (b.kind === 'guideline' && !/^https?:/.test(b.ref))) return { href: `#/guidelines/${b.ref}`, external: false };
+  if (/^f\d+$/.test(b.ref)) {
+    const src = p.define.findings.find((f) => f.id === b.ref)?.source;
+    return src && /^https?:/.test(src) ? { href: src, external: true } : null;
+  }
+  return /^https?:/.test(b.ref) ? { href: b.ref, external: true } : null;
+}
+
+function BackingCard({ b, p }: { b: Backing; p: Project }) {
+  const m = BACKING_META[b.kind];
+  const Icon = m.icon;
+  const link = backingHref(b, p);
+  const finding = /^f\d+$/.test(b.ref) ? p.define.findings.find((f) => f.id === b.ref) : undefined;
+  const body = (
+    <>
+      {b.image && <img src={b.image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-md border border-line object-cover object-top" />}
+      <span className={`inline-flex items-center gap-1.5 self-start rounded-md border px-1.5 py-[3px] text-[10.5px] font-semibold uppercase tracking-[0.1em] ${m.tone}`}>
+        <Icon size={11} /> {m.label}
+      </span>
+      <span className="flex items-start gap-1 text-[13px] font-medium leading-snug">
+        {b.label}
+        {link && <ArrowUpRight size={12} className="mt-[3px] shrink-0 text-muted" />}
+      </span>
+      <span className="text-[12px] leading-relaxed text-[#c9d0c8]">{b.applies}</span>
+      {finding && <span className="text-[11px] text-muted">From Kai’s research · {finding.id}{finding.kind === 'assumption' ? ' · an assumption, not proven' : ''}</span>}
+    </>
+  );
+  const cls = 'flex flex-col gap-2 rounded-xl border border-line bg-canvas p-3';
+  return link ? (
+    <a href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={`${cls} transition-colors hover:border-[#4a5a4c]`}>
+      {body}
+    </a>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+/** "Structure taken from …" under a wireframe. */
+function Inspiration({ b, p }: { b: Backing; p: Project }) {
+  const link = backingHref(b, p);
+  return (
+    <a href={link?.href} target={link?.external ? '_blank' : undefined} rel="noreferrer" className="flex w-[244px] flex-col gap-1.5 rounded-xl border border-dashed border-[#4a5352] p-2.5 transition-colors hover:border-[#6a7a6c]">
+      <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">Inspired by</span>
+      {b.image && <img src={b.image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-md object-cover object-top" />}
+      <span className="text-[12px] font-medium leading-snug">{b.label}</span>
+      <span className="text-[11.5px] leading-snug text-muted">{b.applies}</span>
+    </a>
+  );
+}
+
+/* ---------- Why: each decision, its argument and its backing ---------- */
+
+function WhyChapter({ p }: { p: Project }) {
+  const ds = p.story?.decisions ?? [];
+  const stale = p.story && p.story.writtenOnVersion < p.contextVersion;
+  return (
+    <Chapter id="why" n="?" kicker="Why · the logic behind each decision" title="What we decided, and what it stands on." owners={[]}>
+      <p className="max-w-[860px] text-[14px] leading-relaxed text-[#c9d0c8]">
+        Every decision names who proposed it, the argument, who pushed back and how that ended, and what backs it: a UX law, a platform guideline, a real product or Kai’s evidence. Laws and guidelines open the matching section of Form’s Guidelines.
+      </p>
+      {stale && (
+        <p className="flex items-center gap-2 self-start rounded-lg border border-[#6a4620] bg-[#1f1b16] px-3 py-2 text-[12.5px] text-[#f5a656]">
+          <TriangleAlert size={14} /> Written on brief v{p.story!.writtenOnVersion}; the brief is now v{p.contextVersion}. Ask the team to rewrite it.
+        </p>
+      )}
+      {ds.length === 0 ? (
+        <Pending title="Decision logic" body="Written by the team after the discussion concludes. Ask Claude Code to “write the storyboard decisions” for this project." />
+      ) : (
+        <ol className="flex flex-col gap-5">
+          {ds.map((d, i) => (
+            <Decision key={d.id} d={d} n={i + 1} p={p} />
+          ))}
+        </ol>
+      )}
+    </Chapter>
+  );
+}
+
+function Decision({ d, n, p }: { d: StoryDecision; n: number; p: Project }) {
+  const by = specialist(d.proposedBy);
+  return (
+    <li className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6">
+      <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
+        <span className="font-mono text-[12px] leading-[26px] text-muted">D{n}</span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-[12.5px] text-muted">
+            {STAGES.find((s) => s.id === d.stage)?.name} · {d.question}
+          </span>
+          <h3 className="font-display text-[19px] font-medium leading-snug tracking-[-0.015em]">{d.choice}</h3>
+        </div>
+      </header>
+      <div className={`grid gap-6 ${d.wireframe ? 'lg:grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex gap-3">
+            <Avatar id={d.proposedBy} size={32} />
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-[12.5px]">
+                <span className="font-medium">{by.name}</span> <span className="text-muted">proposed it · {by.role}</span>
+              </span>
+              <p className="text-[13px] leading-relaxed text-[#d3dad2]">{d.argument}</p>
+            </div>
+          </div>
+          {d.challenges?.map((c, i) => (
+            <div key={i} className="ml-5 flex gap-3 border-l border-[#5c4a22] pl-4">
+              <Avatar id={c.by} size={24} />
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="text-[12.5px]">
+                  <span className="font-medium">{specialist(c.by).name}</span> {c.by === d.proposedBy ? <span className="text-muted">revised it</span> : <span className="text-[#f5a656]">pushed back</span>}
+                </span>
+                <p className="text-[12.5px] leading-relaxed text-[#c9d0c8]">{c.point}</p>
+                {c.outcome && <p className="text-[12px] leading-relaxed text-muted">→ {c.outcome}</p>}
+              </div>
+            </div>
+          ))}
+          {d.rejected && (
+            <p className="flex gap-2 text-[12.5px] leading-relaxed text-muted">
+              <Minus size={13} className="mt-[3px] shrink-0 text-[#f5a656]" />
+              <span>
+                <span className="text-[#c6cec3]">Not chosen: </span>
+                {d.rejected}
+              </span>
+            </p>
+          )}
+        </div>
+        {d.wireframe && <WireWithInspiration s={d.wireframe} p={p} />}
+      </div>
+      {d.backing.length > 0 && (
+        <div className="flex flex-col gap-2.5">
+          <span className="label-caps">What backs it · {d.backing.length}</span>
+          <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+            {d.backing.map((b, i) => (
+              <BackingCard key={i} b={b} p={p} />
+            ))}
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function WireWithInspiration({ s, p }: { s: WireScreen; p: Project }) {
+  return (
+    <div className="flex flex-wrap items-start gap-3">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">Rough wireframe</span>
+        <WireCard s={s} n={1} state="default" />
+      </div>
+      {s.inspiredBy && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-transparent" aria-hidden>
+            .
+          </span>
+          <Inspiration b={s.inspiredBy} p={p} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- 00 critique: the design you brought ---------- */
+
+function CritiqueChapter({ p }: { p: Project }) {
+  const shot = p.existingScreen;
+  const issues = p.critique?.issues ?? [];
+  const sev = { blocker: 'text-[#f2a3a3] border-[#6b2b2b] bg-[#2a1818]', major: 'text-[#f5a656] border-[#6a4620] bg-[#1f1b16]', minor: 'text-muted border-line bg-canvas' } as const;
+  return (
+    <Chapter id="critique" n="00" kicker="The design you brought" title="What works, what doesn’t, and why." owners={['maya', 'kai', 'arjun', 'elena', 'jules', 'arthur']}>
+      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <div className="flex flex-col gap-2">
+          {shot?.image ? (
+            <img src={shot.image} alt="The design under critique" className="w-full rounded-xl border border-line bg-canvas object-contain" />
+          ) : (
+            <div className="grid aspect-[16/10] place-items-center rounded-xl border border-dashed border-line text-[13px] text-muted">No screenshot, only a link</div>
+          )}
+          {shot?.url && (
+            <a href={shot.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 self-start text-[12.5px] text-accent hover:underline">
+              {shot.url.replace(/^https?:\/\//, '').slice(0, 60)} <ArrowUpRight size={12} />
+            </a>
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="label-caps">Issues the team found · {issues.length}</span>
+          {issues.length === 0 ? (
+            <p className="text-[13px] leading-relaxed text-muted">The critique is queued. Each issue will name where on the screen it is, who raised it, what backs it, and what the better version does instead.</p>
+          ) : (
+            <ol className="flex flex-col gap-3">
+              {issues.map((x, i) => (
+                <li key={x.id} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
+                  <span className="flex flex-wrap items-center gap-2 text-[12px]">
+                    <span className="font-mono text-muted">{i + 1}</span>
+                    <span className={`rounded-md border px-1.5 py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.1em] ${sev[x.severity]}`}>{x.severity}</span>
+                    <span className="font-medium">{x.area}</span>
+                    <span className="ml-auto flex items-center gap-1.5 text-muted">
+                      <Avatar id={x.by} size={24} /> {specialist(x.by).name}
+                    </span>
+                  </span>
+                  <p className="text-[13px] leading-relaxed">{x.issue}</p>
+                  <p className="text-[12.5px] leading-relaxed text-[#c9d0c8]">
+                    <span className="text-accent">Better: </span>
+                    {x.fix}
+                  </p>
+                  {x.backing.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {x.backing.map((b, k) => {
+                        const link = backingHref(b, p);
+                        const M = BACKING_META[b.kind];
+                        return (
+                          <a key={k} href={link?.href} target={link?.external ? '_blank' : undefined} rel="noreferrer" title={b.applies} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-[3px] text-[11px] ${M.tone}`}>
+                            <M.icon size={11} /> {b.label}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
     </Chapter>
   );
 }

@@ -36,8 +36,12 @@ export function Guidelines() {
   const article = ARTICLES.find((a) => a.id === id) ?? ARTICLES[0];
   const idx = ARTICLES.indexOf(article);
   // block body: Chrome's scrollTo() now returns a Promise, which React would treat as a cleanup function
+  // #/guidelines/<article>/<section> opens at that section (Studio's decision backing links here)
   useEffect(() => {
-    document.querySelector('main')?.scrollTo({ top: 0 });
+    const sec = window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[2];
+    const el = sec ? document.querySelector(`[data-sec="${CSS.escape(sec)}"]`) : null;
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+    else document.querySelector('main')?.scrollTo({ top: 0 });
   }, [article.id]);
 
   const q = filter.trim().toLowerCase();

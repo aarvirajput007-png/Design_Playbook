@@ -34,7 +34,7 @@ const stageName = (s: StageId) => STAGES.find((x) => x.id === s)!.name;
 function stateFor(p: Project, i: number): { label: string; busy: boolean; bubble: string | null } {
   const sp = SPECIALISTS[i];
   const st = p.stages[sp.stage];
-  const queued = p.requests.some((r) => (r.kind === 'draft_brief' || r.kind === 'questions' ? 'brief' : r.kind === 'define' ? 'define' : r.kind === 'directions' ? 'explore' : r.kind === 'design_map' ? 'design' : 'deliver') === sp.stage);
+  const queued = p.requests.some((r) => (r.kind === 'draft_brief' || r.kind === 'questions' || r.kind === 'critique' ? 'brief' : r.kind === 'define' ? 'define' : r.kind === 'directions' ? 'explore' : r.kind === 'design_map' ? 'design' : 'deliver') === sp.stage);
   const open = p.questions.filter((q) => q.status === 'open' && q.askedBy === sp.id);
   const d = p.discussion;
   if (d.status === 'awaiting_you' && sp.id === 'arthur') return { label: 'Waiting for you', busy: true, bubble: `Round ${d.rounds.length} is done — add anything before round ${d.rounds.length + 1}` };

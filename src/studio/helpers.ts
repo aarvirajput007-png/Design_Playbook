@@ -16,8 +16,9 @@ export const REQUEST_TYPES: { id: RequestType; label: string; hint: string; tag?
   { id: 'module', label: 'New module in an existing system', hint: 'A new area inside a product that already has its patterns and components.' },
   { id: 'addon', label: 'Add-on to an existing screen', hint: 'A change or addition to a screen people already use.' },
   { id: 'fresh', label: 'Fresh product', hint: 'Nothing exists yet. The team has no screens to build on.', tag: 'Rare' },
+  { id: 'critique', label: 'Critique a design', hint: 'Bring a screenshot or a link. The team reviews it, backs every issue, and proposes a better version.' },
 ];
-export const requestTypeLabel = (t: RequestType) => ({ fresh: 'Fresh product', module: 'New module', addon: 'Add-on' })[t];
+export const requestTypeLabel = (t: RequestType) => ({ fresh: 'Fresh product', module: 'New module', addon: 'Add-on', critique: 'Critique' })[t];
 export const INPUT_KINDS: { id: InputKind; label: string; hint: string }[] = [
   { id: 'prd', label: 'PRD or doc', hint: 'A written requirement' },
   { id: 'verbal', label: 'Verbal brief', hint: 'Notes from a conversation' },
@@ -48,7 +49,7 @@ export function projectId(title: string) {
   return `${slug || 'project'}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function newProject(f: { title: string; requestType: RequestType; inputKind: InputKind; request: string; brand?: string; existingScreen?: { url?: string; note?: string } }): Project {
+export function newProject(f: { title: string; requestType: RequestType; inputKind: InputKind; request: string; brand?: string; existingScreen?: { url?: string; note?: string; image?: string } }): Project {
   const t = now();
   return {
     id: projectId(f.title),
@@ -57,7 +58,7 @@ export function newProject(f: { title: string; requestType: RequestType; inputKi
     inputKind: f.inputKind,
     brand: f.brand || undefined,
     request: f.request,
-    existingScreen: f.requestType === 'addon' && (f.existingScreen?.url || f.existingScreen?.note) ? f.existingScreen : undefined,
+    existingScreen: (f.requestType === 'addon' || f.requestType === 'critique') && (f.existingScreen?.url || f.existingScreen?.note || f.existingScreen?.image) ? f.existingScreen : undefined,
     ambition: 2,
     contextVersion: 1,
     brief: { problem: '', audience: '', scope: '', exclusions: '', success: '', acceptance: [] },
@@ -68,7 +69,8 @@ export function newProject(f: { title: string; requestType: RequestType; inputKi
     discussion: { status: 'not_started', rounds: [] },
     decisions: [],
     stages: { brief: { status: 'working' }, define: { status: 'upcoming' }, explore: { status: 'upcoming' }, design: { status: 'upcoming' }, deliver: { status: 'upcoming' } },
-    requests: [{ id: uid('r-'), kind: 'draft_brief', at: t }],
+    // a critique starts from the design itself: the team reads the screen and drafts brief + issues together
+    requests: [{ id: uid('r-'), kind: f.requestType === 'critique' ? 'critique' : 'draft_brief', at: t }],
     createdAt: t,
     updatedAt: t,
   };
@@ -131,6 +133,8 @@ export const REQUEST_LABEL: Record<EngineRequest['kind'], string> = {
   directions: 'Arjun and Elena explore two directions',
   discussion_round: 'Discussion round',
   design_map: 'Jules maps the components',
+  story: 'The team writes the decision logic',
+  critique: 'The team critiques the design you brought',
 };
 export const requestLabel = (r: EngineRequest) => (r.kind === 'discussion_round' ? `Discussion round ${r.round ?? 1}` : REQUEST_LABEL[r.kind]);
 export const engineAsk = (p: Project) => `run the Studio engine for ${p.title}`;

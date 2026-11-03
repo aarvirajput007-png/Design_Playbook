@@ -29,6 +29,8 @@ focus.
 | `define` | Kai | `define.findings` (evidence with sources, assumptions labelled), `journey`, `screens` |
 | `directions` | Arjun and Elena | exactly two `directions`, genuinely different, each with pros, cons, components and wireframe screens with states |
 | `design_map` | Jules | `design.components`, a reuse / adapt / new verdict and reason per component |
+| `critique` | All six | the brief from `existingScreen` (screenshot and/or link), plus `critique.issues`; then continue as `define` |
+| `story` | Arthur, with the owners | `story.decisions`, the decision logic shown in the Storyboard (below) |
 
 ## The discussion: three rounds
 
@@ -62,3 +64,42 @@ owner then makes the decision in the app; the conclusion is advice.
 Editing the brief bumps `contextVersion`. Any stage whose `approvedVersion` is lower becomes
 `stale`, and a discussion run on an older version is marked as such in the UI. Re-run, don't
 patch.
+
+## Backing: what a decision or issue stands on
+
+Every `Backing` is one of:
+
+- `law`: a UX law in Form's Guidelines, `ref` = `"<article>/<section>"`, e.g. `choice-and-complexity/hick`,
+  `speed-and-effort/fitts`, `mental-models/jakob`, `perception/proximity`, `perception/von-restorff`,
+  `memory-and-motivation/peak-end`, `choice-and-complexity/tesler`, `choice-and-complexity/miller`.
+  Check the id exists in `src/guidelines/articles/` before citing it.
+- `guideline`: a Form Guidelines section (`foundations`, `patterns`) or an official design-system
+  page (Apple HIG, Material, Polaris, Carbon, Atlassian), as an https url. Prefer a verified
+  Seen-in entry from `data/refs.json` and reuse its `image`.
+- `product`: how a real product does it, as an https url. Only products you have actually checked.
+- `evidence`: a finding id from `define.findings` (`f3`). If that finding is an assumption, say so.
+
+`applies` says in one or two sentences how it bears on *this* decision. A law cited without that is
+decoration. No backing at all is better than invented backing.
+
+## Storyboard decisions (`story`)
+
+After the discussion concludes, write 4–8 `story.decisions`, one per real design decision the
+team made or argued (not one per stage). Each has: the design `question`, the `choice`, the
+`rejected` alternative and why, `proposedBy` (whoever raised it first in the discussion), the
+`argument`, every `challenges` entry that pushed back with its `outcome`, the `backing`, the
+discussion `sources` (message ids), and where it helps, a rough `wireframe` (a `WireScreen`). If a
+wireframe's structure came from a reference, set `wireframe.inspiredBy` to that backing. Set
+`story.writtenOnVersion` to `contextVersion`.
+
+## Critique projects
+
+`requestType: "critique"` starts with a `critique` request and `existingScreen.image` (saved under
+`public/studio/`) and/or `existingScreen.url`. Read the screenshot (and fetch the link), then:
+
+1. Maya writes the brief from what the screen is evidently for. Unknowns become questions as usual.
+2. Each specialist critiques from their lens, as separate agents. Merge into `critique.issues`:
+   `area` on the screen, the `issue`, `severity`, `backing` (above) and the `fix` the better version
+   makes. Say what already works, too, in the brief's scope.
+3. Directions are two better versions: **A — fix in place** (same structure, issues fixed) and
+   **B — rethink** (a different structure), each with wireframes. Then the normal three rounds.

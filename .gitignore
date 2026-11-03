@@ -11,3 +11,6 @@ data/assets.json
 scripts/paste-qa/sweep-payloads.json
 scripts/paste-qa/sweep-report.json
 scripts/refs/rejected.txt
+
+# screenshots brought into Studio critique projects: client work, keep out of git and the public site
+public/studio/
