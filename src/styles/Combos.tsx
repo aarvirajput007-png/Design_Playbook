@@ -9,7 +9,7 @@ import { Check, Copy, Save, Trash2, TriangleAlert, X } from 'lucide-react';
 import { KITS, type Kit } from './kits';
 import { kitScreens } from './KitScreens';
 import { HERO_H, HERO_W } from './KitHero';
-import { bestInk, contrast, deltaE, fmt, hueGap, INK_DARK, INK_LIGHT, isHex, oklch } from './colour';
+import { bestInk, contrast, deltaE, fmt, hueGap, INK_DARK, INK_LIGHT, isHex, oklch, shift } from './colour';
 import { copyForFigma, copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
 
@@ -29,6 +29,8 @@ export interface Combo {
   word: string;
   source?: 'reel' | 'saved' | 'kit';
   note?: string;
+  /** set when this is a repaired version: what changed from the original, and which checks it failed */
+  adjusted?: { changes: { name: string; from: string; to: string }[]; failed: string[] };
 }
 
 /** From the reel ("Use two quiet colours and let the loud colour do the work"), hexes sampled from the video, not its labels. */
@@ -187,6 +189,8 @@ interface Result {
   value: string;
   level: Level;
   why: string;
+  /** shown, but not counted: guidance rather than a requirement */
+  advisory?: boolean;
 }
 
 function checks(c: Combo, loudShare: number | null): Result[] {
@@ -206,7 +210,7 @@ function checks(c: Combo, loudShare: number | null): Result[] {
   const l = contrast(bestInk(accent), accent);
   out.push({ label: 'Button label on the loud colour', value: fmt(l), level: lvl(l, 4.5), why: `Best label colour is ${bestInk(accent) === INK_LIGHT ? 'white' : 'near-black'}.` });
   const b = contrast(accent, base);
-  out.push({ label: 'Button against the main colour', value: fmt(b), level: lvl(b, 3), why: 'A button’s edge needs 3:1 against what’s around it (WCAG 1.4.11).' });
+  out.push({ label: 'Button shape against the main colour', value: fmt(b), level: b >= 3 ? 'pass' : 'warn', advisory: true, why: 'Advisory. WCAG 1.4.11 needs 3:1 only when the shape alone identifies the button; a labelled button is identified by its label. Two vivid colours rarely reach it.' });
   const pop = Math.min(deltaE(accent, base), deltaE(accent, support));
   out.push({ label: 'Does the loud colour pop?', value: `ΔE ${pop.toFixed(2)} · ${Math.round(hueGap(accent, base))}° from the main hue`, level: pop >= 0.25 ? 'pass' : pop >= 0.15 ? 'warn' : 'fail', why: 'Perceptual distance from both quiet colours (OKLab). Under 0.15 it blends in; 0.25+ it stands out.' });
   const [ca, cb, cl] = [oklch(base).c, oklch(support).c, oklch(accent).c];
@@ -221,6 +225,81 @@ const LEVEL: Record<Level, { icon: ReactNode; cls: string; word: string }> = {
   fail: { icon: <X size={13} />, cls: 'text-[#f28b8b]', word: 'Fails' },
 };
 
+/* ---------- repair: the smallest lightness change that makes every check pass ---------- */
+
+const passes = (c: Combo) => checks(c, null).every((r) => r.advisory || r.level === 'pass');
+const withHex = (c: Combo, hexes: string[], ink = c.ink): Combo => ({ ...c, ink, colors: c.colors.map((x, i) => ({ ...x, hex: hexes[i] })) as Combo['colors'] });
+
+/** how comfortably it passes: the weakest required check as a multiple of its threshold */
+export function score(c: Combo) {
+  const [b, s, l] = c.colors.map((x) => x.hex);
+  return Math.min(contrast(inkFor(c), b) / 4.5, contrast(bestInk(s), s) / 4.5, c.word ? contrast(l, b) / 3 : 9, contrast(bestInk(l), l) / 4.5, Math.min(deltaE(l, b), deltaE(l, s)) / 0.25, oklch(l).c / Math.max(oklch(b).c, oklch(s).c, 1e-6));
+}
+
+/** lighter/darker versions of a colour (and, for quiet colours, slightly less saturated ones), closest first */
+function variants(hex: string, quiet: boolean) {
+  const out: { hex: string; cost: number }[] = [];
+  for (const cs of quiet ? [1, 0.85, 0.7] : [1])
+    for (let i = -15; i <= 15; i++) {
+      const x = shift(hex, i * 0.02, cs);
+      out.push({ hex: x, cost: deltaE(hex, x) });
+    }
+  return out.sort((a, b) => a.cost - b.cost);
+}
+
+const repaired = new Map<string, Combo | null>();
+/**
+ * The combo itself if it passes; otherwise the version that passes with the least visible change
+ * (hues kept; lightness, a little quiet-colour chroma, or the text colour may change), or null.
+ */
+export function repair(c: Combo): Combo | null {
+  if (passes(c)) return c;
+  const key = c.colors.map((x) => x.hex).join() + c.ink + c.word;
+  if (repaired.has(key)) return repaired.get(key)!;
+  const [b0, s0, l0] = c.colors.map((x) => x.hex);
+  const inks: Combo['ink'][] = c.ink === 'auto' ? ['auto'] : [c.ink, c.ink === 'light' ? 'dark' : 'light'];
+  const louds = variants(l0, false);
+  let best: { hexes: string[]; ink: Combo['ink']; cost: number } | null = null;
+  for (const ink of inks) {
+    const inkOn = (x: string) => (ink === 'light' ? INK_LIGHT : ink === 'dark' ? INK_DARK : bestInk(x));
+    const bases = variants(b0, true).filter((v) => contrast(inkOn(v.hex), v.hex) >= 4.5).slice(0, 8);
+    const sups = variants(s0, true).filter((v) => contrast(bestInk(v.hex), v.hex) >= 4.5).slice(0, 8);
+    const penalty = ink === c.ink ? 0 : 0.12; // changing white text to dark is a bigger change to the look
+    for (const b of bases)
+      for (const sp of sups)
+        for (const l of louds) {
+          const cost = b.cost + sp.cost + 1.5 * l.cost + penalty;
+          if (best && cost >= best.cost) break;
+          if (passes(withHex(c, [b.hex, sp.hex, l.hex], ink))) {
+            best = { hexes: [b.hex, sp.hex, l.hex], ink, cost };
+            break;
+          }
+        }
+  }
+  const out: Combo | null = best
+    ? {
+        ...withHex(c, best.hexes, best.ink),
+        adjusted: {
+          changes: [
+            ...c.colors.flatMap((x, i) => (deltaE(x.hex, best!.hexes[i]) < 0.005 ? [] : [{ name: x.name, from: x.hex, to: best!.hexes[i] }])),
+            ...(best.ink !== c.ink ? [{ name: 'Text on the main colour', from: c.ink === 'light' ? INK_LIGHT : INK_DARK, to: best.ink === 'light' ? INK_LIGHT : INK_DARK }] : []),
+          ],
+          failed: checks(c, null)
+            .filter((r) => !r.advisory && r.level !== 'pass')
+            .map((r) => r.label),
+        },
+      }
+    : null;
+  repaired.set(key, out);
+  return out;
+}
+
+/** Pairings worth showing: the ones that pass, or their repaired version, strongest first. */
+function usable(list: Combo[]) {
+  const kept = list.map(repair).filter((x): x is Combo => !!x);
+  return { kept: kept.sort((a, b) => score(b) - score(a)), dropped: list.length - kept.length };
+}
+
 /* ---------- page ---------- */
 
 const uid = () => `c-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -228,7 +307,9 @@ const uid = () => `c-${Date.now().toString(36)}${Math.random().toString(36).slic
 export function Combos({ query = '' }: { query?: string }) {
   const toast = useToast();
   const [saved, setSaved] = useState<Combo[]>([]);
-  const [c, setC] = useState<Combo>(REEL[0]);
+  const reel = useMemo(() => usable(REEL), []);
+  const kits = useMemo(() => usable(FROM_KITS), []);
+  const [c, setC] = useState<Combo>(() => reel.kept[0] ?? REEL[0]);
   const [loud, setLoud] = useState(true);
   const [share, setShare] = useState<number | null>(null);
   const hero = useRef<{ el: HTMLDivElement | null; scale: number }>({ el: null, scale: 1 });
@@ -250,11 +331,11 @@ export function Combos({ query = '' }: { query?: string }) {
     setShare(loud ? area / (r.width * r.height) : null);
   });
   const results = useMemo(() => checks(c, share), [c, share]);
-  const fails = results.filter((r) => r.level === 'fail').length;
-  const warns = results.filter((r) => r.level === 'warn').length;
+  const fails = results.filter((r) => !r.advisory && r.level === 'fail').length;
+  const warns = results.filter((r) => !r.advisory && r.level === 'warn').length;
   const edit = (i: 0 | 1 | 2, patch: Partial<Swatch>) => {
     const colors = c.colors.map((x, k) => (k === i ? { ...x, ...patch } : x)) as Combo['colors'];
-    setC({ ...c, colors, source: c.source === 'saved' ? 'saved' : undefined, id: c.source === 'saved' ? c.id : c.id.startsWith('c-') ? c.id : uid() });
+    setC({ ...c, colors, adjusted: undefined, source: c.source === 'saved' ? 'saved' : undefined, id: c.source === 'saved' ? c.id : c.id.startsWith('c-') ? c.id : uid() });
   };
   const persist = async (list: Combo[]) => {
     const r = await fetch('/api/combos', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(list.map(({ source: _s, note: _n, ...x }) => x)) });
@@ -274,7 +355,7 @@ export function Combos({ query = '' }: { query?: string }) {
   const remove = async (id: string) => {
     try {
       await persist(saved.filter((x) => x.id !== id));
-      if (c.id === id) setC(REEL[0]);
+      if (c.id === id) setC(reel.kept[0] ?? REEL[0]);
     } catch {
       toast('Couldn’t delete.');
     }
@@ -291,9 +372,12 @@ export function Combos({ query = '' }: { query?: string }) {
   return (
     <div className="grid gap-8 p-6 xl:grid-cols-[272px_minmax(0,1fr)]">
       <aside className="flex flex-col gap-6 xl:sticky xl:top-6 xl:max-h-[calc(100vh-48px)] xl:self-start xl:overflow-y-auto xl:pr-1 [scrollbar-width:thin]">
-        <Group title="From the reel" items={REEL.filter(match)} on={c.id} pick={pick} />
+        <p className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[12px] leading-relaxed text-muted">
+          Only pairings that pass every check. Ones that didn’t were adjusted, keeping their hues; the card says what changed.
+        </p>
+        <Group title="From the reel" items={reel.kept.filter(match)} on={c.id} pick={pick} />
         <Group title="Saved" items={saved.filter(match)} on={c.id} pick={pick} onDelete={remove} empty={q ? 'No saved pairing matches.' : 'Edit any pairing, then save it here.'} />
-        <Group title="From your kits" items={FROM_KITS.filter(match)} on={c.id} pick={pick} />
+        <Group title="From your kits" items={kits.kept.filter(match)} on={c.id} pick={pick} foot={kits.dropped ? `${kits.dropped} kit pairing${kits.dropped > 1 ? 's' : ''} left out: no lightness change makes ${kits.dropped > 1 ? 'them' : 'it'} pass without changing hue.` : undefined} />
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
@@ -356,6 +440,7 @@ export function Combos({ query = '' }: { query?: string }) {
             <span className="text-[12.5px] tabular-nums text-muted">{share !== null ? `The loud colour covers ${(share * 100).toFixed(1)}% of the page` : 'The loud colour is off: see what the page loses'}</span>
           </div>
           {c.note && <p className="text-[12.5px] leading-relaxed text-muted">{c.note}</p>}
+          <FixNote c={c} onUse={(x) => setC(x)} />
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
@@ -395,9 +480,8 @@ export function Combos({ query = '' }: { query?: string }) {
               {results.map((r) => (
                 <li key={r.label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 py-2.5">
                   <span className="text-[13px]">{r.label}</span>
-                  <span className={`flex items-center justify-end gap-1.5 text-[12.5px] font-medium ${LEVEL[r.level].cls}`}>
-                    {LEVEL[r.level].icon}
-                    {LEVEL[r.level].word}
+                  <span className={`flex items-center justify-end gap-1.5 text-[12.5px] font-medium ${r.advisory && r.level !== 'pass' ? 'text-muted' : LEVEL[r.level].cls}`}>
+                    {r.advisory && r.level !== 'pass' ? 'Advisory' : <>{LEVEL[r.level].icon}{LEVEL[r.level].word}</>}
                   </span>
                   <span className="text-[11.5px] leading-relaxed text-muted">{r.why}</span>
                   <span className="text-right font-mono text-[11.5px] tabular-nums text-[#c9d0c8]">{r.value}</span>
@@ -410,6 +494,44 @@ export function Combos({ query = '' }: { query?: string }) {
 
         <KitTry c={c} />
       </div>
+    </div>
+  );
+}
+
+/** What the repair changed, or, for a pairing that fails, the fixed version to use instead. */
+function FixNote({ c, onUse }: { c: Combo; onUse: (c: Combo) => void }) {
+  if (c.adjusted)
+    return (
+      <div className="flex flex-col gap-2 rounded-xl border border-[#42523b] bg-[#1a201b] p-4">
+        <span className="text-[13px] font-medium">Adjusted so every check passes</span>
+        <span className="text-[12.5px] leading-relaxed text-[#c9d0c8]">The original failed: {c.adjusted.failed.join(' · ')}.</span>
+        <ul className="flex flex-wrap gap-2">
+          {c.adjusted.changes.map((k) => (
+            <li key={k.name} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-[12px]">
+              <span className="size-4 rounded-full" style={{ background: k.from }} />
+              <span className="font-mono text-[11px] uppercase text-muted line-through">{k.from}</span>
+              <span className="text-muted">→</span>
+              <span className="size-4 rounded-full" style={{ background: k.to }} />
+              <span className="font-mono text-[11px] uppercase">{k.to}</span>
+              <span>{k.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  if (passes(c)) return null;
+  const fixed = repair(c);
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#5c4a22] bg-[#2a2416] p-4">
+      <TriangleAlert size={16} className="shrink-0 text-[#f1c45c]" />
+      <span className="min-w-0 flex-1 text-[13px] leading-relaxed">
+        {fixed ? 'This pairing doesn’t fully work yet. The nearest version that passes keeps your hues and only adjusts lightness.' : 'No lightness change makes this pass. The loud colour is too close to a quiet one; try a different hue.'}
+      </span>
+      {fixed && (
+        <button className="btn btn-primary" onClick={() => onUse(fixed)}>
+          Use the fixed version
+        </button>
+      )}
     </div>
   );
 }
@@ -433,7 +555,7 @@ function Verdict({ fails, warns, className = '', plain }: { fails: number; warns
 }
 
 /** A group of pairings: each card shows the 60 / 30 / 10 split and whether it works. */
-function Group({ title, items, on, pick, onDelete, empty }: { title: string; items: Combo[]; on: string; pick: (c: Combo) => void; onDelete?: (id: string) => void; empty?: string }) {
+function Group({ title, items, on, pick, onDelete, empty, foot }: { title: string; items: Combo[]; on: string; pick: (c: Combo) => void; onDelete?: (id: string) => void; empty?: string; foot?: string }) {
   if (!items.length && !empty) return null;
   return (
     <div className="flex flex-col gap-2">
@@ -444,7 +566,7 @@ function Group({ title, items, on, pick, onDelete, empty }: { title: string; ite
       {items.length === 0 && empty && <p className="rounded-xl border border-dashed border-line px-3 py-3 text-[12px] text-muted">{empty}</p>}
       <ul className="flex flex-col gap-1.5">
         {items.map((x) => {
-          const r = checks(x, null);
+          const r = checks(x, null).filter((k) => !k.advisory);
           const f = r.filter((k) => k.level === 'fail').length;
           const w = r.filter((k) => k.level === 'warn').length;
           const active = on === x.id;
@@ -461,6 +583,7 @@ function Group({ title, items, on, pick, onDelete, empty }: { title: string; ite
                     {x.name}
                   </span>
                   <Verdict fails={f} warns={w} plain />
+                  {x.adjusted && <span className="truncate text-[11px] text-muted">Adjusted: {x.adjusted.changes.map((k) => k.name).join(', ')}</span>}
                 </span>
               </button>
               {onDelete && (
@@ -472,6 +595,7 @@ function Group({ title, items, on, pick, onDelete, empty }: { title: string; ite
           );
         })}
       </ul>
+      {foot && <p className="px-0.5 text-[11.5px] leading-relaxed text-muted">{foot}</p>}
     </div>
   );
 }

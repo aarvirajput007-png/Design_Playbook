@@ -48,3 +48,45 @@ export const hueGap = (a: string, b: string) => {
 
 export const isHex = (v: string) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
 export const fmt = (r: number) => `${r.toFixed(r >= 10 ? 1 : 2)}:1`;
+
+/** OKLCH → hex, reducing chroma until the colour fits in sRGB (keeps hue and lightness). */
+export function oklchToHex(l: number, c: number, h: number): string {
+  const toRgb = (cc: number) => {
+    const a = cc * Math.cos((h * Math.PI) / 180);
+    const b = cc * Math.sin((h * Math.PI) / 180);
+    const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const lr = 4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_;
+    const lg = -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_;
+    const lb = -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_;
+    return [lr, lg, lb];
+  };
+  let lo = 0;
+  let hi = c;
+  let rgbLin = toRgb(c);
+  const inGamut = (v: number[]) => v.every((x) => x >= -1e-4 && x <= 1 + 1e-4);
+  if (!inGamut(rgbLin)) {
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(toRgb(mid))) lo = mid;
+      else hi = mid;
+    }
+    rgbLin = toRgb(lo);
+  }
+  const enc = (x: number) => {
+    const v = Math.min(1, Math.max(0, x));
+    const s = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+    return Math.round(s * 255)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${rgbLin.map(enc).join('')}`;
+}
+
+/** The same colour, lighter or darker by dl (OKLCH lightness), chroma scaled by cs. */
+export function shift(hex: string, dl: number, cs = 1): string {
+  const { l, c, h } = oklch(hex);
+  if (dl === 0 && cs === 1) return hex.toLowerCase();
+  return oklchToHex(Math.min(1, Math.max(0, l + dl)), c * cs, h);
+}
