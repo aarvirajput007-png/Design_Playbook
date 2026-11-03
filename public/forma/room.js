@@ -35,6 +35,7 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
  const click=e=>{const a=e.target.closest('[data-agent]');if(a){onAgent?.(+a.dataset.agent);return}const m=e.target.closest('[data-monitor]');if(m)onMonitor?.(+m.dataset.monitor)};
  container.addEventListener('click',click);
 
+ const listeners=new Set();
  let renderer=null;
  try{renderer=createCharacterRenderer(container,actors);renderer.setScene(scene)}catch(error){console.error('3D characters could not initialize',error);container.classList.add('render-unavailable')}
 
@@ -99,8 +100,9 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
   renderer?.draw();
  }
 
- function gather(){meetingMode=true;assembled=false;actors.forEach((a,i)=>{route(i,meeting[i]);a.readyAt=elapsed+(5-i)*.35});if(reduced)assembled=true;paint()}
+ function gather(){meetingMode=true;assembled=false;listeners.forEach(f=>f());actors.forEach((a,i)=>{route(i,meeting[i]);a.readyAt=elapsed+(5-i)*.35});if(reduced)assembled=true;paint()}
  function disperse(){meetingMode=false;assembled=false;actors.forEach((_,i)=>goHome(i));nextWalk=elapsed+90;paint()}
+ function walk(){meetingMode=false;assembled=false;const assigned=[];actors.forEach((a,i)=>{let n=(i+Math.floor(elapsed)+3)%ring.length;for(let k=0;k<8&&(furnitureBlocked(ring[n])||assigned.includes(n));k++)n=(n+1)%ring.length;assigned.push(n);route(i,ring[n]);a.readyAt=elapsed+i*.45;a.autoVisit=true});nextWalk=elapsed+45;paint()}
 
  function tick(time){
   if(disposed)return;
@@ -109,7 +111,7 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
   const dt=Math.min((time-last)/1000||0,.05);last=time;
   if(paused||document.hidden||!container.isConnected)return;
   elapsed+=dt;actors.forEach((a,i)=>{a.clock+=dt;advance(a,i,dt)});
-  if(meetingMode&&!assembled&&actors.every(a=>!a.docking&&!a.nextGoal&&!a.path.length&&!a.waitingTarget&&a.speed<.1&&!a.atWork))assembled=true;
+  if(meetingMode&&!assembled&&actors.every(a=>!a.docking&&!a.nextGoal&&!a.path.length&&!a.waitingTarget&&a.speed<.1&&!a.atWork)){assembled=true;listeners.forEach(f=>f())}
   // between tasks someone occasionally stretches their legs; never during a meeting
   if(!meetingMode&&elapsed>nextWalk){const free=actors.map((a,i)=>({a,i})).filter(v=>v.a.atWork&&!v.a.bubble&&!v.a.busy);if(free.length){const {a,i}=free[Math.floor(elapsed/38)%free.length];let t=(i+2)%ring.length;for(let n=0;n<8&&(furnitureBlocked(ring[t])||actors.some((o,j)=>j!==i&&distance([o.x,o.y],ring[t])<7));n++)t=(t+1)%ring.length;route(i,ring[t]);a.autoVisit=true}nextWalk=elapsed+38}
   paint();
@@ -120,6 +122,11 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
   setActivity(i,label,busy=false){actors[i].activity=label;actors[i].busy=busy;paint()},
   setBubble(i,t){actors[i].bubble=t||null;paint()},
   setMeeting(on){if(on===meetingMode)return;on?gather():disperse()},
+  walk(){walk()},
+  backToWork(){disperse()},
+  get meeting(){return meetingMode},
+  get assembled(){return assembled},
+  onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},
   setPaused(p){paused=!!p;paint()},
   get paused(){return paused},
   async setScene(id){const next=sceneById(id);if(next.id===scene.id)return;const img=new Image();img.src='/forma/'+next.image;await img.decode();scene=next;plate.src=img.src;container.querySelector('.room-scene-label').textContent=next.name;renderer?.setScene(next);paint()},

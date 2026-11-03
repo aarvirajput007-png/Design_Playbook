@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Armchair, Footprints, MessagesSquare, Pause, Play, UsersRound } from 'lucide-react';
 import { SPECIALISTS, STAGES, type Project, type StageId } from './types';
 
 /** The public room module (public/forma/room.js); loaded at runtime, so typed here by hand. */
@@ -7,6 +7,11 @@ interface RoomApi {
   setActivity(i: number, label: string, busy?: boolean): void;
   setBubble(i: number, text: string | null): void;
   setMeeting(on: boolean): void;
+  walk(): void;
+  backToWork(): void;
+  readonly meeting: boolean;
+  readonly assembled: boolean;
+  onChange(fn: () => void): () => void;
   setPaused(p: boolean): void;
   readonly paused: boolean;
   setScene(id: string): Promise<void>;
@@ -61,6 +66,9 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
   });
   const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
+  // a meeting you call yourself; the project's own discussion state can also call one
+  const [called, setCalled] = useState(false);
+  const [assembled, setAssembled] = useState(false);
   // one speech bubble at a time, rotating, so the room never turns into a wall of text
   const [turn, setTurn] = useState(0);
   useEffect(() => {
@@ -85,6 +93,7 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
         });
         setScenes(m.studioScenes);
         setPaused(room.current.paused);
+        room.current.onChange(() => setAssembled(!!room.current?.assembled));
       })
       .catch(() => alive && setFailed(true));
     return () => {
@@ -108,11 +117,23 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
       r.setActivity(i, s.label, s.busy);
       r.setBubble(i, i === speaker ? s.bubble : null);
     });
-    r.setMeeting(p.discussion.status === 'requested' || p.discussion.status === 'running' || p.discussion.status === 'awaiting_you');
+    // only steer the team when the project's own state calls for a meeting, or you called one;
+    // otherwise leave them where you sent them (a walk shouldn't be cut short every five seconds)
+    const discussing = p.discussion.status === 'requested' || p.discussion.status === 'running' || p.discussion.status === 'awaiting_you';
+    if (discussing || called) r.setMeeting(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig, scenes, turn]);
+  }, [sig, scenes, turn, called]);
 
-  const meeting = p.discussion.status === 'requested' || p.discussion.status === 'running' || p.discussion.status === 'awaiting_you';
+  // the project's discussion ending sends the team back, unless you're holding a meeting
+  const discussingNow = p.discussion.status === 'requested' || p.discussion.status === 'running' || p.discussion.status === 'awaiting_you';
+  const wasDiscussing = useRef(discussingNow);
+  useEffect(() => {
+    if (wasDiscussing.current && !discussingNow && !called) room.current?.setMeeting(false);
+    wasDiscussing.current = discussingNow;
+  }, [discussingNow, called]);
+
+  const meeting = discussingNow || called;
+  const control = 'btn h-8 px-2.5 text-[12.5px]';
   return (
     <section className="overflow-hidden rounded-2xl border border-line bg-panel">
       <div className="flex items-center gap-3 border-b border-line px-5 py-3">
@@ -142,6 +163,37 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
               ))}
             </select>
           )}
+          {meeting ? (
+            <button
+              className={control}
+              disabled={discussingNow}
+              title={discussingNow ? 'The team is mid-discussion; they return to their desks when it concludes' : undefined}
+              onClick={() => {
+                setCalled(false);
+                room.current?.backToWork();
+              }}
+            >
+              <Armchair size={13} /> Back to desks
+            </button>
+          ) : (
+            <button className={control} onClick={() => setCalled(true)}>
+              <UsersRound size={13} /> Gather the team
+            </button>
+          )}
+          <button
+            className={control}
+            disabled={meeting}
+            onClick={() => room.current?.walk()}
+          >
+            <Footprints size={13} /> Take a walk
+          </button>
+          <button
+            className={control}
+            disabled={meeting}
+            onClick={() => room.current?.backToWork()}
+          >
+            Back to work
+          </button>
           <button
             className="btn h-8 px-2.5 text-[12.5px]"
             aria-label={paused ? 'Resume movement' : 'Pause movement'}
@@ -152,8 +204,8 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
           >
             {paused ? <Play size={13} /> : <Pause size={13} />} {paused ? 'Resume' : 'Pause'}
           </button>
-          <button className="btn h-8 px-2.5 text-[12.5px]" onClick={() => onOpen('deliver', 'discussion')}>
-            Discussion room ↗
+          <button className={meeting && assembled ? 'btn btn-primary h-8 px-2.5 text-[12.5px]' : control} onClick={() => onOpen('deliver', 'discussion')}>
+            <MessagesSquare size={13} /> {meeting && assembled ? 'Open discussion ↗' : 'Discussion room ↗'}
           </button>
         </div>
       </div>
