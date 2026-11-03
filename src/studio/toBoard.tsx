@@ -432,6 +432,12 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
       textAlign: cs.textAlign === 'center' ? 'CENTER' : cs.textAlign === 'right' || cs.textAlign === 'end' ? 'RIGHT' : 'LEFT',
       opacity: parseFloat(cs.opacity),
     } satisfies Partial<BNode>);
+    // balanced / pretty wrapping has no Board or Figma equivalent: bake the browser's line breaks in
+    const wrapStyle = `${cs.getPropertyValue('text-wrap-style')} ${cs.getPropertyValue('text-wrap')}`;
+    if (/balance|pretty/.test(wrapStyle) && elKids.length === 0) {
+      const lines = [...el.childNodes].filter((c) => c.nodeType === Node.TEXT_NODE).flatMap((c) => lineSegments(c as Text).map((sg) => sg.text));
+      if (lines.length > 1) n.text = (cs.textTransform === 'uppercase' ? lines.map((l) => l.toUpperCase()) : lines).join('\n');
+    }
     {
       const lb = lineBox(el, cs, rel.y, r.height);
       n.y = Math.round(lb.y * 100) / 100;
