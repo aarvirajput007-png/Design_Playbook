@@ -6,10 +6,11 @@ import { KITS } from '../styles/kits';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
 import { PageStatContext } from '../layout/AppShell';
-import { SPECIALISTS, STAGE_IDS, type InputKind, type Project, type RequestType } from './types';
+import { SPECIALISTS, STAGE_IDS, type InputKind, type Project, type RequestType, type SpecialistId } from './types';
 import { activeStage, approvedCount, fmtDate, INPUT_KINDS, inputKindLabel, needsYou, newProject, ownerNames, REQUEST_TYPES, requestTypeLabel, stageMeta } from './helpers';
 import { useProjects } from './store';
 import { Avatar } from './Avatar';
+import { TeamDialog } from './Team';
 import { FieldLabel, Modal, Spinner, StatusDot } from './ui';
 
 export const kitName = (id?: string) => KITS.find((k) => k.id === id)?.name;
@@ -49,7 +50,7 @@ export function ProjectList({ onOpen, onStory, onDiscussion }: { onOpen: (id: st
       {projects && projects.length > 0 && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
           {projects.map((p) => (
-            <ProjectCard key={p.id} p={p} onOpen={() => onOpen(p.id)} onStory={() => onStory(p.id)} onDiscussion={() => onDiscussion(p.id)} onChanged={reload} />
+            <ProjectCard key={p.id} p={p} onStory={() => onStory(p.id)} onDiscussion={() => onDiscussion(p.id)} onChanged={reload} />
           ))}
         </div>
       )}
@@ -67,16 +68,23 @@ export function ProjectList({ onOpen, onStory, onDiscussion }: { onOpen: (id: st
 }
 
 function TeamStrip() {
+  const [open, setOpen] = useState<SpecialistId | null>(null);
   return (
     <div className="flex items-center gap-3">
       <div className="flex -space-x-2">
         {SPECIALISTS.map((s) => (
-          <Avatar key={s.id} id={s.id} size={32} ring />
+          <button key={s.id} className="rounded-full transition-transform hover:z-10 hover:-translate-y-0.5" onClick={() => setOpen(s.id)} aria-label={`${s.name}, ${s.role}: see their specialities`} title={`${s.name} · ${s.role}`}>
+            <Avatar id={s.id} size={32} ring />
+          </button>
         ))}
       </div>
       <span className="text-[13px] text-muted">
         Maya, Kai, Arjun, Elena, Jules and Arthur — <span className="text-ink">you make every decision.</span>
       </span>
+      <button className="btn h-8 text-[12.5px]" onClick={() => setOpen('maya')}>
+        Meet the team
+      </button>
+      {open && <TeamDialog start={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -193,15 +201,14 @@ function CardMenu({ p, onChanged }: { p: Project; onChanged: () => void }) {
 
 const cardBtn ='inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-2 rounded-lg border border-line bg-canvas px-3 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent';
 
-function ProjectCard({ p, onOpen, onStory, onDiscussion, onChanged }: { p: Project; onOpen: () => void; onStory: () => void; onDiscussion: () => void; onChanged: () => void }) {
+function ProjectCard({ p, onStory, onDiscussion, onChanged }: { p: Project; onStory: () => void; onDiscussion: () => void; onChanged: () => void }) {
   const active = activeStage(p);
   const done = approvedCount(p);
   const you = needsYou(p);
   const brand = kitName(p.brand);
   return (
-    <div className="group relative flex min-h-[208px] flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition-colors hover:border-[#3f4848] hover:bg-[#1f2425]">
-      {/* the whole card opens the project; the storyboard button sits above that hit area */}
-      <button onClick={onOpen} className="absolute inset-0 rounded-2xl" aria-label={`Open ${p.title}`} />
+    <div className="relative flex min-h-[208px] flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left">
+
       <div className="flex h-6 items-center gap-2">
         <span className="rounded-[6px] border border-accent/45 px-2 py-[4px] text-[10px] font-semibold uppercase leading-none tracking-[0.13em] text-accent">{requestTypeLabel(p.requestType)}</span>
         {p.sample && <span className="text-[11.5px] text-muted">Sample</span>}
@@ -241,7 +248,7 @@ function ProjectCard({ p, onOpen, onStory, onDiscussion, onChanged }: { p: Proje
           <button onClick={onStory} className={cardBtn} title="The case study: who did what, why, and where it ended">
             <BookOpen size={14} /> Storyboard
           </button>
-          <button onClick={onDiscussion} className={cardBtn} title="The three-round expert discussion">
+          <button onClick={onDiscussion} className={cardBtn} title="The team’s room: the six specialists, the stages and the discussion">
             <MessagesSquare size={14} /> Discussion room
           </button>
           <CardMenu p={p} onChanged={onChanged} />

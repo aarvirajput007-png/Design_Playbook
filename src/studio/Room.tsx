@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Armchair, Footprints, MessagesSquare, Pause, Play, UsersRound } from 'lucide-react';
 import { SPECIALISTS, STAGES, type Project, type StageId } from './types';
 import { Avatar } from './Avatar';
+import { TeamDialog } from './Team';
 
 /** The public room module (public/forma/room.js); loaded at runtime, so typed here by hand. */
 interface RoomApi {
@@ -77,6 +78,7 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
   const [status, setStatus] = useState('Opening the studio…');
   // one speech bubble at a time, rotating, so the room never turns into a wall of text
   const [turn, setTurn] = useState(0);
+  const [team, setTeam] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setTurn((n) => n + 1), 5000);
     return () => clearInterval(t);
@@ -211,7 +213,12 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
           ))}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="text-[14px] font-semibold">Six perspectives. One shared context.</span>
+          <span className="flex items-center gap-2 text-[14px] font-semibold">
+            Six perspectives. One shared context.
+            <button className="text-[12.5px] font-medium text-accent hover:underline" onClick={() => setTeam(true)}>
+              Meet the team
+            </button>
+          </span>
           <span className="text-[12.5px] text-muted">{meeting ? 'The team is at the review table.' : 'Click a teammate or a desk monitor to open their work.'}</span>
         </span>
         <span className="ml-auto flex items-center gap-2">
@@ -239,6 +246,7 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
           )}
         </span>
       </footer>
+      {team && <TeamDialog onClose={() => setTeam(false)} />}
     </section>
   );
 }
