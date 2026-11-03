@@ -33,9 +33,11 @@ function rgba(css: string): { color: string; opacity: number } | null {
 }
 const paint = (c: { color: string; opacity: number }, extra: Partial<Paint> = {}): Paint => ({ id: nid('p'), type: 'SOLID', color: c.color, opacity: c.opacity, visible: true, ...extra });
 
+/** 2-decimal precision: whole-pixel rounding at every nesting level adds up to visible drift */
+const r2 = (v: number) => Math.round(v * 100) / 100;
 function base(type: BNode['type'], parent: string, b: { x: number; y: number; w: number; h: number }, name: string): BNode {
   return {
-    id: nid('n'), type, name, parent, children: [], x: Math.round(b.x), y: Math.round(b.y), w: Math.max(1, Math.round(b.w)), h: Math.max(1, Math.round(b.h)),
+    id: nid('n'), type, name, parent, children: [], x: r2(b.x), y: r2(b.y), w: Math.max(1, r2(b.w)), h: Math.max(1, r2(b.h)),
     rotation: 0, visible: true, locked: false, opacity: 1, fills: [], strokes: [], strokeWeight: 0, strokeAlign: 'INSIDE', radius: 0, effects: [], clip: false,
     layout: 'NONE', gap: 0, pad: [0, 0, 0, 0], mainAlign: 'MIN', crossAlign: 'MIN', sizeH: 'FIXED', sizeV: 'FIXED',
   };
@@ -65,13 +67,18 @@ async function cropToDataUrl(el: HTMLElement, cs: CSSStyleDeclaration, src: stri
     c.height = Math.max(1, Math.round(h * k));
     const g = c.getContext('2d')!;
     // background-size / -position in px (what the design uses); 'cover' falls back to cover maths
-    let [bw, bh] = cs.backgroundSize.split(' ').map((v) => parseFloat(v));
-    if (cs.backgroundSize === 'cover' || isNaN(bw)) {
+    // layered backgrounds (gradient over image): read the size and position of the url() layer
+    const layers = (v: string) => v.split(/,(?![^(]*\))/).map((x) => x.trim());
+    const li = Math.max(0, layers(cs.backgroundImage).findIndex((x) => x.startsWith('url(')));
+    const bgSize = layers(cs.backgroundSize)[li] ?? layers(cs.backgroundSize)[0];
+    const bgPos = layers(cs.backgroundPosition)[li] ?? layers(cs.backgroundPosition)[0];
+    let [bw, bh] = bgSize.split(' ').map((v) => parseFloat(v));
+    if (bgSize === 'cover' || isNaN(bw)) {
       const s = Math.max(w / img.width, h / img.height);
       bw = img.width * s;
       bh = img.height * s;
     } else if (isNaN(bh)) bh = (img.height / img.width) * bw;
-    const pos = cs.backgroundPosition.split(' ').map((v, i) => (v.endsWith('%') ? (parseFloat(v) / 100) * ((i ? h : w) - (i ? bh : bw)) : parseFloat(v) || 0));
+    const pos = bgPos.split(' ').map((v, i) => (v.endsWith('%') ? (parseFloat(v) / 100) * ((i ? h : w) - (i ? bh : bw)) : parseFloat(v) || 0));
     g.filter = cs.filter && cs.filter !== 'none' ? cs.filter : 'none';
     g.drawImage(img, pos[0] * k, pos[1] * k, bw * k, bh * k);
     return c.toDataURL('image/jpeg', 0.9);
@@ -97,6 +104,22 @@ function nameFor(el: HTMLElement, cs: CSSStyleDeclaration, pinName?: string): st
   if (hasBg && kids > 1) return text ? `Card · ${text}` : 'Card';
   if (cs.display.includes('flex')) return `${cs.flexDirection.startsWith('column') ? 'Stack' : 'Row'}${text ? ` · ${text}` : ''}`;
   return text ? `Group · ${text}` : 'Group';
+}
+
+/**
+ * The text's line box: CSS 'normal' line height differs per font, and an inline element reports the
+ * font's content area rather than its line box. Returns the line height and the box (centred on what
+ * the browser drew) so the Board places glyphs, and re-lays them out, exactly where they were.
+ */
+function lineBox(target: Node, cs: CSSStyleDeclaration, top: number, height: number) {
+  const range = document.createRange();
+  range.selectNodeContents(target);
+  const tops = new Set<number>();
+  for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
+  const lines = Math.max(1, tops.size);
+  const lh = cs.lineHeight !== 'normal' ? parseFloat(cs.lineHeight) : Math.round((height / lines) * 100) / 100;
+  const h = lh * lines;
+  return { lh, y: top + (height - h) / 2, h };
 }
 
 /* ---------- the walk ---------- */
@@ -156,11 +179,16 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
       fontWeight: parseInt(cs.fontWeight) || 400,
       italic: cs.fontStyle === 'italic',
       underline: cs.textDecorationLine.includes('underline'),
-      lineHeight: cs.lineHeight === 'normal' ? null : parseFloat(cs.lineHeight),
+      lineHeight: lineBox(el, cs, rel.y, r.height).lh,
       letterSpacing: cs.letterSpacing === 'normal' ? 0 : Math.round((parseFloat(cs.letterSpacing) / fs) * 1000) / 10,
       textAlign: cs.textAlign === 'center' ? 'CENTER' : cs.textAlign === 'right' || cs.textAlign === 'end' ? 'RIGHT' : 'LEFT',
       opacity: parseFloat(cs.opacity),
     } satisfies Partial<BNode>);
+    {
+      const lb = lineBox(el, cs, rel.y, r.height);
+      n.y = Math.round(lb.y * 100) / 100;
+      n.h = Math.max(1, Math.round(lb.h * 100) / 100);
+    }
     // one line: hug the text so a slightly different font metric never wraps it
     const lh = n.lineHeight ?? fs * 1.25;
     // …unless the design truncates it on purpose (ellipsis): then keep the measured width
@@ -186,6 +214,7 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
         ctx.jobs.push(
           cropToDataUrl(el, cs, src, r.width, r.height).then((u) => {
             if (u) fill.src = u;
+            else fill.visible = false; // never fall back to the whole uncropped source
           }),
         );
     }
@@ -208,7 +237,8 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   if (cs.display.includes('flex') && cs.flexWrap !== 'wrap') {
     n.layout = cs.flexDirection.startsWith('column') ? 'V' : 'H';
     n.gap = parseFloat(n.layout === 'H' ? cs.columnGap : cs.rowGap) || parseFloat(cs.gap) || 0;
-    n.pad = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v) => parseFloat(v) || 0) as BNode['pad'];
+    // the Board measures padding from the frame edge; CSS content starts after border + padding
+    n.pad = (['Top', 'Right', 'Bottom', 'Left'] as const).map((k) => (parseFloat(cs.getPropertyValue(`padding-${k.toLowerCase()}`)) || 0) + (parseFloat(cs.getPropertyValue(`border-${k.toLowerCase()}-width`)) || 0)) as BNode['pad'];
     const j = cs.justifyContent;
     n.mainAlign = j.includes('between') ? 'SPACE_BETWEEN' : j.includes('center') ? 'CENTER' : j.includes('end') ? 'MAX' : 'MIN';
     const a = cs.alignItems;
@@ -226,7 +256,13 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
       if (!rr.width) continue;
       const t = base('TEXT', n.id, { x: rr.left - ctx.origin.x - abs.x, y: rr.top - ctx.origin.y - abs.y, w: rr.width + 1, h: rr.height }, c.textContent!.trim().slice(0, 28));
       const col = rgba(cs.color) ?? { color: '#000000', opacity: 1 };
-      Object.assign(t, { text: c.textContent!.replace(/\s+/g, ' ').trim(), fills: [paint(col)], fontFamily: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), fontSize: parseFloat(cs.fontSize), fontWeight: parseInt(cs.fontWeight) || 400, lineHeight: cs.lineHeight === 'normal' ? null : parseFloat(cs.lineHeight) });
+      Object.assign(t, { text: c.textContent!.replace(/\s+/g, ' ').trim(), fills: [paint(col)], fontFamily: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), fontSize: parseFloat(cs.fontSize), fontWeight: parseInt(cs.fontWeight) || 400, lineHeight: lineBox(c, cs, 0, rr.height).lh });
+      {
+        const lb = lineBox(c, cs, t.y, rr.height);
+        t.y = Math.round(lb.y * 100) / 100;
+        t.h = Math.max(1, Math.round(lb.h * 100) / 100);
+      }
+      if (rr.height < parseFloat(cs.fontSize) * 1.9) t.sizeH = 'HUG';
       ctx.styles.add(t);
       ctx.nodes.push(t);
       n.children.push(t.id);
@@ -237,6 +273,38 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
       if (n.children.length > before && getComputedStyle(c).position === 'absolute') ctx.nodes.find((x) => x.id === n.children[n.children.length - 1])!.absolute = true;
     }
   }
+  if (n.layout !== 'NONE' && !layoutMatches(n, ctx)) n.layout = 'NONE';
+}
+
+/**
+ * Keep auto layout only if the Board's own layout maths would put every child where the browser
+ * did. Anything CSS does that auto layout doesn't model (stretch, margins, align-self, flex-grow)
+ * would otherwise move layers when the Board relays the frame; those frames keep exact positions.
+ */
+function layoutMatches(n: BNode, ctx: Ctx): boolean {
+  const kids = n.children.map((id) => ctx.nodes.find((x) => x.id === id)!).filter((k) => k && !k.absolute);
+  if (!kids.length) return true;
+  const hz = n.layout === 'H';
+  const [pt, pr, pb, pl] = n.pad;
+  const main = (k: BNode) => (hz ? k.x : k.y);
+  const size = (k: BNode) => (hz ? k.w : k.h);
+  const cross = (k: BNode) => (hz ? k.y : k.x);
+  const csize = (k: BNode) => (hz ? k.h : k.w);
+  const total = hz ? n.w : n.h;
+  const ctotal = hz ? n.h : n.w;
+  const sum = kids.reduce((a, k) => a + size(k), 0);
+  const free = total - (hz ? pl + pr : pt + pb) - sum - n.gap * (kids.length - 1);
+  let cur = (hz ? pl : pt) + (n.mainAlign === 'CENTER' ? free / 2 : n.mainAlign === 'MAX' ? free : 0);
+  const step = n.mainAlign === 'SPACE_BETWEEN' && kids.length > 1 ? (free + n.gap * (kids.length - 1)) / (kids.length - 1) : n.gap;
+  for (const k of kids) {
+    if (Math.abs(main(k) - cur) > 0.75) return false;
+    const cs0 = hz ? pt : pl;
+    const cspace = ctotal - (hz ? pt + pb : pl + pr);
+    const want = n.crossAlign === 'CENTER' ? cs0 + (cspace - csize(k)) / 2 : n.crossAlign === 'MAX' ? cs0 + cspace - csize(k) : cs0;
+    if (Math.abs(cross(k) - want) > 0.75) return false;
+    cur += size(k) + step;
+  }
+  return true;
 }
 
 /** Render one screen off-screen at 1:1 and convert it. */

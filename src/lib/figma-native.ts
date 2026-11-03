@@ -56,8 +56,64 @@ function radialTransform(cx: number, cy: number, rx: number, ry: number) {
   return { m00: 1 / (2 * rx), m01: 0, m02: 0.5 - cx / (2 * rx), m10: 0, m11: 1 / (2 * ry), m12: 0.5 - cy / (2 * ry) };
 }
 
+/** images loaded for the paste being encoded: src → Figma image ref (hash + blob index + size) */
+let images = new Map<string, { hash: Uint8Array; blob: number; w: number; h: number }>();
+
+/** Fetch every image in the tree, as PNG or JPEG bytes, and add it to the paste's blobs. */
+async function loadImages(enc: Encoder, root: TreeNode) {
+  images = new Map();
+  const srcs = new Set<string>();
+  const walk = (n: TreeNode) => {
+    if (n.t === 'frame') {
+      for (const p of n.fills) if (p.type === 'IMAGE') srcs.add(p.src);
+      n.children.forEach(walk);
+    }
+  };
+  walk(root);
+  for (const src of srcs) {
+    try {
+      let blob = await (await fetch(src)).blob();
+      const bmp = await createImageBitmap(blob);
+      if (blob.type !== 'image/png' && blob.type !== 'image/jpeg') {
+        const c = document.createElement('canvas');
+        c.width = bmp.width;
+        c.height = bmp.height;
+        c.getContext('2d')!.drawImage(bmp, 0, 0);
+        blob = await new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error('png'))), 'image/png'));
+      }
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-1', bytes));
+      images.set(src, { hash, blob: enc.blob(bytes), w: bmp.width, h: bmp.height });
+    } catch {
+      /* an image that can't load is left out rather than failing the whole copy */
+    }
+  }
+}
+
 function paints(list: Paint[]): Change[] {
-  return list.map((p) =>
+  return list.flatMap((p): Change[] => {
+    if (p.type !== 'IMAGE') return [paintOf(p)];
+    const img = images.get(p.src);
+    if (!img) return [];
+    return [
+      {
+        type: 'IMAGE',
+        opacity: p.opacity ?? 1,
+        visible: true,
+        blendMode: 'NORMAL',
+        transform: IDENTITY,
+        image: { hash: img.hash, name: 'image', dataBlob: img.blob },
+        imageScaleMode: p.fit === 'FIT' ? 'FIT' : 'FILL',
+        imageShouldColorManage: false,
+        originalImageWidth: img.w,
+        originalImageHeight: img.h,
+      },
+    ];
+  });
+}
+
+function paintOf(p: Exclude<Paint, { type: 'IMAGE' }>): Change {
+  return (
     p.type === 'SOLID'
       ? solid(p.color)
       : {
@@ -67,7 +123,7 @@ function paints(list: Paint[]): Change[] {
           blendMode: 'NORMAL',
           transform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : radialTransform(p.cx ?? 0.5, p.cy ?? 0.5, p.rx ?? 0.5, p.ry ?? 0.5),
           stops: p.stops.map((s) => ({ color: color(s.color), position: Math.min(1, Math.max(0, s.pos)) })),
-        },
+        }
   );
 }
 
@@ -830,6 +886,7 @@ export async function figmaClipboardHtml(payload: FigmaPayload): Promise<string>
     { guid: PAGE, phase: 'CREATED', parentIndex: { guid: DOC, position: '!' }, type: 'CANVAS', name: 'Page 1', visible: true, opacity: 1, transform: IDENTITY, backgroundOpacity: 1, backgroundEnabled: true },
   );
   const rootGuid = { sessionID: 1, localID: 2 };
+  await loadImages(enc, payload.root);
   node(enc, { ...payload.root, name: payload.name }, PAGE, 0, null);
   if (payload.root.t === 'frame' && payload.root.layout !== 'NONE') {
     // root keeps its width; height hugs when the tree said so
@@ -874,6 +931,20 @@ export async function figmaClipboardHtml(payload: FigmaPayload): Promise<string>
   buf.set(schemaBytes, h.length);
   buf.set(l, h.length + schemaBytes.length);
   buf.set(body, h.length + schemaBytes.length + l.length);
-  const meta = { fileKey, pasteID, dataType: 'scene', editorType: 'design', environment: 'www.figma.com', selectedNodeData: `${rootGuid.sessionID}:${rootGuid.localID}|4|0|0`, imageHashes: {} };
+  const meta = { fileKey, pasteID, dataType: 'scene', editorType: 'design', environment: 'www.figma.com', selectedNodeData: `${rootGuid.sessionID}:${rootGuid.localID}|4|0|0`, imageHashes: Object.fromEntries([...images.values()].map((i) => [hex(i.hash), hex(i.hash)])) };
   return `<meta charset="utf-8"><span data-metadata="<!--(figmeta)${btoa(JSON.stringify(meta) + '\n')}(/figmeta)-->"></span><span data-buffer="<!--(figma)${b64.encode(buf)}(/figma)-->"></span>`;
+}
+
+const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+
+/** Decode a Figma clipboard payload back into its node changes (used to verify our own pastes). */
+export async function decodeFigmaClipboard(html: string): Promise<{ nodeChanges: Change[]; blobs: { bytes: Uint8Array }[] }> {
+  const b64s = html.match(/\(figma\)([^(]+)\(\/figma\)/)![1];
+  const buf = b64.decode(b64s);
+  const dv = new DataView(buf.buffer, buf.byteOffset);
+  const schemaLen = dv.getUint32(12, true);
+  const bodyLen = dv.getUint32(16 + schemaLen, true);
+  const body = buf.subarray(20 + schemaLen, 20 + schemaLen + bodyLen);
+  const s = await schema();
+  return s.decodeMessage(await pipe(body, new DecompressionStream('deflate-raw')));
 }
