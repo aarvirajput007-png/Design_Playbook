@@ -8,6 +8,7 @@ import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
 import { PageHeroContext } from '../layout/AppShell';
 import { MultiSelect } from '../components/MultiSelect';
+import { Combos } from '../styles/Combos';
 import { FigmaIcon } from '../components/FigmaIcon';
 
 /** Load every kit's Google Fonts once. */
@@ -584,10 +585,28 @@ export function Styles() {
 
   const kit = KITS.find((k) => k.id === open);
   if (kit) return <KitDetail kit={kit} onBack={() => (window.location.hash = '/styles')} />;
+  const views = (
+    <div className="seg-group" role="tablist" aria-label="Styles view">
+      <button role="tab" aria-selected={open !== 'combinations'} data-active={open !== 'combinations'} className="seg" onClick={() => (window.location.hash = '/styles')}>
+        Kits
+      </button>
+      <button role="tab" aria-selected={open === 'combinations'} data-active={open === 'combinations'} className="seg" onClick={() => (window.location.hash = '/styles/combinations')}>
+        Colour combinations
+      </button>
+    </div>
+  );
+  if (open === 'combinations')
+    return (
+      <div className="flex flex-col">
+        <Toolbar lead={views} />
+        <Combos />
+      </div>
+    );
 
   return (
     <div className="flex flex-col">
       <Toolbar search={{ value: query, onChange: setQuery, placeholder: 'Search styles, fonts, moods…', count: countLabel(visible.length, 'style') }}>
+        {views}
         <div className="seg-group" role="tablist">
           {(['all', 'light', 'dark'] as const).map((m) => (
             <button key={m} role="tab" aria-selected={mode === m} className="seg capitalize" data-active={mode === m} onClick={() => setMode(m)}>

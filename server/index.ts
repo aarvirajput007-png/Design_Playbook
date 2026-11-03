@@ -156,6 +156,27 @@ app.use(express.json({ limit: '2mb' }));
 // the defaults in src/studio/types.ts. The engine reads this file before running any specialist.
 const TEAM_IDS = new Set(['maya', 'kai', 'arjun', 'elena', 'jules', 'arthur']);
 const strList = (v: unknown, max: number) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean).slice(0, max) : undefined);
+// Styles → Colour combinations you saved (two quiet colours and one loud)
+app.get('/api/combos', async (_req, res) => {
+  res.json(await readJson<unknown[]>('combos.json', []));
+});
+app.put('/api/combos', async (req, res) => {
+  const hex = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  const list = Array.isArray(req.body) ? (req.body as Record<string, unknown>[]) : [];
+  const clean = list
+    .filter((c) => typeof c?.id === 'string' && Array.isArray(c.colors) && c.colors.length === 3 && (c.colors as { hex?: unknown }[]).every((x) => hex(x?.hex)))
+    .slice(0, 100)
+    .map((c) => ({
+      id: String(c.id).slice(0, 60),
+      name: String(c.name ?? 'Untitled').slice(0, 80),
+      colors: (c.colors as { name?: unknown; hex: string }[]).map((x) => ({ name: String(x.name ?? '').slice(0, 40), hex: x.hex.toLowerCase() })),
+      ink: c.ink === 'light' || c.ink === 'dark' ? c.ink : 'auto',
+      headline: String(c.headline ?? '').slice(0, 80),
+      word: String(c.word ?? '').slice(0, 40),
+    }));
+  await writeJson('combos.json', clean);
+  res.json(clean);
+});
 app.get('/api/team', async (_req, res) => {
   res.json(await readJson<Record<string, unknown>>('team.json', {}));
 });

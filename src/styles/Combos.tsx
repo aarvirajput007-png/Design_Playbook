@@ -1,0 +1,500 @@
+/**
+ * Colour combinations: two quiet colours carry the page, one loud colour does one job.
+ * A live hero shows the pairing (with the loud colour switchable off, to see what it buys you),
+ * every pairing is checked for contrast, pop and how much of the page the loud colour takes,
+ * and the loud colour can be dropped into any Styles kit to see it on real screens.
+ */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Check, Copy, Save, Trash2, TriangleAlert, X } from 'lucide-react';
+import { KITS, type Kit } from './kits';
+import { kitScreens } from './KitScreens';
+import { HERO_H, HERO_W } from './KitHero';
+import { bestInk, contrast, deltaE, fmt, hueGap, INK_DARK, INK_LIGHT, isHex, oklch } from './colour';
+import { copyForFigma, copyText } from '../lib/copy';
+import { useToast } from '../lib/toast';
+
+export interface Swatch {
+  name: string;
+  hex: string;
+}
+export interface Combo {
+  id: string;
+  name: string;
+  /** [dominant quiet, supporting quiet, loud] */
+  colors: [Swatch, Swatch, Swatch];
+  /** text on the dominant colour: auto picks whichever reads better */
+  ink: 'auto' | 'light' | 'dark';
+  headline: string;
+  /** the one word the loud colour lands on; empty = the loud colour is only on the CTA */
+  word: string;
+  source?: 'reel' | 'saved' | 'kit';
+  note?: string;
+}
+
+/** From the reel ("Use two quiet colours and let the loud colour do the work"), hexes sampled from the video, not its labels. */
+const REEL: Combo[] = [
+  {
+    id: 'reel-hold-music',
+    name: 'Sapphire · Ocean · Neon Jade',
+    colors: [
+      { name: 'Sapphire Blue', hex: '#0042ac' },
+      { name: 'Ocean Blue', hex: '#00d3fb' },
+      { name: 'Neon Jade', hex: '#83fd80' },
+    ],
+    ink: 'light',
+    headline: 'Skip the hold music.',
+    word: 'Forever.',
+    source: 'reel',
+    note: 'Deep blue into bright blue; jade only on the payoff word and “Book a demo”.',
+  },
+  {
+    id: 'reel-club',
+    name: 'Red Orange · Snowy White · Yellow Punk',
+    colors: [
+      { name: 'Red Orange', hex: '#f42902' },
+      { name: 'Snowy White', hex: '#fdfdff' },
+      { name: 'Yellow Punk', hex: '#c9fa03' },
+    ],
+    ink: 'light',
+    headline: 'Social people,',
+    word: '#club',
+    source: 'reel',
+    note: 'The reel labels Yellow Punk #83FD80 (that’s Neon Jade). The swatch on screen is ≈ #C9FA03.',
+  },
+  {
+    id: 'reel-creators',
+    name: 'Sky Blue · Cloudy White · Amber Red',
+    colors: [
+      { name: 'Sky Blue', hex: '#0099ff' },
+      { name: 'Cloudy White', hex: '#fdfdfe' },
+      { name: 'Amber Red', hex: '#fa2506' },
+    ],
+    ink: 'light',
+    headline: 'We grow creators, not just numbers',
+    word: '',
+    source: 'reel',
+    note: 'The loud colour is only the CTA. The reel labels Amber Red #E0F354 (a yellow-green); on screen it’s ≈ #FA2506.',
+  },
+];
+
+/** Each kit read the same way: background and brand as the quiet pair, accent as the loud colour. */
+const FROM_KITS: Combo[] = KITS.map((k) => ({
+  id: `kit-${k.id}`,
+  name: k.name,
+  colors: [
+    { name: 'Background', hex: k.colors.bg },
+    { name: 'Brand', hex: k.colors.primary },
+    { name: 'Accent', hex: k.colors.accent },
+  ],
+  ink: 'auto',
+  headline: k.hero.headline,
+  word: '',
+  source: 'kit',
+  note: `${k.name} kit: bg and primary as the quiet pair, accent as the loud colour.`,
+}));
+
+const inkFor = (c: Combo) => (c.ink === 'light' ? INK_LIGHT : c.ink === 'dark' ? INK_DARK : bestInk(c.colors[0].hex));
+
+/* ---------- the hero (flex only, so it pastes into Figma as clean auto layout) ---------- */
+
+function Hero({ c, loud, rootRef }: { c: Combo; loud: boolean; rootRef?: (el: HTMLDivElement | null) => void }) {
+  const [base, support, accent] = c.colors.map((x) => x.hex);
+  const ink = inkFor(c);
+  const onSupport = bestInk(support);
+  const onAccent = bestInk(accent);
+  const cta = loud ? accent : support;
+  const onCta = loud ? onAccent : onSupport;
+  const display = "'Inter Tight', 'Space Grotesk', system-ui, sans-serif";
+  return (
+    <div ref={rootRef} style={{ width: HERO_W, height: 720, display: 'flex', flexDirection: 'column', background: base, color: ink, fontFamily: "'DM Sans', system-ui, sans-serif", overflow: 'hidden' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 32, padding: '28px 64px' }}>
+        <span style={{ fontFamily: display, fontWeight: 800, fontSize: 22, letterSpacing: '-0.02em' }}>northwind</span>
+        <span style={{ display: 'flex', gap: 28, fontSize: 15 }}>
+          <span>Product</span>
+          <span>Customers</span>
+          <span>Pricing</span>
+        </span>
+        <span style={{ flex: 1 }} />
+        <span style={{ fontSize: 15 }}>Log in</span>
+        <span data-loud={loud || undefined} style={{ background: cta, color: onCta, padding: '10px 18px', borderRadius: 999, fontSize: 15, fontWeight: 600 }}>
+          Book a demo
+        </span>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 22, padding: '56px 64px 0', flex: 1 }}>
+        <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Introducing Northwind AI</span>
+        <div style={{ display: 'flex', flexDirection: 'column', fontFamily: display, fontWeight: 700, fontSize: 84, lineHeight: 1, letterSpacing: '-0.035em', maxWidth: 980 }}>
+          <span>{c.headline || 'Your headline here'}</span>
+          {c.word && (
+            <span style={{ display: 'flex' }}>
+              <span data-loud={loud || undefined} style={{ color: loud ? accent : ink }}>
+                {c.word}
+              </span>
+            </span>
+          )}
+        </div>
+        <span style={{ fontSize: 19, lineHeight: 1.5, maxWidth: 620 }}>Answers in seconds, any hour. The quiet colours carry the page; one loud colour points at the thing to do.</span>
+        <div style={{ display: 'flex', gap: 14, paddingTop: 8 }}>
+          <span data-loud={loud || undefined} style={{ background: cta, color: onCta, padding: '16px 26px', borderRadius: 12, fontSize: 17, fontWeight: 700 }}>
+            Get started free
+          </span>
+          <span style={{ border: `1.5px solid ${ink}`, color: ink, padding: '15px 24px', borderRadius: 12, fontSize: 17, fontWeight: 600 }}>See it in action</span>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 16, padding: '0 64px 48px' }}>
+        {['Answers every call', 'Hands off to a human', 'Live in a day'].map((t, i) => (
+          <div key={t} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, background: support, color: onSupport, borderRadius: 16, padding: 22 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 18, fontWeight: 700 }}>
+              {t}
+              {i === 0 && loud && (
+                <span data-loud style={{ background: accent, color: onAccent, borderRadius: 999, padding: '3px 9px', fontSize: 12, fontWeight: 700 }}>
+                  New
+                </span>
+              )}
+            </span>
+            <span style={{ fontSize: 14, lineHeight: 1.5 }}>Two quiet colours, held steady, so the loud one has room to work.</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Scales a fixed-size canvas to its box width. */
+function Fit({ w, h, children }: { w: number; h: number; children: (scale: number) => ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth / w);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [w]);
+  return (
+    <div ref={box} className="relative w-full overflow-hidden rounded-xl ring-1 ring-black/20" style={{ aspectRatio: `${w} / ${h}` }}>
+      <div style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: '0 0', position: 'absolute', inset: 0 }}>{children(scale)}</div>
+    </div>
+  );
+}
+
+/* ---------- checks ---------- */
+
+type Level = 'pass' | 'warn' | 'fail';
+interface Result {
+  label: string;
+  value: string;
+  level: Level;
+  why: string;
+}
+
+function checks(c: Combo, loudShare: number | null): Result[] {
+  const [base, support, accent] = c.colors.map((x) => x.hex);
+  const ink = inkFor(c);
+  const lvl = (r: number, need: number): Level => (r >= need ? 'pass' : r >= need * 0.8 ? 'warn' : 'fail');
+  const out: Result[] = [];
+  const h = contrast(ink, base);
+  out.push({ label: 'Headline on the main colour', value: fmt(h), level: lvl(h, 3), why: 'Large text needs 3:1 (WCAG 1.4.3).' });
+  out.push({ label: 'Body text on the main colour', value: fmt(h), level: lvl(h, 4.5), why: 'Text under 24 px needs 4.5:1. The sub-line and nav are body text.' });
+  const s = contrast(bestInk(support), support);
+  out.push({ label: 'Text on the supporting colour', value: fmt(s), level: lvl(s, 4.5), why: 'Cards and panels in the second quiet colour carry body text too.' });
+  if (c.word) {
+    const w = contrast(accent, base);
+    out.push({ label: 'Loud word on the main colour', value: fmt(w), level: lvl(w, 3), why: 'The highlighted word is large text: 3:1 minimum.' });
+  }
+  const l = contrast(bestInk(accent), accent);
+  out.push({ label: 'Button label on the loud colour', value: fmt(l), level: lvl(l, 4.5), why: `Best label colour is ${bestInk(accent) === INK_LIGHT ? 'white' : 'near-black'}.` });
+  const b = contrast(accent, base);
+  out.push({ label: 'Button against the main colour', value: fmt(b), level: lvl(b, 3), why: 'A button’s edge needs 3:1 against what’s around it (WCAG 1.4.11).' });
+  const pop = Math.min(deltaE(accent, base), deltaE(accent, support));
+  out.push({ label: 'Does the loud colour pop?', value: `ΔE ${pop.toFixed(2)} · ${Math.round(hueGap(accent, base))}° from the main hue`, level: pop >= 0.25 ? 'pass' : pop >= 0.15 ? 'warn' : 'fail', why: 'Perceptual distance from both quiet colours (OKLab). Under 0.15 it blends in; 0.25+ it stands out.' });
+  const [ca, cb, cl] = [oklch(base).c, oklch(support).c, oklch(accent).c];
+  out.push({ label: 'Is the loud colour the loudest?', value: `chroma ${cl.toFixed(2)} vs ${Math.max(ca, cb).toFixed(2)}`, level: cl >= Math.max(ca, cb) ? 'pass' : cl >= Math.max(ca, cb) * 0.8 ? 'warn' : 'fail', why: 'If a quiet colour is more saturated than the loud one, they compete for attention.' });
+  if (loudShare !== null) out.push({ label: 'How much of the page it takes', value: `${(loudShare * 100).toFixed(1)}%`, level: loudShare <= 0.1 ? 'pass' : loudShare <= 0.15 ? 'warn' : 'fail', why: 'The loud colour works because it’s rare: about 10% or less (the 60-30-10 split).' });
+  return out;
+}
+
+const LEVEL: Record<Level, { icon: ReactNode; cls: string; word: string }> = {
+  pass: { icon: <Check size={13} />, cls: 'text-accent', word: 'Pass' },
+  warn: { icon: <TriangleAlert size={13} />, cls: 'text-[#f1c45c]', word: 'Borderline' },
+  fail: { icon: <X size={13} />, cls: 'text-[#f28b8b]', word: 'Fails' },
+};
+
+/* ---------- page ---------- */
+
+const uid = () => `c-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+export function Combos() {
+  const toast = useToast();
+  const [saved, setSaved] = useState<Combo[]>([]);
+  const [c, setC] = useState<Combo>(REEL[0]);
+  const [loud, setLoud] = useState(true);
+  const [share, setShare] = useState<number | null>(null);
+  const hero = useRef<{ el: HTMLDivElement | null; scale: number }>({ el: null, scale: 1 });
+  useEffect(() => {
+    fetch('/api/combos')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d: Combo[]) => setSaved(d.map((x) => ({ ...x, source: 'saved' as const }))))
+      .catch(() => {});
+  }, []);
+  // measure how much of the hero the loud colour actually covers
+  useLayoutEffect(() => {
+    const root = hero.current.el;
+    if (!root) return;
+    const r = root.getBoundingClientRect();
+    const area = [...root.querySelectorAll<HTMLElement>('[data-loud]')].reduce((n, el) => {
+      const b = el.getBoundingClientRect();
+      return n + b.width * b.height;
+    }, 0);
+    setShare(loud ? area / (r.width * r.height) : null);
+  });
+  const results = useMemo(() => checks(c, share), [c, share]);
+  const fails = results.filter((r) => r.level === 'fail').length;
+  const warns = results.filter((r) => r.level === 'warn').length;
+  const edit = (i: 0 | 1 | 2, patch: Partial<Swatch>) => {
+    const colors = c.colors.map((x, k) => (k === i ? { ...x, ...patch } : x)) as Combo['colors'];
+    setC({ ...c, colors, source: c.source === 'saved' ? 'saved' : undefined, id: c.source === 'saved' ? c.id : c.id.startsWith('c-') ? c.id : uid() });
+  };
+  const persist = async (list: Combo[]) => {
+    const r = await fetch('/api/combos', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(list.map(({ source: _s, note: _n, ...x }) => x)) });
+    if (!r.ok) throw new Error();
+    setSaved(((await r.json()) as Combo[]).map((x) => ({ ...x, source: 'saved' as const })));
+  };
+  const save = async () => {
+    const mine: Combo = { ...c, id: c.source === 'saved' ? c.id : uid(), source: 'saved' };
+    try {
+      await persist([mine, ...saved.filter((x) => x.id !== mine.id)]);
+      setC(mine);
+      toast(`Saved ${mine.name}`);
+    } catch {
+      toast('Couldn’t save. Is the Form API running?');
+    }
+  };
+  const remove = async (id: string) => {
+    try {
+      await persist(saved.filter((x) => x.id !== id));
+      if (c.id === id) setC(REEL[0]);
+    } catch {
+      toast('Couldn’t delete.');
+    }
+  };
+  const css = `:root {\n  --quiet-1: ${c.colors[0].hex}; /* ${c.colors[0].name}: main surface */\n  --quiet-2: ${c.colors[1].hex}; /* ${c.colors[1].name}: panels, cards */\n  --loud: ${c.colors[2].hex}; /* ${c.colors[2].name}: one job only */\n  --on-quiet-1: ${inkFor(c)};\n  --on-quiet-2: ${bestInk(c.colors[1].hex)};\n  --on-loud: ${bestInk(c.colors[2].hex)};\n}`;
+
+  return (
+    <div className="grid gap-6 p-6 xl:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="flex flex-col gap-5 xl:sticky xl:top-6 xl:self-start">
+        <List title="From the reel" items={REEL} on={c.id} pick={(x) => (setC(x), setLoud(true))} />
+        <List title={`Saved · ${saved.length}`} items={saved} on={c.id} pick={(x) => (setC(x), setLoud(true))} onDelete={remove} empty="Edit any pairing and save it here." />
+        <List title="From your kits" items={FROM_KITS} on={c.id} pick={(x) => (setC(x), setLoud(true))} />
+      </aside>
+
+      <div className="flex min-w-0 flex-col gap-6">
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <input className="field h-9 max-w-[360px] font-medium" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} aria-label="Combination name" />
+            <div className="seg-group" role="radiogroup" aria-label="Loud colour">
+              <button role="radio" aria-checked={loud} data-active={loud} className="seg" onClick={() => setLoud(true)}>
+                With the loud colour
+              </button>
+              <button role="radio" aria-checked={!loud} data-active={!loud} className="seg" onClick={() => setLoud(false)}>
+                Quiet colours only
+              </button>
+            </div>
+            <span className="ml-auto flex gap-2">
+              <button className="btn" onClick={async () => (await copyText(css), toast('CSS variables copied'))}>
+                <Copy size={14} /> Copy CSS
+              </button>
+              <button
+                className="btn"
+                onClick={async () => {
+                  const { el, scale } = hero.current;
+                  if (!el) return;
+                  await copyForFigma(el, scale, `${c.name} · hero`, 'web');
+                  toast('Copied · press ⌘V in Figma to paste with auto layout');
+                }}
+              >
+                Copy to Figma
+              </button>
+              <button className="btn btn-primary" onClick={save}>
+                <Save size={14} /> {c.source === 'saved' ? 'Save changes' : 'Save'}
+              </button>
+            </span>
+          </div>
+          <Fit w={HERO_W} h={720}>{(scale) => <Hero c={c} loud={loud} rootRef={(el) => (hero.current = { el, scale })} />}</Fit>
+          {c.note && <p className="text-[12.5px] leading-relaxed text-muted">{c.note}</p>}
+        </section>
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
+            <span className="label-caps">The three colours</span>
+            {(['Main · quiet', 'Support · quiet', 'Loud · one job'] as const).map((role, i) => (
+              <SwatchEdit key={role} role={role} s={c.colors[i]} onChange={(p) => edit(i as 0 | 1 | 2, p)} />
+            ))}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12.5px] font-medium">Text on the main colour</span>
+              <div className="seg-group self-start" role="radiogroup" aria-label="Text on the main colour">
+                {(['auto', 'light', 'dark'] as const).map((k) => (
+                  <button key={k} role="radio" aria-checked={c.ink === k} data-active={c.ink === k} className="seg capitalize" onClick={() => setC({ ...c, ink: k })}>
+                    {k === 'auto' ? 'Best' : k === 'light' ? 'White' : 'Dark'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5 text-[12.5px] font-medium">
+                Headline
+                <input className="field" value={c.headline} onChange={(e) => setC({ ...c, headline: e.target.value })} />
+              </label>
+              <label className="flex flex-col gap-1.5 text-[12.5px] font-medium">
+                Loud word <span className="-mt-1 font-normal text-muted">Empty = CTA only</span>
+                <input className="field" value={c.word} onChange={(e) => setC({ ...c, word: e.target.value })} />
+              </label>
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
+            <div className="flex items-center gap-3">
+              <span className="label-caps">Does it work?</span>
+              <span className={`ml-auto text-[12.5px] font-medium ${fails ? 'text-[#f28b8b]' : warns ? 'text-[#f1c45c]' : 'text-accent'}`}>{fails ? `${fails} check${fails > 1 ? 's' : ''} fail` : warns ? `No fails · ${warns} borderline` : 'All checks pass'}</span>
+            </div>
+            <ul className="flex flex-col divide-y divide-line">
+              {results.map((r) => (
+                <li key={r.label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 py-2.5">
+                  <span className="text-[13px]">{r.label}</span>
+                  <span className={`flex items-center justify-end gap-1.5 text-[12.5px] font-medium ${LEVEL[r.level].cls}`}>
+                    {LEVEL[r.level].icon}
+                    {LEVEL[r.level].word}
+                  </span>
+                  <span className="text-[11.5px] leading-relaxed text-muted">{r.why}</span>
+                  <span className="text-right font-mono text-[11.5px] tabular-nums text-[#c9d0c8]">{r.value}</span>
+                </li>
+              ))}
+            </ul>
+            {!loud && <p className="text-[12px] text-muted">Switch the loud colour back on to measure how much of the page it takes.</p>}
+          </section>
+        </div>
+
+        <KitTry c={c} />
+      </div>
+    </div>
+  );
+}
+
+function List({ title, items, on, pick, onDelete, empty }: { title: string; items: Combo[]; on: string; pick: (c: Combo) => void; onDelete?: (id: string) => void; empty?: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="label-caps px-1">{title}</span>
+      {items.length === 0 && empty && <p className="px-1 text-[12px] text-muted">{empty}</p>}
+      <ul className="flex flex-col gap-0.5">
+        {items.map((x) => (
+          <li key={x.id} className="group flex items-center">
+            <button onClick={() => pick(x)} aria-current={on === x.id} className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors ${on === x.id ? 'bg-tab-active text-tab-active-text' : 'hover:bg-hover'}`}>
+              <span className="flex shrink-0 overflow-hidden rounded-md ring-1 ring-white/10">
+                <span className="h-6 w-5" style={{ background: x.colors[0].hex }} />
+                <span className="h-6 w-5" style={{ background: x.colors[1].hex }} />
+                <span className="h-6 w-2.5" style={{ background: x.colors[2].hex }} />
+              </span>
+              <span className="truncate text-[12.5px]">{x.name}</span>
+            </button>
+            {onDelete && (
+              <button className="icon-btn opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onDelete(x.id)} aria-label={`Delete ${x.name}`}>
+                <Trash2 size={13} />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SwatchEdit({ role, s, onChange }: { role: string; s: Swatch; onChange: (p: Partial<Swatch>) => void }) {
+  const [hex, setHex] = useState(s.hex);
+  useEffect(() => setHex(s.hex), [s.hex]);
+  return (
+    <div className="flex items-center gap-3">
+      <label className="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-1 ring-white/15" style={{ background: s.hex }}>
+        <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={s.hex.length === 7 ? s.hex : '#000000'} onChange={(e) => onChange({ hex: e.target.value })} aria-label={`${role} colour`} />
+      </label>
+      <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_96px] gap-2">
+        <span className="col-span-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{role}</span>
+        <input className="field h-8" value={s.name} onChange={(e) => onChange({ name: e.target.value })} aria-label={`${role} name`} />
+        <input
+          className="field h-8 font-mono text-[12px]"
+          value={hex}
+          onChange={(e) => {
+            setHex(e.target.value);
+            const v = e.target.value.trim();
+            if (isHex(v) && v.length === 7) onChange({ hex: v.toLowerCase() });
+          }}
+          aria-label={`${role} hex`}
+          aria-invalid={!isHex(hex)}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- try it on a kit ---------- */
+
+function KitTry({ c }: { c: Combo }) {
+  const [kitId, setKitId] = useState('moneycontrol');
+  const [slot, setSlot] = useState<'primary' | 'accent'>('primary');
+  const [idx, setIdx] = useState(0);
+  const kit = KITS.find((k) => k.id === kitId) ?? KITS[0];
+  const loud = c.colors[2].hex;
+  const swapped: Kit = useMemo(
+    () => ({ ...kit, colors: { ...kit.colors, ...(slot === 'primary' ? { primary: loud, onPrimary: bestInk(loud) } : { accent: loud }) } }),
+    [kit, slot, loud],
+  );
+  const screens = useMemo(() => kitScreens(kit), [kit]);
+  const swappedScreens = useMemo(() => kitScreens(swapped), [swapped]);
+  const i = Math.min(idx, screens.length - 1);
+  const label = contrast(bestInk(loud), loud);
+  const edge = contrast(loud, kit.colors.bg);
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="label-caps">Try the loud colour on a kit</span>
+        <select className="field h-8 w-auto" value={kitId} onChange={(e) => (setKitId(e.target.value), setIdx(0))} aria-label="Kit">
+          {KITS.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.name}
+            </option>
+          ))}
+        </select>
+        <div className="seg-group" role="radiogroup" aria-label="Where the loud colour goes">
+          <button role="radio" aria-checked={slot === 'primary'} data-active={slot === 'primary'} className="seg" onClick={() => setSlot('primary')}>
+            On the CTA (primary)
+          </button>
+          <button role="radio" aria-checked={slot === 'accent'} data-active={slot === 'accent'} className="seg" onClick={() => setSlot('accent')}>
+            As the accent
+          </button>
+        </div>
+        <select className="field h-8 w-auto" value={i} onChange={(e) => setIdx(Number(e.target.value))} aria-label="Screen">
+          {screens.map((s, k) => (
+            <option key={s.id} value={k}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <figure className="flex flex-col gap-2">
+          <Fit w={HERO_W} h={HERO_H}>{() => screens[i].C({ k: kit })}</Fit>
+          <figcaption className="text-[12px] text-muted">{kit.name} today</figcaption>
+        </figure>
+        <figure className="flex flex-col gap-2">
+          <Fit w={HERO_W} h={HERO_H}>{() => swappedScreens[i].C({ k: swapped })}</Fit>
+          <figcaption className="text-[12px] text-muted">
+            With {c.colors[2].name} {slot === 'primary' ? 'on the CTA' : 'as the accent'} · label {fmt(label)}
+            {label < 4.5 && <span className="text-[#f28b8b]"> (fails 4.5:1)</span>} · against the page {fmt(edge)}
+            {edge < 3 && <span className="text-[#f28b8b]"> (fails 3:1)</span>}
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
