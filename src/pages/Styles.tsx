@@ -565,6 +565,7 @@ export function Styles() {
   useKitFonts();
   const [open, setOpen] = useState<string | null>(() => window.location.hash.split('/')[2] ?? null);
   const [query, setQuery] = useState('');
+  const [comboQuery, setComboQuery] = useState('');
   const [industries, setIndustries] = useState<string[]>([]);
   const [mode, setMode] = useState<'all' | 'light' | 'dark'>('all');
 
@@ -595,11 +596,12 @@ export function Styles() {
       </button>
     </div>
   );
+  // same toolbar in both views: search on the left (it searches whichever view is open), switch on the right
   if (open === 'combinations')
     return (
       <div className="flex flex-col">
-        <Toolbar lead={views} />
-        <Combos />
+        <Toolbar search={{ value: comboQuery, onChange: setComboQuery, placeholder: 'Search combinations, colours, hex…' }}>{views}</Toolbar>
+        <Combos query={comboQuery} />
       </div>
     );
 

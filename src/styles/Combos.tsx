@@ -225,7 +225,7 @@ const LEVEL: Record<Level, { icon: ReactNode; cls: string; word: string }> = {
 
 const uid = () => `c-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
-export function Combos() {
+export function Combos({ query = '' }: { query?: string }) {
   const toast = useToast();
   const [saved, setSaved] = useState<Combo[]>([]);
   const [c, setC] = useState<Combo>(REEL[0]);
@@ -279,34 +279,41 @@ export function Combos() {
       toast('Couldn’t delete.');
     }
   };
+  const pick = (x: Combo) => {
+    setC(x);
+    setLoud(true);
+  };
   const css = `:root {\n  --quiet-1: ${c.colors[0].hex}; /* ${c.colors[0].name}: main surface */\n  --quiet-2: ${c.colors[1].hex}; /* ${c.colors[1].name}: panels, cards */\n  --loud: ${c.colors[2].hex}; /* ${c.colors[2].name}: one job only */\n  --on-quiet-1: ${inkFor(c)};\n  --on-quiet-2: ${bestInk(c.colors[1].hex)};\n  --on-loud: ${bestInk(c.colors[2].hex)};\n}`;
+  const q = query.trim().toLowerCase();
+  const match = (x: Combo) => !q || [x.name, ...x.colors.flatMap((k) => [k.name, k.hex])].join(' ').toLowerCase().includes(q);
+  const kind = c.source === 'reel' ? 'From the reel' : c.source === 'saved' ? 'Saved' : c.source === 'kit' ? 'From a kit' : 'Unsaved edit';
 
   return (
-    <div className="grid gap-6 p-6 xl:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-5 xl:sticky xl:top-6 xl:self-start">
-        <List title="From the reel" items={REEL} on={c.id} pick={(x) => (setC(x), setLoud(true))} />
-        <List title={`Saved · ${saved.length}`} items={saved} on={c.id} pick={(x) => (setC(x), setLoud(true))} onDelete={remove} empty="Edit any pairing and save it here." />
-        <List title="From your kits" items={FROM_KITS} on={c.id} pick={(x) => (setC(x), setLoud(true))} />
+    <div className="grid gap-8 p-6 xl:grid-cols-[272px_minmax(0,1fr)]">
+      <aside className="flex flex-col gap-6 xl:sticky xl:top-6 xl:max-h-[calc(100vh-48px)] xl:self-start xl:overflow-y-auto xl:pr-1 [scrollbar-width:thin]">
+        <Group title="From the reel" items={REEL.filter(match)} on={c.id} pick={pick} />
+        <Group title="Saved" items={saved.filter(match)} on={c.id} pick={pick} onDelete={remove} empty={q ? 'No saved pairing matches.' : 'Edit any pairing, then save it here.'} />
+        <Group title="From your kits" items={FROM_KITS.filter(match)} on={c.id} pick={pick} />
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <input className="field h-9 max-w-[360px] font-medium" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} aria-label="Combination name" />
-            <div className="seg-group" role="radiogroup" aria-label="Loud colour">
-              <button role="radio" aria-checked={loud} data-active={loud} className="seg" onClick={() => setLoud(true)}>
-                With the loud colour
-              </button>
-              <button role="radio" aria-checked={!loud} data-active={!loud} className="seg" onClick={() => setLoud(false)}>
-                Quiet colours only
-              </button>
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className="label-caps">{kind}</span>
+              <input
+                className="-mx-1 w-full min-w-0 rounded-md border border-transparent bg-transparent px-1 font-display text-[28px] font-medium leading-tight tracking-[-0.025em] outline-none transition-colors hover:border-line focus:border-accent/60"
+                value={c.name}
+                onChange={(e) => setC({ ...c, name: e.target.value })}
+                aria-label="Combination name"
+              />
             </div>
-            <span className="ml-auto flex gap-2">
-              <button className="btn" onClick={async () => (await copyText(css), toast('CSS variables copied'))}>
+            <div className="flex shrink-0 items-center gap-2 pt-5">
+              <button className="btn whitespace-nowrap" onClick={async () => (await copyText(css), toast('CSS variables copied'))}>
                 <Copy size={14} /> Copy CSS
               </button>
               <button
-                className="btn"
+                className="btn whitespace-nowrap"
                 onClick={async () => {
                   const { el, scale } = hero.current;
                   if (!el) return;
@@ -316,12 +323,38 @@ export function Combos() {
               >
                 Copy to Figma
               </button>
-              <button className="btn btn-primary" onClick={save}>
+              <button className="btn btn-primary whitespace-nowrap" onClick={save}>
                 <Save size={14} /> {c.source === 'saved' ? 'Save changes' : 'Save'}
               </button>
-            </span>
+            </div>
           </div>
-          <Fit w={HERO_W} h={720}>{(scale) => <Hero c={c} loud={loud} rootRef={(el) => (hero.current = { el, scale })} />}</Fit>
+          <div className="flex flex-wrap gap-2">
+            {c.colors.map((k, i) => (
+              <span key={i} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-[12px]" title={i === 2 ? 'Loud: one job only' : 'Quiet: carries the page'}>
+                <span className="size-5 rounded-full ring-1 ring-white/15" style={{ background: k.hex }} />
+                <span className="whitespace-nowrap">{k.name}</span>
+                <span className="font-mono text-[11px] uppercase text-muted">{k.hex}</span>
+              </span>
+            ))}
+          </div>
+        </header>
+
+        <section className="flex flex-col gap-2.5">
+          <div className="relative">
+            <Fit w={HERO_W} h={720}>{(scale) => <Hero c={c} loud={loud} rootRef={(el) => (hero.current = { el, scale })} />}</Fit>
+          </div>
+          {/* the reel's before/after */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="seg-group" role="radiogroup" aria-label="Loud colour">
+              {[true, false].map((on) => (
+                <button key={String(on)} role="radio" aria-checked={loud === on} data-active={loud === on} className="seg whitespace-nowrap" onClick={() => setLoud(on)}>
+                  <span className="size-2.5 rounded-full ring-1 ring-white/30" style={{ background: on ? c.colors[2].hex : c.colors[1].hex }} />
+                  {on ? 'With the loud colour' : 'Quiet colours only'}
+                </button>
+              ))}
+            </div>
+            <span className="text-[12.5px] tabular-nums text-muted">{share !== null ? `The loud colour covers ${(share * 100).toFixed(1)}% of the page` : 'The loud colour is off: see what the page loses'}</span>
+          </div>
           {c.note && <p className="text-[12.5px] leading-relaxed text-muted">{c.note}</p>}
         </section>
 
@@ -356,7 +389,7 @@ export function Combos() {
           <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-center gap-3">
               <span className="label-caps">Does it work?</span>
-              <span className={`ml-auto text-[12.5px] font-medium ${fails ? 'text-[#f28b8b]' : warns ? 'text-[#f1c45c]' : 'text-accent'}`}>{fails ? `${fails} check${fails > 1 ? 's' : ''} fail` : warns ? `No fails · ${warns} borderline` : 'All checks pass'}</span>
+              <Verdict fails={fails} warns={warns} className="ml-auto" />
             </div>
             <ul className="flex flex-col divide-y divide-line">
               {results.map((r) => (
@@ -381,29 +414,63 @@ export function Combos() {
   );
 }
 
-function List({ title, items, on, pick, onDelete, empty }: { title: string; items: Combo[]; on: string; pick: (c: Combo) => void; onDelete?: (id: string) => void; empty?: string }) {
+function Verdict({ fails, warns, className = '', plain }: { fails: number; warns: number; className?: string; plain?: boolean }) {
+  const [box, ink, text] = fails ? ['border-[#6b2b2b] bg-[#2a1818]', 'text-[#f2a3a3]', `${fails} check${fails > 1 ? 's' : ''} fail`] : warns ? ['border-[#5c4a22] bg-[#2a2416]', 'text-[#f1c45c]', `${warns} borderline`] : ['border-[#42523b] bg-[#1c231d]', 'text-accent', 'All checks pass'];
+  const icon = fails ? <X size={11} /> : warns ? <TriangleAlert size={11} /> : <Check size={11} />;
+  if (plain)
+    return (
+      <span className={`inline-flex items-center gap-1 text-[11px] ${ink} ${className}`}>
+        {icon}
+        {text}
+      </span>
+    );
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="label-caps px-1">{title}</span>
-      {items.length === 0 && empty && <p className="px-1 text-[12px] text-muted">{empty}</p>}
-      <ul className="flex flex-col gap-0.5">
-        {items.map((x) => (
-          <li key={x.id} className="group flex items-center">
-            <button onClick={() => pick(x)} aria-current={on === x.id} className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors ${on === x.id ? 'bg-tab-active text-tab-active-text' : 'hover:bg-hover'}`}>
-              <span className="flex shrink-0 overflow-hidden rounded-md ring-1 ring-white/10">
-                <span className="h-6 w-5" style={{ background: x.colors[0].hex }} />
-                <span className="h-6 w-5" style={{ background: x.colors[1].hex }} />
-                <span className="h-6 w-2.5" style={{ background: x.colors[2].hex }} />
-              </span>
-              <span className="truncate text-[12.5px]">{x.name}</span>
-            </button>
-            {onDelete && (
-              <button className="icon-btn opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onDelete(x.id)} aria-label={`Delete ${x.name}`}>
-                <Trash2 size={13} />
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-[2px] text-[11px] font-medium ${box} ${ink} ${className}`}>
+      {icon}
+      {text}
+    </span>
+  );
+}
+
+/** A group of pairings: each card shows the 60 / 30 / 10 split and whether it works. */
+function Group({ title, items, on, pick, onDelete, empty }: { title: string; items: Combo[]; on: string; pick: (c: Combo) => void; onDelete?: (id: string) => void; empty?: string }) {
+  if (!items.length && !empty) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="flex items-baseline justify-between px-0.5">
+        <span className="label-caps">{title}</span>
+        <span className="font-mono text-[11px] text-muted">{items.length}</span>
+      </span>
+      {items.length === 0 && empty && <p className="rounded-xl border border-dashed border-line px-3 py-3 text-[12px] text-muted">{empty}</p>}
+      <ul className="flex flex-col gap-1.5">
+        {items.map((x) => {
+          const r = checks(x, null);
+          const f = r.filter((k) => k.level === 'fail').length;
+          const w = r.filter((k) => k.level === 'warn').length;
+          const active = on === x.id;
+          return (
+            <li key={x.id} className="group relative">
+              <button onClick={() => pick(x)} aria-current={active} className={`flex w-full flex-col gap-2 rounded-xl border p-2 text-left transition-colors ${active ? 'border-accent/55 bg-[#1c231d]' : 'border-line bg-surface hover:border-[#3f4848] hover:bg-[#1f2425]'}`}>
+                <span className="flex h-9 w-full overflow-hidden rounded-lg ring-1 ring-white/10" aria-hidden>
+                  <span style={{ flex: 6, background: x.colors[0].hex }} />
+                  <span style={{ flex: 3, background: x.colors[1].hex }} />
+                  <span style={{ flex: 1, background: x.colors[2].hex }} />
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
+                  <span className="truncate text-[12.5px]" title={x.name}>
+                    {x.name}
+                  </span>
+                  <Verdict fails={f} warns={w} plain />
+                </span>
               </button>
-            )}
-          </li>
-        ))}
+              {onDelete && (
+                <button className="icon-btn absolute right-3 top-3 size-7 bg-[#121617d9] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onDelete(x.id)} aria-label={`Delete ${x.name}`}>
+                  <Trash2 size={13} />
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
