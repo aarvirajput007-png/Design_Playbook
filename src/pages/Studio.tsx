@@ -2,7 +2,9 @@
  * Studio: a requirement goes through Brief → Define → Explore → Design → Deliver, each stage owned
  * by named specialists, ending in a three-round discussion and your decision. Routes:
  * #/studio · #/studio/<project> · #/studio/<project>/<stage>[/<tab>] (the workspace dialog) ·
- * #/studio/<project>/storyboard (the case-study view).
+ * #/studio/<project>/storyboard[/<stage>[/<tab>]] (the case-study view, with a stage dialog on top).
+ * A dialog always closes back to where it was opened: over the storyboard it stays on the
+ * storyboard (same scroll), and ?from=list sends it back to the project list.
  */
 import { useContext, useEffect, useState } from 'react';
 import { PageHeroContext } from '../layout/AppShell';
@@ -17,14 +19,23 @@ import { Workspace } from '../studio/Workspace';
 import { Storyboard } from '../studio/Storyboard';
 import { Spinner, Waiting } from '../studio/ui';
 
-type Route = { id?: string; stage?: StageId; tab?: string; story?: boolean };
+type Route = { id?: string; stage?: StageId; tab?: string; story?: boolean; fromList?: boolean };
 function read(): Route {
-  const [, id, stage, tab] = window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
-  if (stage === 'storyboard') return { id: id || undefined, story: true };
-  return { id: id || undefined, stage: STAGE_IDS.includes(stage as StageId) ? (stage as StageId) : undefined, tab: tab || undefined };
+  const [path, query = ''] = window.location.hash.replace(/^#\/?/, '').split('?');
+  const seg = path.split('/');
+  const story = seg[2] === 'storyboard';
+  const [stage, tab] = story ? seg.slice(3) : seg.slice(2);
+  return {
+    id: seg[1] || undefined,
+    story,
+    stage: STAGE_IDS.includes(stage as StageId) ? (stage as StageId) : undefined,
+    tab: tab || undefined,
+    fromList: new URLSearchParams(query).get('from') === 'list',
+  };
 }
 const go = (r: Route) => {
-  window.location.hash = ['/studio', r.id, r.id && (r.story ? 'storyboard' : r.stage), r.id && r.stage && r.tab].filter(Boolean).join('/');
+  const path = ['/studio', r.id, r.id && r.story && 'storyboard', r.id && r.stage, r.id && r.stage && r.tab].filter(Boolean).join('/');
+  window.location.hash = path + (r.fromList && r.stage ? '?from=list' : '');
 };
 
 export function StudioPage() {
@@ -34,10 +45,10 @@ export function StudioPage() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} story={route.story} /> : <ProjectList onOpen={(id) => go({ id })} onStory={(id) => go({ id, story: true })} onDiscussion={(id) => go({ id, stage: 'deliver', tab: 'discussion' })} />}</div>;
+  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} story={route.story} fromList={route.fromList} /> : <ProjectList onOpen={(id) => go({ id })} onStory={(id) => go({ id, story: true })} onDiscussion={(id) => go({ id, stage: 'deliver', tab: 'discussion', fromList: true })} />}</div>;
 }
 
-function ProjectView({ id, stage, tab, story }: { id: string; stage?: StageId; tab?: string; story?: boolean }) {
+function ProjectView({ id, stage, tab, story, fromList }: { id: string; stage?: StageId; tab?: string; story?: boolean; fromList?: boolean }) {
   const store = useProject(id);
   const toast = useToast();
   const p = store.project;
@@ -66,7 +77,23 @@ function ProjectView({ id, stage, tab, story }: { id: string; stage?: StageId; t
         <Spinner /> Loading project…
       </div>
     );
-  if (story) return <Storyboard p={p} onOpen={(s, t) => go({ id, stage: s, tab: t })} />;
+  // the dialog stays on whatever page opened it: the storyboard, or the project list
+  const dialog = stage && (
+    <Workspace
+      store={store}
+      stage={stage}
+      tab={tab}
+      onNavigate={(s, t) => go({ id, story, stage: s, tab: t, fromList })}
+      onClose={() => (fromList ? go({}) : go({ id, story }))}
+    />
+  );
+  if (story)
+    return (
+      <>
+        <Storyboard p={p} onOpen={(s, t) => go({ id, story: true, stage: s, tab: t })} />
+        {dialog}
+      </>
+    );
   return (
     <>
       <Overview
@@ -81,7 +108,7 @@ function ProjectView({ id, stage, tab, story }: { id: string; stage?: StageId; t
           back();
         }}
       />
-      {stage && <Workspace store={store} stage={stage} tab={tab} onNavigate={(s, t) => go({ id, stage: s, tab: t })} onClose={() => go({ id })} />}
+      {dialog}
     </>
   );
 }
