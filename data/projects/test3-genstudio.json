@@ -76,7 +76,691 @@
     "journey": [],
     "screens": []
   },
-  "directions": [],
+  "directions": [
+    {
+      "id": "A",
+      "title": "Fix in place: five stacked steps, the right column becomes a stage",
+      "summary": "Direction A keeps GenStudio's frame: stacked steps on the left (done steps fold into a summary with Edit, one step open, upcoming steps readable), and a right column with the preview and the output summary. Inside that frame it fixes the order and fills the gaps. The steps run by dependency: Product → Script & hook → Tone → Presenter & voice → Review & generate, with 'Step n of 5'. The step most critiques say is missing (the script, as in Synthesia's outline review) comes before any visual choice, and a final Review step ends the flow at a priced 'Generate · 15 credits' action. The separate AI Insight panel and the '40% trust' claim are removed. Each suggestion carries its own checkable reason where it is made (PAIR), presenter cards are named and can be sampled, as in Synthesia's avatar library, and a 'Browse all' drawer gives a way out of the shortlist (Arcads). The right column stops being a placeholder. It becomes a neutral dark 9:16 stage that fills up step by step, from the product shot to the script lines, the presenter still with a voice sample, and finally a storyboard. Format, duration, cost and balance sit directly under it, beside the one action that spends credits. Export lives only on the result.",
+      "techniques": [
+        "sequence",
+        "step-indicator",
+        "one-primary",
+        "infer",
+        "progressive-disclosure",
+        "instant-feedback"
+      ],
+      "pros": [
+        "It's the smallest change to a pattern every critic said to keep: the done/open/upcoming step stack and the editable product analysis. Nothing users already learned breaks.",
+        "Every blocker is fixed. There's no unsourced number, the script and tone come before the presenter, and the flow has a visible finish (Review & generate, then a result screen with Export).",
+        "The right column now earns its space. It always shows the user's own video taking shape (product, then lines, then presenter, then storyboard) and never an empty 'Preview will appear here'.",
+        "Exactly one saturated primary is on screen at any time: Continue in the open step, then Generate on Review, then Export on the result. Cost and balance sit beside the action that spends them.",
+        "Empty, failure and permission paths get real copy in the same frame: analysis failed, script draft failed, low balance, a locked Pro presenter, render failed, and a refund on cancel."
+      ],
+      "cons": [
+        "Five stacked steps make a long page for a 15 s ad. Done steps fold to one line, but someone on a short laptop screen will still scroll from step 4 back up to Edit the script.",
+        "The right column has to show the 9:16 stage and the output summary in a narrow rail, so the storyboard is limited to 3–4 tiles (the limit from Kai's Google Vids ref).",
+        "The app chrome stays: the sidebar with CREATE / LIBRARY in small caps and the lightning logo. Part of the 'template' feel comes from there, and the brief puts it out of scope.",
+        "Several states depend on open questions. Q1 (who writes the script) is assumed to be an AI draft the user edits. Q3 (format) is assumed to be 9:16 by default, changeable only if the product supports other ratios, otherwise labelled 'Fixed'. Q5 (when credits are charged) is assumed to be at Generate only, with previews and voice samples free. If credits are charged per preview, the stage has to fall back to stills."
+      ],
+      "components": [
+        "breadcrumbs",
+        "stepper",
+        "card",
+        "tag-input",
+        "file-upload",
+        "inline-edit",
+        "textarea",
+        "option-cards",
+        "radio",
+        "chip",
+        "badge",
+        "tooltip",
+        "drawer",
+        "filter-bar",
+        "search",
+        "video-player",
+        "skeleton",
+        "progress",
+        "callout",
+        "banner",
+        "button",
+        "toast",
+        "success-state",
+        "paywall"
+      ],
+      "addresses": [
+        "i-kai-1",
+        "i-arthur-1",
+        "i-arthur-2",
+        "i-arjun-1",
+        "i-maya-1",
+        "i-maya-2",
+        "i-maya-3",
+        "i-maya-4",
+        "i-maya-5",
+        "i-kai-2",
+        "i-kai-3",
+        "i-kai-4",
+        "i-kai-5",
+        "i-arjun-2",
+        "i-arjun-3",
+        "i-arjun-4",
+        "i-elena-1",
+        "i-elena-2",
+        "i-elena-3",
+        "i-elena-4",
+        "i-jules-2",
+        "i-jules-3",
+        "i-jules-4",
+        "i-arthur-3",
+        "i-arthur-4",
+        "i-arthur-5",
+        "i-maya-6",
+        "i-kai-6",
+        "i-arjun-5",
+        "i-elena-5",
+        "i-jules-5",
+        "i-jules-6",
+        "k-maya-1",
+        "k-maya-2",
+        "k-kai-1",
+        "k-kai-2",
+        "k-arjun-1",
+        "k-arjun-2",
+        "k-elena-1",
+        "k-elena-2",
+        "k-jules-1",
+        "k-jules-2",
+        "k-arthur-1",
+        "k-arthur-2"
+      ],
+      "skips": [
+        {
+          "issue": "i-jules-1",
+          "why": "Only partly addressed. We remove the in-screen causes: the 'Let's build your video / high-converting' headline goes, the green done fill becomes a neutral container with a check, the one blue is kept for the single primary, the decorative waves are gone and the stage is neutral dark. The sidebar, logo and small-caps nav are app chrome, and the brief excludes GenStudio's identity beyond this screen. Direction A also keeps the screen's structure on purpose, and a deeper look-and-feel change belongs to Direction B."
+        },
+        {
+          "issue": "i-elena-2",
+          "why": "Partly. Each recommendation is a removable suggestion with its own reason, and 'Browse all presenters' with filters gives the way out. We don't add the 'Not this style' re-ranking control: Q2 assumes one ad at a time, and a re-rank loop adds a second AI interaction to a step whose job is to pick one person. The library filters (tone, language, age, setting) cover the same need without the extra loop."
+        }
+      ],
+      "screens": [
+        {
+          "id": "a1",
+          "name": "Product and Script & hook (step 2 of 5)",
+          "purpose": "Step 1 folds into its summary with editable analysis tags. The new step 2 shows an AI-drafted script that the user approves before any visual choice. The right column already shows the product in a 9:16 frame.",
+          "blocks": [
+            {
+              "label": "Top bar: breadcrumb 'Projects › Untitled video' (one noun throughout). On the right, the status text 'Saved · just now' replaces Save Draft, and a neutral outlined 'Export' button stays disabled with the tooltip 'Available after you generate the video (step 5)'.",
+              "component": "breadcrumbs"
+            },
+            {
+              "label": "Progress line above the stack: 'Step 2 of 5 · Script & hook', with 5 labelled ticks: Product · Script · Tone · Presenter · Review. There's no 'Let's build your video' headline and no 'high-converting' subline.",
+              "component": "stepper"
+            },
+            {
+              "label": "Step 1, done (neutral container with a check, no green fill): thumbnail, 'Luxe Serum Bottle.png', and 'Read as:' followed by removable, editable tags [Skincare ×] [Glass ×] [Minimalist ×] [+ Add]. Helper text: 'These tags steer the script, tone and presenter suggestions.' Edit button on the right.",
+              "component": "tag-input"
+            },
+            {
+              "label": "Step 2, open: title '2 · What the presenter says'. Help line: 'Drafted from your product. Edit anything; nothing is generated until step 5.'",
+              "component": "card"
+            },
+            {
+              "label": "Hook picker: 3 drafted hooks shown as selectable rows, each with an edit pencil. 1) 'Glass skin in 15 seconds? Here's the one step I don't skip.' 2) 'This is what minimal skincare actually looks like.' 3) 'One drop. That's the whole routine.' A small neutral label 'Suggested' sits on the first, with the reason 'Short question hooks suit 15 s vertical ads' (no numbers).",
+              "component": "radio"
+            },
+            {
+              "label": "Script body: 3 beats as inline-editable lines (Hook / Product claim / Call to action). Example CTA line: 'Tap Shop Now to try Luxe Serum.' Below: a word count and 'About 14 s spoken', worked out from the script.",
+              "component": "inline-edit"
+            },
+            {
+              "label": "Step footer: 'Redraft' (secondary text link) on the left and the single filled primary 'Continue to tone →' on the right.",
+              "component": "button"
+            },
+            {
+              "label": "Steps 3–5, upcoming: collapsed rows with readable titles (dark grey on white, not grey on grey): '3 · Tone', '4 · Presenter & voice', '5 · Review & generate'.",
+              "component": "stepper"
+            },
+            {
+              "label": "Right column, the stage: a neutral dark 9:16 frame showing the product shot centred, the selected hook as an on-frame caption draft, and a 'Script audio' play button labelled 'Neutral voice sample, not your presenter yet'. Beneath it: 'Next: tone sets the look, presenter appears at step 4.'",
+              "component": "video-player"
+            },
+            {
+              "label": "Output card under the stage: 'Format: 9:16 vertical (Reels, TikTok, Shorts) · Change' (or 'Fixed' if only one ratio is supported). 'Length: about 14 s (from script)'. 'Cost at generate: 15 credits · You have 120'. 'Previews and samples are free.'",
+              "component": "card"
+            }
+          ],
+          "states": {
+            "empty": "No product yet: step 1 opens as a drop zone, 'Drop a product photo (PNG or JPG, up to 20 MB) or paste a product URL'. The stage shows an outlined 9:16 frame with 'Your product will appear here', and the Length row reads '— (set by your script)'.",
+            "loading": "After upload, the tags show as 3 skeleton chips with 'Reading your product…'. Script drafting shows 3 skeleton hook rows with 'Drafting hooks from Skincare, Glass, Minimalist…', and the user can start typing their own script meanwhile.",
+            "error": "Analysis failed: 'We couldn't read this image. Add tags yourself or try another photo.' Tag input is shown empty with suggestions. Draft failed: 'Couldn't draft a script. Write your own or Retry.' The textarea stays open, so the flow never blocks on AI.",
+            "permission": "Workspace viewer (no edit rights): the steps are read-only with 'You can view this draft. Ask an editor to change it.' Continue is hidden and Export is not shown.",
+            "success": "Continue folds step 2 into a summary row ('Hook: Glass skin in 15 seconds?… · 3 beats · about 14 s' with Edit), opens Tone, and the toast 'Saved' updates the status text."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://help.synthesia.io/en/articles/8703116-ai-video-assistant-2-0",
+            "label": "Synthesia AI Video Assistant 2.0: outline review",
+            "applies": "An editable outline step between the source and generation, so the message is approved before visual choices or credits. We cut it to a hook plus 3 beats, following the ref's own warning that it can turn into paperwork."
+          }
+        },
+        {
+          "id": "a2",
+          "name": "Tone (step 3 of 5)",
+          "purpose": "Tone is chosen before the presenter, because it decides who fits. Each vibe shows a sample of how it looks, not just a label.",
+          "blocks": [
+            {
+              "label": "Steps 1–2 folded: product row with tags + Edit, and 'Hook: Glass skin in 15 seconds?… · about 14 s' + Edit.",
+              "component": "card"
+            },
+            {
+              "label": "Step 3, open: title '3 · How should it feel?'. Four option cards, each with a 2 s muted loop or still thumbnail on hover or focus: 'Calm & Soothing', 'Luxury Cinematic', 'Professional Explainer', 'High Energy'. Each card has a one-line description, e.g. Luxury Cinematic: 'Slow push-ins, warm low light, soft music'.",
+              "component": "option-cards"
+            },
+            {
+              "label": "Suggestion on one card only: a neutral 'Suggested' label on Luxury Cinematic, with the reason under it: 'Your product reads as Minimalist and Glass; slow, low-light shots keep that look.' No percentages. Picking another card simply moves the selection, and nothing nags.",
+              "component": "badge"
+            },
+            {
+              "label": "Inline note under the cards: 'Changing tone refreshes presenter suggestions in step 4.'",
+              "component": "callout"
+            },
+            {
+              "label": "Step footer: single primary 'Continue to presenter →'.",
+              "component": "button"
+            },
+            {
+              "label": "Right column stage: the product frame restyled with the chosen tone's grade and motion (e.g. a slow push-in on the bottle), the caption hook in the tone's type treatment, and a 3-tile scene strip below (Hook · Product · CTA) filling in.",
+              "component": "video-player"
+            },
+            {
+              "label": "Output card, unchanged position: Format · Length about 14 s · 'Cost at generate: 15 credits · You have 120'.",
+              "component": "card"
+            }
+          ],
+          "states": {
+            "empty": "No tone is picked by default unless the user accepts the suggestion. Continue stays enabled with the suggested tone pre-selected and named, so there is never a dead state.",
+            "loading": "Thumbnails load as skeleton tiles with the label text already visible. The stage keeps the last frame and shows 'Applying tone…' as a small overlay, not a spinner over the whole column.",
+            "error": "Samples fail to load: cards fall back to text plus a static still with 'Sample unavailable'. The choice still works.",
+            "permission": "Tone presets restricted by plan (e.g. Luxury Cinematic is Pro): the card shows a lock and 'Pro tone · See plans' before selection, never after Continue.",
+            "success": "Continue folds step 3 to 'Tone: Luxury Cinematic' + Edit, opens step 4 with presenters re-ranked for this tone and script, and the scene strip keeps the tone treatment."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://support.google.com/docs/answer/15067812",
+            "label": "Google Vids: hover design samples and scene tiles",
+            "applies": "Hover-to-preview style samples before creating the draft, plus a short scene strip in the rail. Vibe chips become visual choices, and the strip is capped at 3 tiles for a narrow vertical rail."
+          }
+        },
+        {
+          "id": "a3",
+          "name": "Presenter & voice (step 4 of 5) + Browse all drawer",
+          "purpose": "Choose a speaker for an approved script and tone. Every card is named, sampled in the user's own hook line and gives its own reason, and the full library opens one click away.",
+          "blocks": [
+            {
+              "label": "Steps 1–3 folded with Edit. Above step 4: 'Suggested for Luxury Cinematic and your script. These are 4 of 240 presenters.'",
+              "component": "card"
+            },
+            {
+              "label": "Presenter radio group (4 cards, arrow keys move focus). The name and voice line sit under the image, never over the face. Emma: 'English (UK) · calm, warm', reason 'Soft, even lighting like your studio shot'. Mei: 'English (US) · measured', reason 'Neutral backdrop, slow delivery fits cinematic'. Kwame: 'English (US) · bright, casual', reason 'Warmer tone if you want it less formal'. Ada: 'English (NG) · friendly', reason 'Relaxed delivery, suits a routine-style hook'. Selection is shown by a check plus a thicker border.",
+              "component": "radio"
+            },
+            {
+              "label": "On each card, a play button (hover, focus or tap): a 3–5 s muted-by-default clip of that presenter saying the user's hook, 'Glass skin in 15 seconds?…', labelled 'Voice sample · lip-sync in final render'.",
+              "component": "video-player"
+            },
+            {
+              "label": "Link row under the grid: 'None of these fit? Browse all presenters →'. It opens a right drawer with search, filters (Language, Voice tone, Age, Setting, Pro), and the same named cards with play. 'Use this presenter' replaces the selection and closes the drawer back to step 4.",
+              "component": "drawer"
+            },
+            {
+              "label": "Drawer filter bar and search: 'Search by name or language', filter chips Language · Tone · Age · Setting.",
+              "component": "filter-bar"
+            },
+            {
+              "label": "Locked presenter in the drawer: lock badge, 'Pro presenter · Included in Pro · See plans', with Use disabled and the reason stated on the card.",
+              "component": "paywall"
+            },
+            {
+              "label": "Step footer: single primary 'Continue to review →'.",
+              "component": "button"
+            },
+            {
+              "label": "Right column stage: the chosen presenter's poster frame composited with the product in the 9:16 frame and the hook caption. Play gives the presenter's voice reading the hook. It updates instantly when the selection changes. The scene strip now shows the presenter in the Hook tile.",
+              "component": "video-player"
+            },
+            {
+              "label": "Output card: Format · Length about 14 s · 'Cost at generate: 15 credits · You have 120'. If a premium presenter costs more, the cost updates live, e.g. '20 credits'.",
+              "component": "card"
+            }
+          ],
+          "states": {
+            "empty": "Library search with no results: 'No presenters match Hindi + Studio. Clear Setting or try another language.' with a Clear filters button.",
+            "loading": "Cards show skeleton portraits with names already visible. The voice sample shows 'Preparing sample…' for up to 3 s, then plays. The other cards stay usable.",
+            "error": "Sample fails: 'Couldn't load the voice sample. Try again', and the card stays selectable. Suggestions fail: the step falls back to 'Popular presenters' with 'We couldn't tailor suggestions this time.'",
+            "permission": "Pro presenter on a free plan: a lock and the upgrade path are visible on the card before selection. A presenter removed from the workspace library: 'Emma is no longer available. Pick another presenter.'",
+            "success": "Continue folds step 4 to 'Emma · English (UK), calm' + Edit, and opens Review. If an earlier step is edited later, an inline warning appears: 'Changing tone will refresh suggestions; Emma stays selected unless you change her.'"
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://www.synthesia.io/features/avatars",
+            "label": "Synthesia Avatars: named cards with play preview",
+            "applies": "Every presenter is a named card with an inline play preview, backed by a large library. We play on hover or tap only, muted until asked, per the ref's own warning. The 'browse all' exit follows Arcads (https://www.arcads.ai/): the shortlist stays the default, and the library is one click behind it."
+          }
+        },
+        {
+          "id": "a4",
+          "name": "Review & generate (step 5 of 5)",
+          "purpose": "The missing finish line. The user sees what will be made, what it costs against their balance, and makes the one commitment that spends credits.",
+          "blocks": [
+            {
+              "label": "Steps 1–4 folded with Edit. Step 5, open: title '5 · Review and generate'.",
+              "component": "card"
+            },
+            {
+              "label": "Summary list, each row with Edit, which jumps to that step: Product: Luxe Serum Bottle.png (Skincare, Glass, Minimalist). Script: the full 3 beats shown as text. Tone: Luxury Cinematic. Presenter: Emma, English (UK), calm. Format: 9:16 vertical · Length about 14 s.",
+              "component": "card"
+            },
+            {
+              "label": "Cost block, next to the action: 'Generating costs 15 credits · You have 120 → 105 after'. Small print: 'Charged when rendering finishes. Cancel before then and nothing is charged. Re-renders cost 15 credits each.' (This assumes Q5 is answered as charge-at-generate.)",
+              "component": "callout"
+            },
+            {
+              "label": "The single filled primary, with the cost on the button: 'Generate video · 15 credits'. Secondary text link: 'Back to presenter'.",
+              "component": "button"
+            },
+            {
+              "label": "Right column stage: a free low-res storyboard of 3 tiles (Hook with Emma + caption, Product close-up, CTA 'Tap Shop Now') and 'Play script with Emma's voice', labelled 'Draft preview · final render adds lip-sync and motion'.",
+              "component": "video-player"
+            },
+            {
+              "label": "Top bar Export is still the disabled outline button, with the tooltip 'Generate first'. The status text reads 'Saved · just now'.",
+              "component": "button"
+            }
+          ],
+          "states": {
+            "empty": "A required step is incomplete (e.g. the script is cleared): Generate is disabled and reads 'Generate video · finish Script first', with the Script row marked 'Needs a script' and an Edit link.",
+            "loading": "The storyboard tiles render as skeletons with 'Building draft preview…'. The summary and cost are visible at once, and Generate is enabled as soon as all steps are valid.",
+            "error": "Draft preview fails: 'Draft preview unavailable. You can still generate.' and the summary is still shown. Price fetch fails: Generate is disabled with 'Couldn't confirm the cost. Retry.', and the app never charges an unknown amount.",
+            "permission": "Balance below cost: the primary becomes 'Top up to generate · you need 15, you have 8', opening billing (out of scope). Generate stays visible but disabled with the reason. Workspace member without spend rights: 'Ask an admin to generate (15 credits)' plus 'Share for approval'.",
+            "success": "Generate moves to the render screen (a5). All steps fold into one summary bar, 'Untitled video · Luxury Cinematic · Emma · 9:16', with Edit."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://help.heygen.com/en/articles/11049837-create-your-first-video-in-our-studio",
+            "label": "HeyGen Studio: audio preview before render",
+            "applies": "It's honest that a full preview isn't possible before rendering, and offers voice and script playback as the cheap stand-in, labelled as a sample so no one expects lip-sync. Credits are shown before the render action, as Creatify's flow does."
+          }
+        },
+        {
+          "id": "a5",
+          "name": "Rendering → result",
+          "purpose": "Show where the flow ends: render progress with a free cancel window, then the actual video with Export, and testing offered in place of a performance promise.",
+          "blocks": [
+            {
+              "label": "Left column: one folded summary bar of the 5 choices, with 'Edit and re-render (15 credits)' as a secondary link. Below it, render status: 'Rendering · about 2 min · you can leave this page; we'll keep it in Projects', with a progress bar and 'Cancel (no charge)'.",
+              "component": "progress"
+            },
+            {
+              "label": "On completion, the left column becomes the result panel: 'Your video is ready · 14 s · 9:16 · 15 credits used · 105 left'.",
+              "component": "success-state"
+            },
+            {
+              "label": "Primary action (now the only filled accent): 'Export MP4'. Secondary options: 'Copy share link', 'Download captions (.srt)'.",
+              "component": "button"
+            },
+            {
+              "label": "Testing in place of a promise: secondary card 'Want to compare? Make 2 variants with Mei and Kwame · 30 credits total', showing the total before confirming. There's no lift figure.",
+              "component": "card"
+            },
+            {
+              "label": "Right column stage: the rendered video in the 9:16 player with sound controls, playing the user's own ad.",
+              "component": "video-player"
+            },
+            {
+              "label": "Top bar: Export is now enabled and mirrors the primary. The status reads 'Saved to Projects'.",
+              "component": "button"
+            }
+          ],
+          "states": {
+            "empty": "The user left mid-render and returns from Projects: the same screen opens in its current state (rendering or ready), never a blank builder.",
+            "loading": "Rendering: the progress bar with a time estimate and stage labels ('Voice → Lip-sync → Scenes → Final'). The stage shows the storyboard with a 'Rendering' badge.",
+            "error": "Render failed: 'Rendering failed at Lip-sync. You weren't charged.' with Retry render and Edit choices. The choices stay intact.",
+            "permission": "Export blocked by plan (e.g. watermark on free): shown before Export as 'Free plan exports include a watermark · Remove with Pro', never as a surprise after download.",
+            "success": "After Export: the toast 'Exported Luxe-Serum_9x16.mp4' with 'Open in Projects'. The result stays on screen for a variant or a re-render."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://www.creatify.ai/features/url-to-video",
+            "label": "Creatify URL to Video: analyze → script → avatar → variations",
+            "applies": "The closest competitor ends on the made video and offers 'variations for testing' as the answer to 'which will perform?', in place of an invented performance number. We show the multiplied credit total before confirming, per the ref's warning. The single primary per screen follows the actions/hierarchy guideline."
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Script on a stage: write it, watch it, then render once",
+      "summary": "Today's screen is an accordion of form cards with an empty preview and the AI's reasoning in a separate panel. B makes the script the spine of the screen and treats the 9:16 video as a stage that fills in for free while the user works. On the left, the script is a short list of beats (hook, claim, proof, CTA). Each beat is also a scene tile on the stage, so editing a line changes that scene at once, the way Descript edits video by editing text. Tone and presenter come after the words: they are cast onto the approved script, each suggestion carries its own checkable reason, and every pick shows up on the stage straight away. Spending credits becomes its own deliberate checkpoint: a free draft play-through, the cost next to the balance, and one 'Render final video · 15 credits' button. After that comes a result screen with Download and 'Make a variant'. B keeps what the critics liked: the AI's editable product reading, a done step that folds to a summary with Edit, one primary action per view, and format and cost always visible. It assumes, because Maya's questions are still open, that the script is AI-drafted and editable (q1), that the format is chosen per platform at the start (q3), that drafts are free and credits are charged only at final render (q5), and that the 40% figure has no source and is removed (q4).",
+      "techniques": [
+        "differentiate",
+        "sequence",
+        "infer",
+        "instant-feedback",
+        "peek",
+        "one-primary"
+      ],
+      "pros": [
+        "The message, which is what actually converts, is the first decision. Tone and presenter are judged against real words, not in a vacuum (Synthesia outline-first, Creatify analyse → script → avatar).",
+        "The stage is never empty after step 1. Every click visibly changes the video, which answers 'what did my click just do?' and puts the user's own video above the chrome.",
+        "AI suggestions are reasons the user can check, shown on the option they apply to, with 'Not this style' and 'Browse all'. The AI becomes a default you can override, not a gate.",
+        "The one paid, irreversible action has its own moment: a free draft is seen first, cost and balance sit side by side, there is a cancel window before the charge, and a result screen with variants and recovery follows it.",
+        "Cause and effect run one way down the page (product → words → look → render), so editing upstream warns about exactly what refreshes downstream and keeps manual picks."
+      ],
+      "cons": [
+        "More structure than today's 3 steps (4 stations plus a result screen). For someone who just wants 'any 15 s ad', the script beat list can feel like homework. This is mitigated by an AI-drafted script that can be accepted in one click, and it still needs testing.",
+        "The live stage relies on cheap stand-ins (product frame, presenter poster frame, voice sample, burned-in captions). If engineering can't produce a voice sample of the user's own hook line before render, the stage is weaker. It needs confirming with the PM and engineering (q5).",
+        "It moves away from the stacked-accordion pattern the critics called clear. Users of the current builder must relearn where the steps live (a station ribbon over the stage rather than cards down the page).",
+        "The draft-vs-final gap is a real risk: a lip-sync-free draft may look better or worse than the render. It must be labelled plainly as a draft, which some users may not read."
+      ],
+      "components": [
+        "breadcrumbs",
+        "progress",
+        "file-upload",
+        "tag-input",
+        "segmented",
+        "ai-suggestions",
+        "inline-edit",
+        "textarea",
+        "video-player",
+        "tile",
+        "option-cards",
+        "chip",
+        "ai-reasoning",
+        "drawer",
+        "filter-bar",
+        "search",
+        "button",
+        "tooltip",
+        "order-summary",
+        "ai-usage",
+        "banner",
+        "skeleton",
+        "loading",
+        "toast",
+        "undo-bar",
+        "success-state",
+        "share-menu"
+      ],
+      "addresses": [
+        "i-kai-1",
+        "i-arjun-1",
+        "i-arthur-1",
+        "i-arthur-2",
+        "i-maya-1",
+        "i-maya-2",
+        "i-maya-3",
+        "i-maya-4",
+        "i-maya-5",
+        "i-kai-2",
+        "i-kai-3",
+        "i-kai-4",
+        "i-kai-5",
+        "i-arjun-2",
+        "i-arjun-3",
+        "i-arjun-4",
+        "i-elena-1",
+        "i-elena-2",
+        "i-elena-3",
+        "i-elena-4",
+        "i-jules-2",
+        "i-jules-3",
+        "i-jules-4",
+        "i-arthur-3",
+        "i-arthur-4",
+        "i-arthur-5",
+        "i-maya-6",
+        "i-kai-6",
+        "i-arjun-5",
+        "i-elena-5",
+        "i-jules-5",
+        "i-jules-6"
+      ],
+      "skips": [
+        {
+          "issue": "i-jules-1",
+          "why": "Only partly addressed. B removes the slogan headline (the title becomes the editable video name), replaces the stack of tinted cards with one dark stage plus a plain script column, and keeps the accent for the single primary. The lightning-bolt logo, the CREATE/LIBRARY sidebar and the GenStudio type choice are brand identity, which the brief excludes. Typography and colour tokens are left to visual design."
+        },
+        {
+          "issue": "variants-at-scale",
+          "why": "Not a critique issue but a deliberate limit. Batch variants and side-by-side compare are out because q2 assumes an individual marketer making one ad. 'Make a variant' appears only after the first render, one at a time, with its cost shown. If q2 flips to agency teams, the result screen becomes a compare grid."
+        }
+      ],
+      "screens": [
+        {
+          "id": "b1",
+          "name": "Start: product and where it will run",
+          "purpose": "Get the product in, show what the AI read from it so it can be corrected, and settle the platform (and so the format) before anything depends on it.",
+          "blocks": [
+            {
+              "label": "Top bar: breadcrumbs 'Projects › Untitled video'. On the right, 'Draft saved · just now' status (replaces the Save Draft button) and a neutral 'Render · 4 steps left' button that is disabled, with a tooltip naming the next missing step",
+              "component": "breadcrumbs"
+            },
+            {
+              "label": "Station ribbon: 1 Product · 2 Script · 3 Look · 4 Render, current station bold, 'Step 1 of 4', no colour fills",
+              "component": "progress"
+            },
+            {
+              "label": "Drop zone: 'Drop a product photo or paste a product page URL', accepts PNG/JPG/WebP or a link",
+              "component": "file-upload"
+            },
+            {
+              "label": "After upload, an analysis row: thumbnail, 'Luxe Serum Bottle.png', and 'What we read:' followed by editable tags [Skincare ×] [Glass ×] [Minimalist ×] [+ add]. Helper: 'These steer the script and presenter suggestions. Fix anything we got wrong.'",
+              "component": "tag-input"
+            },
+            {
+              "label": "Where will it run? A segmented control: Reels / TikTok / Shorts (9:16) · Feed (1:1) · YouTube (16:9). Defaults to 9:16 and is labelled 'Change any time before render'",
+              "component": "segmented"
+            },
+            {
+              "label": "Stage (right, dark, takes most of the width): an empty 9:16 frame that shows the product photo as soon as it's uploaded, with caption 'Your video starts here. Next: what it says.'",
+              "component": "video-player"
+            },
+            {
+              "label": "Single primary at the end of the column: 'Write the script →'",
+              "component": "button"
+            }
+          ],
+          "states": {
+            "empty": "The stage shows a 9:16 outline with three greyed beat markers and 'Add a product to start your video'. The primary is disabled with 'Add a product photo or URL'.",
+            "loading": "Tags show skeleton chips. The stage shows the photo with 'Reading your product…'. The primary waits until tags exist.",
+            "error": "'We couldn't read this image (too small or blurry). Try a photo at least 800px wide, or add tags yourself.' The tag field opens empty so the user can continue manually.",
+            "permission": "URL behind a login or blocked page: 'We can't open this page. Upload a product photo instead.'",
+            "success": "The product frame sits in the stage, tags are confirmed, and this station folds to a one-line summary with Edit."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://www.creatify.ai/features/url-to-video",
+            "label": "Creatify · URL to Video",
+            "applies": "Start from the product (photo or URL), show the AI's analysis up front, and let it drive the script and avatar steps. B makes that analysis editable tag by tag."
+          }
+        },
+        {
+          "id": "b2",
+          "name": "Script: the beats are the video",
+          "purpose": "The user approves what will be said before any face or look is chosen. Each script beat is a scene on the stage, so the words and the video are edited in one place.",
+          "blocks": [
+            {
+              "label": "Folded station 1: thumbnail · 'Luxe Serum · Skincare, Glass, Minimalist · 9:16 Reels' · Edit",
+              "component": "inline-edit"
+            },
+            {
+              "label": "Hook picker, 'Pick an opening line' with 3 AI-drafted hooks as selectable rows: 'Three drops. That's the whole routine.' / 'Your skin, but on its best day.' / 'Glass skin without the 10-step shelf.' Each has a small 'why' line, e.g. 'Short and direct, works in the first 2 s of a Reel'",
+              "component": "ai-suggestions"
+            },
+            {
+              "label": "Script beats, each an editable text row with a word count: HOOK (chosen line) · CLAIM 'Lightweight serum with 2% niacinamide for an even, dewy finish.' · PROOF 'Fragrance-free, dermatologist tested.' (flagged 'From your product page. Check before use') · CTA 'Tap Shop Now.' with drag to reorder, delete, and + add beat (max 4 for a 15 s ad)",
+              "component": "textarea"
+            },
+            {
+              "label": "Line-level actions on a focused beat: Shorter · More casual · Rewrite. Each AI change lands with 'Undo'",
+              "component": "undo-bar"
+            },
+            {
+              "label": "Stage: a scene strip of 4 tiles under the 9:16 frame, one per beat, each showing the product frame with that beat's line burned in as a caption. Editing a beat updates its tile live. Overlay: 'Est. 14 s · from 38 words' (recalculated as the user types)",
+              "component": "tile"
+            },
+            {
+              "label": "Single primary: 'Use this script →'. Secondary text link: 'Write my own instead' (clears to empty beats)",
+              "component": "button"
+            }
+          ],
+          "states": {
+            "empty": "'Write my own' gives 4 labelled empty beats with placeholder prompts ('What makes someone stop scrolling?'). Stage tiles show the beat names only.",
+            "loading": "Hook rows and beats stream in one by one. The stage tiles fill in as each beat arrives, and the user can start editing beat 1 while beat 4 is still drafting.",
+            "error": "'Drafting failed. Try again, or write your own.' Both actions are offered and anything already typed is kept.",
+            "permission": "Claims that look like medical or efficacy statements get an inline note: 'Claims like this may need proof under ad policies. Keep, soften or remove.' This is not a block.",
+            "success": "The script folds to its hook line plus '4 beats · ~14 s' with Edit, and the stage keeps the captioned scene strip."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://www.descript.com/video-editing",
+            "label": "Descript · edit video by editing text",
+            "applies": "The text is the timeline: changing a line changes its scene. Combined with Synthesia's outline-review step (help.synthesia.io/en/articles/8703116), kept to a hook plus 3 beats rather than a document."
+          }
+        },
+        {
+          "id": "b3",
+          "name": "Look: tone, then a presenter cast for it",
+          "purpose": "Style the approved script. Tone comes before presenter because the presenter should fit the tone, and every AI pick says why, can be sampled, and can be overridden.",
+          "blocks": [
+            {
+              "label": "Tone, as 4 visual tiles with a hover/focus motion sample (not text chips): Calm & clean · Warm & casual · High energy · Cinematic. One is marked 'Suggested: matches the minimalist, glass look of your photo'",
+              "component": "option-cards"
+            },
+            {
+              "label": "Presenter shortlist (radio group of 4 cards, arrow keys move focus). Each card: video poster with play button, name, voice line, and reason. E.g. 'Emma · English (UK), calm, mid-pitch' + 'Suggested: soft, even light like your studio shot'; 'Mei · English (US), warm, conversational' + 'Fits Warm & casual if you switch tone'; 'Kofi · English (UK), upbeat' ; 'Ada · English (US), bright, friendly'",
+              "component": "option-cards"
+            },
+            {
+              "label": "Play on any card speaks the user's own hook line, muted until tapped and labelled 'Voice sample, not lip-synced'",
+              "component": "video-player"
+            },
+            {
+              "label": "Under the shortlist: 'These 4 are suggestions from 240 presenters.' Links: 'Browse all presenters' and 'Not this style', which opens 3 quick reasons (too formal / want a different age range / want another language) and re-ranks",
+              "component": "chip"
+            },
+            {
+              "label": "Browse-all drawer: search plus filters for language, accent, tone, age range, setting. Pro presenters show a lock and 'Included on Pro'. Picking one replaces the selection and returns to this step",
+              "component": "drawer"
+            },
+            {
+              "label": "Stage: the chosen presenter's poster frame is composited with the product in the 9:16 frame, with the tone's colour grade applied to all 4 scene tiles. A small 'Play draft' plays the stills with the voice sample over the captions. If the user picks someone other than the suggestion, the suggested card keeps a quiet 'Suggested' tag so they can go back",
+              "component": "video-player"
+            },
+            {
+              "label": "Single primary: 'Review & render →'",
+              "component": "button"
+            }
+          ],
+          "states": {
+            "empty": "Tone not picked yet: presenters show unranked, labelled 'Pick a tone to get suggestions, or choose anyone now'.",
+            "loading": "Card posters show skeletons. The voice sample shows 'Generating sample of your hook…' on the card being played, without blocking selection.",
+            "error": "Sample fails: 'Couldn't play a sample for Emma. You can still choose her, or try again.' The library fails to load: the shortlist stays usable with 'Browse is unavailable right now'.",
+            "permission": "A locked Pro presenter can be previewed. Selecting one shows 'Emma is on Pro. Upgrade or pick another', with the current pick kept, and never appears as a surprise at render.",
+            "success": "The look folds to 'Calm & clean · Emma, English (UK)' with Edit. Editing Product or Script later warns inline: 'This will refresh suggestions. Your pick, Emma, stays if she still fits.'"
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://www.synthesia.io/features/avatars",
+            "label": "Synthesia · named avatar cards with play preview",
+            "applies": "Named cards that can be sampled, backed by a large library. Each card's reason follows Google PAIR's explainability rule (pair.withgoogle.com/chapter/explainability-trust): one specific, checkable reason at the moment of choice and no outcome numbers. Hover tone samples come from Google Vids (support.google.com/docs/answer/15067812)."
+          }
+        },
+        {
+          "id": "b4",
+          "name": "Review & render: the paid moment",
+          "purpose": "The one irreversible, paid action gets its own screen. The user sees the whole draft, everything that sets the output, and the cost next to their balance, then commits once.",
+          "blocks": [
+            {
+              "label": "Stage, full height: the free draft play-through (stills + voice sample + captions, all 4 beats, ~14 s), labelled 'Draft preview: lip-sync and motion are added in the final render'",
+              "component": "video-player"
+            },
+            {
+              "label": "Summary list, each row with Edit that jumps back to its station and returns here: Product 'Luxe Serum' · Script 'Three drops. That's the whole routine.' + 3 beats · Look 'Calm & clean, Emma (English UK)' · Format '9:16 Reels' (changeable here) · Length '~14 s'",
+              "component": "order-summary"
+            },
+            {
+              "label": "Cost block beside the button: 'Render: 15 credits · You have 120 → 105 after'. A line on what's free and what isn't: 'Drafts and edits are free. Each new render costs 15.'",
+              "component": "ai-usage"
+            },
+            {
+              "label": "Single primary: 'Render final video · 15 credits'. Secondary: 'Back to Look'",
+              "component": "button"
+            }
+          ],
+          "states": {
+            "empty": "Not reachable with missing steps. If opened from the top bar early, it shows a checklist of what's missing with 'Go to Script' and nothing else.",
+            "loading": "The draft assembles beat by beat with a skeleton per scene. The Render button waits until the draft is ready so the user can't pay before seeing it.",
+            "error": "Draft fails: 'Couldn't build the draft. You can still render, or try again.' Render stays available but the copy says the draft wasn't seen.",
+            "permission": "Balance under 15: the primary becomes 'Top up to render (need 15, have 8)'. A Pro presenter on a free plan: 'Emma needs Pro', with Upgrade and 'Change presenter'.",
+            "success": "Pressing Render moves straight to b5. No extra confirmation dialog, because this screen is the confirmation."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://help.synthesia.io/en/articles/9184645-how-do-i-preview-my-video-before-generating-it",
+            "label": "Synthesia · preview before generating",
+            "applies": "A free preview before spending on generation. Cost sits on the action, following HeyGen's credit practice (help.heygen.com/en/articles/15544929) and the destructive-actions ladder (destructive-actions/ladder): an irreversible step gets a summary at the point of commitment."
+          }
+        },
+        {
+          "id": "b5",
+          "name": "Rendering and the result",
+          "purpose": "Close the loop: show progress honestly, allow a cancel before the charge, and end on a result that offers next steps and recovery instead of a dead stop.",
+          "blocks": [
+            {
+              "label": "Render progress on the stage: 'Rendering · about 2 min · you can leave, we'll notify you'. Progress bar by stage (voice → lip-sync → scenes → export)",
+              "component": "progress"
+            },
+            {
+              "label": "Cancel window: 'Cancel (no charge)' for the first 30 s, then 'Credits are charged once rendering finishes'",
+              "component": "button"
+            },
+            {
+              "label": "Toast if the user navigates away: 'Luxe Serum video is rendering. Find it in Projects.'",
+              "component": "toast"
+            },
+            {
+              "label": "Result: the final video plays in the stage. Title 'Luxe Serum · 14 s · 9:16'. Primary 'Download MP4'. Secondary: Share link, 'Open in Projects'",
+              "component": "success-state"
+            },
+            {
+              "label": "Next moves: 'Make a variant' with options 'Different presenter' / 'Different hook' / 'Different format'. Each opens the matching station with everything else kept and shows '15 credits' before rendering",
+              "component": "share-menu"
+            },
+            {
+              "label": "Below: 'Not right? Edit and re-render (15 credits). Your draft is saved.'",
+              "component": "banner"
+            }
+          ],
+          "states": {
+            "empty": "None. Reached only from Render.",
+            "loading": "Stage-by-stage progress with a time estimate. The user can leave, and the draft and settings are saved.",
+            "error": "'Rendering failed at lip-sync. You weren't charged.' Offers 'Try again' and 'Change presenter', with the link to help.synthesia-style troubleshooting replaced by GenStudio's own help.",
+            "permission": "Download blocked on a plan (e.g. watermark on free): shown before render on b4, repeated here with Upgrade, never discovered for the first time here.",
+            "success": "Video downloaded or shared. The project saves to Projects with the script, look and render history, so a variant starts from known settings."
+          },
+          "inspiredBy": {
+            "kind": "product",
+            "ref": "https://www.creatify.ai/features/url-to-video",
+            "label": "Creatify · variations for testing",
+            "applies": "The answer to 'will it perform?' is to make a variant and test it, not to quote an invented +40%. The ending follows the peak-end rule (memory-and-motivation/peak-end): the final moment is the user's finished video with clear next steps."
+          }
+        }
+      ]
+    }
+  ],
   "design": {
     "components": [],
     "checks": {},
@@ -96,7 +780,8 @@
       "status": "upcoming"
     },
     "explore": {
-      "status": "upcoming"
+      "status": "needs_review",
+      "note": "A by Arjun (fix in place), B by Elena (rethink). Their agents, unedited."
     },
     "design": {
       "status": "upcoming"
@@ -107,7 +792,7 @@
   },
   "requests": [],
   "createdAt": "2026-11-03T16:37:13Z",
-  "updatedAt": "2026-11-03T16:40:57Z",
+  "updatedAt": "2026-11-03T17:12:17Z",
   "critique": {
     "issues": [
       {
