@@ -88,9 +88,109 @@
     }
   ],
   "define": {
-    "findings": [],
-    "journey": [],
-    "screens": []
+    "findings": [
+      {
+        "id": "f1",
+        "kind": "evidence",
+        "text": "The PRD's premise that shoppers fail to find products is supported in general terms: Baymard's testing of 19 major sites found more than 700 search-specific usability issues, and it notes 'if users can't find what they are searching for, they can't buy it from you.' This supports the problem class, not Bridlen's own numbers, which we don't have.",
+        "source": "https://baymard.com/research/ecommerce-search"
+      },
+      {
+        "id": "f2",
+        "kind": "evidence",
+        "text": "Comparable products gate go-live on knowledge and treat everything else as optional. Gorgias won't enable the agent without at least one knowledge source, says actions aren't needed to go live, and orders setup as knowledge, skills, settings, test, deploy, monitor. This supports our 'capability must be backed by a visible source' criterion. How knowledge arrives is still open (q5).",
+        "source": "https://docs.gorgias.com/en-US/set-up-and-go-live-with-ai-agent-500219"
+      },
+      {
+        "id": "f3",
+        "kind": "evidence",
+        "text": "There are two proven 'network' models. Gorgias uses one agent per store with the same knowledge, skills and tone on every channel and only response length changing. Zendesk ran multiple agents routed per messaging channel by rules (one only on email), and limits that article to pre-March-2026 buyers. This bears on q4, which only the PM can answer.",
+        "source": "https://helpcenter.gorgias.com/en-US/ai-agent-101-497772 ; https://support.zendesk.com/hc/en-us/articles/9828611484826"
+      },
+      {
+        "id": "f4",
+        "kind": "evidence",
+        "text": "Channels change what an answer can look like. Gorgias shows a product card in chat but a text link on email/SMS. A WhatsApp list message allows at most 10 rows in total, with 24-character row titles and a 20-character button. Preview must therefore be per channel, and a rich product recommendation on web becomes a short list or link on WhatsApp. This bears on q7.",
+        "source": "https://docs.gorgias.com/en-US/how-shopping-assistant-recommends-products-4996877 ; https://developers.facebook.com/docs/whatsapp/cloud-api/messages/interactive-list-messages"
+      },
+      {
+        "id": "f5",
+        "kind": "evidence",
+        "text": "Comparable products establish readiness by showing why an answer was given. Gorgias Playground shows the agent's reasoning and the knowledge used for each response. Intercom batch test rates each answer Good, Acceptable or Poor, requires a reason for Poor, and lists the content sources used. Both support our criterion that a preview recommendation shows the product and the reason.",
+        "source": "https://docs.gorgias.com/en-US/test-how-ai-agent-responds-to-customer-questions-828087 ; https://www.intercom.com/help/en/articles/10521711-test-fin-ai-agent"
+      },
+      {
+        "id": "f6",
+        "kind": "evidence",
+        "text": "Post-launch improvement in mature products is a list of gaps ranked by impact (content, data, action), not raw logs, and it needs conversation volume to produce anything. If monitoring is in scope (q9), it needs a designed low-data empty state for new stores.",
+        "source": "https://www.intercom.com/help/en/articles/11390088-optimize-fin-instantly-with-the-help-of-ai"
+      },
+      {
+        "id": "f7",
+        "kind": "assumption",
+        "text": "The person setting up agents is a CX or ecommerce manager without engineering help, so knowledge must come from connectors and imports, not APIs. Intercom says its data-connector API docs 'should be reviewed and adapted by an engineer', which suggests some steps may still need a developer. This bears on q3.",
+        "source": "Validate with 5–8 interviews of people who set up chat/AI support at premium D2C brands: who did the setup, what they got stuck on, whether a developer was needed."
+      },
+      {
+        "id": "f8",
+        "kind": "assumption",
+        "text": "Premium brands like Bridlen will not deploy unless they control tone and product rules (exclusions, stock) and can see changes before they go live. Gorgias offers promote/exclude and selling style, and Voiceflow shows a live-versus-draft diff on publish, but we have no evidence about Bridlen's own tolerance. This bears on q8.",
+        "source": "Validate by asking the PM or a target brand what would stop them going live (for example by reviewing 20 sample agent answers with them and noting the objections)."
+      }
+    ],
+    "journey": [
+      "Lands in an empty console that explains what an agent is and offers 'Create your first agent' (empty state).",
+      "Defines the agent: name, which of the four capabilities it covers, and brand voice. Depth of tone and rules depends on q8; one agent versus several specialised agents depends on q4.",
+      "Gives it knowledge: connects the catalog, imports the FAQ or site, or writes Q&A. Each capability shows which source backs it and flags any capability with none. The source types depend on q5.",
+      "Tests in a preview: asks one question per capability, picks the channel to preview (web, app, WhatsApp), and sees each answer with its product card, the reason and the sources. Channel rendering depends on q7.",
+      "Fixes gaps the test exposed (missing FAQ, wrong product, off-tone answer) and re-runs until the readiness checklist is clear.",
+      "Sets handover for when the agent can't answer: to an in-platform inbox or an external helpdesk. Depends on q6.",
+      "Deploys to one channel: copies the web snippet, installs the app SDK, or connects a WhatsApp Business account. A connection failure has its own error state. Depends on q7.",
+      "Sees the agent go live, with a clear next step (watch first conversations, add another channel), and returns to the network overview where status and channels show at a glance.",
+      "After launch, reviews unanswered or poorly answered questions and fixes knowledge. Depends on q9."
+    ],
+    "screens": [
+      {
+        "id": "s1",
+        "name": "Agent network overview",
+        "purpose": "Lists every agent with status (draft, live, paused, error), channels and capabilities, so they can be compared without opening any. Includes the empty state and the first-agent call to action. Grouping depends on q4."
+      },
+      {
+        "id": "s2",
+        "name": "Agent setup (stepped)",
+        "purpose": "Define, then knowledge, then test, then deploy, with a step indicator, what is done, and what still blocks go-live."
+      },
+      {
+        "id": "s3",
+        "name": "Knowledge sources",
+        "purpose": "Connect catalog, import site or FAQ, or write Q&A. Shows sync status per source and which capability each source backs, and flags unbacked capabilities. Depends on q5."
+      },
+      {
+        "id": "s4",
+        "name": "Behaviour and guardrails",
+        "purpose": "Brand voice, topics to avoid, product rules (for example exclude out-of-stock) and handover rules. Depth depends on q8 and q6."
+      },
+      {
+        "id": "s5",
+        "name": "Test and preview",
+        "purpose": "A chat preview with a channel switcher. Each answer shows the product card, the reason and the sources, plus a readiness checklist covering all four capabilities. Per-channel rendering depends on q7."
+      },
+      {
+        "id": "s6",
+        "name": "Channel connection",
+        "purpose": "Per-channel connect flow (web snippet, app SDK, WhatsApp Business), with connecting, connected and failed states. Depends on q7."
+      },
+      {
+        "id": "s7",
+        "name": "Go-live confirmation",
+        "purpose": "What is now live and where, what changed since the last version, and the next step."
+      },
+      {
+        "id": "s8",
+        "name": "Performance and gaps",
+        "purpose": "After launch: unanswered or low-rated topics ranked by impact, each linked to the knowledge fix, with an empty state for low-traffic stores. Only if q9 puts monitoring in scope."
+      }
+    ]
   },
   "directions": [],
   "design": {
@@ -109,7 +209,8 @@
       "note": "Maya: I read the PRD in test2-wf16e.json. It has OCR artefacts and appears cut off after the fourth capability ('Answering FAQ'), so scope and acceptance cover only the visible text. The biggest unknown is which side of this two-sided product we design. I've assumed the business-side platform, with the shopper conversation as preview, until the PM confirms."
     },
     "define": {
-      "status": "upcoming"
+      "status": "needs_review",
+      "note": "Kai: Evidence from Gorgias and Zendesk shows two different, proven 'network' models, and that choice (q4) changes s1 and s2 more than anything else. Please answer it before directions start, along with q5 (knowledge sources) and q7 (channels in release 1). All references were fetched and checked; findings f7 and f8 are assumptions and are labelled as such."
     },
     "explore": {
       "status": "upcoming"
@@ -123,7 +224,7 @@
   },
   "requests": [],
   "createdAt": "2026-11-03T16:07:04.803Z",
-  "updatedAt": "2026-11-03T16:08:39Z",
+  "updatedAt": "2026-11-03T16:30:09Z",
   "intents": [
     {
       "op": "sequence",
@@ -141,5 +242,184 @@
       "op": "infer",
       "text": "Let the business judge whether an agent is ready and trustworthy (answer quality, missing knowledge) before and after it goes live."
     }
-  ]
+  ],
+  "constellation": {
+    "focus": "How does a non-specialist ecommerce team get from zero to a trustworthy agent live on one channel, then keep a multi-channel network legible and improving?",
+    "techniques": [
+      {
+        "tech": "step-indicator",
+        "intent": "sequence",
+        "why": "Every comparable builder runs a fixed knowledge → test → deploy order (Gorgias, Intercom's Train/Test/Deploy/Analyze), so showing where the user is and what is left lets them see progress toward 'live'. That progress is the acceptance criterion."
+      },
+      {
+        "tech": "progressive-disclosure",
+        "intent": "sequence",
+        "why": "Actions, handover rules and per-channel tweaks are optional for go-live (Gorgias: 'You don't need actions to go live'), so they can stay hidden until the core path is done."
+      },
+      {
+        "tech": "peak-end",
+        "intent": "sequence",
+        "why": "Going live is the moment the business either trusts the product or doesn't, so the deploy screen needs a clear next step ('watch first conversations', 'add another channel') and should not end on a dead confirmation."
+      },
+      {
+        "tech": "status-colour",
+        "intent": "differentiate",
+        "why": "Draft, live, paused and error have to be told apart in a list without opening the agent. Colour plus a word or icon keeps that working for colour-blind users and in dense rows."
+      },
+      {
+        "tech": "loud-accent",
+        "intent": "differentiate",
+        "why": "Only the failing state (for example a WhatsApp connection error) should carry the saturated colour, so a broken channel jumps out of a list of healthy agents."
+      },
+      {
+        "tech": "common-region",
+        "intent": "group",
+        "why": "One card per agent that holds its capabilities and channel chips makes 'one agent, many channels, one setup' read as a single unit. That is the model Gorgias uses."
+      },
+      {
+        "tech": "similarity",
+        "intent": "group",
+        "why": "Channel chips (web, app, WhatsApp) and capability chips (discovery, features, fit/styling, FAQ) that look the same everywhere let users scan across agents and spot gaps."
+      },
+      {
+        "tech": "alignment",
+        "intent": "group",
+        "why": "Under any network model (q4), a network overview is an agent × channel × capability comparison, and that reads best as an aligned table."
+      },
+      {
+        "tech": "empty-guidance",
+        "intent": "infer",
+        "why": "A capability with no source, or a topic the agent couldn't answer, should show what is missing and offer the action that fixes it (add catalog, add FAQ), as Intercom's content-gap recommendations do."
+      },
+      {
+        "tech": "instant-feedback",
+        "intent": "infer",
+        "why": "The business judges readiness by sending a test question and seeing the answer right away, with its sources or reasoning, as Gorgias Playground and Intercom batch test do."
+      }
+    ],
+    "refs": [
+      {
+        "product": "Gorgias AI Agent",
+        "title": "Set up and go live with AI Agent",
+        "url": "https://docs.gorgias.com/en-US/set-up-and-go-live-with-ai-agent-500219",
+        "tech": [
+          "step-indicator",
+          "progressive-disclosure",
+          "peak-end"
+        ],
+        "borrow": "The order: knowledge, skills, optional actions, tone/handover settings, test in Playground, deploy per channel, monitor. Also the hard gate 'AI Agent needs at least one source of knowledge before you can enable it', and an 'up and running when' checklist (live on one channel, knowledge covers main topics, 10 tickets reviewed).",
+        "why": "It is an ecommerce-specific (Shopify) AI agent with the same zero-to-live path as our first acceptance criterion, and it already marks actions as optional for go-live.",
+        "fail": "Gorgias assumes a connected Shopify store and an existing helpdesk. We don't know which platforms or knowledge sources we have (q5) or whether a helpdesk exists (q6), so its step 1 may not carry over."
+      },
+      {
+        "product": "Gorgias AI Agent",
+        "title": "Test how AI Agent responds to customer questions (Playground)",
+        "url": "https://docs.gorgias.com/en-US/test-how-ai-agent-responds-to-customer-questions-828087",
+        "tech": [
+          "instant-feedback",
+          "progressive-disclosure"
+        ],
+        "borrow": "A Playground you can open full-page or as a side panel next to settings. A Settings popover picks the Channel (incl. WhatsApp) and Target (new/existing customer). Each response has a reasoning view showing the knowledge used, and drafts can be tested before publishing.",
+        "why": "It covers 'preview per capability before deploy' and lets the business judge an answer by its source.",
+        "fail": "Reasoning text alone may not satisfy our criterion that a recommendation shows the product and why it was picked. Premium brands judging fit/styling need the product card in view, not just a source list."
+      },
+      {
+        "product": "Gorgias Shopping Assistant",
+        "title": "How Shopping Assistant recommends products",
+        "url": "https://docs.gorgias.com/en-US/how-shopping-assistant-recommends-products-4996877",
+        "tech": [
+          "familiar-convention",
+          "status-colour"
+        ],
+        "borrow": "Product recommendations render as a visual product card in chat but as a plain text link on email/SMS. The business controls promote/exclude lists, product-level guidance (for example 'unsuitable for a use case') and a selling style (educational vs promotional). Out-of-stock or out-of-region items are suppressed.",
+        "why": "It maps directly to our discovery and fit/styling capabilities and to Maya's question about product rules like never recommending out-of-stock items (q8).",
+        "fail": "It recommends at product level, not variant level, which is weak for fit/size advice, the very thing a premium apparel brand needs. Its browsing-signal targeting may not exist on WhatsApp."
+      },
+      {
+        "product": "Gorgias AI Agent",
+        "title": "AI Agent 101",
+        "url": "https://helpcenter.gorgias.com/en-US/ai-agent-101-497772",
+        "tech": [
+          "common-region",
+          "similarity"
+        ],
+        "borrow": "One agent per store, with 'the same knowledge, skills, and tone of voice' across all channels and only response length adapting per channel. Handover triggers include low confidence, a sensitive topic or detected frustration.",
+        "why": "It is a proven answer to 'without duplicating setup across channels': configure once, then attach channels.",
+        "fail": "If the PM means a network of specialised agents (discovery agent, FAQ agent) that hand off to each other (q4), a one-agent-per-store model under-serves it."
+      },
+      {
+        "product": "Intercom Fin",
+        "title": "Test Fin AI Agent (batch test)",
+        "url": "https://www.intercom.com/help/en/articles/10521711-test-fin-ai-agent",
+        "tech": [
+          "instant-feedback",
+          "status-colour",
+          "alignment"
+        ],
+        "borrow": "A batch of test questions (generated from past conversations, typed in, or uploaded as CSV) runs together. Each answer is rated Good, Acceptable or Poor, and Poor requires a reason. An 'Evaluate answer' panel lists the content sources and guidance used, 'Improve this answer' suggests a fix, and the user re-runs to confirm.",
+        "why": "It turns 'is this agent ready?' into a visible checklist across many questions, which fits a readiness check covering all four capabilities.",
+        "fail": "'Generate from past conversations' assumes conversation history, which a new store adopting its first agent won't have. Rating 50 questions is heavy for a small team."
+      },
+      {
+        "product": "Intercom Fin",
+        "title": "Optimize Fin instantly with the help of AI (Recommendations)",
+        "url": "https://www.intercom.com/help/en/articles/11390088-optimize-fin-instantly-with-the-help-of-ai",
+        "tech": [
+          "empty-guidance",
+          "size-hierarchy"
+        ],
+        "borrow": "Post-launch recommendations sorted into content gaps, customer-data gaps and action gaps. Each is ranked by impact (number of related conversations), opens the underlying conversations in a side drawer, and is closed with Accept, Mark as done or Reject.",
+        "why": "It shows the after-live half of the infer intent as a to-do list ranked by impact rather than a raw log.",
+        "fail": "It needs conversation volume and is a paid add-on, generated weekly. Early-stage or low-traffic stores would see an empty screen, so it needs its own empty state. Monitoring is not yet confirmed as in scope (q9)."
+      },
+      {
+        "product": "Intercom Fin",
+        "title": "Fin AI Agent explained",
+        "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "tech": [
+          "step-indicator",
+          "first-last"
+        ],
+        "borrow": "The product is organised as a Train → Test → Deploy → Analyze cycle. Knowledge sources include help-centre articles, PDFs and webpages, and chat deployment covers Messenger, WhatsApp, SMS and social.",
+        "why": "Top-level navigation that mirrors the lifecycle puts setup first and monitoring last, which matches Maya's sequence intent.",
+        "fail": "Fin sits inside an existing helpdesk with assignment rules already in place. A standalone console for stores without a helpdesk has to supply handover itself (q6)."
+      },
+      {
+        "product": "Voiceflow",
+        "title": "Publishing",
+        "url": "https://www.voiceflow.com/docs/documentation/deploy/environments/publishing",
+        "tech": [
+          "one-primary",
+          "status-colour"
+        ],
+        "borrow": "A draft that auto-saves and is clearly separate from the published version. A single Publish button opens a side-by-side diff of live versus draft, the version gets a name and description, and every publish is logged in version history so it can be reverted.",
+        "why": "Every comparable product has some draft/live split, and showing what changes before it goes live supports trust for brands that are careful about tone.",
+        "fail": "Named versions and environment protection suit technical teams. For a non-technical CX lead (q3 open) a diff view may be overkill and need simplifying."
+      },
+      {
+        "product": "Zendesk AI agents",
+        "title": "Can I use multiple AI agents in my Zendesk account?",
+        "url": "https://support.zendesk.com/hc/en-us/articles/9828611484826",
+        "tech": [
+          "alignment",
+          "common-region"
+        ],
+        "borrow": "Several AI agents on messaging channels, with rules deciding which agent answers on each channel. Email is limited to one agent, with per-brand tailoring instead.",
+        "why": "It is the other proven 'network' model (several agents routed by channel). Together with Gorgias it frames the q4 decision.",
+        "fail": "The article says it applies only to accounts that bought before 10 March 2026, which suggests Zendesk itself moved away from this model. That points to complexity and is a warning, not a pattern to copy wholesale."
+      },
+      {
+        "product": "Ada",
+        "title": "Knowledge",
+        "url": "https://docs.ada.cx/docs/knowledge",
+        "tech": [
+          "chunking",
+          "status-colour"
+        ],
+        "borrow": "Three ways in: connect a knowledge base, import website content, or write knowledge articles. Individual articles can be activated, deactivated or restricted.",
+        "why": "It is a clear model for the knowledge step and for our criterion that every capability shows a visible source.",
+        "fail": "The page doesn't cover sync frequency or freshness, and catalog data (stock, variants) isn't mentioned, yet that is what discovery and fit/styling depend on (q5)."
+      }
+    ]
+  }
 }
