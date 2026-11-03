@@ -193,6 +193,19 @@ function Output({ p, edit, goClarify }: { p: Project; edit: Edit; goClarify: () 
   const empty = !b.problem && !b.audience && !b.scope && !b.acceptance.length;
   return (
     <div className="flex flex-col gap-6">
+      {p.intents && p.intents.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <span className="label-caps">What the experience must do · Maya’s design intents</span>
+          <div className="grid gap-2 md:grid-cols-2">
+            {p.intents.map((x) => (
+              <div key={x.op + x.text} className="rounded-xl border border-line bg-surface p-3.5 text-[12.5px] leading-relaxed">
+                <span className="mr-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">{x.op}</span>
+                {x.text}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {empty && (
         <Waiting title="No brief draft yet.">
           Maya writes the first draft from your requirement when Claude Code runs the queued request. You can also write it yourself — it is yours to edit either way.

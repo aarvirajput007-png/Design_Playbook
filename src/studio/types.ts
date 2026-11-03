@@ -224,7 +224,15 @@ export interface Project {
     success: string;
     acceptance: string[];
   };
+  /** what the experience must do, in Iris operations; written by Maya with the brief */
+  intents?: { op: 'differentiate' | 'group' | 'sequence' | 'infer'; text: string }[];
   questions: Question[];
+  /** Kai's constellation: the Iris techniques this brief needs and the real references behind them */
+  constellation?: {
+    focus: string;
+    techniques: { tech: string; intent: 'differentiate' | 'group' | 'sequence' | 'infer'; why: string }[];
+    refs: { product: string; title: string; url: string; tech: string[]; borrow: string; why: string; fail: string; image?: string }[];
+  };
   define: { findings: Finding[]; journey: string[]; screens: { id: string; name: string; purpose: string }[] };
   directions: Direction[];
   chosen?: 'A' | 'B';

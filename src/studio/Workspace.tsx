@@ -25,6 +25,7 @@ export const STAGE_TABS: Record<StageId, readonly { id: string; label: string }[
     { id: 'output', label: 'Brief output' },
   ],
   define: [
+    { id: 'constellation', label: 'Constellation' },
     { id: 'evidence', label: 'Evidence & assumptions' },
     { id: 'journey', label: 'User journey' },
     { id: 'screens', label: 'Screen inventory' },

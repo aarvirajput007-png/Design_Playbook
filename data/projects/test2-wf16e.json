@@ -1,0 +1,145 @@
+{
+  "id": "test2-wf16e",
+  "title": "Test2",
+  "requestType": "fresh",
+  "inputKind": "prd",
+  "request": "Ecommerce stores like Bridlen, renowned for their premium products and exceptional craftsmanship, often\nface a common challenge to engage digital visitors meaningfully.\nDespite offering high-quality offerings, many shoppers leave these websites withouta\nO Finding the right product_\nO Understanding how it fits into their lifestyle, oc\nO Getting timely answers to common questions.\nIn today’s fast-paced digital landscape — where user attention is limited and competition is fierce . The need\nfor intelligent, contextual, and personalized support experiences is more important than ever\n\nYour Task\nDesign the user experience for a SaaS platform that empowers ecommerce businesses (e.g., Bridlen) to create\nand deploy a network of AI-powered Business Support Agents across their digital channels — such as\nwebsites, mobile apps, and WhatsApp.\nThese intelligent agents should be capable of assisting customers in real time by helping witha\nO Product discover\nO Explaining product featureÃ\nO Offering fit/styling recommendationÃ\nO Answering FAQÃ",
+  "ambition": 2,
+  "contextVersion": 1,
+  "brief": {
+    "problem": "The PRD says premium ecommerce stores like Bridlen lose digital visitors who leave without finding the right product, without understanding how it fits their lifestyle, or without getting timely answers to common questions. The PRD asks for a SaaS platform that lets these businesses create and deploy a network of AI-powered Business Support Agents across their channels (website, mobile app, WhatsApp). The agents help shoppers in real time with product discovery, explaining product features, fit/styling recommendations and FAQ answers.",
+    "audience": "Primary: people inside ecommerce businesses (the SaaS customers, e.g. Bridlen) who create, configure, deploy and maintain the agents. The PRD does not name their roles or technical level. Secondary: those businesses' shoppers, who talk to the agents on web, app and WhatsApp. They are the end beneficiaries, and the platform's value is judged by their experience. Assumption (see questions): this design is for the business side, and the shopper conversation is designed only as far as the business needs to configure, preview and trust it.",
+    "scope": "Fresh product (requestType 'fresh'): the end-to-end business-side experience, assumed to cover creating an agent, giving it what it needs to cover the four PRD capabilities (product discovery, feature explanation, fit/styling recommendations, FAQ answers), testing it before release, deploying it to one or more channels (website, mobile app, WhatsApp) and managing several agents as a 'network'. Also the shopper-facing conversation as shown in preview, with representative answers for each capability. Every state (empty, loading, error, draft/live/paused) for the screens in scope. The exact feature list beyond the four capabilities is not confirmed because the PRD appears truncated.",
+    "exclusions": "Out of scope unless the PM says otherwise: market/competitor research (next stage), AI model choice and training internals, billing/pricing/plans, marketing site and sign-up, and building the shopper chat UI natively inside each third-party channel beyond what preview needs. Any capability or requirement in the missing part of the PRD is not covered yet. No brand kit is supplied, so no visual identity is set.",
+    "success": "To be defined with the PM. The PRD gives the problem (shoppers leaving without finding products or answers) but no metrics or targets.",
+    "acceptance": [
+      "A business user with no stated technical background can go from zero agents to one agent live on one channel inside the platform, and every step is shown in sequence with its progress visible.",
+      "Before deploying, the user can test the agent in a preview and see how it answers a shopper question for each of the four PRD capabilities (discovery, feature explanation, fit/styling, FAQ).",
+      "For every agent, the console shows which channels it is on and its status (draft, live, paused, or error), and these can be told apart without opening the agent.",
+      "Every capability the user turns on must be backed by a source the user can see (for example catalog or FAQ content). If a capability has no source, the setup screen says so before deploy.",
+      "Empty (no agents yet), loading, error (e.g. channel connection failed) and draft states are designed for the agent list, agent setup and channel connection.",
+      "In preview, a product recommendation shows the product and the reason it was suggested, so the business can judge whether the answer is right."
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "askedBy": "maya",
+      "text": "The PRD seems truncated after 'Answering FAQ'. What follows: more agent capabilities, required screens or deliverables, constraints, timelines or evaluation criteria?",
+      "why": "Scope, exclusions and acceptance criteria are drafted only from the visible text. Missing requirements could add whole modules (e.g. analytics, handoff).",
+      "status": "open"
+    },
+    {
+      "id": "q2",
+      "askedBy": "maya",
+      "text": "Is the design deliverable the business-side platform (agent creation, configuration and deployment), the shopper-facing agent experience, or both at equal depth?",
+      "why": "It decides the primary user, the screen set and where effort goes. The two sides are different products with different users.",
+      "status": "assumed",
+      "answer": "The team proceeds on the business-side platform as the primary deliverable. The shopper conversation is designed as a preview/test surface plus one representative web chat, enough to show what the business is configuring. Replace this if the PM wants the shopper experience designed in full."
+    },
+    {
+      "id": "q3",
+      "askedBy": "maya",
+      "text": "Who inside the business sets up and runs the agents (e.g. founder, CX/support lead, merchandiser, developer)? Are there several roles with different permissions?",
+      "why": "Technical level sets how much of the setup can be guided or has to be configured by hand. Several roles would mean designing permissions and handover.",
+      "status": "open"
+    },
+    {
+      "id": "q4",
+      "askedBy": "maya",
+      "text": "What does a 'network' of agents mean? Several specialised agents per business (e.g. a discovery agent, a FAQ agent), one agent per channel, or one agent deployed to many channels? Do agents hand conversations to each other?",
+      "why": "It decides the core information architecture: what the user creates, how agents relate and how the list/overview is grouped.",
+      "status": "open"
+    },
+    {
+      "id": "q5",
+      "askedBy": "maya",
+      "text": "How do agents get their knowledge: catalog integration (which ecommerce platforms?), file uploads, website crawl, manually written FAQs? Who keeps it up to date?",
+      "why": "Knowledge setup is likely the longest and most failure-prone step. Its design depends on whether the source is connected or authored.",
+      "status": "open"
+    },
+    {
+      "id": "q6",
+      "askedBy": "maya",
+      "text": "Should agents hand off to a human support agent? If so, is the handoff inbox in this platform or in the business's existing helpdesk?",
+      "why": "In-platform handoff adds a live-inbox module for business staff. External handoff adds an integration setup step and states for when no human is available.",
+      "status": "open"
+    },
+    {
+      "id": "q7",
+      "askedBy": "maya",
+      "text": "Are website, mobile app and WhatsApp all in the first release, and how is each connected (embed snippet, SDK, WhatsApp Business account)? Should the agent behave differently per channel?",
+      "why": "Each channel has different setup steps and display constraints (e.g. WhatsApp's limited rich content), which shape deploy flows and preview.",
+      "status": "open"
+    },
+    {
+      "id": "q8",
+      "askedBy": "maya",
+      "text": "How much control should businesses have over agent behaviour: brand voice/tone, topics to avoid, product rules (e.g. never recommend out-of-stock items), approval before answers go live?",
+      "why": "Premium brands like Bridlen are likely sensitive to tone. Control depth decides whether configuration is a simple form or a rules editor.",
+      "status": "open"
+    },
+    {
+      "id": "q9",
+      "askedBy": "maya",
+      "text": "After launch, is monitoring in scope: conversation logs, unanswered questions, conversion or engagement analytics? What metrics define success for the business and for the platform?",
+      "why": "It decides whether a monitoring/analytics module is designed. Without metrics, success criteria and the 'infer' intent cannot be made concrete.",
+      "status": "open"
+    }
+  ],
+  "define": {
+    "findings": [],
+    "journey": [],
+    "screens": []
+  },
+  "directions": [],
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
+  "discussion": {
+    "status": "not_started",
+    "rounds": []
+  },
+  "decisions": [],
+  "stages": {
+    "brief": {
+      "status": "needs_input",
+      "note": "Maya: I read the PRD in test2-wf16e.json. It has OCR artefacts and appears cut off after the fourth capability ('Answering FAQ'), so scope and acceptance cover only the visible text. The biggest unknown is which side of this two-sided product we design. I've assumed the business-side platform, with the shopper conversation as preview, until the PM confirms."
+    },
+    "define": {
+      "status": "upcoming"
+    },
+    "explore": {
+      "status": "upcoming"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "upcoming"
+    }
+  },
+  "requests": [],
+  "createdAt": "2026-11-03T16:07:04.803Z",
+  "updatedAt": "2026-11-03T16:08:39Z",
+  "intents": [
+    {
+      "op": "sequence",
+      "text": "Walk a business user through setting up an agent in order: define it, give it knowledge, test it, deploy it to a channel. Show at each point what is done and what blocks going live."
+    },
+    {
+      "op": "differentiate",
+      "text": "Make it obvious at a glance which agents are live, draft, paused or failing, and on which channels (web, app, WhatsApp)."
+    },
+    {
+      "op": "group",
+      "text": "Organise the 'network' so the user can see agents, the capabilities each one covers and the channels each one is on, without duplicating setup across channels."
+    },
+    {
+      "op": "infer",
+      "text": "Let the business judge whether an agent is ready and trustworthy (answer quality, missing knowledge) before and after it goes live."
+    }
+  ]
+}

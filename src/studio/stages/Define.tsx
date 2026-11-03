@@ -1,3 +1,4 @@
+import { OPERATIONS, TECHNIQUES } from '../../iris/taxonomy';
 import { useId, useState } from 'react';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
 import type { Finding, Project } from '../types';
@@ -19,6 +20,7 @@ export function DefineStage({ p, update, tab }: StageProps) {
   const askBtn = ready && !queued && p.stages.define.status !== 'working' ? <button className="btn" onClick={ask}>Ask Kai to define it</button> : null;
   const wait = !ready ? 'Kai starts once you approve the brief.' : queued ? 'Queued — Kai’s definition arrives when Claude Code runs it.' : 'Nothing here yet.';
 
+  if (tab === 'constellation' || (!tab && p.constellation)) return p.constellation ? <Constellation p={p} /> : <Waiting title="No constellation yet.">{wait}</Waiting>;
   if (tab === 'journey') return <Journey p={p} update={update} wait={wait} />;
   if (tab === 'screens') return <Screens p={p} update={update} wait={wait} />;
   return <Evidence p={p} update={update} wait={wait} askBtn={askBtn} />;
@@ -199,6 +201,64 @@ function Screens({ p, update, wait }: { p: Project; update: U; wait: string }) {
         <button className="btn h-9" onClick={add} disabled={!name.trim()}>
           <Plus size={14} /> Add screen
         </button>
+      </div>
+    </div>
+  );
+}
+
+/* Kai's constellation: for each intent, the techniques that matter and the real references showing them */
+function Constellation({ p }: { p: StageProps['p'] }) {
+  const c = p.constellation!;
+  const T = (id: string) => TECHNIQUES.find((t) => t.id === id);
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="font-display text-[19px] font-medium leading-snug">{c.focus}</p>
+      <div className="grid gap-3 md:grid-cols-2">
+        {OPERATIONS.filter((o) => c.techniques.some((t) => t.intent === o.id)).map((o) => (
+          <div key={o.id} className="flex flex-col gap-2 rounded-xl border bg-surface p-4" style={{ borderColor: `${o.colour}55` }}>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: o.colour }}>
+              {o.name}
+            </span>
+            {c.techniques
+              .filter((t) => t.intent === o.id)
+              .map((t) => (
+                <div key={t.tech} className="flex flex-col gap-0.5">
+                  <a href={`#/iris/${T(t.tech)?.op}/${t.tech}`} target="_blank" rel="noreferrer" className="text-[13.5px] font-medium hover:text-accent">
+                    {T(t.tech)?.name ?? t.tech} ↗
+                  </a>
+                  <span className="text-[12.5px] leading-relaxed text-muted">{t.why}</span>
+                </div>
+              ))}
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-3">
+        <span className="label-caps">References · {c.refs.length} · each verified by Kai</span>
+        {c.refs.map((r) => (
+          <article key={r.url} className="flex flex-col gap-2.5 rounded-xl border border-line bg-surface p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[14px] font-semibold">{r.product}</span>
+              <a href={r.url} target="_blank" rel="noreferrer" className="truncate text-[12.5px] text-accent hover:underline">
+                {r.title} ↗
+              </a>
+              <span className="ml-auto flex flex-wrap gap-1.5">
+                {r.tech.map((t) => (
+                  <span key={t} className="rounded-md border border-line px-1.5 py-[2px] text-[11px] text-[#c9d0c8]">
+                    {T(t)?.name ?? t}
+                  </span>
+                ))}
+              </span>
+            </div>
+            <div className="grid gap-2 md:grid-cols-3">
+              {([['Borrow', r.borrow, 'text-accent'], ['Why it fits', r.why, 'text-[#a9c2ea]'], ['Where it could fail', r.fail, 'text-[#f1c45c]']] as const).map(([l, v, cls]) => (
+                <div key={l} className="flex flex-col gap-1 rounded-lg bg-canvas p-3">
+                  <span className={`text-[10.5px] font-semibold uppercase tracking-[0.12em] ${cls}`}>{l}</span>
+                  <span className="text-[12.5px] leading-relaxed text-[#d3dad2]">{v}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   );
