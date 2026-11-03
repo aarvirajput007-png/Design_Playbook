@@ -1,74 +1,25 @@
 /** Studio landing: every project as a card, and the short form that starts one. */
-import { useContext, useEffect, useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  MessagesSquare,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-  FileText,
-  Link2,
-  Mic,
-  Plus,
-  X,
-} from "lucide-react";
-import { KITS } from "../styles/kits";
-import { api } from "../lib/api";
-import { useToast } from "../lib/toast";
-import { PageStatContext } from "../layout/AppShell";
-import {
-  SPECIALISTS,
-  STAGE_IDS,
-  type InputKind,
-  type Project,
-  type RequestType,
-} from "./types";
-import {
-  activeStage,
-  approvedCount,
-  fmtDate,
-  INPUT_KINDS,
-  inputKindLabel,
-  needsYou,
-  newProject,
-  ownerNames,
-  REQUEST_TYPES,
-  requestTypeLabel,
-  stageMeta,
-} from "./helpers";
-import { useProjects } from "./store";
-import { Avatar } from "./Avatar";
-import { FieldLabel, Modal, Spinner, StatusDot } from "./ui";
+import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, BookOpen, Check, MessagesSquare, MoreHorizontal, Pencil, Trash2, FileText, Link2, Mic, Plus, X } from 'lucide-react';
+import { KITS } from '../styles/kits';
+import { api } from '../lib/api';
+import { useToast } from '../lib/toast';
+import { PageStatContext } from '../layout/AppShell';
+import { SPECIALISTS, STAGE_IDS, type InputKind, type Project, type RequestType } from './types';
+import { activeStage, approvedCount, fmtDate, INPUT_KINDS, inputKindLabel, needsYou, newProject, ownerNames, REQUEST_TYPES, requestTypeLabel, stageMeta } from './helpers';
+import { useProjects } from './store';
+import { Avatar } from './Avatar';
+import { FieldLabel, Modal, Spinner, StatusDot } from './ui';
 
 export const kitName = (id?: string) => KITS.find((k) => k.id === id)?.name;
 
-export function ProjectList({
-  onOpen,
-  onStory,
-  onDiscussion,
-}: {
-  onOpen: (id: string) => void;
-  onStory: (id: string) => void;
-  onDiscussion: (id: string) => void;
-}) {
+export function ProjectList({ onOpen, onStory, onDiscussion }: { onOpen: (id: string) => void; onStory: (id: string) => void; onDiscussion: (id: string) => void }) {
   const { projects, error, reload } = useProjects();
   const [creating, setCreating] = useState(false);
   const setStat = useContext(PageStatContext);
   useEffect(() => {
-    setStat(
-      projects?.length
-        ? {
-            value: String(projects.length),
-            label:
-              projects.length === 1
-                ? "project in the studio"
-                : "projects in the studio",
-          }
-        : null,
-    );
+    setStat(projects?.length ? { value: String(projects.length), label: projects.length === 1 ? 'project in the studio' : 'projects in the studio' } : null);
     return () => setStat(null);
   }, [projects?.length, setStat]);
 
@@ -76,19 +27,14 @@ export function ProjectList({
     <div className="flex flex-col gap-6 px-8 pb-12 max-lg:px-6">
       <div className="flex items-center justify-between gap-4">
         <TeamStrip />
-        <button
-          className="btn btn-primary h-9 px-4"
-          onClick={() => setCreating(true)}
-        >
+        <button className="btn btn-primary h-9 px-4" onClick={() => setCreating(true)}>
           <Plus size={16} /> New project
         </button>
       </div>
 
       {error && (
         <div className="rounded-xl border border-[#6b2b2b] bg-[#2c1a1a] px-5 py-4 text-[13px] text-[#f2b3b3]">
-          Couldn’t reach the Form API. Projects live in{" "}
-          <code className="font-mono">data/projects/</code> and need the local
-          server.{" "}
+          Couldn’t reach the Form API. Projects live in <code className="font-mono">data/projects/</code> and need the local server.{' '}
           <button className="underline underline-offset-2" onClick={reload}>
             Try again
           </button>
@@ -99,20 +45,11 @@ export function ProjectList({
           <Spinner /> Loading projects…
         </div>
       )}
-      {projects && projects.length === 0 && (
-        <EmptyStudio onNew={() => setCreating(true)} />
-      )}
+      {projects && projects.length === 0 && <EmptyStudio onNew={() => setCreating(true)} />}
       {projects && projects.length > 0 && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
           {projects.map((p) => (
-            <ProjectCard
-              key={p.id}
-              p={p}
-              onOpen={() => onOpen(p.id)}
-              onStory={() => onStory(p.id)}
-              onDiscussion={() => onDiscussion(p.id)}
-              onChanged={reload}
-            />
+            <ProjectCard key={p.id} p={p} onOpen={() => onOpen(p.id)} onStory={() => onStory(p.id)} onDiscussion={() => onDiscussion(p.id)} onChanged={reload} />
           ))}
         </div>
       )}
@@ -138,8 +75,7 @@ function TeamStrip() {
         ))}
       </div>
       <span className="text-[13px] text-muted">
-        Maya, Kai, Arjun, Elena, Jules and Arthur —{" "}
-        <span className="text-ink">you make every decision.</span>
+        Maya, Kai, Arjun, Elena, Jules and Arthur — <span className="text-ink">you make every decision.</span>
       </span>
     </div>
   );
@@ -149,21 +85,20 @@ function TeamStrip() {
 function CardMenu({ p, onChanged }: { p: Project; onChanged: () => void }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
-  const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
   const [title, setTitle] = useState(p.title);
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const tid = useId();
   useEffect(() => {
     if (!open) return;
-    const off = (e: MouseEvent) =>
-      !box.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", off);
-    document.addEventListener("keydown", esc);
+    const off = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', off);
+    document.addEventListener('keydown', esc);
     return () => {
-      document.removeEventListener("mousedown", off);
-      document.removeEventListener("keydown", esc);
+      document.removeEventListener('mousedown', off);
+      document.removeEventListener('keydown', esc);
     };
   }, [open]);
   const rename = async () => {
@@ -172,17 +107,12 @@ function CardMenu({ p, onChanged }: { p: Project; onChanged: () => void }) {
     setBusy(true);
     try {
       // the server refuses the write if the project changed since this list loaded
-      await api.saveProject(
-        { ...p, title: t, updatedAt: new Date().toISOString() },
-        p.updatedAt,
-      );
+      await api.saveProject({ ...p, title: t, updatedAt: new Date().toISOString() }, p.updatedAt);
       toast(`Renamed to ${t}`);
       setDialog(null);
       onChanged();
     } catch {
-      toast(
-        "Couldn’t rename: the project changed elsewhere. Reload and try again.",
-      );
+      toast('Couldn’t rename: the project changed elsewhere. Reload and try again.');
     } finally {
       setBusy(false);
     }
@@ -195,83 +125,41 @@ function CardMenu({ p, onChanged }: { p: Project; onChanged: () => void }) {
       setDialog(null);
       onChanged();
     } catch {
-      toast("Couldn’t delete the project.");
+      toast('Couldn’t delete the project.');
     } finally {
       setBusy(false);
     }
   };
-  const item =
-    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-hover";
+  const item = 'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-hover';
   return (
     <div ref={box} className="relative ml-auto">
-      <button
-        className="icon-btn"
-        aria-label={`More actions for ${p.title}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
+      <button className="icon-btn" aria-label={`More actions for ${p.title}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <MoreHorizontal size={16} />
       </button>
       {open && (
-        <div
-          role="menu"
-          className="absolute bottom-full right-0 z-20 mb-1.5 w-40 rounded-lg border border-line bg-canvas p-1 shadow-xl"
-        >
-          <button
-            role="menuitem"
-            className={item}
-            onClick={() => (
-              setOpen(false),
-              setTitle(p.title),
-              setDialog("rename")
-            )}
-          >
+        <div role="menu" className="absolute bottom-full right-0 z-20 mb-1.5 w-40 rounded-lg border border-line bg-canvas p-1 shadow-xl">
+          <button role="menuitem" className={item} onClick={() => (setOpen(false), setTitle(p.title), setDialog('rename'))}>
             <Pencil size={14} className="text-muted" /> Rename
           </button>
-          <button
-            role="menuitem"
-            className={`${item} text-[#f28b8b]`}
-            onClick={() => (setOpen(false), setDialog("delete"))}
-          >
+          <button role="menuitem" className={`${item} text-[#f28b8b]`} onClick={() => (setOpen(false), setDialog('delete'))}>
             <Trash2 size={14} /> Delete
           </button>
         </div>
       )}
-      {dialog === "rename" &&
+      {/* dialogs render on <body> so the next card's footer can't paint over them */}
+      {dialog === 'rename' &&
         createPortal(
-          <Modal
-            labelledBy={tid}
-            onClose={() => setDialog(null)}
-            className="w-[420px] rounded-2xl"
-          >
-            <form
-              className="flex flex-col gap-4 p-6"
-              onSubmit={(e) => (e.preventDefault(), rename())}
-            >
+          <Modal labelledBy={tid} onClose={() => setDialog(null)} className="w-[420px] rounded-2xl">
+            <form className="flex flex-col gap-4 p-6" onSubmit={(e) => (e.preventDefault(), rename())}>
               <h2 id={tid} className="text-[16px] font-semibold">
                 Rename project
               </h2>
-              <input
-                data-autofocus
-                className="field"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                aria-label="Project name"
-              />
+              <input data-autofocus className="field" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Project name" />
               <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setDialog(null)}
-                >
+                <button type="button" className="btn" onClick={() => setDialog(null)}>
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary disabled:opacity-50"
-                  disabled={busy || !title.trim()}
-                >
+                <button type="submit" className="btn btn-primary disabled:opacity-50" disabled={busy || !title.trim()}>
                   Save
                 </button>
               </div>
@@ -279,34 +167,19 @@ function CardMenu({ p, onChanged }: { p: Project; onChanged: () => void }) {
           </Modal>,
           document.body,
         )}
-      {dialog === "delete" &&
+      {dialog === 'delete' &&
         createPortal(
-          <Modal
-            labelledBy={tid}
-            onClose={() => setDialog(null)}
-            className="w-[420px] rounded-2xl"
-          >
+          <Modal labelledBy={tid} onClose={() => setDialog(null)} className="w-[420px] rounded-2xl">
             <div className="flex flex-col gap-4 p-6">
               <h2 id={tid} className="text-[16px] font-semibold">
                 Delete “{p.title}”?
               </h2>
-              <p className="text-[13px] leading-relaxed text-muted">
-                The brief, research, directions and the whole discussion are
-                removed from data/projects/. This can’t be undone here.
-              </p>
+              <p className="text-[13px] leading-relaxed text-muted">The brief, research, directions and the whole discussion are removed from data/projects/. This can’t be undone here.</p>
               <div className="flex justify-end gap-2">
-                <button
-                  className="btn"
-                  data-autofocus
-                  onClick={() => setDialog(null)}
-                >
+                <button className="btn" data-autofocus onClick={() => setDialog(null)}>
                   Cancel
                 </button>
-                <button
-                  className="btn border-[#6b2b2b] text-[#f28b8b] hover:bg-[#2c1a1a] disabled:opacity-50"
-                  disabled={busy}
-                  onClick={remove}
-                >
+                <button className="btn border-[#6b2b2b] text-[#f28b8b] hover:bg-[#2c1a1a] disabled:opacity-50" disabled={busy} onClick={remove}>
                   Delete project
                 </button>
               </div>
@@ -318,22 +191,9 @@ function CardMenu({ p, onChanged }: { p: Project; onChanged: () => void }) {
   );
 }
 
-const cardBtn =
-  "inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-2 rounded-lg border border-line bg-canvas px-3 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent";
+const cardBtn ='inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-2 rounded-lg border border-line bg-canvas px-3 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent';
 
-function ProjectCard({
-  p,
-  onOpen,
-  onStory,
-  onDiscussion,
-  onChanged,
-}: {
-  p: Project;
-  onOpen: () => void;
-  onStory: () => void;
-  onDiscussion: () => void;
-  onChanged: () => void;
-}) {
+function ProjectCard({ p, onOpen, onStory, onDiscussion, onChanged }: { p: Project; onOpen: () => void; onStory: () => void; onDiscussion: () => void; onChanged: () => void }) {
   const active = activeStage(p);
   const done = approvedCount(p);
   const you = needsYou(p);
@@ -341,29 +201,20 @@ function ProjectCard({
   return (
     <div className="group relative flex min-h-[208px] flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition-colors hover:border-[#3f4848] hover:bg-[#1f2425]">
       {/* the whole card opens the project; the storyboard button sits above that hit area */}
-      <button
-        onClick={onOpen}
-        className="absolute inset-0 rounded-2xl"
-        aria-label={`Open ${p.title}`}
-      />
+      <button onClick={onOpen} className="absolute inset-0 rounded-2xl" aria-label={`Open ${p.title}`} />
       <div className="flex h-6 items-center gap-2">
-        <span className="rounded-[6px] border border-accent/45 px-2 py-[4px] text-[10px] font-semibold uppercase leading-none tracking-[0.13em] text-accent">
-          {requestTypeLabel(p.requestType)}
-        </span>
+        <span className="rounded-[6px] border border-accent/45 px-2 py-[4px] text-[10px] font-semibold uppercase leading-none tracking-[0.13em] text-accent">{requestTypeLabel(p.requestType)}</span>
         {p.sample && <span className="text-[11.5px] text-muted">Sample</span>}
         {you && (
           <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#5c4a22] bg-[#2a2416] px-2 py-[3px] text-[11px] font-medium text-[#f1c45c]">
-            <span className="size-1.5 rounded-full bg-[#f1c45c]" /> Needs your
-            input
+            <span className="size-1.5 rounded-full bg-[#f1c45c]" /> Needs your input
           </span>
         )}
       </div>
       <div className="flex flex-col gap-1.5">
-        <h3 className="font-display text-[20px] font-medium leading-snug tracking-[-0.02em] text-ink">
-          {p.title}
-        </h3>
+        <h3 className="font-display text-[20px] font-medium leading-snug tracking-[-0.02em] text-ink">{p.title}</h3>
         <p className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted">
-          {p.inputKind === "prd" ? <FileText size={13} /> : <Mic size={13} />}
+          {p.inputKind === 'prd' ? <FileText size={13} /> : <Mic size={13} />}
           {inputKindLabel(p.inputKind)}
           {brand && <span>· {brand}</span>}
           <span>· Updated {fmtDate(p.updatedAt)}</span>
@@ -373,48 +224,24 @@ function ProjectCard({
         <div className="flex gap-1" aria-label={`${done} of 5 stages approved`}>
           {STAGE_IDS.map((s) => {
             const st = p.stages[s].status;
-            const bg =
-              st === "approved"
-                ? "bg-accent"
-                : st === "stale"
-                  ? "bg-[#f5a656]"
-                  : st === "failed"
-                    ? "bg-[#f28b8b]"
-                    : s === active
-                      ? "bg-[#5d6a5a]"
-                      : "bg-[#2c3334]";
-            return (
-              <span
-                key={s}
-                className={`h-1.5 flex-1 rounded-full ${bg}`}
-                title={`${stageMeta(s).name}: ${st.replace("_", " ")}`}
-              />
-            );
+            const bg = st === 'approved' ? 'bg-accent' : st === 'stale' ? 'bg-[#f5a656]' : st === 'failed' ? 'bg-[#f28b8b]' : s === active ? 'bg-[#5d6a5a]' : 'bg-[#2c3334]';
+            return <span key={s} className={`h-1.5 flex-1 rounded-full ${bg}`} title={`${stageMeta(s).name}: ${st.replace('_', ' ')}`} />;
           })}
         </div>
         <div className="flex items-center justify-between text-[12.5px]">
           <span className="flex items-center gap-2 text-muted">
             <StatusDot status={p.stages[active].status} />
-            <span className="text-ink">{stageMeta(active).name}</span> ·{" "}
-            {ownerNames(active)}
+            <span className="text-ink">{stageMeta(active).name}</span> · {ownerNames(active)}
           </span>
           <span className="tabular-nums text-muted">
             <span className="text-ink">{done}</span> / 5 approved
           </span>
         </div>
         <div className="relative z-10 flex items-center gap-2 border-t border-line pt-3">
-          <button
-            onClick={onStory}
-            className={cardBtn}
-            title="The case study: who did what, why, and where it ended"
-          >
+          <button onClick={onStory} className={cardBtn} title="The case study: who did what, why, and where it ended">
             <BookOpen size={14} /> Storyboard
           </button>
-          <button
-            onClick={onDiscussion}
-            className={cardBtn}
-            title="The three-round expert discussion"
-          >
+          <button onClick={onDiscussion} className={cardBtn} title="The three-round expert discussion">
             <MessagesSquare size={14} /> Discussion room
           </button>
           <CardMenu p={p} onChanged={onChanged} />
@@ -429,14 +256,9 @@ function EmptyStudio({ onNew }: { onNew: () => void }) {
     <div className="grid gap-8 rounded-2xl border border-line bg-surface p-8 lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col items-start gap-4">
         <span className="label-caps">No projects yet</span>
-        <h2 className="font-display text-[28px] font-medium leading-tight tracking-[-0.03em]">
-          Bring the requirement. The team does the legwork.
-        </h2>
+        <h2 className="font-display text-[28px] font-medium leading-tight tracking-[-0.03em]">Bring the requirement. The team does the legwork.</h2>
         <p className="max-w-[440px] text-[13.5px] leading-relaxed text-muted">
-          Paste a PRD or write down what was said in the meeting. Maya drafts
-          the brief and asks what’s missing; the others define, explore two
-          directions and argue them out. Nothing moves forward until you approve
-          it.
+          Paste a PRD or write down what was said in the meeting. Maya drafts the brief and asks what’s missing; the others define, explore two directions and argue them out. Nothing moves forward until you approve it.
         </p>
         <button className="btn btn-primary mt-2 h-9 px-4" onClick={onNew}>
           <Plus size={16} /> New project
@@ -447,13 +269,9 @@ function EmptyStudio({ onNew }: { onNew: () => void }) {
           const m = stageMeta(s);
           return (
             <li key={s} className="flex items-center gap-4 bg-canvas px-4 py-3">
-              <span className="w-6 font-mono text-[11px] text-muted">
-                0{i + 1}
-              </span>
+              <span className="w-6 font-mono text-[11px] text-muted">0{i + 1}</span>
               <span className="w-16 text-[13px] font-medium">{m.name}</span>
-              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted">
-                {m.output}
-              </span>
+              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted">{m.output}</span>
               <span className="flex -space-x-1.5">
                 {m.owners.map((o) => (
                   <Avatar key={o} id={o} size={24} ring />
@@ -467,82 +285,45 @@ function EmptyStudio({ onNew }: { onNew: () => void }) {
   );
 }
 
-function NewProjectDialog({
-  onClose,
-  onCreated,
-}: {
-  onClose: () => void;
-  onCreated: (id: string) => void;
-}) {
+function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const toast = useToast();
-  const ids = {
-    title: useId(),
-    request: useId(),
-    brand: useId(),
-    url: useId(),
-    note: useId(),
-    head: useId(),
-  };
-  const [title, setTitle] = useState("");
-  const [type, setType] = useState<RequestType>("module");
-  const [kind, setKind] = useState<InputKind>("prd");
-  const [request, setRequest] = useState("");
-  const [brand, setBrand] = useState("");
-  const [url, setUrl] = useState("");
-  const [note, setNote] = useState("");
+  const ids = { title: useId(), request: useId(), brand: useId(), url: useId(), note: useId(), head: useId() };
+  const [title, setTitle] = useState('');
+  const [type, setType] = useState<RequestType>('module');
+  const [kind, setKind] = useState<InputKind>('prd');
+  const [request, setRequest] = useState('');
+  const [brand, setBrand] = useState('');
+  const [url, setUrl] = useState('');
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
-  const missing = [
-    !title.trim() && "a title",
-    !request.trim() && "the requirement",
-  ].filter(Boolean) as string[];
+  const missing = [!title.trim() && 'a title', !request.trim() && 'the requirement'].filter(Boolean) as string[];
 
   const create = async () => {
     setTried(true);
     if (missing.length) return;
     setBusy(true);
     try {
-      const p = newProject({
-        title,
-        requestType: type,
-        inputKind: kind,
-        request: request.trim(),
-        brand,
-        existingScreen: {
-          url: url.trim() || undefined,
-          note: note.trim() || undefined,
-        },
-      });
+      const p = newProject({ title, requestType: type, inputKind: kind, request: request.trim(), brand, existingScreen: { url: url.trim() || undefined, note: note.trim() || undefined } });
       await api.saveProject(p);
-      toast("Project created · Maya’s brief draft is queued");
+      toast('Project created · Maya’s brief draft is queued');
       onCreated(p.id);
     } catch {
-      toast("Couldn’t create the project — is the Form API running?");
+      toast('Couldn’t create the project — is the Form API running?');
       setBusy(false);
     }
   };
 
   return (
-    <Modal
-      labelledBy={ids.head}
-      onClose={onClose}
-      className="max-h-full w-full max-w-[780px] rounded-[20px]"
-    >
+    <Modal labelledBy={ids.head} onClose={onClose} className="max-h-full w-full max-w-[780px] rounded-[20px]">
       <header className="flex shrink-0 items-start gap-4 border-b border-line px-7 py-5">
         <div className="flex flex-col gap-1">
           <span className="label-caps">New project</span>
-          <h2
-            id={ids.head}
-            className="font-display text-[22px] font-medium tracking-[-0.02em]"
-          >
+          <h2 id={ids.head} className="font-display text-[22px] font-medium tracking-[-0.02em]">
             What are we designing?
           </h2>
         </div>
-        <button
-          className="icon-btn ml-auto"
-          onClick={onClose}
-          aria-label="Close"
-        >
+        <button className="icon-btn ml-auto" onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
       </header>
@@ -550,89 +331,40 @@ function NewProjectDialog({
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-7 py-6">
         <div className="flex flex-col gap-1.5">
           <FieldLabel htmlFor={ids.title}>Title</FieldLabel>
-          <input
-            id={ids.title}
-            data-autofocus
-            className="field h-10 text-[14px]"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Price alerts on the stock page"
-            aria-invalid={tried && !title.trim()}
-          />
+          <input id={ids.title} data-autofocus className="field h-10 text-[14px]" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Price alerts on the stock page" aria-invalid={tried && !title.trim()} />
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[12.5px] font-medium">
-            What kind of request is it?
-          </legend>
+          <legend className="mb-2 text-[12.5px] font-medium">What kind of request is it?</legend>
           <div className="grid grid-cols-3 gap-2.5 max-md:grid-cols-1">
             {REQUEST_TYPES.map((r) => (
-              <label
-                key={r.id}
-                className={`relative flex cursor-pointer flex-col gap-1.5 rounded-xl border p-3.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${type === r.id ? "border-accent/60 bg-accent/[0.07]" : "border-line bg-surface hover:bg-hover"}`}
-              >
-                <input
-                  type="radio"
-                  name="rtype"
-                  className="sr-only"
-                  checked={type === r.id}
-                  onChange={() => setType(r.id)}
-                />
-                <span className="flex items-center gap-2 pr-5 text-[13.5px] font-medium leading-snug">
-                  {r.label}
-                </span>
-                <span className="text-[12px] leading-relaxed text-muted">
-                  {r.hint}
-                </span>
-                {r.tag && (
-                  <span className="absolute right-3 top-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
-                    {r.tag}
-                  </span>
-                )}
-                {type === r.id && !r.tag && (
-                  <Check
-                    size={14}
-                    className="absolute right-3 top-3.5 text-accent"
-                    aria-hidden
-                  />
-                )}
+              <label key={r.id} className={`relative flex cursor-pointer flex-col gap-1.5 rounded-xl border p-3.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${type === r.id ? 'border-accent/60 bg-accent/[0.07]' : 'border-line bg-surface hover:bg-hover'}`}>
+                <input type="radio" name="rtype" className="sr-only" checked={type === r.id} onChange={() => setType(r.id)} />
+                <span className="flex items-center gap-2 pr-5 text-[13.5px] font-medium leading-snug">{r.label}</span>
+                <span className="text-[12px] leading-relaxed text-muted">{r.hint}</span>
+                {r.tag && <span className="absolute right-3 top-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">{r.tag}</span>}
+                {type === r.id && !r.tag && <Check size={14} className="absolute right-3 top-3.5 text-accent" aria-hidden />}
               </label>
             ))}
           </div>
         </fieldset>
 
-        {type === "addon" && (
+        {type === 'addon' && (
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-panel p-4 max-md:grid-cols-1">
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor={ids.url} hint="Optional">
                 Existing screen link
               </FieldLabel>
               <div className="relative">
-                <Link2
-                  size={14}
-                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted"
-                />
-                <input
-                  id={ids.url}
-                  className="field pl-8"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://…"
-                  inputMode="url"
-                />
+                <Link2 size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+                <input id={ids.url} className="field pl-8" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" inputMode="url" />
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor={ids.note} hint="Optional">
                 About that screen
               </FieldLabel>
-              <input
-                id={ids.note}
-                className="field"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Where it lives, who uses it today"
-              />
+              <input id={ids.note} className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Where it lives, who uses it today" />
             </div>
           </div>
         )}
@@ -640,22 +372,10 @@ function NewProjectDialog({
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <FieldLabel htmlFor={ids.request}>The requirement</FieldLabel>
-            <div
-              className="seg-group h-8"
-              role="radiogroup"
-              aria-label="Where it came from"
-            >
+            <div className="seg-group h-8" role="radiogroup" aria-label="Where it came from">
               {INPUT_KINDS.map((k) => (
-                <button
-                  key={k.id}
-                  role="radio"
-                  aria-checked={kind === k.id}
-                  data-active={kind === k.id}
-                  className="seg !h-[26px]"
-                  onClick={() => setKind(k.id)}
-                  title={k.hint}
-                >
-                  {k.id === "prd" ? <FileText size={13} /> : <Mic size={13} />}
+                <button key={k.id} role="radio" aria-checked={kind === k.id} data-active={kind === k.id} className="seg !h-[26px]" onClick={() => setKind(k.id)} title={k.hint}>
+                  {k.id === 'prd' ? <FileText size={13} /> : <Mic size={13} />}
                   {k.label}
                 </button>
               ))}
@@ -666,28 +386,16 @@ function NewProjectDialog({
             className="field h-auto min-h-[200px] resize-y py-3 text-[13.5px] leading-relaxed"
             value={request}
             onChange={(e) => setRequest(e.target.value)}
-            placeholder={
-              kind === "prd"
-                ? "Paste the PRD, or write down what was said"
-                : "Write down what was said — who asked, what they want, any constraints they mentioned"
-            }
+            placeholder={kind === 'prd' ? 'Paste the PRD, or write down what was said' : 'Write down what was said — who asked, what they want, any constraints they mentioned'}
             aria-invalid={tried && !request.trim()}
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <FieldLabel
-            htmlFor={ids.brand}
-            hint="Optional — constrains the team to its tokens"
-          >
+          <FieldLabel htmlFor={ids.brand} hint="Optional — constrains the team to its tokens">
             Brand kit
           </FieldLabel>
-          <select
-            id={ids.brand}
-            className="field max-w-[320px]"
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
-          >
+          <select id={ids.brand} className="field max-w-[320px]" value={brand} onChange={(e) => setBrand(e.target.value)}>
             <option value="">No brand kit</option>
             {KITS.map((k) => (
               <option key={k.id} value={k.id}>
@@ -699,24 +407,14 @@ function NewProjectDialog({
       </div>
 
       <footer className="flex shrink-0 items-center gap-3 border-t border-line bg-panel px-7 py-4">
-        <span
-          className={`text-[12.5px] ${tried && missing.length ? "text-[#f1c45c]" : "text-muted"}`}
-        >
-          {tried && missing.length
-            ? `Add ${missing.join(" and ")} to start.`
-            : "Maya drafts the brief and her questions next."}
+        <span className={`text-[12.5px] ${tried && missing.length ? 'text-[#f1c45c]' : 'text-muted'}`}>
+          {tried && missing.length ? `Add ${missing.join(' and ')} to start.` : 'Maya drafts the brief and her questions next.'}
         </span>
         <button className="btn ml-auto h-9" onClick={onClose}>
           Cancel
         </button>
-        <button
-          className="btn btn-primary h-9 px-4"
-          onClick={create}
-          disabled={busy}
-          aria-disabled={busy}
-        >
-          {busy ? <Spinner size={14} /> : null} Create project{" "}
-          <ArrowRight size={15} />
+        <button className="btn btn-primary h-9 px-4" onClick={create} disabled={busy} aria-disabled={busy}>
+          {busy ? <Spinner size={14} /> : null} Create project <ArrowRight size={15} />
         </button>
       </footer>
     </Modal>
