@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { exportToBoard } from '../toBoard';
 import { Info, Plus, X } from 'lucide-react';
 import type { ComponentUse } from '../types';
 import { CHECKS, queue } from '../helpers';
@@ -18,7 +19,10 @@ export function DesignStage({ p, update, tab }: StageProps) {
   if (tab === 'final' || !tab) {
     const d = DESIGNS[p.id];
     return d ? (
-      <DesignViewer d={d} versions={DESIGN_VERSIONS[p.id]} />
+      <DesignViewer d={d} versions={DESIGN_VERSIONS[p.id]} onBoard={async () => {
+            const id = await exportToBoard(p, DESIGN_VERSIONS[p.id] ?? [{ label: 'Final', d: DESIGNS[p.id] }]);
+            window.location.hash = `/board/${id}`;
+          }} />
     ) : (
       <Waiting title={p.chosen ? 'Jules hasn’t built the final screens yet.' : 'Choose a direction first.'}>
         {p.chosen ? `Ask Claude Code to build the final design for ${p.title}. Screens are composed from the brief’s intents first, then the brand kit, with every region pinned to its technique.` : 'The final screens are built from the direction you choose in Explore.'}

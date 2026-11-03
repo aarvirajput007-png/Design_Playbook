@@ -127,3 +127,17 @@ Jules builds the final screens in code under `src/studio/designs/<project>.tsx`,
    (open blockers, unanswered PM questions).
 5. Write `design.components` (reuse/adapt/new), set the design stage to `needs_review`. Approval
    stays with the owner. Example content is labelled illustrative.
+
+## The Board is where the owner sees the design
+
+After any design version is built or revised, export it to the project's Board file
+(`data/boards/studio-<project-id>.json`) with "Open in Board" on Design → Final design (or by
+clicking it headlessly). `src/studio/toBoard.tsx` converts every screen into named Board layers
+(frames with auto layout, text, images, icons), creates text and colour styles, and adds comments:
+each design pin (from the designer), each design-review comment (on the version it reviewed),
+each critique issue (on the original screenshot page). Re-exporting replaces only pages whose id
+starts `studio-pg-` and comments whose id starts `sc-`; everything the owner made stays.
+
+The owner asks for changes in the Board: comments not starting `sc-` are owner comments. When
+asked to "run the team", read them from the Board file and treat them as owner interjections
+(e.g. "@Jules more air on the stage" → a revision by Jules, then the review loop).

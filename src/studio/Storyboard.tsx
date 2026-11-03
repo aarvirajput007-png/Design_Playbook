@@ -5,6 +5,7 @@
  * chapter links back to the stage where the work lives.
  */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { exportToBoard } from './toBoard';
 import { createPortal } from 'react-dom';
 import { ArrowRight, ArrowUpRight, BookMarked, Check, CircleDashed, FlaskConical, HelpCircle, Landmark, Minus, Plus, Scale, TriangleAlert } from 'lucide-react';
 import { KITS, fontsUrl, type Kit } from '../styles/kits';
@@ -537,7 +538,10 @@ function DesignChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId) => void
       )}
       {DESIGNS[p.id] ? (
         <Block title="Final design · every region pinned to its reason">
-          <DesignViewer d={DESIGNS[p.id]} versions={DESIGN_VERSIONS[p.id]} />
+          <DesignViewer d={DESIGNS[p.id]} versions={DESIGN_VERSIONS[p.id]} onBoard={async () => {
+            const id = await exportToBoard(p, DESIGN_VERSIONS[p.id] ?? [{ label: 'Final', d: DESIGNS[p.id] }]);
+            window.location.hash = `/board/${id}`;
+          }} />
         </Block>
       ) : (
         <Pending title="Final design" body={p.chosen ? 'Direction chosen. The final screens are drawn here next, in the brand kit, with every state.' : 'The final screens are drawn after you choose a direction. Until then the wireframes in Explore are the latest design.'} />

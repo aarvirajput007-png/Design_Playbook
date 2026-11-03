@@ -91,7 +91,8 @@ function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignS
   );
 }
 
-export function DesignViewer({ d: current, compact, versions }: { d: FinalDesign; compact?: boolean; versions?: { label: string; d: FinalDesign }[] }) {
+export function DesignViewer({ d: current, compact, versions, onBoard }: { d: FinalDesign; compact?: boolean; versions?: { label: string; d: FinalDesign }[]; onBoard?: () => Promise<void> }) {
+  const [boarding, setBoarding] = useState(false);
   const [vi, setVi] = useState(0);
   const d = versions?.[vi]?.d ?? current;
   const toast = useToast();
@@ -164,6 +165,23 @@ export function DesignViewer({ d: current, compact, versions }: { d: FinalDesign
             After
           </button>
         </div>
+        {onBoard && (
+          <button
+            className="btn btn-primary h-9 whitespace-nowrap"
+            disabled={boarding}
+            onClick={async () => {
+              setBoarding(true);
+              try {
+                await onBoard();
+              } catch {
+                toast('Couldn’t build the Board file. Is the Form API running?');
+              }
+              setBoarding(false);
+            }}
+          >
+            {boarding ? 'Building in Board…' : 'Open in Board'}
+          </button>
+        )}
         <span className="flex overflow-hidden rounded-lg border border-line">
           <IconBtn label={showPins ? 'Hide pins' : 'Show pins'} onClick={() => setShowPins(!showPins)} disabled={view === 'before'}>
             {showPins ? <EyeOff size={15} /> : <Eye size={15} />}
