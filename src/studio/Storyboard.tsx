@@ -5,6 +5,7 @@
  * chapter links back to the stage where the work lives.
  */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, ArrowUpRight, BookMarked, Check, CircleDashed, FlaskConical, HelpCircle, Landmark, Minus, Plus, Scale, TriangleAlert } from 'lucide-react';
 import { KITS, fontsUrl, type Kit } from '../styles/kits';
 import { KIT_SCREENS } from '../styles/KitScreens';
@@ -908,10 +909,10 @@ function CritiqueChapter({ p }: { p: Project }) {
   const sev = { blocker: 'text-[#f2a3a3] border-[#6b2b2b] bg-[#2a1818]', major: 'text-[#f5a656] border-[#6a4620] bg-[#1f1b16]', minor: 'text-muted border-line bg-canvas' } as const;
   return (
     <Chapter id="critique" n="00" kicker="The design you brought" title="What works, what doesn’t, and why." owners={['maya', 'kai', 'arjun', 'elena', 'jules', 'arthur']}>
-      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <div className="flex flex-col gap-2">
+      <div className="grid items-start gap-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+        <div className="flex flex-col items-center gap-2 lg:sticky lg:top-6">
           {shot?.image ? (
-            <img src={shot.image} alt="The design under critique" className="w-full rounded-xl border border-line bg-canvas object-contain" />
+            <ShotFrame src={shot.image} url={shot.url} />
           ) : (
             <div className="grid aspect-[16/10] place-items-center rounded-xl border border-dashed border-line text-[13px] text-muted">No screenshot, only a link</div>
           )}
@@ -962,5 +963,57 @@ function CritiqueChapter({ p }: { p: Project }) {
         </div>
       </div>
     </Chapter>
+  );
+}
+
+/**
+ * The design under critique, in a device frame that fits its shape: a phone for portrait
+ * screenshots, a browser window for wide ones. Fixed height, scrolls inside, click for full size.
+ */
+function ShotFrame({ src, url }: { src: string; url?: string }) {
+  const [shape, setShape] = useState<'phone' | 'browser' | null>(null);
+  const [full, setFull] = useState(false);
+  const img = (
+    <img
+      src={src}
+      alt="The design under critique"
+      className="block w-full"
+      onLoad={(e) => setShape(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.15 ? 'phone' : 'browser')}
+    />
+  );
+  const open = (
+    <button type="button" onClick={() => setFull(true)} className="block w-full cursor-zoom-in text-left" aria-label="Open the screenshot full size">
+      {img}
+    </button>
+  );
+  return (
+    <>
+      {shape === 'browser' ? (
+        <div className="w-[min(560px,100%)] overflow-hidden rounded-xl border border-[#3a4242] bg-[#222828] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)]">
+          <div className="flex items-center gap-2 border-b border-[#3a4242] px-3 py-2">
+            <span className="flex gap-1.5" aria-hidden>
+              <span className="size-2.5 rounded-full bg-[#4a5352]" />
+              <span className="size-2.5 rounded-full bg-[#4a5352]" />
+              <span className="size-2.5 rounded-full bg-[#4a5352]" />
+            </span>
+            <span className="mx-auto max-w-[70%] truncate rounded-md bg-canvas px-3 py-0.5 text-[11px] text-muted">{url ? url.replace(/^https?:\/\//, '') : 'Screenshot'}</span>
+          </div>
+          <div className="max-h-[420px] overflow-y-auto">{open}</div>
+        </div>
+      ) : (
+        // phone, and the frame shown while the image measures itself
+        <div className="w-[300px] rounded-[40px] border border-[#3a4242] bg-[#0e1111] p-2.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)]">
+          <div className="relative max-h-[600px] overflow-y-auto rounded-[30px] bg-canvas [scrollbar-width:none]">{open}</div>
+        </div>
+      )}
+      <span className="text-[11.5px] text-muted">Scroll inside the frame · click for full size</span>
+      {full &&
+        createPortal(
+          <div className="fixed inset-0 z-50 grid place-items-center overflow-auto bg-black/80 p-6" onClick={() => setFull(false)} onKeyDown={(e) => e.key === 'Escape' && setFull(false)} role="dialog" aria-label="Screenshot, full size" tabIndex={-1} ref={(el) => el?.focus()}>
+            <img src={src} alt="The design under critique, full size" className="max-h-[92vh] max-w-full rounded-lg object-contain" />
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
