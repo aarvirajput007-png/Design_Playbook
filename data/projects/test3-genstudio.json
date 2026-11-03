@@ -764,7 +764,7 @@
   "design": {
     "components": [],
     "checks": {},
-    "notes": "v1 by Jules (5 screens). Design review round 1: Elena and Arthur, 20 comments; Jules revising to v2."
+    "notes": "v2 by Jules after review. Round-2 check: 18 resolved, 1 partly, 1 declined_accepted. Both reviewers: ready. 8 smaller new issues logged."
   },
   "discussion": {
     "status": "concluded",
@@ -1271,8 +1271,8 @@
       "note": "A by Arjun (fix in place), B by Elena (rethink). Their agents, unedited."
     },
     "design": {
-      "status": "working",
-      "note": "Jules is building the recommended direction."
+      "status": "needs_review",
+      "note": "v2 ready for your review (both reviewers: ready). Approval is yours."
     },
     "deliver": {
       "status": "needs_review",
@@ -1281,7 +1281,7 @@
   },
   "requests": [],
   "createdAt": "2026-11-03T16:37:13Z",
-  "updatedAt": "2026-11-03T17:38:01Z",
+  "updatedAt": "2026-11-03T17:55:26Z",
   "critique": {
     "issues": [
       {
@@ -2596,7 +2596,7 @@
           "severity": "blocker",
           "change": "Put a real sample line in plain ink on S3 and S4 (e.g. 'Hydrates for 24 hours*', marked as a sample). Then design the empty case on S3: the line shows 'Benefit line is empty' with an inline 'Write it' link back to the Script step, and Generate reads 'Generate · add your benefit line first' (disabled), or offers 'Generate without it · 2 scenes'. Add a quiet note under Continue on S1: '1 line still needs your words, you can finish it later'.",
           "id": "rv1-elena-1",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 1,
@@ -2611,7 +2611,7 @@
           "severity": "major",
           "change": "Show the last action in the label, 'Undo rewrite', and render it only after an action has been taken, so it is absent on a fresh line. Combine with versions as '‹ Draft 2 of 3 ›' with both arrows, so going back through drafts and Undo are clearly one history.",
           "id": "rv1-elena-2",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 1,
@@ -2626,7 +2626,7 @@
           "severity": "major",
           "change": "Rename it 'Redraft AI lines' and state 'Your written lines stay'. After it runs, show an inline bar above the beats: 'Redrafted 2 lines · Undo redraft'. It stays until the next edit.",
           "id": "rv1-elena-3",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 3,
@@ -2641,7 +2641,7 @@
           "severity": "major",
           "change": "Add the in-progress screen. Reuse S4's four-segment log (Voice, Lip-sync, Scenes, Final) filling stage by stage, plus 'Cancel · no charge' as a text link, plus 'You can leave, we'll save it to Projects'. The stage shows the draft dimmed with 'Rendering scene 2 of 3'.",
           "id": "rv1-elena-4",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 5,
@@ -2656,7 +2656,7 @@
           "severity": "major",
           "change": "Darken the label to ink2 #6b5d53 (about 4.5:1 on #e6dfd2, check), or keep the fill and use C.ink text at 60% weight. Alternatively, lighten the fill to #efe9de and keep the text at #6b5d53.",
           "id": "rv1-elena-5",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 3,
@@ -2671,7 +2671,7 @@
           "severity": "major",
           "change": "Draw the failure variant. Pin 4 becomes a warning icon plus 'Draft preview unavailable · Try again'. The primary becomes 'Generate without preview · 15 credits*'. The stage shows a single still with 'Preview couldn't load'.",
           "id": "rv1-elena-6",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 5,
@@ -2686,7 +2686,7 @@
           "severity": "minor",
           "change": "Add 'Undo rewrite' at the right end of the chip row, as on desktop. Make 'Step 2 of 5' a tappable '‹ Step 2 of 5' that opens the finished steps.",
           "id": "rv1-elena-7",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 4,
@@ -2701,7 +2701,7 @@
           "severity": "minor",
           "change": "Relabel it 'Edit a copy · re-render 15*' and add a sub-line: 'This version stays in Projects.' Clicking returns to Review with all steps filled. Give both paid follow-ups the same Quiet button style.",
           "id": "rv1-elena-8",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 1,
@@ -2716,7 +2716,7 @@
           "severity": "minor",
           "change": "Keep the ticks and the circled number, and drop the 'Step 2 of 5' eyebrow on desktop (keep it on phone, where the ticks are hidden). On S4, replace the ticks with a single 'Back to edit' text link.",
           "id": "rv1-elena-9",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 2,
@@ -2731,7 +2731,7 @@
           "severity": "minor",
           "change": "Make play preview-only: the stage shows 'Previewing Mei · Emma selected', with a 'Use Mei' button on the stage. The top button follows whoever is being previewed.",
           "id": "rv1-elena-10",
-          "status": "open"
+          "status": "resolved"
         }
       ],
       "conditions": [
@@ -2806,7 +2806,7 @@
           "severity": "blocker",
           "change": "Add a second gate condition. While any beat is empty, the primary reads 'Generate · add your benefit line' and is disabled. Line 2 becomes an inline input with the same dashed style as screen 1, and the status row lists both checks ('Free draft loaded', '1 line still empty') with icon plus words. Also render this state, not only the ready state.",
           "id": "rv1-arthur-1",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 1,
@@ -2821,7 +2821,7 @@
           "severity": "major",
           "change": "Keep the accordion markers, which are the agreed 'one container, state through marker and height'. Drop the top tab bar on desktop and keep 'Step 2 of 5' as the only textual cue. Alternatively keep the bar and delete the eyebrow, but pick one.",
           "id": "rv1-arthur-2",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 1,
@@ -2836,7 +2836,7 @@
           "severity": "major",
           "change": "Give each beat its own framing: Hook = presenter close-up (or product in hand on screen 1 before casting), Benefit = product macro/texture, CTA = product with a 'Shop now' end-card. Replace the grey bar with the beat's actual caption at thumbnail size.",
           "id": "rv1-arthur-3",
-          "status": "open"
+          "status": "partly"
         },
         {
           "screen": 1,
@@ -2851,7 +2851,7 @@
           "severity": "major",
           "change": "Label the link with the action it reverses ('Undo rewrite') and set it in ink2 next to a short 'Rewritten' tag. Add a rendered post-Redraft state, e.g. an inline row under the beats reading 'All 3 lines redrafted · Undo'.",
           "id": "rv1-arthur-4",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 1,
@@ -2866,7 +2866,7 @@
           "severity": "minor",
           "change": "Mark it as a placeholder ('Draft 1 of 3*') tied to an open question, or remove it and let Rewrite be the only way to get alternatives.",
           "id": "rv1-arthur-5",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 2,
@@ -2881,7 +2881,7 @@
           "severity": "major",
           "change": "Use a sharp source at 2x the frame size (at least 640×1140) and crop to the 9:16 frame so face and shoulders fill it. Set the scene in the warm-neutral tone of 'Luxury Cinematic' so the selected tone visibly changes the preview, and anchor the product inset bottom-left above the caption so it doesn't collide with it.",
           "id": "rv1-arthur-6",
-          "status": "open"
+          "status": "declined_accepted"
         },
         {
           "screen": 4,
@@ -2896,7 +2896,7 @@
           "severity": "minor",
           "change": "Remove the step bar on the result and replace it with 'Projects / Untitled video · Rendered'. Move the 'Rendered in about 2 min*' receipt to the bottom of the card, give 'Ready to export' 48 px of air above it, and bottom-anchor the footnote to the column.",
           "id": "rv1-arthur-7",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 5,
@@ -2911,7 +2911,7 @@
           "severity": "major",
           "change": "Show the scene-1 still that has already built with a subtle shimmer over the unbuilt part, or a 3-tile mini storyboard where tiles fill in as each scene builds, matching the 'Scene 2 of 3' text.",
           "id": "rv1-arthur-8",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 5,
@@ -2926,7 +2926,7 @@
           "severity": "minor",
           "change": "Darken the disabled text to ink2 #6b5d53 or darker (about 4.6:1 or better on #e6dfd2) and keep the fill. Add a rendered failure variant: a warning icon plus 'Draft preview unavailable', with the primary re-enabled and reading 'Generate without preview · 15*'.",
           "id": "rv1-arthur-9",
-          "status": "open"
+          "status": "resolved"
         },
         {
           "screen": 5,
@@ -2941,7 +2941,7 @@
           "severity": "minor",
           "change": "In the peek, drop the caption from the thumbnail (the beat list beside it already carries the text) or cap it to one line with an ellipsis at 10–11 px. Widen the peek thumbnail to about 96 px.",
           "id": "rv1-arthur-10",
-          "status": "open"
+          "status": "resolved"
         }
       ],
       "conditions": [
@@ -2999,6 +2999,182 @@
       ],
       "by": "arthur",
       "round": 1
+    },
+    {
+      "checks": [
+        {
+          "id": "rv1-elena-1",
+          "status": "resolved",
+          "note": "S2 and S5/S6 show a real line in plain ink, 'Hydrates for 24 hours.', with a Sample* tag. S1 has '1 line still needs your words, you can finish it later' under Continue. S4 draws the empty case: 'Benefit line is empty' with an inline focused input (better than the link back I asked for), the stage shows an empty dashed slot, the tile says 'Silent in the draft until you write it', and Generate is disabled as 'Generate · add your benefit line'. He declined my 'Generate without it · 2 scenes' alternative and I accept the reason: it would be a second paid path for a structure the user never reviewed, and deleting the line in Script gets the same result on purpose."
+        },
+        {
+          "id": "rv1-elena-2",
+          "status": "resolved",
+          "note": "S1 focused hook reads 'Undo rewrite' beside '‹ 2 of 2 ›', so the two controls read as one history. Line 3 (unchanged) has no Undo. The invented 'Draft 1 of 3' is gone."
+        },
+        {
+          "id": "rv1-elena-3",
+          "status": "resolved",
+          "note": "Renamed 'Redraft AI lines' with 'Your written lines stay.' under it. S2 draws what happens next: a bar reading 'Redrafted 2 lines · Hook and call to action. Yours was kept. · Undo redraft', plus per-line tags 'Redrafted' / 'Your line · kept'."
+        },
+        {
+          "id": "rv1-elena-4",
+          "status": "resolved",
+          "note": "New S5 'Rendering your video': the four-segment log filling (Voice ✓, Lip-sync ✓, Scenes half, Final empty), 'You can leave, we'll save it to Projects', 'Cancel · no charge' as a text link, 'Go to Projects', the stage draft dimmed with 'Rendering scene 2 of 3', tiles marked Rendered / Rendering now / Waiting, and no orange on the screen. Exactly what was asked. The render-failed path is still missing (see new)."
+        },
+        {
+          "id": "rv1-elena-5",
+          "status": "resolved",
+          "note": "Disabled labels on S4 and phone 2 now use the darker ink2 and are clearly more legible than v1. The code claims #6b5d53 on #e6dfd2 at 4.78:1, which matches what I see."
+        },
+        {
+          "id": "rv1-elena-6",
+          "status": "resolved",
+          "note": "Phone 3 draws it: the peek shows a dimmed still with 'Preview couldn't load · Try again' and 'Your script and choices are saved', the sticky bar has a warning icon and 'Draft preview unavailable', and the primary is 'Generate without preview · 15*' with 'still charged only when it finishes'. It's drawn on phone only, not on desktop S4, but the pattern is fully specified."
+        },
+        {
+          "id": "rv1-elena-7",
+          "status": "resolved",
+          "note": "Phone 1: '‹ 2 of 2 ›' on the hook, 'Undo rewrite' wrapping to the second chip line, and a tappable '‹ Step 2 of 5' top left on every phone."
+        },
+        {
+          "id": "rv1-elena-8",
+          "status": "resolved",
+          "note": "S6: 'Set up variants · 30*' and 'Edit a copy · re-render 15*' are now two outlined buttons of equal weight, with 'Edit a copy opens Review with every step filled. This version stays in Projects.'"
+        },
+        {
+          "id": "rv1-elena-9",
+          "status": "resolved",
+          "note": "The desktop eyebrow is gone (ticks + circled number only). S6 drops the ticks for '‹ Back to edit' and 'Rendered · in Projects'. Small leftover: S5 still shows the full tick bar during rendering."
+        },
+        {
+          "id": "rv1-elena-10",
+          "status": "resolved",
+          "note": "S3: Mei's row reads 'Previewing · not selected' with a pause icon and an empty radio. Emma stays selected. The stage header reads 'Previewing Mei · Emma is selected' with 'Hear the hook in Mei's voice' and an outlined 'Use Mei'. The primary names the selection: 'Continue with Emma'."
+        }
+      ],
+      "new": [
+        {
+          "screen": 4,
+          "element": "Completed-step row 'Script · 2 of 3 lines written' with a filled check",
+          "issue": "The filled check marks Script as done in the same panel where the gate says a line is empty and Generate is blocked. The step marker contradicts the gate, and a scanning user trusts the check.",
+          "severity": "major",
+          "change": "When a line is empty, use the alert icon (as in the status row) in place of the check, with 'Script · 1 line empty · Edit'. The check returns at 3 of 3."
+        },
+        {
+          "screen": 5,
+          "element": "Rendering screen: 'Cancel · no charge' and the absent failure state",
+          "issue": "The paid render has no failure path: nothing shows what the user sees if Lip-sync or Final fails or times out, or whether they're charged. Cancel is also a one-tap, irreversible stop about 2 min into a render, with no confirmation and no word on what survives.",
+          "severity": "major",
+          "change": "Draw a failure variant: the failed segment marked with an icon, 'Rendering stopped at Scenes · you weren't charged · Try again', script and choices kept. Make Cancel confirm inline: 'Stop rendering? Your script and choices stay. · Stop · Keep rendering'."
+        },
+        {
+          "screen": 2,
+          "element": "Hook line after 'Redraft AI lines'",
+          "issue": "After the redraft the hook loses its '‹ 2 of 2 ›' history. When the bar goes away at the next edit, the rewrite the user tuned before redrafting can't be recovered. The handover says 'each line has its own Undo', but no line shows one.",
+          "severity": "minor",
+          "change": "Treat a redraft as a new version per line: the hook shows '‹ 3 of 3 ›' and 'Undo redraft', so earlier versions stay reachable after the bar is gone."
+        },
+        {
+          "screen": 6,
+          "element": "'‹ Back to edit' (top) vs 'Edit a copy · re-render 15*'",
+          "issue": "Two routes to the same place with different labels. 'Back to edit' suggests editing the paid render in place, which is exactly the worry the 'Edit a copy' sub-line was written to remove.",
+          "severity": "minor",
+          "change": "Relabel the top link '‹ Edit a copy' (or 'Back to Projects'), so only one label describes that action."
+        }
+      ],
+      "verdict": "Every one of my round-1 comments is answered on screen, not just in the rationale. Redraft, rewrite, the empty line, the failed draft and the in-flight render all now show what happens next and how to get back, which was the gap that held v1 below premium. What still stands in the way: the paid render has no failure or cancel-confirmation state, and the Script check on Review contradicts the gate. Both are small, contained fixes. Arthur's point about soft stage imagery is outside my lens but still visible.",
+      "ready": true,
+      "by": "elena",
+      "round": 2
+    },
+    {
+      "checks": [
+        {
+          "id": "rv1-arthur-1",
+          "status": "resolved",
+          "note": "S4 now shows the empty-line state I asked for. Line 2 reads 'Benefit line is empty' above a focused dashed input. The status row lists 'Free draft loaded' and '1 line still empty', each with an icon and words. The primary is disabled and reads 'Generate · add your benefit line'. The stage plays scene 2 as a labelled gap and no longer shows a placeholder caption. Phone 4 on S7 draws the ready state ('Draft loaded · 3 of 3 lines', 'Generate · 15 credits*'). The sample line is in plain ink with a Sample* tag and no longer uses the empty-slot style."
+        },
+        {
+          "id": "rv1-arthur-2",
+          "status": "resolved",
+          "note": "The 'Step 2 of 5' eyebrow is gone on desktop. Ticks plus the circled marker remain. That is my stated alternative ('keep the bar and delete the eyebrow'), and the hook card now sits higher. Ticks and markers still overlap slightly, but neither repeats the other in words."
+        },
+        {
+          "id": "rv1-arthur-3",
+          "status": "partly",
+          "note": "The framings are now distinct: product on a tabletop, texture macro, a 'Shop now' end card, then Emma in the hook tile once cast. Each carries its real caption. But the macro tile (S2, S6 tile 2) is a soft grey smear that reads as out of focus or failed to load, not as cream texture. On S1 the hook tile is still the same bottle shot as the stage."
+        },
+        {
+          "id": "rv1-arthur-4",
+          "status": "resolved",
+          "note": "S1 shows 'Undo rewrite' next to '‹ 2 of 2 ›' on the focused hook only, and it is absent on untouched lines. S2 draws the post-redraft state: a bordered bar 'Redrafted 2 lines · Hook and call to action. Yours was kept · Undo redraft', with per-line 'Redrafted' / 'Your line · kept' tags. The phone has Undo rewrite too."
+        },
+        {
+          "id": "rv1-arthur-5",
+          "status": "resolved",
+          "note": "'Draft 1 of 3' is replaced by '2 of 2', which counts only versions the user created. No invented three-alternatives claim remains."
+        },
+        {
+          "id": "rv1-arthur-6",
+          "status": "declined_accepted",
+          "note": "I accept the decline of a 640×1140 source: only ~178 px crops exist, and this is correctly logged as open in the handover. The product inset moved bottom-left above the caption, and the warm grade now makes Luxury Cinematic visible. The faces are still soft, though, and the chosen treatment creates its own problem (see new issue 1)."
+        },
+        {
+          "id": "rv1-arthur-7",
+          "status": "resolved",
+          "note": "S6 drops the step ticks for '‹ Back to edit' and 'Rendered · in Projects' in the save slot. 'Ready to export' has air above it. The 'Rendered in about 2 min*' receipt sits at the bottom of the card and the footnote is anchored to the column bottom. Some bone space remains below the card, but now it reads as deliberate."
+        },
+        {
+          "id": "rv1-arthur-8",
+          "status": "resolved",
+          "note": "Phone 2 on S7: 'Building draft · scene 2 of 3 · free' with a three-tile mini storyboard. Tile 1 is Emma's still, tile 2 is striped with a spinner, tile 3 is an outline. It no longer reads as a broken image."
+        },
+        {
+          "id": "rv1-arthur-9",
+          "status": "resolved",
+          "note": "The disabled label is visibly darker (ink2 #6b5d53, claimed 4.78:1, which looks right) with 'Unlocks when the free draft has loaded' under it. The failure variant is drawn on phone 3: dimmed scene-1 still with 'Preview couldn't load · Try again', a warning icon plus 'Draft preview unavailable', and the primary re-enabled as 'Generate without preview · 15*'. It is only drawn on the phone, not on desktop."
+        },
+        {
+          "id": "rv1-arthur-10",
+          "status": "resolved",
+          "note": "The phone 1 peek is now a ~96 px thumbnail with no caption, beside the three scene chips."
+        }
+      ],
+      "new": [
+        {
+          "screen": 4,
+          "element": "Stage presenter still (also S3 Mei, S5 rendering, S6 final)",
+          "issue": "The answer to soft sources is an oval feathered vignette: a face floating in a soft-edged spotlight on flat espresso. The oval edge is clearly visible, and on S5, dimmed, it looks ghostly. It reads as a dated portrait-studio effect rather than a cinematic frame. On the largest element of four screens, it is now the main thing holding back the premium feel.",
+          "severity": "major",
+          "change": "Drop the oval mask. Crop the presenter to a full-bleed head-and-shoulders frame, filling the full 9:16 width, upscaled with a slight grain or soft-focus grade so the softness looks intentional. Or show her smaller inside a drawn set that has real edges (a backdrop line, floor, light falloff) instead of a radial fade."
+        },
+        {
+          "screen": 6,
+          "element": "Scene tile 2 macro 'Hydrates for 24 hours.' (also S2 tile 2)",
+          "issue": "This is a 57 px crop scaled up into a grey blur. It reads as an image that failed to load, which undoes the 'three distinct scenes' fix on the result screen, the one the user has paid for.",
+          "severity": "minor",
+          "change": "Draw the texture instead: a warm cream swirl, an SVG or CSS gradient with a highlight, in the bone/cream range. Or reuse the sharp downscaled bottle at a tight angle crop with a shallow-focus gradient."
+        },
+        {
+          "screen": 6,
+          "element": "'‹ Back to edit' link vs 'Edit a copy · re-render 15*' button",
+          "issue": "There are two edit routes on the result. Back to edit doesn't say whether it touches the paid render, and the code admits it opens a copy just like Edit a copy. That brings back the worry the copy label was meant to remove.",
+          "severity": "minor",
+          "change": "Remove '‹ Back to edit' and keep 'Edit a copy' as the one route. Or relabel the link '‹ Back to Projects' so it navigates and doesn't edit."
+        },
+        {
+          "screen": 4,
+          "element": "Desktop Review ready and failure states",
+          "issue": "The ready state (both checks pass, Generate enabled) and 'Draft preview unavailable' are drawn only at phone width. Desktop shows only the blocked state, so engineering has to infer the main paid moment on the primary layout.",
+          "severity": "minor",
+          "change": "Add two desktop frames of S4. In the first, both checks show filled ('Draft loaded · 3 of 3 lines') and the orange 'Generate · 15 credits*' is active. In the second, the failure row and 'Generate without preview · 15*' are shown, with the stage showing the dimmed scene-1 still."
+        }
+      ],
+      "verdict": "v2 solves the agreed problem. Generate now cannot charge for an incomplete script. Every AI action lands with a named Undo. The waiting, failure, rendering and result moments are all designed, and the single-orange discipline holds across seven screens. What stands between it and clearly premium work is imagery, not logic: the oval-vignette presenter treatment and the blurred macro tile look improvised next to a careful palette and type. Real poster frames from the presenter library (already open in the handover), plus the two desktop Review states, are what remain before engineering handover.",
+      "ready": true,
+      "by": "arthur",
+      "round": 2
     }
   ]
 }
