@@ -11,6 +11,7 @@ import { api } from '../lib/api';
 import type { PatternRef } from '../types';
 import type { Project } from '../studio/types';
 import { PREMIUM } from '../styles/Combos';
+import { ReferenceLibrary } from '../iris/Library';
 
 const ICON: Record<string, keyof typeof I> = {
   'loud-accent': 'Zap', 'colour-blocking': 'Square', 'status-colour': 'CircleAlert', 'scale-contrast': 'Maximize2', isolation: 'Dot', elevation: 'Layers', 'motion-signal': 'Activity',
@@ -71,8 +72,9 @@ function useExamples(): Example[] {
 
 /* ---------- route ---------- */
 
-function readRoute(): { op?: OperationId; tech?: string } {
+function readRoute(): { op?: OperationId; tech?: string; library?: boolean } {
   const [, op, tech] = window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  if (op === 'library') return { library: true };
   return { op: OPERATIONS.some((o) => o.id === op) ? (op as OperationId) : undefined, tech: TECHNIQUES.some((t) => t.id === tech) ? tech : undefined };
 }
 const go = (op?: OperationId, tech?: string) => {
@@ -95,8 +97,26 @@ export function Iris() {
   const shown = examples.filter((e) => (tech ? e.techniques.includes(tech.id) : op ? e.techniques.some((id) => TECHNIQUES.find((t) => t.id === id)?.op === op) : true));
   const count = (t: Technique) => examples.filter((e) => e.techniques.includes(t.id)).length;
 
+  const tabs = (
+    <div className="seg-group self-start" role="tablist" aria-label="Iris view">
+      <button role="tab" aria-selected={!route.library} data-active={!route.library} className="seg" onClick={() => go()}>
+        Map
+      </button>
+      <button role="tab" aria-selected={!!route.library} data-active={!!route.library} className="seg" onClick={() => (window.location.hash = '/iris/library')}>
+        Reference library
+      </button>
+    </div>
+  );
+  if (route.library)
+    return (
+      <div className="flex flex-col gap-6 px-6 pb-16 pt-2">
+        {tabs}
+        <ReferenceLibrary />
+      </div>
+    );
   return (
     <div className="flex flex-col gap-6 px-6 pb-16 pt-2">
+      {tabs}
       <section className="flex flex-col gap-3">
         <span className="label-caps">Start from the brief: what does the design have to do?</span>
         <div className="grid grid-cols-4 gap-3 max-lg:grid-cols-2">

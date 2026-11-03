@@ -87,7 +87,8 @@ export interface StoryDecision {
   choice: string;
   /** the alternative that lost, and why */
   rejected?: string;
-  proposedBy: SpecialistId;
+  /** a specialist, or you (a decision saved from Iris) */
+  proposedBy: SpecialistId | 'you';
   argument: string;
   challenges?: { by: SpecialistId; point: string; outcome?: string }[];
   backing: Backing[];

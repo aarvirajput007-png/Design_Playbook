@@ -836,7 +836,7 @@ function WhyChapter({ p }: { p: Project }) {
 }
 
 function Decision({ d, n, p }: { d: StoryDecision; n: number; p: Project }) {
-  const by = specialist(d.proposedBy);
+  const by = d.proposedBy === 'you' ? { name: 'You', role: 'from an Iris study' } : specialist(d.proposedBy);
   return (
     <li className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6">
       <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
@@ -851,7 +851,7 @@ function Decision({ d, n, p }: { d: StoryDecision; n: number; p: Project }) {
       <div className={`grid gap-6 ${d.wireframe ? 'lg:grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex gap-3">
-            <Avatar id={d.proposedBy} size={32} />
+            {d.proposedBy === 'you' ? <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-semibold text-on-accent">You</span> : <Avatar id={d.proposedBy} size={32} />}
             <div className="flex min-w-0 flex-col gap-1">
               <span className="text-[12.5px]">
                 <span className="font-medium">{by.name}</span> <span className="text-muted">proposed it · {by.role}</span>
