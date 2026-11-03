@@ -163,3 +163,221 @@ export async function checkFigma(doc: BoardDoc, frames: string[], tol = 1) {
   }
   return report;
 }
+
+/* ---------- design lint: craft problems in a rendered screen (before it ever reaches the Board) ---------- */
+
+export interface LintIssue {
+  rule: 'edge' | 'overflow' | 'overlap' | 'wrap' | 'clip' | 'tiny';
+  text: string;
+  box: { x: number; y: number; w: number; h: number };
+  detail: string;
+}
+
+const solidBg = (cs: CSSStyleDeclaration) => {
+  const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+  return (p[3] ?? 1) > 0.05 ? cs.backgroundColor : null;
+};
+const textOf = (el: Element) => ((el as HTMLElement).innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 48);
+
+/** Rect of the actual glyphs of an element's own text (not its box). */
+function glyphRects(el: Element): DOMRect[] {
+  const out: DOMRect[] = [];
+  el.childNodes.forEach((n) => {
+    if (n.nodeType === Node.TEXT_NODE && n.textContent!.trim()) {
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      for (const q of r.getClientRects()) if (q.width > 0) out.push(q);
+    }
+  });
+  return out;
+}
+
+export function lintDesign(root: HTMLElement): LintIssue[] {
+  const o = root.getBoundingClientRect();
+  const rel = (r: DOMRect) => ({ x: Math.round(r.left - o.left), y: Math.round(r.top - o.top), w: Math.round(r.width), h: Math.round(r.height) });
+  const issues: LintIssue[] = [];
+  const all = [root, ...root.querySelectorAll<HTMLElement>('*')].filter((e) => !(e instanceof SVGElement) && getComputedStyle(e).display !== 'none');
+  for (const el of all) {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const bw = parseFloat(cs.borderLeftWidth) || 0;
+    const boxed = (bw > 0 && cs.borderLeftStyle !== 'none') || (solidBg(cs) && solidBg(cs) !== solidBg(getComputedStyle(el.parentElement ?? el)));
+    // 1. text pressed against the edge of a bordered or filled container
+    if (boxed && el !== root && r.width > 40) {
+      const glyphs = [...el.querySelectorAll('*'), el].flatMap((d) => glyphRects(d));
+      const minInset = 6;
+      for (const g of glyphs) {
+        const dl = g.left - r.left - bw;
+        const dr = r.right - bw - g.right;
+        const dt = g.top - r.top - bw;
+        const db = r.bottom - bw - g.bottom;
+        const side = dl < minInset ? `left ${dl.toFixed(0)}px` : dr < minInset && dr > -50 ? `right ${dr.toFixed(0)}px` : dt < 2 ? `top ${dt.toFixed(0)}px` : db < 2 ? `bottom ${db.toFixed(0)}px` : null;
+        if (side) {
+          issues.push({ rule: 'edge', text: textOf(el), box: rel(r), detail: `text sits ${side} from the container edge (needs ≥${minInset}px inside a bordered/filled box)` });
+          break;
+        }
+      }
+    }
+    // 2. text overflowing its own box (not deliberate ellipsis)
+    if (el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== 'ellipsis' && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && glyphRects(el).length)
+      issues.push({ rule: 'overflow', text: textOf(el), box: rel(r), detail: `content is ${el.scrollWidth - el.clientWidth}px wider than its box` });
+    // 3. clipped: a child sticks out of an overflow:hidden parent (images excluded)
+    if ((cs.overflow === 'hidden' || cs.overflowX === 'hidden') && el !== root)
+      for (const c of el.children) {
+        const cr = c.getBoundingClientRect();
+        if (c.tagName === 'IMG' || /url\(/.test(getComputedStyle(c).backgroundImage) || cr.width < 1) continue;
+        if (cr.right > r.right + 1 || cr.bottom > r.bottom + 1)
+          if (glyphRects(c).length || c.querySelector('*') && textOf(c)) {
+            issues.push({ rule: 'clip', text: textOf(c), box: rel(cr), detail: `cut off by its container (${Math.round(Math.max(cr.right - r.right, cr.bottom - r.bottom))}px hidden)` });
+            break;
+          }
+      }
+    // 4. a control whose label wraps onto two lines
+    const lines = new Set(glyphRects(el).map((g) => Math.round(g.top)));
+    if (lines.size > 1 && r.height <= 56 && (boxed || el.tagName === 'BUTTON') && r.width < 400) issues.push({ rule: 'wrap', text: textOf(el), box: rel(r), detail: `label wraps onto ${lines.size} lines` });
+    if (lines.size > 1 && boxed === false && el.parentElement && getComputedStyle(el.parentElement).borderLeftStyle !== 'none' && el.parentElement.getBoundingClientRect().height <= 56)
+      issues.push({ rule: 'wrap', text: textOf(el.parentElement), box: rel(el.parentElement.getBoundingClientRect()), detail: `label wraps onto ${lines.size} lines` });
+    // 5. text too small to read
+    if (glyphRects(el).length && parseFloat(cs.fontSize) < 10) issues.push({ rule: 'tiny', text: textOf(el), box: rel(r), detail: `${cs.fontSize} text` });
+    // 6. siblings overlapping inside a flex/flow container
+    if (el.children.length > 1 && cs.position !== 'absolute') {
+      const kids = [...el.children].filter((c) => getComputedStyle(c).position !== 'absolute' && getComputedStyle(c).display !== 'none').map((c) => ({ c, b: c.getBoundingClientRect() }));
+      outer: for (let i = 0; i < kids.length; i++)
+        for (let j = i + 1; j < kids.length; j++) {
+          const a = kids[i].b;
+          const b = kids[j].b;
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 2 && oy > 2 && a.width > 2 && b.width > 2) {
+            issues.push({ rule: 'overlap', text: `${textOf(kids[i].c)} ↔ ${textOf(kids[j].c)}`, box: rel(a), detail: `${Math.round(ox)}×${Math.round(oy)}px overlap` });
+            break outer;
+          }
+        }
+    }
+  }
+  // one issue per element/rule
+  const seen = new Set<string>();
+  return issues.filter((i) => {
+    const k = `${i.rule}|${i.box.x},${i.box.y},${i.box.w},${i.box.h}`;
+    return !seen.has(k) && seen.add(k);
+  });
+}
+
+/** Render every screen of a design at 1:1 and lint it. */
+export async function lintScreens(screens: { name: string; C: (p: { k: never }) => unknown }[], kit: unknown) {
+  const out = [];
+  for (const s of screens) {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-30000px;top:0;width:1280px;height:800px;';
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
+    flushSync(() => root.render(<C k={kit} />));
+    await document.fonts?.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    out.push({ screen: s.name, issues: lintDesign(host.firstElementChild as HTMLElement) });
+    root.unmount();
+    host.remove();
+  }
+  return out;
+}
+
+/* ---------- pixel diff: source screen vs its Board copy, both at 1:1 ---------- */
+
+let mounted: { root: ReturnType<typeof createRoot>; host: HTMLElement } | null = null;
+function mountVisible(node: React.ReactNode) {
+  unmount();
+  const host = document.createElement('div');
+  host.id = 'fidelity-stage';
+  host.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:800px;overflow:hidden;z-index:2147483647;background:#fff;';
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  flushSync(() => root.render(node));
+  mounted = { root, host };
+}
+export function unmount() {
+  mounted?.root.unmount();
+  mounted?.host.remove();
+  mounted = null;
+}
+export async function showSource(C: (p: { k: unknown }) => React.ReactNode, kit: unknown) {
+  mountVisible(<C k={kit} />);
+  await document.fonts?.ready;
+  await new Promise((r) => setTimeout(r, 300));
+}
+export async function showBoard(doc: BoardDoc, frame: string) {
+  const f = doc.nodes[frame];
+  mountVisible(
+    <div style={{ position: 'absolute', left: -f.x, top: -f.y }}>
+      <NodeView id={frame} doc={doc} />
+    </div>,
+  );
+  await document.fonts?.ready;
+  await new Promise((r) => setTimeout(r, 300));
+}
+
+/** Compare two PNGs (base64) in 16px cells; returns the differing regions and a marked-up image. */
+export async function diffPngs(a64: string, b64: string, cell = 16, pxTol = 48, cellTol = 0.04) {
+  const load = async (s: string) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob());
+    const c = document.createElement('canvas');
+    c.width = bmp.width;
+    c.height = bmp.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(bmp, 0, 0);
+    return { c, g, d: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+  };
+  const A = await load(a64);
+  const B = await load(b64);
+  const cols = Math.ceil(A.w / cell);
+  const rows = Math.ceil(A.h / cell);
+  const bad: boolean[] = [];
+  let total = 0;
+  for (let cy = 0; cy < rows; cy++)
+    for (let cx = 0; cx < cols; cx++) {
+      let diff = 0;
+      let n = 0;
+      for (let y = cy * cell; y < Math.min(A.h, (cy + 1) * cell); y++)
+        for (let x = cx * cell; x < Math.min(A.w, (cx + 1) * cell); x++) {
+          const i = (y * A.w + x) * 4;
+          n++;
+          // shift-tolerant: a pixel matches if any neighbour within 1px matches (sub-pixel antialiasing)
+          let best = 255;
+          for (let dy = -1; dy <= 1 && best > pxTol; dy++)
+            for (let dx = -1; dx <= 1 && best > pxTol; dx++) {
+              const xx = x + dx;
+              const yy = y + dy;
+              if (xx < 0 || yy < 0 || xx >= A.w || yy >= A.h) continue;
+              const j = (yy * A.w + xx) * 4;
+              best = Math.min(best, Math.max(Math.abs(A.d[i] - B.d[j]), Math.abs(A.d[i + 1] - B.d[j + 1]), Math.abs(A.d[i + 2] - B.d[j + 2])));
+            }
+          if (best > pxTol) diff++;
+        }
+      const isBad = diff / n > cellTol;
+      bad.push(isBad);
+      if (isBad) total++;
+    }
+  // merge bad cells into rectangles (row runs, then stacked)
+  const rects: { x: number; y: number; w: number; h: number }[] = [];
+  const done = new Set<number>();
+  for (let i = 0; i < bad.length; i++) {
+    if (!bad[i] || done.has(i)) continue;
+    const cx = i % cols;
+    const cy = Math.floor(i / cols);
+    let w = 1;
+    while (cx + w < cols && bad[i + w] && !done.has(i + w)) w++;
+    let h = 1;
+    while (cy + h < rows && [...Array(w)].every((_, k) => bad[(cy + h) * cols + cx + k] && !done.has((cy + h) * cols + cx + k))) h++;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) done.add((cy + yy) * cols + cx + xx);
+    rects.push({ x: cx * cell, y: cy * cell, w: w * cell, h: h * cell });
+  }
+  // marked image: the Board render with red boxes where it differs from the source
+  const g = B.g;
+  g.strokeStyle = '#ff0033';
+  g.lineWidth = 2;
+  for (const r of rects) g.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+  return { cells: total, of: cols * rows, rects, marked: B.c.toDataURL('image/png').split(',')[1] };
+}

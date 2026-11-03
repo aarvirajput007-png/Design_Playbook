@@ -111,15 +111,151 @@ function nameFor(el: HTMLElement, cs: CSSStyleDeclaration, pinName?: string): st
  * font's content area rather than its line box. Returns the line height and the box (centred on what
  * the browser drew) so the Board places glyphs, and re-lays them out, exactly where they were.
  */
-function lineBox(target: Node, cs: CSSStyleDeclaration, top: number, height: number) {
-  const range = document.createRange();
-  range.selectNodeContents(target);
+function lineBox(target: Node | Range, cs: CSSStyleDeclaration, top: number, height: number) {
+  const range = target instanceof Range ? target : document.createRange();
+  if (!(target instanceof Range)) range.selectNodeContents(target);
   const tops = new Set<number>();
   for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
   const lines = Math.max(1, tops.size);
   const lh = cs.lineHeight !== 'normal' ? parseFloat(cs.lineHeight) : Math.round((height / lines) * 100) / 100;
   const h = lh * lines;
-  return { lh, y: top + (height - h) / 2, h };
+  // where the glyphs start inside the box, in the source vs in the Board (explicit px line height):
+  // 'normal' line height can carry the font's line gap differently, so shift by the measured difference
+  const first = [...range.getClientRects()].find((q) => q.width > 0);
+  // measured from the text's own box: the element for a text element, the run itself for a bare text node
+  const boxTop = target instanceof Element ? target.getBoundingClientRect().top : range.getBoundingClientRect().top;
+  const srcOffset = first ? first.top - boxTop - (height - h) / 2 : 0;
+  const dy = first ? srcOffset - glyphOffset(cs, lh) : 0;
+  return { lh, y: top + (height - h) / 2 + dy, h };
+}
+
+const probeCache = new Map<string, number>();
+/** Offset of the first line's glyph box inside a Board-style text box (px line height). */
+function glyphOffset(cs: CSSStyleDeclaration, lh: number) {
+  const key = [cs.fontFamily, cs.fontSize, cs.fontWeight, cs.fontStyle, cs.letterSpacing, lh].join('|');
+  const hit = probeCache.get(key);
+  if (hit !== undefined) return hit;
+  const box = document.createElement('div');
+  box.style.cssText = `position:fixed;left:-20000px;top:0;white-space:pre;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};font-style:${cs.fontStyle};letter-spacing:${cs.letterSpacing};line-height:${lh}px;`;
+  box.textContent = 'Hg';
+  document.body.appendChild(box);
+  const range = document.createRange();
+  range.selectNodeContents(box.firstChild!);
+  const v = range.getClientRects()[0].top - box.getBoundingClientRect().top;
+  box.remove();
+  probeCache.set(key, v);
+  return v;
+}
+
+
+/* ---------- paint the browser can draw but layers can't express: rasterise it ---------- */
+
+/** radial / multi-stop / angled gradients, masks, dashed or dotted borders, outlines, ring shadows */
+function needsRaster(el: Element, cs: CSSStyleDeclaration) {
+  const bi = cs.backgroundImage;
+  const grads = bi.match(/(linear|radial|conic)-gradient\(/g) ?? [];
+  const simpleLinear = grads.length === 1 && bi.startsWith('linear-gradient(') && !/deg|turn|to /.test(bi.slice(16, 40)) && (bi.match(/rgba?\(/g) ?? []).length === 2;
+  const dashed = ['top', 'right', 'bottom', 'left'].some((k) => /dashed|dotted|double/.test(cs.getPropertyValue(`border-${k}-style`)) && parseFloat(cs.getPropertyValue(`border-${k}-width`)) > 0);
+  const mask = (cs.getPropertyValue('mask-image') || cs.getPropertyValue('-webkit-mask-image') || 'none') !== 'none';
+  const outline = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
+  const shadows = cs.boxShadow !== 'none' ? cs.boxShadow.split(/,(?![^(]*\))/) : [];
+  const ringShadow = shadows.length > 1 || shadows.some((x) => /inset/.test(x) || /\s-?\d[\d.]*px\s+-?\d[\d.]*px\s+-?\d[\d.]*px\s+[1-9]/.test(x));
+  // image backgrounds (crops, layered over gradients, filtered) and styled images: let the browser paint them
+  const urlBg = /url\(/.test(bi);
+  const styledImg = el instanceof HTMLImageElement && (cs.filter !== 'none' || cs.objectFit !== 'fill' || mask);
+  return (grads.length > 0 && !simpleLinear) || dashed || mask || outline || ringShadow || urlBg || styledImg;
+}
+
+/** how far outlines and shadows paint outside the box */
+function overflowExtent(cs: CSSStyleDeclaration) {
+  let e = 0;
+  if (cs.outlineStyle !== 'none') e = Math.max(e, (parseFloat(cs.outlineWidth) || 0) + Math.max(0, parseFloat(cs.outlineOffset) || 0));
+  for (const x of cs.boxShadow === 'none' ? [] : cs.boxShadow.split(/,(?![^(]*\))/)) {
+    if (/inset/.test(x)) continue;
+    const n = (x.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+    e = Math.max(e, Math.abs(n[0] ?? 0) + Math.abs(n[1] ?? 0) + (n[2] ?? 0) + Math.max(0, n[3] ?? 0));
+  }
+  return Math.ceil(e);
+}
+
+const dataUrlCache = new Map<string, Promise<string>>();
+function toDataUrl(url: string) {
+  if (url.startsWith('data:')) return Promise.resolve(url);
+  if (!dataUrlCache.has(url))
+    dataUrlCache.set(
+      url,
+      fetch(url)
+        .then((r) => r.blob())
+        .then((b) => new Promise<string>((ok) => {
+          const fr = new FileReader();
+          fr.onload = () => ok(String(fr.result));
+          fr.readAsDataURL(b);
+        })),
+    );
+  return dataUrlCache.get(url)!;
+}
+async function inlineUrls(v: string) {
+  let out = v;
+  for (const m of v.matchAll(/url\(["']?([^"')]+)["']?\)/g)) out = out.replace(m[0], `url("${await toDataUrl(m[1])}")`);
+  return out;
+}
+
+const PAINT_PROPS = ['background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'background-origin', 'background-clip', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'mask-image', 'mask-size', 'mask-position', 'mask-repeat', '-webkit-mask-image', '-webkit-mask-size', '-webkit-mask-position', '-webkit-mask-repeat', 'box-shadow', 'outline', 'outline-offset', 'filter', 'object-fit', 'object-position'];
+
+/** brightness(b < 1) on an element with content: an exact black overlay at 1 - b over everything inside */
+function dimOf(el: HTMLElement, cs: CSSStyleDeclaration) {
+  const m = cs.filter.match(/brightness\(([\d.]+)\)/);
+  const b = m ? parseFloat(m[1]) : 1;
+  return b < 1 && (el.children.length > 0 || !!el.textContent?.trim()) ? 1 - b : 0;
+}
+
+/** Paint just this element (no children) exactly as the browser does, via SVG foreignObject. */
+async function rasterise(el: HTMLElement, cs: CSSStyleDeclaration, w: number, h: number, ext: number): Promise<string | null> {
+  try {
+    const decl: string[] = [];
+    for (const p of PAINT_PROPS) {
+      let v = cs.getPropertyValue(p);
+      if (!v) continue;
+      if (/url\(/.test(v)) v = await inlineUrls(v);
+      // the dim overlay carries brightness for the whole subtree; don't apply it twice
+      if (p === 'filter' && dimOf(el, cs)) v = v.replace(/brightness\([^)]*\)/, '').trim() || 'none';
+      decl.push(`${p}:${v.replace(/"/g, "'")}`);
+    }
+    const style = `position:absolute;left:${ext}px;top:${ext}px;width:${w}px;height:${h}px;box-sizing:border-box;margin:0;${decl.join(';')}`;
+    const inner = el instanceof HTMLImageElement ? `<img src="${await toDataUrl(el.currentSrc || el.src)}" style="${style}"/>` : `<div style="${style}"></div>`;
+    const W = w + ext * 2;
+    const H = h + ext * 2;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${W}px;height:${H}px">${inner}</div></foreignObject></svg>`;
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    await img.decode();
+    const k = 2;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(W * k);
+    c.height = Math.ceil(H * k);
+    const g = c.getContext('2d')!;
+    g.scale(k, k);
+    g.drawImage(img, 0, 0, W, H);
+    return c.toDataURL('image/png');
+  } catch {
+    return null;
+  }
+}
+
+/** The text exactly as an ellipsis truncation shows it (layers can't truncate, so bake it in). */
+function visibleText(el: HTMLElement, cs: CSSStyleDeclaration, text: string) {
+  const g = document.createElement('canvas').getContext('2d')!;
+  g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const max = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  if (g.measureText(text).width <= max) return text;
+  let lo = 0;
+  let hi = text.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (g.measureText(text.slice(0, mid).trimEnd() + '…').width <= max) lo = mid;
+    else hi = mid - 1;
+  }
+  return text.slice(0, lo).trimEnd() + '…';
 }
 
 /* ---------- the walk ---------- */
@@ -129,6 +265,92 @@ interface Ctx {
   pins: Map<Element, string>;
   jobs: Promise<void>[];
   styles: Styles;
+}
+
+/** a text node cut at its rendered line breaks: one range per line box */
+function lineSegments(tn: Text): { text: string; range: Range; rect: DOMRect }[] {
+  const src = tn.textContent ?? '';
+  const spans: [number, number][] = [];
+  const rg = document.createRange();
+  let top = -Infinity;
+  for (let i = 0; i < src.length; i++) {
+    rg.setStart(tn, i);
+    rg.setEnd(tn, i + 1);
+    const q = [...rg.getClientRects()].find((x) => x.width > 0);
+    if (q && (!spans.length || q.top > top + q.height / 2)) {
+      spans.push([i, i + 1]);
+      top = q.top;
+    } else if (spans.length) spans[spans.length - 1][1] = i + 1;
+  }
+  return spans
+    .map(([a, b]) => {
+      const range = document.createRange();
+      range.setStart(tn, a);
+      range.setEnd(tn, b);
+      // drop the trailing space a wrap leaves at the line end
+      while (b > a && /\s/.test(src[b - 1])) range.setEnd(tn, --b);
+      while (a < b && /\s/.test(src[a])) range.setStart(tn, ++a);
+      return { text: src.slice(a, b).replace(/\s+/g, ' '), range, rect: range.getBoundingClientRect() };
+    })
+    .filter((o) => o.text && o.rect.width > 0);
+}
+
+const ascentCache = new Map<string, number>();
+/** the font's ascent: where the baseline sits below the top of an inline content box */
+function ascentOf(cs: CSSStyleDeclaration) {
+  const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  let a = ascentCache.get(font);
+  if (a == null) {
+    const g = document.createElement('canvas').getContext('2d')!;
+    g.font = font;
+    a = g.measureText('Hg').fontBoundingBoxAscent;
+    ascentCache.set(font, a);
+  }
+  return a;
+}
+
+/** text runs as TEXT layers, one per rendered line; custom underlines (own colour or offset) as line layers */
+function emitText(tn: Text, cs: CSSStyleDeclaration, into: BNode, ctx: Ctx, abs: { x: number; y: number }) {
+  const col = rgba(cs.color) ?? { color: '#000000', opacity: 1 };
+  const fs = parseFloat(cs.fontSize);
+  const under = cs.textDecorationLine.includes('underline');
+  const custom = under && (cs.textUnderlineOffset !== 'auto' || cs.textDecorationColor !== cs.color);
+  const segs = lineSegments(tn);
+  for (const sg of segs) {
+    const rr = sg.rect;
+    const t = base('TEXT', into.id, { x: rr.left - ctx.origin.x - abs.x, y: rr.top - ctx.origin.y - abs.y, w: rr.width + 1, h: rr.height }, sg.text.slice(0, 28));
+    Object.assign(t, {
+      text: cs.textTransform === 'uppercase' ? sg.text.toUpperCase() : sg.text,
+      fills: [paint(col)],
+      fontFamily: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+      fontSize: fs,
+      fontWeight: parseInt(cs.fontWeight) || 400,
+      italic: cs.fontStyle === 'italic',
+      letterSpacing: cs.letterSpacing === 'normal' ? 0 : Math.round((parseFloat(cs.letterSpacing) / fs) * 1000) / 10,
+      textAlign: 'LEFT',
+      underline: under && !custom,
+      strike: cs.textDecorationLine.includes('line-through'),
+    } satisfies Partial<BNode>);
+    const lb = lineBox(sg.range, cs, t.y, rr.height);
+    t.lineHeight = lb.lh;
+    t.y = Math.round(lb.y * 100) / 100;
+    t.h = Math.max(1, Math.round(lb.h * 100) / 100);
+    t.sizeH = 'HUG';
+    t.w = Math.round((rr.width + 2) * 100) / 100;
+    ctx.styles.add(t);
+    ctx.nodes.push(t);
+    into.children.push(t.id);
+    if (custom) {
+      const thick = parseFloat(cs.textDecorationThickness) || Math.max(1, Math.round(fs / 14));
+      const off = parseFloat(cs.textUnderlineOffset) || 0;
+      const y = rr.top + ascentOf(cs) + off - ctx.origin.y - abs.y;
+      const ln = base('FRAME', into.id, { x: rr.left - ctx.origin.x - abs.x, y, w: rr.width, h: thick }, 'Underline');
+      ln.absolute = true;
+      ln.fills = [paint(rgba(cs.textDecorationColor) ?? col)];
+      ctx.nodes.push(ln);
+      into.children.push(ln.id);
+    }
+  }
 }
 
 function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: number; y: number }) {
@@ -157,17 +379,43 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   const elKids = [...el.children].filter((c) => getComputedStyle(c).display !== 'none');
   const ownText = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
   const bg = rgba(cs.backgroundColor);
-  const borderW = parseFloat(cs.borderTopWidth) || 0;
-  const border = borderW > 0 && cs.borderTopStyle !== 'none' ? rgba(cs.borderTopColor) : null;
+  // borders per side: a uniform border is the frame's stroke; anything else (a top divider, a left
+  // rule) becomes thin edge layers, so a one-sided line never turns into a full box
+  const sides = (['top', 'right', 'bottom', 'left'] as const).map((k) => {
+    const w = parseFloat(cs.getPropertyValue(`border-${k}-width`)) || 0;
+    const c = w > 0 && cs.getPropertyValue(`border-${k}-style`) !== 'none' ? rgba(cs.getPropertyValue(`border-${k}-color`)) : null;
+    return { k, w: c ? w : 0, c };
+  });
+  const uniform = sides.every((x) => x.w === sides[0].w && x.c?.color === sides[0].c?.color && x.c?.opacity === sides[0].c?.opacity);
+  const borderW = uniform ? sides[0].w : 0;
+  const border = uniform ? sides[0].c : null;
+  const edges = uniform ? [] : sides.filter((x) => x.w > 0 && x.c);
   const hasImg = el instanceof HTMLImageElement || /url\(/.test(cs.backgroundImage);
   const grad = cs.backgroundImage.startsWith('linear-gradient') ? cs.backgroundImage.match(/rgba?\([^)]+\)/g)?.map((c) => rgba(c)).filter(Boolean) : null;
 
   // pure text, or a paragraph of inline runs (bold, links): one TEXT layer, so wrapped lines stay intact
+  const wraps = (() => {
+    const tops = new Set<number>();
+    const rg = document.createRange();
+    rg.selectNodeContents(el);
+    for (const q of rg.getClientRects()) if (q.width > 0.5) tops.add(Math.round(q.top));
+    return tops.size > 1;
+  })();
   const inlineOnly = elKids.length > 0 && elKids.every((c) => {
     const k = getComputedStyle(c);
-    return (k.display === 'inline' || k.display === 'inline-block') && !rgba(k.backgroundColor) && !(c instanceof SVGElement) && c.children.length === 0;
+    const same = k.fontSize === cs.fontSize && k.fontWeight === cs.fontWeight && k.fontStyle === cs.fontStyle && k.color === cs.color && k.textDecorationLine === cs.textDecorationLine && k.verticalAlign === 'baseline';
+    // a differently styled run becomes its own layer only when nothing wraps (separate boxes can't share a line box);
+    // a wrapped paragraph stays one layer so its lines remain intact
+    return (k.display === 'inline' || k.display === 'inline-block') && same && !rgba(k.backgroundColor) && !(c instanceof SVGElement) && c.children.length === 0;
   });
-  if ((ownText || inlineOnly) && (elKids.length === 0 || inlineOnly) && !bg && !border && !hasImg) {
+  const plain = !bg && !border && !edges.length && !hasImg && !needsRaster(el, cs);
+  // a pure-text inline that wraps mid-paragraph, or text with a custom underline: per-line layers in the parent
+  const customUnder = cs.textDecorationLine.includes('underline') && (cs.textUnderlineOffset !== 'auto' || cs.textDecorationColor !== cs.color);
+  if (ownText && elKids.length === 0 && plain && ((cs.display === 'inline' && wraps) || customUnder)) {
+    for (const c of el.childNodes) if (c.nodeType === Node.TEXT_NODE && c.textContent!.trim()) emitText(c as Text, cs, parent, ctx, pbox);
+    return;
+  }
+  if ((ownText || inlineOnly) && (elKids.length === 0 || inlineOnly) && plain) {
     const n = base('TEXT', parent.id, rel, ctx.pins.get(el) ?? snippet(el));
     const col = rgba(cs.color) ?? { color: '#000000', opacity: 1 };
     const fs = parseFloat(cs.fontSize);
@@ -194,7 +442,10 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     // …unless the design truncates it on purpose (ellipsis): then keep the measured width
     const truncated = cs.textOverflow === 'ellipsis' || cs.overflow === 'hidden' || (el.parentElement && getComputedStyle(el.parentElement).overflow === 'hidden' && el.scrollWidth > el.clientWidth);
     if (r.height < lh * 1.6 && !truncated) n.sizeH = 'HUG';
-    if (truncated) n.clip = true;
+    if (truncated) {
+      n.clip = true;
+      if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth) n.text = visibleText(el, cs, n.text ?? '');
+    }
     else n.w += 2;
     ctx.styles.add(n);
     ctx.nodes.push(n);
@@ -203,9 +454,31 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   }
 
   const n = base('FRAME', parent.id, rel, nameFor(el, cs, ctx.pins.get(el)));
-  if (grad && grad.length >= 2) n.fills.push({ id: nid('p'), type: 'LINEAR', color: grad[0]!.color, to: grad[grad.length - 1]!.color, opacity: grad[0]!.opacity, visible: true });
+  const raster = needsRaster(el, cs);
+  if (raster) {
+    // the element's own paint as one exact image layer behind its children; children stay layers
+    const ext = overflowExtent(cs);
+    const layer = base('FRAME', n.id, { x: -ext, y: -ext, w: r.width + ext * 2, h: r.height + ext * 2 }, 'Paint');
+    layer.absolute = true;
+    const fill: Paint = { id: nid('p'), type: 'IMAGE', color: '#000000', opacity: 1, visible: false, src: '', fit: 'FILL' };
+    layer.fills = [fill];
+    ctx.jobs.push(
+      rasterise(el, cs, r.width, r.height, ext).then((u) => {
+        if (u) {
+          fill.src = u;
+          fill.visible = true;
+        }
+      }),
+    );
+    ctx.nodes.push(layer);
+    n.children.push(layer.id);
+    if (ext > 0) n.clip = false;
+  }
+  if (raster) {
+    /* painted by the raster layer */
+  } else if (grad && grad.length >= 2) n.fills.push({ id: nid('p'), type: 'LINEAR', color: grad[0]!.color, to: grad[grad.length - 1]!.color, opacity: grad[0]!.opacity, visible: true });
   else if (bg) n.fills.push(paint(bg));
-  if (hasImg) {
+  if (hasImg && !raster) {
     const src = el instanceof HTMLImageElement ? el.currentSrc || el.src : cs.backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
     if (src) {
       const fill: Paint = { id: nid('p'), type: 'IMAGE', color: '#000000', opacity: 1, visible: true, src, fit: el instanceof HTMLImageElement && cs.objectFit === 'contain' ? 'FIT' : 'FILL' };
@@ -219,17 +492,18 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
         );
     }
   }
-  if (border) {
+  if (border && !raster) {
     n.strokes = [paint(border)];
     n.strokeWeight = borderW;
   }
   n.radius = parseFloat(cs.borderTopLeftRadius) || 0;
   const radii = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map((v) => parseFloat(v) || 0) as [number, number, number, number];
   if (radii.some((v) => v !== radii[0])) n.radii = radii;
-  n.clip = cs.overflow === 'hidden' || cs.overflowX === 'hidden';
+  if (!raster || overflowExtent(cs) === 0) n.clip = cs.overflow === 'hidden' || cs.overflowX === 'hidden';
   n.opacity = parseFloat(cs.opacity);
+  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') n.blend = cs.mixBlendMode;
   const sh = cs.boxShadow !== 'none' ? cs.boxShadow.match(/(rgba?\([^)]+\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px(?:\s+(-?[\d.]+)px)?/) : null;
-  if (sh) {
+  if (sh && !raster) {
     const c = rgba(sh[1]);
     if (c) n.effects = [{ id: nid('e'), type: cs.boxShadow.includes('inset') ? 'INNER_SHADOW' : 'DROP_SHADOW', visible: true, x: +sh[2], y: +sh[3], blur: +sh[4], spread: +(sh[5] ?? 0), color: c.color, opacity: c.opacity } satisfies Effect];
   }
@@ -249,23 +523,8 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
 
   for (const c of el.childNodes) {
     if (c.nodeType === Node.TEXT_NODE && c.textContent!.trim()) {
-      // text mixed with elements: a TEXT layer at the run's position
-      const range = document.createRange();
-      range.selectNodeContents(c);
-      const rr = range.getBoundingClientRect();
-      if (!rr.width) continue;
-      const t = base('TEXT', n.id, { x: rr.left - ctx.origin.x - abs.x, y: rr.top - ctx.origin.y - abs.y, w: rr.width + 1, h: rr.height }, c.textContent!.trim().slice(0, 28));
-      const col = rgba(cs.color) ?? { color: '#000000', opacity: 1 };
-      Object.assign(t, { text: c.textContent!.replace(/\s+/g, ' ').trim(), fills: [paint(col)], fontFamily: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), fontSize: parseFloat(cs.fontSize), fontWeight: parseInt(cs.fontWeight) || 400, lineHeight: lineBox(c, cs, 0, rr.height).lh });
-      {
-        const lb = lineBox(c, cs, t.y, rr.height);
-        t.y = Math.round(lb.y * 100) / 100;
-        t.h = Math.max(1, Math.round(lb.h * 100) / 100);
-      }
-      if (rr.height < parseFloat(cs.fontSize) * 1.9) t.sizeH = 'HUG';
-      ctx.styles.add(t);
-      ctx.nodes.push(t);
-      n.children.push(t.id);
+      // text mixed with elements: TEXT layers at the run's own lines
+      emitText(c as Text, cs, n, ctx, abs);
     } else if (c instanceof HTMLElement || c instanceof SVGElement) {
       const before = n.children.length;
       walk(c, n, ctx, abs);
@@ -274,6 +533,24 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     }
   }
   if (n.layout !== 'NONE' && !layoutMatches(n, ctx)) n.layout = 'NONE';
+  // one-sided borders, drawn under the content and outside the auto layout flow
+  for (const e of raster ? [] : [...edges].reverse()) {
+    const box = e.k === 'top' ? { x: 0, y: 0, w: abs.w, h: e.w } : e.k === 'bottom' ? { x: 0, y: abs.h - e.w, w: abs.w, h: e.w } : e.k === 'left' ? { x: 0, y: 0, w: e.w, h: abs.h } : { x: abs.w - e.w, y: 0, w: e.w, h: abs.h };
+    const line = base('FRAME', n.id, box, `Border ${e.k}`);
+    line.fills = [paint(e.c!)];
+    line.absolute = true;
+    ctx.nodes.push(line);
+    n.children.unshift(line.id);
+  }  const dim = dimOf(el, cs);
+  if (dim) {
+    const ov = base('FRAME', n.id, { x: 0, y: 0, w: abs.w, h: abs.h }, 'Dim');
+    ov.fills = [paint({ color: '#000000', opacity: Math.round(dim * 1000) / 1000 })];
+    ov.radius = n.radius;
+    if (n.radii) ov.radii = n.radii;
+    ov.absolute = true;
+    ctx.nodes.push(ov);
+    n.children.push(ov.id);
+  }
 }
 
 /**
@@ -314,6 +591,14 @@ async function screenToNodes(C: FinalDesign['screens'][number]['C'], kit: (typeo
   document.body.appendChild(host);
   const root = createRoot(host);
   flushSync(() => root.render(<C k={kit} />));
+  // the browser asks for a font face only once text using it is laid out, so fonts.ready alone can resolve
+  // early and leave text measured in a fallback; load every face the screen uses before measuring
+  const faces = new Set<string>();
+  host.querySelectorAll('*').forEach((e) => {
+    const k = getComputedStyle(e);
+    faces.add(`${k.fontStyle} ${k.fontWeight} ${k.fontSize} ${k.fontFamily}`);
+  });
+  await Promise.all([...faces].map((f) => document.fonts?.load(f).catch(() => null)));
   await document.fonts?.ready;
   await Promise.all([...host.querySelectorAll('img')].map((i) => (i.complete ? null : new Promise((ok) => ((i.onload = ok), (i.onerror = ok))))));
   await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
