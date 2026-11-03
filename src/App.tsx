@@ -6,6 +6,7 @@ import { Icons } from './pages/Icons';
 import { Illustrations } from './pages/Illustrations';
 import { Styles } from './pages/Styles';
 import { CalculatorPage } from './pages/Calculator';
+import { StudioPage } from './pages/Studio';
 import { Guidelines } from './pages/Guidelines';
 import { Discover } from './pages/Discover';
 
@@ -13,6 +14,7 @@ export function App() {
   const [page, navigate] = useRoute();
   return (
     <AppShell page={page} onNavigate={navigate}>
+      {page === 'studio' && <StudioPage />}
       {page === 'library' && <Library />}
       {page === 'kits' && <Kits />}
       {page === 'icons' && <Icons />}

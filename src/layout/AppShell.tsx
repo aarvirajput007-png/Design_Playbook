@@ -1,9 +1,10 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, Brush, Calculator, ChevronLeft, Compass, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes } from 'lucide-react';
+import { BookOpen, Brush, Calculator, ChevronLeft, Compass, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes, UsersRound } from 'lucide-react';
 import type { Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
 const NAV: { id: Page; label: string; icon: typeof LayoutGrid; kicker: string; headline: string; sub: string }[] = [
+  { id: 'studio', label: 'Studio', icon: UsersRound, kicker: 'Six specialists, one brief', headline: 'From requirement to approach.', sub: 'Bring a PRD or a hallway conversation. The team questions it, explores two directions and argues it out before you decide.' },
   { id: 'library', label: 'Library', icon: LayoutGrid, kicker: 'Curated component library', headline: 'Build smarter interfaces.', sub: 'Production-ready patterns with the spacing, states and logic behind each one.' },
   { id: 'kits', label: 'Kits', icon: Rocket, kicker: 'Start from zero', headline: 'The first screens, solved.', sub: 'Complete flows — sign-in, onboarding, checkout — in order, ready to paste and adapt.' },
   { id: 'icons', label: 'Icons', icon: Shapes, kicker: 'One consistent family', headline: 'Every glyph, every platform.', sub: 'Lucide icons tuned for web, iOS and Android — outline, tinted, solid and sketch.' },

@@ -3,7 +3,7 @@ import type { DiscoverEntry, IconEntry, LibraryItem, PatternRef, UxLaw } from '.
 import { readJson, writeJson } from './store.ts';
 import { entryId, getDiscover, tagFor } from './discover.ts';
 import { assetsRouter } from './assets.ts';
-import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,6 +27,61 @@ app.post('/api/figma/last', express.json({ limit: '20mb' }), (req, res) => {
 app.get('/api/figma/last', (_req, res) => {
   if (!figmaLast) return void res.status(404).json({ error: 'Nothing copied yet' });
   res.json(figmaLast);
+});
+
+// Studio projects: one JSON file each under data/projects/, so Claude Code can write specialist
+// work (drafts, questions, discussion rounds) into the same file the app edits
+const PROJECTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/projects');
+const projectFile = (id: string) => (/^[a-z0-9-]{1,80}$/.test(id) ? path.join(PROJECTS_DIR, `${id}.json`) : null);
+app.get('/api/projects', async (_req, res) => {
+  const files = (await readdir(PROJECTS_DIR).catch(() => [] as string[])).filter((f) => f.endsWith('.json'));
+  const list = [];
+  for (const f of files) {
+    try {
+      const p = JSON.parse(await readFile(path.join(PROJECTS_DIR, f), 'utf8'));
+      list.push(p);
+    } catch {
+      /* a half-written file is skipped, never fatal */
+    }
+  }
+  list.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  res.json(list);
+});
+app.get('/api/projects/:id', async (req, res) => {
+  const file = projectFile(req.params.id);
+  if (!file) return void res.status(400).json({ error: 'Bad project id' });
+  try {
+    res.json(JSON.parse(await readFile(file, 'utf8')));
+  } catch {
+    res.status(404).json({ error: 'No such project' });
+  }
+});
+app.put('/api/projects/:id', express.json({ limit: '12mb' }), async (req, res) => {
+  const file = projectFile(req.params.id);
+  const body = req.body as { id?: string; updatedAt?: string };
+  if (!file || body?.id !== req.params.id) return void res.status(400).json({ error: 'Body must be a project whose id matches the URL' });
+  // refuse to overwrite newer work (e.g. a discussion round the engine just wrote)
+  try {
+    const current = JSON.parse(await readFile(file, 'utf8'));
+    const base = req.get('if-unmodified-since');
+    if (base && current.updatedAt && String(current.updatedAt) > base) {
+      return void res.status(409).json({ error: 'The project changed since you opened it', project: current });
+    }
+  } catch {
+    /* new project */
+  }
+  const saved = { ...body, updatedAt: new Date().toISOString() };
+  await mkdir(PROJECTS_DIR, { recursive: true });
+  const tmp = `${file}.tmp`;
+  await writeFile(tmp, JSON.stringify(saved, null, 2) + '\n');
+  await rename(tmp, file);
+  res.json(saved);
+});
+app.delete('/api/projects/:id', async (req, res) => {
+  const file = projectFile(req.params.id);
+  if (!file) return void res.status(400).json({ error: 'Bad project id' });
+  await unlink(file).catch(() => {});
+  res.json({ ok: true });
 });
 
 // "Seen in" references: verified by scripts/refs/capture.ts, or added by hand with a pasted screenshot

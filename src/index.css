@@ -394,3 +394,37 @@ body {
   transform: scale(0.975);
   transition: opacity 120ms ease, transform 120ms ease;
 }
+
+/* Studio: a specialist at work — a soft lime ring breathing around their avatar */
+@keyframes studio-pulse {
+  0% { opacity: 0.9; transform: scale(0.96); }
+  70% { opacity: 0; transform: scale(1.18); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+.studio-pulse { animation: studio-pulse 1.8s ease-out infinite; }
+@keyframes studio-spin { to { transform: rotate(360deg); } }
+.studio-spin { animation: studio-spin 1.1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-pulse { animation: none; opacity: 0.6; }
+  .studio-spin { animation: none; }
+}
+/* Studio wireframes: deliberately greyscale so a direction is judged on structure, not polish */
+.wire-block {
+  border: 1px dashed #4a5352;
+  background: repeating-linear-gradient(135deg, #222828 0 6px, #1f2525 6px 12px);
+}
+/* Studio: disabled actions read as unavailable, never as a muted-but-live primary */
+.studio-scope .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.studio-scope .btn-primary:disabled {
+  background: #2a3129;
+  border-color: var(--color-line);
+  color: #7d8a78;
+  opacity: 1;
+}
+/* Studio dialogs take focus on open; the dialog box itself never shows a focus ring */
+.app-chrome [role='dialog']:focus-visible {
+  outline: none;
+}

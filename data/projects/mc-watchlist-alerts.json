@@ -1,0 +1,910 @@
+{
+  "id": "mc-watchlist-alerts",
+  "title": "Watchlist: 52-week range and price alerts",
+  "requestType": "addon",
+  "inputKind": "verbal",
+  "brand": "moneycontrol",
+  "sample": true,
+  "request": "From the Moneycontrol product sync (verbal, PM): \"Users keep leaving the watchlist to check a stock's 52-week high and low, and they ask in reviews for price alerts. Add the 52-week range to the watchlist, and let people set an alert on a stock from there. Keep the list fast and dense \u2014 it's the most-used screen. Pro users already get some alerts; don't break that.\"",
+  "existingScreen": {
+    "note": "Moneycontrol web watchlist (Styles \u2192 Moneycontrol \u2192 Watchlist screen): 8 rows with symbol, exchange tag, sparkline, LTP, change and change %."
+  },
+  "ambition": 2,
+  "contextVersion": 1,
+  "brief": {
+    "problem": "People leave the watchlist to look up a stock's 52-week high and low, and have no way to be told when a price is reached.",
+    "audience": "Retail investors who check their Moneycontrol watchlist several times a day, on web and app; a share are Pro subscribers with existing alerts.",
+    "scope": "Show each watchlist stock's 52-week range in the row; let a user create a price alert for a stock starting from the watchlist.",
+    "exclusions": "Portfolio alerts, technical-indicator alerts, alert delivery channels beyond what exists today, and redesigning the stock detail page.",
+    "success": "Fewer exits from watchlist to stock detail for 52-week lookups; alerts created from the watchlist; no measurable slowdown of the watchlist.",
+    "acceptance": [
+      "Every watchlist row shows the 52-week low, high and where today's price sits between them.",
+      "A user can create a price alert (above / below a price) for a stock without leaving the watchlist.",
+      "Stocks with an active alert are visibly marked in the list.",
+      "Existing Pro alerts keep working and appear in the same place as new ones."
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "askedBy": "maya",
+      "text": "Are price alerts available to every user, or a free allowance with more for Pro?",
+      "why": "Decides whether the watchlist needs an upsell moment and how existing Pro alerts relate to new ones.",
+      "status": "open"
+    },
+    {
+      "id": "q2",
+      "askedBy": "maya",
+      "text": "How are alerts delivered today \u2014 app push, email, SMS?",
+      "why": "An alert someone never receives is worse than none; the flow must ask for notification permission at the right moment.",
+      "status": "open"
+    },
+    {
+      "id": "q3",
+      "askedBy": "elena",
+      "text": "Is this for the app, web, or both in the first release?",
+      "why": "The row is far narrower on mobile; a range bar that fits web may not fit a phone row.",
+      "status": "open"
+    },
+    {
+      "id": "q4",
+      "askedBy": "kai",
+      "text": "Is there data on how often people leave the watchlist to check the 52-week range?",
+      "why": "It is the stated reason for the change; without it the success metric has no baseline.",
+      "status": "open"
+    },
+    {
+      "id": "q5",
+      "askedBy": "jules",
+      "text": "May we change the watchlist row's height, or must it stay exactly as dense as today?",
+      "why": "A second line for the range bar costs about 30% more height and fewer stocks above the fold.",
+      "status": "assumed",
+      "answer": "Assumption until confirmed: the PM said \"keep it fast and dense\", so no added row height on web."
+    }
+  ],
+  "define": {
+    "findings": [
+      {
+        "id": "f1",
+        "kind": "assumption",
+        "text": "Users leave the watchlist mainly to check the 52-week range.",
+        "source": "PM, verbal brief"
+      },
+      {
+        "id": "f2",
+        "kind": "evidence",
+        "text": "The current watchlist row already carries symbol, exchange, sparkline, LTP and change in one line; Moneycontrol's stock detail page shows the 52-week range as a bar with a position dot.",
+        "source": "stock-row"
+      },
+      {
+        "id": "f3",
+        "kind": "evidence",
+        "text": "Price alerts are a standard pattern in broker and market apps, usually created from the stock, with a single above/below target.",
+        "source": "notification-center"
+      },
+      {
+        "id": "f4",
+        "kind": "assumption",
+        "text": "Pro users have alerts today, managed somewhere outside the watchlist.",
+        "source": "PM, verbal brief"
+      },
+      {
+        "id": "f5",
+        "kind": "assumption",
+        "text": "Most watchlist usage is on mobile.",
+        "source": "Network18 research dossier: Moneycontrol is Android-led"
+      }
+    ],
+    "journey": [
+      "Open the watchlist",
+      "Scan rows: price, change, and now the 52-week position",
+      "Notice a stock near its 52-week low",
+      "Set an alert below or above a price",
+      "Confirm, and see the row marked as alerted",
+      "Get notified when the price is reached; tap through to the stock"
+    ],
+    "screens": [
+      {
+        "id": "s1",
+        "name": "Watchlist",
+        "purpose": "Dense list of stocks with the 52-week range added"
+      },
+      {
+        "id": "s2",
+        "name": "Set alert",
+        "purpose": "Choose above or below and a target price"
+      },
+      {
+        "id": "s3",
+        "name": "Alert set",
+        "purpose": "Confirmation and the alerted state in the list"
+      },
+      {
+        "id": "s4",
+        "name": "My alerts",
+        "purpose": "See and manage all alerts, including existing Pro ones"
+      }
+    ]
+  },
+  "directions": [
+    {
+      "id": "A",
+      "title": "Inline in the row",
+      "summary": "Add a slim 52-week range bar inside each watchlist row and a bell on every row. The bell opens a small sheet to set the alert; alerted rows show a filled bell.",
+      "pros": [
+        "The 52-week position is visible at a glance for every stock, which is exactly what people leave to find",
+        "Setting an alert is one tap from where the user already is",
+        "Reuses the existing row, sheet and toast patterns"
+      ],
+      "cons": [
+        "Adds visual weight to the densest, most-used screen",
+        "The range bar is hard to read at phone width next to the sparkline",
+        "A bell on every row is a lot of repeated icons"
+      ],
+      "components": [
+        "stock-row",
+        "sparkline-row",
+        "bottom-sheet",
+        "amount-input",
+        "segmented",
+        "toast",
+        "badge"
+      ],
+      "screens": [
+        {
+          "id": "a1",
+          "name": "Watchlist with range",
+          "purpose": "Row gains a range bar and a bell",
+          "blocks": [
+            {
+              "label": "Index strip",
+              "component": "ticker-ribbon"
+            },
+            {
+              "label": "Row: symbol \u00b7 sparkline \u00b7 LTP \u00b7 change",
+              "component": "stock-row"
+            },
+            {
+              "label": "52W range bar with position dot under the price"
+            },
+            {
+              "label": "Bell icon per row (filled when alerted)",
+              "component": "badge"
+            }
+          ],
+          "states": {
+            "empty": "No stocks yet: \"Add stocks to see their 52-week range\"",
+            "loading": "Range bar shows a skeleton while 52W data loads",
+            "error": "52W data missing: hide the bar, keep the row"
+          }
+        },
+        {
+          "id": "a2",
+          "name": "Set alert sheet",
+          "purpose": "Bottom sheet over the list",
+          "blocks": [
+            {
+              "label": "Sheet header: RELIANCE \u00b7 LTP 2,912.40",
+              "component": "bottom-sheet"
+            },
+            {
+              "label": "Above / Below",
+              "component": "segmented"
+            },
+            {
+              "label": "Target price",
+              "component": "amount-input"
+            },
+            {
+              "label": "Distance from LTP: +3.2%"
+            },
+            {
+              "label": "Set alert"
+            }
+          ],
+          "states": {
+            "permission": "Notifications off: ask for permission before saving",
+            "error": "Price outside a sensible range: inline error"
+          }
+        },
+        {
+          "id": "a3",
+          "name": "Alert set",
+          "purpose": "Back on the list",
+          "blocks": [
+            {
+              "label": "Toast: Alert set for RELIANCE at 3,000",
+              "component": "toast"
+            },
+            {
+              "label": "Row bell filled",
+              "component": "badge"
+            }
+          ],
+          "states": {
+            "success": "Toast with Undo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Range in the row, alerts from a menu",
+      "summary": "Keep rows as dense as today: show the 52-week position as a compact percentage chip instead of a bar. Alerts are created from the row's overflow menu and managed on a new Alerts tab next to Watchlist, which also holds existing Pro alerts.",
+      "pros": [
+        "The row keeps its current height and density",
+        "One home for every alert, new and Pro, solves the \"don't break Pro alerts\" constraint",
+        "Scales to more alert types later without touching the row"
+      ],
+      "cons": [
+        "A percentage chip is less immediate than a bar",
+        "Creating an alert takes an extra tap through the menu, so it is less discoverable",
+        "Adds a new tab to maintain"
+      ],
+      "components": [
+        "stock-row",
+        "badge",
+        "context-menu",
+        "bottom-sheet",
+        "amount-input",
+        "tabs",
+        "list-row",
+        "empty-state"
+      ],
+      "screens": [
+        {
+          "id": "b1",
+          "name": "Watchlist",
+          "purpose": "Row unchanged except a 52W chip",
+          "blocks": [
+            {
+              "label": "Tabs: Watchlist \u00b7 Alerts",
+              "component": "tabs"
+            },
+            {
+              "label": "Row: symbol \u00b7 sparkline \u00b7 LTP \u00b7 change",
+              "component": "stock-row"
+            },
+            {
+              "label": "52W chip: \"12% above low\"",
+              "component": "badge"
+            },
+            {
+              "label": "Overflow menu per row",
+              "component": "context-menu"
+            }
+          ],
+          "states": {
+            "empty": "No stocks yet",
+            "loading": "Chip skeleton"
+          }
+        },
+        {
+          "id": "b2",
+          "name": "Row menu \u2192 Set alert",
+          "purpose": "Menu then sheet",
+          "blocks": [
+            {
+              "label": "Menu: Set price alert \u00b7 Remove \u00b7 Move",
+              "component": "context-menu"
+            },
+            {
+              "label": "Alert sheet: Above / Below + price",
+              "component": "bottom-sheet"
+            },
+            {
+              "label": "Target price",
+              "component": "amount-input"
+            }
+          ],
+          "states": {
+            "permission": "Ask for notifications before saving"
+          }
+        },
+        {
+          "id": "b3",
+          "name": "Alerts tab",
+          "purpose": "All alerts, new and Pro",
+          "blocks": [
+            {
+              "label": "Tabs: Watchlist \u00b7 Alerts",
+              "component": "tabs"
+            },
+            {
+              "label": "Alert rows: stock \u00b7 condition \u00b7 status",
+              "component": "list-row"
+            },
+            {
+              "label": "Pro alerts section"
+            },
+            {
+              "label": "Empty: \"Set an alert from any watchlist stock\"",
+              "component": "empty-state"
+            }
+          ],
+          "states": {
+            "empty": "No alerts yet"
+          }
+        }
+      ]
+    }
+  ],
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
+  "discussion": {
+    "status": "concluded",
+    "rounds": [
+      {
+        "n": 1,
+        "messages": [
+          {
+            "id": "r1-maya",
+            "by": "maya",
+            "text": "This is an add-on to the most-used screen. The PM fixed two constraints: keep the list fast and dense, and don't break Pro alerts. I lean B because it is the only direction that respects both. Its Alerts tab gives new and Pro alerts one home, which is what acceptance criterion 4 asks for. Direction A has no My alerts screen at all, even though define lists one as s4. A's range bar also sits under the price, which means a second line in the row. That contradicts the working assumption in q5 of no added row height on web. B still falls short on criterion 1, though. A chip reading \"12% above low\" does not show the 52-week low or high. Either we fix the chip or we rewrite the criterion with the PM. I'd also question whether a whole new tab is in scope. A plain \"My alerts\" entry point might be enough.",
+            "at": "2026-11-03T06:32:31Z",
+            "concerns": [
+              {
+                "id": "c1-maya-1",
+                "by": "maya",
+                "statement": "Neither direction meets all four acceptance criteria. A has no place where existing Pro alerts and new alerts appear together. B's percentage chip does not show the 52-week low and high values.",
+                "severity": "blocker",
+                "evidence": "Acceptance criteria 1 and 4. Direction A's screens are only a1, a2 and a3, with no My alerts screen, although define screen s4 calls for one. B's b1 chip reads \"12% above low\".",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-maya-2",
+                "by": "maya",
+                "statement": "Alert eligibility and delivery are both unknown. We can't design the entry point, upsell or permission moment, or say how this works next to Pro, until the PM answers.",
+                "severity": "major",
+                "evidence": "q1 (free vs Pro allowance) and q2 (delivery channels) are open. f4, that Pro alerts are managed outside the watchlist, is an assumption. The exclusions rule out new delivery channels.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-maya-3",
+                "by": "maya",
+                "statement": "The reason for the change and the platform scope are both unverified. The success metric has no baseline, and we don't know whether the row is designed for web or for a phone.",
+                "severity": "major",
+                "evidence": "f1 (users leave mainly for the 52W range) and f5 (mostly mobile) are assumptions. q3 (app, web or both) and q4 (exit data) are open.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r1-kai",
+            "by": "kai",
+            "text": "I lean B, but the evidence under both directions is thin. The core premise, that people leave the watchlist mainly to check the 52-week range, is f1, an assumption from the PM's verbal brief. q4 asks for baseline data and is still open, so the success metric has nothing to measure against. From general knowledge rather than verified refs (refs.json has nothing on broker alerts), apps like Kite and TradingView keep watchlist rows lean. They put alert creation behind a row action or the stock page and manage alerts in one dedicated list. That supports B's Alerts tab and its single home for Pro alerts, which is acceptance criterion 4. A's per-row bell and range bar break the 'fast and dense' constraint (q5) on the phone-width rows f5 says most people use. I don't buy B's chip, though. '12% above low' drops the high, so it fails criterion 1 as written.",
+            "at": "2026-11-03T06:32:31Z",
+            "concerns": [
+              {
+                "id": "c1-kai-1",
+                "by": "kai",
+                "statement": "There is no baseline proving users leave the watchlist to check the 52-week range, so neither direction can show it reduced exits.",
+                "severity": "major",
+                "evidence": "f1 is labelled an assumption (PM, verbal); q4 is open; success says 'fewer exits from watchlist to stock detail for 52-week lookups'.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-kai-2",
+                "by": "kai",
+                "statement": "B's percentage chip ('12% above low') doesn't show the 52-week high or where the price sits between low and high, so it fails acceptance criterion 1.",
+                "severity": "major",
+                "evidence": "Acceptance: 'Every watchlist row shows the 52-week low, high and where today's price sits between them'; b1 block is a badge chip only.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-kai-3",
+                "by": "kai",
+                "statement": "How existing Pro alerts work and how alerts are delivered are both unknown, so B's merged Alerts tab and A's permission prompt rest on unverified assumptions.",
+                "severity": "blocker",
+                "evidence": "f4 (Pro alerts live 'somewhere outside the watchlist') is an assumption; q1 (free vs Pro allowance) and q2 (delivery channel) are open; acceptance requires Pro alerts to keep working in the same place as new ones.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r1-arjun",
+            "by": "arjun",
+            "text": "I lean B, but only with conditions. Direction A drops the 'My alerts' screen (s4). That leaves no place to edit or delete an alert, and no place where Pro alerts sit with the new ones, so A fails an acceptance criterion outright. A also puts a bell inside a row whose whole surface already opens the stock (data-goto=\"stock\"), which risks mis-taps on the densest screen. B covers management, but adding Watchlist/Alerts tabs collides with what already sits there: filter chips (All, Gainers, Losers, F&O) and multiple watchlists ('Create new watchlist'). Alerts belong to stocks, not to one list. The existing nav bell may be a better home, but I haven't verified that. Neither direction designs the end of the journey: the notification, the triggered state, and what tapping it opens. Neither covers an alert on a stock later removed from the watchlist, or the allowance limit.",
+            "at": "2026-11-03T06:32:31Z",
+            "concerns": [
+              {
+                "id": "c1-arjun-1",
+                "by": "arjun",
+                "statement": "Neither direction designs the last journey step: the notification itself, the triggered or expired alert state, and where tapping it lands (stock page or the watchlist row). Delivery is also undefined, so we cannot promise the alert ever arrives.",
+                "severity": "blocker",
+                "evidence": "define.journey step 6 'Get notified... tap through to the stock' has no screen in A (a1-a3) or B (b1-b3); q2 (delivery channels) is still open; neither direction has a 'triggered' state.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arjun-2",
+                "by": "arjun",
+                "statement": "Direction A breaks the Pro-alerts constraint. It has no screen to see, edit or delete alerts, so existing Pro alerts never appear next to new ones, and a filled bell plus a toast with Undo is the only control a user gets.",
+                "severity": "blocker",
+                "evidence": "Acceptance criterion 4; define.screens s4 'My alerts' has no counterpart in A's screens; f4 says Pro alerts are managed outside the watchlist today (assumption).",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arjun-3",
+                "by": "arjun",
+                "statement": "B's Alerts tab sits on the watchlist screen, which already has filter chips and supports several named watchlists. Alerts belong to stocks, so their home is ambiguous: an alert can be set from list 1 and the stock then removed or moved. The row overflow menu ('Remove \u00b7 Move') is also not on today's row, so it is a new pattern, not a reused one.",
+                "severity": "major",
+                "evidence": "screens-moneycontrol.tsx WatchlistScreen: header chips All/Gainers/Losers/F&O, 'Create new watchlist' footer, a global Bell already in MCNav, rows with no overflow control; B blocks b1 to b3.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r1-elena",
+            "by": "elena",
+            "text": "I lean A, but only if it takes B's Alerts tab. A wins at the moment that matters. The bell is visible on every row, one tap opens a sheet, and the toast has Undo, so a mistaken alert is easy to reverse. B hides creation behind an overflow menu. On a phone, context-menu is often a long-press, which almost nobody discovers. B's chip, \"12% above low\", says nothing about the high, so it doesn't answer the question people leave the list to ask. A's bar shows low, high and position together, though I assume it needs its own line on a phone. Neither direction covers the full journey. A has no screen for editing or removing alerts and no home for Pro alerts. B has no Undo and no confirmation state. Neither shows what the user sees when an alert fires (journey step 6). After it fires, does the bell stay filled, show a triggered state, or clear?",
+            "at": "2026-11-03T06:32:31Z",
+            "concerns": [
+              {
+                "id": "c1-elena-1",
+                "by": "elena",
+                "statement": "There is no designed flow for editing, deleting or seeing a fired alert. A has no manage screen at all, and B lists alert rows with a status but defines no edit, delete or triggered state. Users can create alerts but can't recover from a wrong target or see what already fired.",
+                "severity": "blocker",
+                "evidence": "Direction A screens a1-a3 have no s4 'My alerts' equivalent, though define.screens s4 requires it and acceptance says Pro alerts must 'appear in the same place as new ones'. B's b3 states only 'empty'. Journey step 6 ('Get notified... tap through') has no screen in either direction.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-elena-2",
+                "by": "elena",
+                "statement": "A per-row bell sits inside a row that is already one big tap target to the stock page. At phone width, mis-taps between the bell and the row are likely unless the bell gets at least a 44-48px hit area that doesn't overlap the row tap.",
+                "severity": "major",
+                "evidence": "In WatchlistScreen, each whole row has data-goto=\"stock\" (screens-moneycontrol.tsx line 183). Direction A's own cons say the range bar is 'hard to read at phone width next to the sparkline'. Assumption: the app row is narrower than the web row (q3 is still open).",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-elena-3",
+                "by": "elena",
+                "statement": "B's percentage chip reads one-sided ('12% above low') and isn't a glanceable range. B's overflow-menu entry point and its lack of Undo make creating an alert harder to find and harder to reverse than in A.",
+                "severity": "major",
+                "evidence": "B's own cons say the chip is 'less immediate than a bar' and creation is 'less discoverable'. Only A's a3 has 'Toast with Undo', and the library toast-web-1 note says to 'offer Undo instead of confirm dialogs'. Brief acceptance #1 requires showing the low, the high and today's position.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r1-jules",
+            "by": "jules",
+            "text": "I lean B, but I'd take one idea from A. Neither direction is pure reuse. None of the eight stock-row variations shows a 52-week range, and the only RangeBar in the kit is a local helper on the stock detail screen. So the range display needs adapting in both directions. On web I'd add it as a fixed-width 52W column on the same line. That keeps today's row height, matching the assumption in q5. The bar should stay neutral, with a brand-blue dot as on the detail page. Green and red already carry the day's change and the sparkline. On Android, the 64dp two-line row at 360px only has room for a chip on the second line. B also covers acceptance criterion 4 (Pro alerts shown in the same place as new ones). A has no My alerts screen at all. B costs one new tab and a list-row screen. Its sheet still needs the segmented control for Above / Below, which B's component list leaves out.",
+            "at": "2026-11-03T06:32:31Z",
+            "concerns": [
+              {
+                "id": "c1-jules-1",
+                "by": "jules",
+                "statement": "Direction A has no screen for seeing and managing all alerts, so it does not meet the acceptance criterion that existing Pro alerts appear in the same place as new ones.",
+                "severity": "major",
+                "evidence": "Direction A's screens are only a1 to a3. The define step's s4 'My alerts' and acceptance item 4 have no matching screen. Direction B's b3 Alerts tab covers them.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-jules-2",
+                "by": "jules",
+                "statement": "Copying the detail-page RangeBar as it is would fail contrast for graphics. Tinting it green or red would clash with the change colours already in the row.",
+                "severity": "major",
+                "evidence": "RangeBar's track is raised #edf1f5 with a #dfe6ec border on a white surface. I measured about 1.14:1 and 1.26:1, below the 3:1 WCAG 1.4.11 threshold. The dot (primary #0b5aa5 on white) reaches 6.95:1. Separately, gain #0e9150 on white is 4.05:1, below 4.5:1 for 13px text. That is an existing issue in the kit, not one this change creates.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-jules-3",
+                "by": "jules",
+                "statement": "B's overflow menu uses the context-menu component, which opens on right-click or long-press. Each row needs a visible trigger that can be reached by keyboard and has an accessible name, or alert creation is hard to find and hard to reach.",
+                "severity": "major",
+                "evidence": "The context-menu component description in library.json reads 'right-click on desktop, long-press ... on iOS, long-press on Android'. The Watchlist rows today are a single data-goto link to the stock, with no action affordance. Whether any of the variations already has a visible kebab trigger is an assumption I have not checked.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r1-arthur",
+            "by": "arthur",
+            "text": "I lean B, but neither direction passes the acceptance criteria as drawn. A shows the range well, but its bar sits under the price. That adds row height, which breaks our working assumption that web rows don't get taller and the PM's 'fast and dense' instruction. A also has no screen for managing alerts, so acceptance 4 (Pro alerts in the same place as new ones) isn't addressed at all. B keeps the row density and gives every alert one home, which is the only way I see to keep Pro alerts working. Its chip fails acceptance 1, though: '12% above low' shows neither the low nor the high. B also never says how an alerted row is marked, which is acceptance 3. The menu tap costs discoverability, and that matters because 'alerts created from the watchlist' is a success metric. I'd take B and fix it: put low and high in the chip and add an alerted badge. I wouldn't patch A's density problem.",
+            "at": "2026-11-03T06:32:31Z",
+            "concerns": [
+              {
+                "id": "c1-arthur-1",
+                "by": "arthur",
+                "statement": "Neither direction meets all four acceptance criteria. A has no shared home for new and Pro alerts (criterion 4). B's chip leaves out the 52-week low and high values (criterion 1) and B doesn't specify an alerted-row marker (criterion 3).",
+                "severity": "blocker",
+                "evidence": "Direction A's screens are a1 to a3 with no alerts list. B's b1 chip reads '12% above low', and B's blocks include no alerted state. Acceptance criteria 1, 3 and 4 in the brief.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arthur-2",
+                "by": "arthur",
+                "statement": "How new alerts relate to existing Pro alerts is unknown. If alerts are Pro-gated or Pro alerts live in another system, B's merged Alerts tab and both alert flows could be wrong, and 'don't break Pro' can't be confirmed.",
+                "severity": "blocker",
+                "evidence": "q1 (free vs Pro allowance) and q2 (delivery channels) are open. f4, that Pro alerts are managed outside the watchlist, is an assumption from the PM's verbal brief.",
+                "disposition": "open"
+              },
+              {
+                "id": "c1-arthur-3",
+                "by": "arthur",
+                "statement": "The success metric has no baseline, and the 'no added height' assumption isn't confirmed. Without them we can't tell whether either design reduced exits, or whether A's density cost is acceptable. The release platform is also unknown, and a phone row is far narrower.",
+                "severity": "major",
+                "evidence": "q4 (exit data) and q3 (app, web or both) are open, and q5 is only assumed. f1 (people leave mainly for the 52-week range) and f5 (mostly mobile) are unverified assumptions.",
+                "disposition": "open"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "messages": [
+          {
+            "id": "r2-maya",
+            "by": "maya",
+            "text": "I'm holding to what the PM actually fixed: \"fast and dense\" and \"don't break Pro alerts\". Elena's way of rescuing A doesn't solve the density problem. She admits the bar needs its own line on a phone, and that is the constraint the PM set. I also disagree with Arthur that B's merged tab is \"the only way\" to keep Pro alerts working. Acceptance 4 asks for two things, and moving Pro alerts into a new tab could break the first one. I'm adding to Arthur's chip fix, because putting in the low and high still leaves out today's position. Arjun's idea of using the existing nav bell fits an add-on brief better than a new tab. One new point: nobody has treated \"fast\" as a performance requirement.",
+            "at": "2026-11-03T06:35:53Z",
+            "stances": [
+              {
+                "to": "r1-elena",
+                "kind": "disagree",
+                "reason": "Elena says she leans A 'only if it takes B's Alerts tab', and assumes the bar 'needs its own line on a phone'. Borrowing B's tab fixes criterion 4 but not density. Adding a second line to every row on the most-used screen goes against the PM's fixed 'keep the list fast and dense'. The brief has no permission to make rows taller (q5's working assumption is no added height), and a bell on every row adds more weight. Her strong point, Undo on the toast, can carry over to any direction, so it isn't a reason to choose A."
+              },
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "Arthur says B's merged tab is 'the only way I see to keep Pro alerts working'. Acceptance 4 has two parts: Pro alerts 'keep working' AND 'appear in the same place'. f4 is an assumption that Pro alerts live somewhere outside the watchlist. If they live in a separate system, moving them into a new Watchlist tab is the risky choice, and the safer one is to put new alerts wherever Pro alerts already live. We can't call B the safe option until q1 and q4's Pro facts are answered."
+              },
+              {
+                "to": "r1-arthur",
+                "kind": "build",
+                "reason": "Arthur proposes to 'put low and high in the chip'. A text chip such as '1,420 to 2,950' still fails criterion 1, which also requires 'where today's price sits between them'. A fixed chip has to show all three things: the low, the high, and a position marker or percentage between them. Jules's fixed-width 52W column on web is the only proposal so far that does this without adding row height."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "build",
+                "reason": "Arjun suggests the existing nav bell may be a better home than B's new tab. That matches the request type too. This is an add-on, the scope is 'create a price alert starting from the watchlist', and a new top-level tab goes beyond that. One 'My alerts' entry point behind the global Bell already in MCNav would meet s4 and criterion 4 at lower cost. Assumption: that the bell isn't already tied to something that conflicts, which Arjun also hasn't checked."
+              }
+            ],
+            "concerns": [
+              {
+                "id": "c2-maya-1",
+                "by": "maya",
+                "statement": "Nobody has turned 'fast' into a requirement. Every row now needs 52-week data and its alert state, and neither direction sets a load budget or says whether that data loads with the list or after it.",
+                "severity": "major",
+                "evidence": "The PM said 'Keep the list fast'. Success includes 'no measurable slowdown of the watchlist'. A's a1 and B's b1 only specify skeleton loading states, which admit a delay without limiting it. No Round 1 concern covered performance, only visual density.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-kai",
+            "by": "kai",
+            "text": "I disagree with Arthur's fix of putting the low and high numbers inside B's chip. Two prices plus a label won't fit Jules's 360px Android second line, and numbers still don't show where today's price sits, which criterion 1 asks for. Jules's same-line 52W column for web is the better-supported route. It matches the detail page's bar-and-dot. I'm working from general knowledge here, not verified refs: Kite and TradingView keep alert creation off the default row, so Elena's per-row bell isn't the proven default. Her worry about discoverability is still valid. Arjun is right that alerts belong to a stock, not to a list, and that should decide where they live. One new risk: the bar's end points move during the day whenever a stock makes a new 52-week high or low.",
+            "at": "2026-11-03T06:35:53Z",
+            "stances": [
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "Arthur proposes 'put low and high in the chip'. A chip with two prices still fails the third part of criterion 1, 'where today's price sits between them', because it gives no position. It also won't fit the 360px Android second line, which Jules says only has room for a chip. The detail page already uses a bar with a position dot for this (f2). That points to a compact bar, not a chip carrying more numbers."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "build",
+                "reason": "Jules suggests a fixed-width 52W column on the same line for web. That answers the 'second line' objection Maya and Arthur raised against A, because it keeps the q5 rule of no added height. It also reuses the RangeBar pattern people already know from Moneycontrol's stock detail page (f2). I'd make the 'A bar on web, chip on Android' split explicit, and tie it to q3 before choosing between A and B."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "disagree",
+                "reason": "Elena says the bell 'visible on every row' wins at the decisive moment. As far as I know (general knowledge, unverified, since refs.json has nothing on broker alerts), Kite and TradingView don't put a bell on every watchlist row. They put creation behind a row action or on the stock page. f3 also says alerts are 'usually created from the stock'. Her discoverability point stands, but the fix is a visible row-action trigger (Jules c1-jules-3), not a bell repeated on all rows."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "build",
+                "reason": "Arjun says 'alerts belong to stocks, not to one list', and comparable products agree: they manage alerts in one account-wide list. That makes Arjun's existing nav-bell entry, or a 'My alerts' link, more defensible than B's Watchlist/Alerts tab. The tab would sit next to filter chips and several named watchlists. Whichever we pick has to be checked against where Pro alerts live today (f4)."
+              }
+            ],
+            "concerns": [
+              {
+                "id": "c2-kai-1",
+                "by": "kai",
+                "statement": "Neither direction says what the range display does when today's price sets a new 52-week high or low during the session. The position dot would go past the end of the bar, or the chip would read over 100%.",
+                "severity": "minor",
+                "evidence": "Acceptance 1 requires showing 'where today's price sits between' the low and high. A's a1 states cover only loading and missing data, and B's b1 covers only a chip skeleton. Assumption: the 52W values come from a daily feed and LTP updates live, which has not been confirmed.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-arjun",
+            "by": "arjun",
+            "text": "I disagree with Maya and Arthur that B's Alerts tab already gives every alert one home. In WatchlistScreen the tab would sit inside one watchlist's card, next to the All/Gainers/Losers/F&O chips. The screen also offers 'Create new watchlist'. So the tab's scope is unclear, and existing Pro alerts may not be price alerts at all. I also push back on Elena's view that Undo makes a mistaken alert 'easy to reverse'. Undo only lasts while the toast is up. Any wrong target found later needs s4. I'm building on Jules's 52W column. The web header has fixed columns, so a range column keeps the row height. That weakens the density argument against A's range display, though not against A's missing manage screen. The deciding question is where alerts live and how the flow ends, not the chip versus the bar.",
+            "at": "2026-11-03T06:35:53Z",
+            "stances": [
+              {
+                "to": "r1-maya",
+                "kind": "disagree",
+                "reason": "Maya says B's 'Alerts tab gives new and Pro alerts one home, which is what acceptance criterion 4 asks for.' On the real screen, a Watchlist\u00b7Alerts tab would sit in the header of one watchlist card (MY WATCHLIST, 8 stocks, filter chips, Add stock), and the footer offers 'Create new watchlist'. Alerts belong to stocks, not to a list, so a tab per watchlist is not one home. I'd take her own fallback instead: a single 'My alerts' destination reachable from the watchlist. That could be the global Bell already in MCNav, though I haven't verified what it opens today."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "disagree",
+                "reason": "Elena says 'the toast has Undo, so a mistaken alert is easy to reverse.' Undo only covers the few seconds the toast is on screen. A target the user finds wrong an hour later, an alert on a stock later removed from the list, or an alert that already fired all need a place to edit or delete. Undo is no substitute for s4, so A still fails on recovery even with the toast."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "build",
+                "reason": "Jules proposes 'a fixed-width 52W column on the same line' on web. The real row is a fixed-column table (COMPANY flex, TREND 64, LTP 96, CHG 80, CHG % 92), and the 8 rows share the card height with flex:1. A ~120px range column therefore fits without a second line, so the density objection Maya and Arthur raise against A's bar applies only to the phone row. One flow condition goes with it: the alerted marker in that row must be display-only. The whole row is data-goto=\"stock\", so a second tap target inside it brings back the mis-tap problem."
+              },
+              {
+                "to": "r1-arthur",
+                "kind": "agree",
+                "reason": "Arthur notes that 'B also never says how an alerted row is marked (acceptance 3).' I agree, and it compounds the exit gap. Without a marker there is also no triggered or expired state on the row, so the user can't see from the list that an alert fired. The marker needs at least three states: active, triggered and paused/expired."
+              }
+            ],
+            "concerns": [
+              {
+                "id": "c2-arjun-1",
+                "by": "arjun",
+                "statement": "Existing Pro alerts may include alert types the brief excludes. If so, 'appear in the same place as new ones' would pull portfolio alerts into a watchlist surface, or force Pro alerts to be split across two places, which breaks the criterion either way.",
+                "severity": "major",
+                "evidence": "The Pro pitch in screens-moneycontrol.tsx lists 'Model portfolios & rebalancing alerts (SuperPro)'. The brief's exclusions rule out portfolio alerts, and acceptance criterion 4 requires Pro alerts in the same place as new ones. I am assuming rebalancing alerts are part of what the PM means by 'Pro users already get some alerts'. f4 and q1 are unverified.",
+                "disposition": "open"
+              },
+              {
+                "id": "c2-arjun-2",
+                "by": "arjun",
+                "statement": "Neither direction defines what happens when the user declines notification permission: whether the alert still saves, how a saved but undeliverable alert is shown, and how the user can turn notifications on later. On web there may be no push channel at all.",
+                "severity": "major",
+                "evidence": "a2's permission state is 'Notifications off: ask for permission before saving' and b2's is 'Ask for notifications before saving', with no denied branch in either. q2 (delivery channels) and q3 (app/web) are open, and the exclusions forbid new delivery channels.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-elena",
+            "by": "elena",
+            "text": "I've moved. Maya, Arjun and Jules are right that A without a manage screen fails criterion 4, and I no longer defend a bell on every row or a bar under the price. Jules's same-line 52W column on web fixes the density problem. Where I still disagree is Arthur's fix of B: 'put low and high in the chip' and leave creation in the overflow menu. A chip that holds two numbers is wider than a bar and still doesn't show position. The menu also hides the action the success metric counts. So my hybrid: Jules's column for the range, a visible per-row action trigger (not long-press), Toast with Undo, a bell shown only on rows that have an alert, and one My alerts home. Arjun's nav bell is the best candidate for that home, though nobody has verified it yet.",
+            "at": "2026-11-03T06:35:53Z",
+            "stances": [
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "Arthur's 'take B and fix it: put low and high in the chip' fixes the wrong half. A chip reading e.g. '2,220\u20133,024' shows the values, but not where today's price sits between them, so it still falls short of criterion 1's position requirement. It is also wider than a slim bar in a 360px row. He keeps creation behind the overflow menu even though he names 'alerts created from the watchlist' as the success metric that discoverability affects. B's context-menu opens on long-press (Jules, library.json), and it has no Undo, so creation is both harder to find and harder to reverse."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "build",
+                "reason": "I concede A's 'range bar under the price'. Jules's 'fixed-width 52W column on the same line' with a neutral track and brand-blue dot keeps q5's no-added-height assumption and still shows low, high and position. From my lens, that column could also be the tap target for a range tooltip that shows exact low and high values. That keeps the numbers available without making the row wider."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "agree",
+                "reason": "Arjun's 'alerts belong to stocks, not to one list' is decisive against a Watchlist\u00b7Alerts tab. The screen already has All/Gainers/Losers/F&O chips and several watchlists. If a user removes a stock from a list, its alert must survive and still be manageable somewhere. A global home behind the existing MCNav bell handles that, though it is unverified. The tab doesn't."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "build",
+                "reason": "Maya's 'a plain My alerts entry point might be enough' matches what recovery needs: one place to edit, delete and see triggered alerts, including Pro ones. The alerted-row bell should also deep-link there, filtered to that stock, so a user never has to hunt for the alert they just set."
+              }
+            ],
+            "concerns": [
+              {
+                "id": "c2-elena-1",
+                "by": "elena",
+                "statement": "Both alert sheets support a single Above/Below target, but a stock can reasonably carry two alerts (one above, one below). Neither direction says what tapping an already-alerted row does. It could edit the existing alert, add a second one, or open the list. With one filled-bell state, the user can't tell which alerts exist or which one they are changing.",
+                "severity": "major",
+                "evidence": "A's a2 has one segmented Above/Below plus one amount-input. A's a3 has only 'Row bell filled'. B's b2 sheet has the same single condition. Neither defines an edit state or a multi-alert marker. Acceptance 3 requires alerted stocks to be 'visibly marked'. Assumption: multiple alerts per stock are allowed, which depends on q1's allowance.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-jules",
+            "by": "jules",
+            "text": "I disagree with Arthur and Maya on two linked points. A's bar under the price is a layout choice, not something the concept requires. On web, today's row already stacks symbol over name, and it has fixed TREND, LTP, CHG and CHG% columns. A fixed-width 52W column on the same line keeps the height. Arthur's fix of putting low and high into B's chip misuses badge, which the library defines as a status label. That chip would also be wider than a bar and still wouldn't show position. I'm building on Arjun's point: Watchlist/Alerts tabs on top of the All/Gainers/Losers/F&O chips give the card header two kinds of switcher. The nav Bell already exists. I'd use it as the home for My alerts, not invent a tab.",
+            "at": "2026-11-03T06:35:53Z",
+            "stances": [
+              {
+                "to": "r1-arthur",
+                "kind": "disagree",
+                "reason": "On 'put low and high in the chip': library.json defines badge as 'small labels and counters that flag status'. Something like '2,220 / 3,024' in a pill would be wider than a 72px bar plus two 11px numerals, and it still drops 'where today's price sits between them' from acceptance 1. The range needs a fixed 52W column with a neutral track, a primary dot and low/high numerals, not a stretched badge."
+              },
+              {
+                "to": "r1-maya",
+                "kind": "disagree",
+                "reason": "On 'A's range bar sits under the price, which means a second line': in WatchlistScreen the COMPANY cell already holds two text lines and the other columns are fixed widths (64/96/80/92). A 52W column fits beside them at the same row height, so q5 rules out A's placement, not the bar itself. Rejecting the bar for density gives up the only treatment that meets criterion 1."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "build",
+                "reason": "On 'adding Watchlist/Alerts tabs collides with... filter chips' and 'the existing nav bell may be a better home': the card header already has the title, the '8 stocks' badge, four filter chips and Add stock, and MCNav already renders a Bell (screens-moneycontrol.tsx line 95). Making that Bell the entry to a My alerts list-row screen reuses an affordance that exists, avoids a third level of switching, and lets alerts live across watchlists instead of being tied to one list."
+              },
+              {
+                "to": "r1-elena",
+                "kind": "disagree",
+                "reason": "On 'the bell is visible on every row' as a strength: eight identical bells add a ninth repeated glyph column to a screen whose only icon-like elements today are sparklines and triangles. A 44px hit target per row also has to come out of the COMPANY column at phone width. One visible trigger per row (kebab or bell) is right, but the filled/outline state should show only on alerted rows, not as eight always-on icons."
+              }
+            ],
+            "concerns": [
+              {
+                "id": "c2-jules-1",
+                "by": "jules",
+                "statement": "Neither direction defines the alerted-row marker as a component state. A filled versus outline 16px bell is a weak signal, and neither direction says whether a Pro alert and a new alert look the same in the row.",
+                "severity": "minor",
+                "evidence": "Acceptance 3 requires alerted stocks to be 'visibly marked'. A's a1 uses badge for 'Bell icon per row (filled when alerted)' with no label or accessible name. B's b1 has no alerted state at all. KBadge already exists in the row header ('8 stocks', tone neutral), so a small labelled badge next to the symbol is available for reuse. Assumption: Pro and new alerts can share one marker, pending q1.",
+                "disposition": "open"
+              }
+            ]
+          },
+          {
+            "id": "r2-arthur",
+            "by": "arthur",
+            "text": "I leaned B in Round 1 too, but I think our agreement is weaker than five votes suggest. Maya, Arjun, Jules and I all counted A's missing My alerts screen against it. That screen is an omission: define already lists s4, and A can add it. B's problems are part of its core idea. Its chip fails criterion 1, it has no alerted marker, and alert creation sits behind a menu that hurts the 'alerts created from the watchlist' metric. Jules's same-line 52W column on web is really A's bar without the extra height. So the real question is how the row shows the range and how people start an alert, not A or B. I'd go with A's row and visible entry point, plus one alerts list. Arjun is right that a list-level tab is the wrong place for it.",
+            "at": "2026-11-03T06:35:53Z",
+            "stances": [
+              {
+                "to": "r1-maya",
+                "kind": "disagree",
+                "reason": "Maya says B is 'the only direction that respects both' constraints. A fails 'don't break Pro' only because it leaves out s4, and s4 is already defined and costs the same list-row screen B adds. That is a fixable gap, not a structural one. B's chip failing acceptance 1 is structural, because the chip is B's whole answer to density."
+              },
+              {
+                "to": "r1-kai",
+                "kind": "disagree",
+                "reason": "Kai cites Kite and TradingView as 'supporting B' while admitting refs.json has nothing on broker alerts. Unverified general knowledge shouldn't tip a decision, and f3 (alerts 'usually created from the stock') is consistent with A's per-row entry point at least as much as with B's menu."
+              },
+              {
+                "to": "r1-jules",
+                "kind": "build",
+                "reason": "Jules's 'fixed-width 52W column on the same line' on web keeps today's row height (q5) and still shows low, high and position. That is A's bar placed in a column, which takes away the density objection most of us used against A on web. On Android, B's chip on the second line is still an option, so the row may need a different treatment per platform. q3 has to be answered before we choose."
+              },
+              {
+                "to": "r1-arjun",
+                "kind": "agree",
+                "reason": "Alerts belong to stocks, and Moneycontrol supports multiple named watchlists plus the All/Gainers/Losers/F&O chips, so a Watchlist\u00b7Alerts tab gives alerts the wrong home. A global entry point, possibly the nav Bell (unverified), fits acceptance 4 for both directions."
+              }
+            ],
+            "concerns": [
+              {
+                "id": "c2-arthur-1",
+                "by": "arthur",
+                "statement": "The Round 1 lean toward B rests mostly on a fixable omission in A (no s4 screen), not on the real tradeoff between bar and chip, or between visible and menu entry. If we pick B on that basis, we lock in a chip that fails acceptance 1 and an entry point that works against the 'alerts created from the watchlist' metric.",
+                "severity": "major",
+                "evidence": "Four of the five B votes (Maya, Arjun, Jules, Arthur) cite A's missing My alerts screen, and define.screens s4 already specifies it. B's b1 chip reads '12% above low'. B's own cons list the chip as 'less immediate' and creation as 'less discoverable'. Brief success includes 'alerts created from the watchlist'.",
+                "disposition": "open"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "messages": [
+          {
+            "id": "r3-maya",
+            "by": "maya",
+            "text": "I've changed my mind on two points. Jules and Arjun showed that q5 rules out where A put the bar, not the bar itself: a fixed-width 52W column on the same line meets criterion 1 and adds no height on web. Arjun also convinced me that a Watchlist\u00b7Alerts tab is the wrong home, because alerts belong to stocks, not to one list. Without its chip, menu and tab, B has nothing left that the room wants, so I'm voting A as the base. It is not A unchanged, though. It needs s4, an alerted-row marker and a load budget. I still believe 'don't break Pro' means new alerts go wherever Pro alerts already live. They shouldn't be moved somewhere new.\n\nConditions on my vote:\n\u2022 Show the range as a same-line, fixed-width 52W column (low, high and a position dot) with no added row height on web; drop A's under-price bar\n\u2022 Add s4 'My alerts' as one account-wide home for new and existing Pro alerts, with edit, delete and triggered states; no Watchlist\u00b7Alerts tab\n\u2022 Use one visible, keyboard-reachable row action instead of a bell on every row; show the bell only on alerted rows, with active, triggered and expired states (criterion 3)\n\u2022 Set a 'fast' budget: 52W data and alert state load after the list renders and never block it; the row hides the range if the data is missing\n\u2022 Design journey step 6 (the notification, the fired state, where a tap lands) and the case where notification permission is declined\n\u2022 Phone layout stays open until q3 is answered; do not assume the web column fits 360px",
+            "vote": "A",
+            "at": "2026-11-03T06:37:40Z"
+          },
+          {
+            "id": "r3-kai",
+            "by": "kai",
+            "text": "I've changed my mind and now vote A as the base. Arthur was right that my Kite and TradingView examples came from unverified general knowledge, so they shouldn't decide this. He was also right that A's missing My alerts screen is a gap we can fix, while B's chip failing criterion 1 is built into B. I still believe what's grounded in the file. Jules's same-line 52W column reuses the detail-page bar and dot (f2), which keeps web rows as dense as today (q5). Alerts belong to a stock, not a list, so they need one account-wide home. Assumption: a single visible row trigger is enough for discovery. No baseline exists to prove the problem (q4).\n\nConditions on my vote:\n\u2022 The range sits in a fixed-width 52W column on the same line on web, with a neutral track, a brand-blue position dot and low/high numbers. No second line, so the q5 assumption holds.\n\u2022 No bell on every row. Use one visible row-action trigger (not long-press) for creating alerts, and show a filled bell only on rows that have an active alert (criterion 3).\n\u2022 One account-wide My alerts home that holds both Pro alerts and new ones (criterion 4), not a Watchlist/Alerts tab. The nav Bell is the candidate but must be checked against where Pro alerts live today (f4) before we commit.\n\u2022 Design the end of the journey: the notification, triggered and expired states, and edit or delete from My alerts. Toast Undo is a convenience on top of that, not a replacement.\n\u2022 Define what the bar does when today's price sets a new 52-week high or low during the session (c2-kai-1). For example, clamp the dot at the end and mark the new high or low.\n\u2022 Instrument exits from watchlist to stock detail before launch, so the success metric has a baseline (q4).",
+            "vote": "A",
+            "at": "2026-11-03T06:37:40Z"
+          },
+          {
+            "id": "r3-arjun",
+            "by": "arjun",
+            "text": "I'm changing my lean from B to A as the base. The hybrid's row is A's idea: Jules's same-line 52W column keeps today's web row height, so the density case against A is weaker. B's Watchlist/Alerts tab lives inside a single watchlist card, next to the filter chips, so it can't be the one home for alerts. I still think the deciding issue is where alerts live and how the flow ends. A as drawn gets neither right. It has no s4, no triggered state, and no designed notification landing. A per-row bell also competes with a row whose whole surface already opens the stock. My vote for A only holds with the conditions below.\n\nConditions on my vote:\n\u2022 Add s4 'My alerts' as one account-level home, not a per-watchlist tab. Use the existing MCNav bell only once someone confirms what it opens today (that is unverified).\n\u2022 Do not move or reshape existing Pro alerts. Show them in s4 alongside new alerts, unchanged, so nothing about how they work today breaks.\n\u2022 Replace the bell on every row with one visible row action that has its own hit area, separate from the row-tap-opens-stock target. No long-press. Show a filled bell only on rows that have an alert.\n\u2022 Design the end of the journey: the notification, triggered and expired states, and where a tap lands (the stock page by default).\n\u2022 Define what happens to an alert when its stock is removed from a watchlist or sits in several watchlists. The alert belongs to the stock, not to the list.\n\u2022 Undo on the toast is a convenience, not recovery. Editing and deleting must happen in s4.",
+            "vote": "A",
+            "at": "2026-11-03T06:37:40Z"
+          },
+          {
+            "id": "r3-elena",
+            "by": "elena",
+            "text": "I've changed my mind on three things. I no longer want a bell on every row, a bar under the price, or the alerted bell as a second tap target inside a row that already opens the stock. On that last one Arjun is right. I still think A's core idea is right: show the range as a bar and give every row a visible way to start an alert. B's chip fails criterion 1 by design, and its long-press menu works against the 'alerts created from the watchlist' metric. Arthur is right that A's missing s4 can be fixed. So I vote A as the base, rebuilt as the hybrid. Recovery can't rely on Undo, so My alerts has to handle edit, delete, triggered alerts and two alerts on one stock.\n\nConditions on my vote:\n\u2022 Web: Jules's same-line, fixed-width 52W column (neutral track with at least 3:1 contrast, brand-blue dot, low and high numerals). No added row height (q5).\n\u2022 One visible, keyboard-reachable row action with a 44-48px hit area that doesn't overlap the row's tap-to-stock area. No long-press-only entry.\n\u2022 The alerted marker is display-only and shown only on alerted rows. It has active, triggered and paused/expired states and handles a stock with both an above and a below alert.\n\u2022 One account-wide My alerts home, not a per-watchlist tab (the nav Bell if verified). It covers edit, delete, triggered alerts, alerts on stocks removed from a list, and existing Pro alerts.\n\u2022 Opening the action on an already-alerted stock shows its existing alerts first, with 'add another' as a secondary choice. The toast with Undo stays, but it doesn't replace s4.\n\u2022 Design journey step 6: the notification, the triggered state, where a tap lands, and what happens when notification permission is declined.\n\u2022 Handle intraday new 52-week highs and lows: the end points update, and the dot never overshoots the bar.",
+            "vote": "A",
+            "at": "2026-11-03T06:37:40Z"
+          },
+          {
+            "id": "r3-jules",
+            "by": "jules",
+            "text": "I've changed my vote from B to A. Round 2 rejected everything that is specific to B. Its chip misuses badge and fails criterion 1. Its context-menu entry is hidden. Its Watchlist/Alerts tab gives the card header a second switcher. What B added that we still want is s4, and define already lists that screen. The hybrid is A's idea with a new layout, not A as drawn. I still believe the same things about the row. On web the range should be a fixed-width 52W column on the same line, with a neutral track and a brand-blue dot, kept away from the change colours. Each row should get one visible trigger that a keyboard can reach. The rest is reused: sheet, segmented control, toast with Undo, and one My alerts home behind the existing MCNav Bell.\n\nConditions on my vote:\n\u2022 Drop A's bar under the price. The 52W range goes in a fixed-width column on the same line (about 120px on web, per Arjun's column widths), so row height doesn't change under q5.\n\u2022 RangeBar becomes a shared component, promoted out of the detail screen's local helper. It has a neutral track that passes graphic contrast and a brand-blue position dot, and it clamps the dot when the price sets a new 52-week high or low during the session (c2-kai-1).\n\u2022 Drop the bell on every row. Each row gets one visible trigger with an accessible name, not long-press or right-click, and a hit area that doesn't overlap the row's tap-to-stock target.\n\u2022 The alerted marker is a defined component state: active, triggered and paused/undeliverable. Pro and new alerts use the same visual unless the PM's answer to q1 says they should differ.\n\u2022 Add s4 My alerts as one account-wide list reached from the existing MCNav Bell, not a per-watchlist tab. The row marker deep-links to it, filtered to that stock, and it handles edit and delete, two targets on one stock, and alerts on stocks that have been removed from the list.\n\u2022 Add segmented (Above/Below) and list-row to the component list. Count RangeBar and the row trigger as new system work in the effort estimate, not as reuse.",
+            "vote": "A",
+            "at": "2026-11-03T06:37:40Z"
+          },
+          {
+            "id": "r3-arthur",
+            "by": "arthur",
+            "text": "I've changed my mind on the chip. Putting the low and high inside it doesn't work. It still leaves out today's position, it turns a status badge into a data field, and it ends up wider than a bar. I still think the room's Round 1 lean toward B rested on a gap in A that can be filled. The hybrid we agree on takes its row from A: a range bar in its own column on the same line, plus a visible way to start an alert. From B it keeps only the idea of one alerts home, and not as B's tab. So I vote A as the base. Its cost is one new manage screen, s4, which was already defined, plus the work to keep the list fast.\n\nConditions on my vote:\n\u2022 Move the range bar from under the price into a fixed-width 52W column on the same line on web, so row height stays as it is today (q5). Use a neutral track with a brand-blue dot, and show the low and high values.\n\u2022 Replace the bell on every row with one visible, keyboard-reachable row action that has an accessible name, and keep it separate from the row's tap-to-stock target.\n\u2022 Add s4 My alerts as a single home for all of a user's alerts, not a tab on the watchlist. The nav Bell is the candidate entry point but hasn't been checked. Pro alerts must keep working there.\n\u2022 Show an alert marker on a row only when that stock has an alert, with active, triggered and expired states. Keep Toast with Undo, and let the marker open My alerts filtered to that stock.\n\u2022 Set a load budget for the 52W data and alert state so the 'no measurable slowdown' goal can be tested. Also design for a declined notification permission and for a price that sets a new 52-week high or low during the day.",
+            "vote": "A",
+            "at": "2026-11-03T06:37:40Z"
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "recommendation": "A",
+      "votes": {
+        "maya": "A",
+        "kai": "A",
+        "arjun": "A",
+        "elena": "A",
+        "jules": "A",
+        "arthur": "A"
+      },
+      "why": "All six specialists vote A as the base \u2014 a reversal from Round 1, where five leaned B. Round 2 showed that most of the case against A was a fixable omission (no 'My alerts' screen, already defined as s4), while B's distinguishing parts failed on their own terms: its '12% above low' chip cannot show the 52-week high or today's position (acceptance 1), its menu-only entry hides the action the success metric counts, and its Watchlist\u00b7Alerts tab gives alerts the wrong home, because alerts belong to stocks, not to one list. The recommendation is not A as drawn: it is A's row rebuilt \u2014 the 52-week range in a fixed-width column on the same line, one visible row action, and one account-wide My alerts home. This is advice, not consensus: 7 blocker concerns remain open until the PM answers q1\u2013q4, and no direction should be approved before then.",
+      "agreed": [
+        "Show the 52-week range as a fixed-width column on the same line on web: neutral track that passes graphic contrast, brand-blue position dot, low and high values, no added row height (q5).",
+        "Drop B's percentage chip: it fails acceptance 1 by design and misuses the badge component.",
+        "Drop the bell on every row: one visible, keyboard-reachable row action with its own hit area, separate from the row's tap-to-stock target; no long-press-only entry.",
+        "Show an alert marker only on rows that have an alert, as a defined component state: active, triggered, paused/expired.",
+        "Add one account-wide My alerts home (s4) for new and existing Pro alerts, covering edit, delete, triggered alerts and alerts on stocks removed from a list \u2014 not a per-watchlist tab.",
+        "Toast with Undo stays, but it is a convenience, not recovery.",
+        "Design the end of the journey: the notification, the fired state, where a tap lands, and what happens when notification permission is declined.",
+        "Turn 'fast' into a requirement: 52-week data and alert state load after the list and never block it.",
+        "Handle a new 52-week high or low during the session: the end points update and the dot never overshoots.",
+        "Promote the stock detail page's range bar into a shared component; count it and the row trigger as new system work, not reuse."
+      ],
+      "minority": [
+        {
+          "by": "maya",
+          "point": "The room treats the nav bell as the settled home for alerts, but it is unverified. Under criterion 4, new alerts should join wherever Pro alerts already live, rather than Pro alerts being moved somewhere new."
+        },
+        {
+          "by": "arjun",
+          "point": "Nobody has checked what the nav bell does today; overloading it could break whatever it already serves."
+        },
+        {
+          "by": "elena",
+          "point": "Android must not fall back to B's chip on the second line: a chip without a position marker fails criterion 1 on the platform most people are assumed to use. The phone row needs a compact bar, even if the sparkline narrows."
+        },
+        {
+          "by": "jules",
+          "point": "A number-only pill misuses the badge component at any width; the phone row should get a compact bar on its second line or nothing, decided after q3. That it fits at 360dp is untested."
+        },
+        {
+          "by": "kai",
+          "point": "Density is only solved on web. On a 360px Android row the only thing that fits is a chip that still fails criterion 1, so the phone row stays unsolved until q3 is answered."
+        },
+        {
+          "by": "arthur",
+          "point": "Don't record the outcome as 'B with fixes': the row and the entry point both come from A, and B's tab, chip and overflow menu were all dropped."
+        }
+      ],
+      "openQuestions": [
+        "q1 \u00b7 Are price alerts for every user, or a free allowance with more for Pro? Decides upsell, limits, and whether Pro and new alerts look the same.",
+        "q2 \u00b7 How are alerts delivered today (push, email, SMS)? Without it the declined-permission path and web delivery can't be designed.",
+        "q3 \u00b7 App, web or both in the first release? The phone row is the one unresolved layout.",
+        "q4 \u00b7 Is there data on exits from the watchlist to check the 52-week range? The success metric needs a baseline \u2014 instrument before launch.",
+        "q5 \u00b7 Confirm no added row height on web (the room is proceeding on this assumption).",
+        "New \u00b7 What does the top-bar bell open today, and where do existing Pro alerts live? Both decide the My alerts home.",
+        "New \u00b7 Do existing Pro alerts include portfolio or rebalancing alerts the brief excludes?"
+      ]
+    },
+    "ranOnVersion": 1
+  },
+  "decisions": [],
+  "stages": {
+    "brief": {
+      "status": "needs_input",
+      "note": "4 open questions for the PM"
+    },
+    "define": {
+      "status": "needs_review"
+    },
+    "explore": {
+      "status": "needs_review"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "needs_review",
+      "note": "Discussion concluded: 6\u20130 for A as the base, with conditions. 7 blocker concerns still open; the decision is yours."
+    }
+  },
+  "requests": [],
+  "createdAt": "2026-11-03T06:30:35Z",
+  "updatedAt": "2026-11-03T06:37:40Z"
+}
