@@ -34,7 +34,7 @@ export function StudioPage() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} story={route.story} /> : <ProjectList onOpen={(id) => go({ id })} onStory={(id) => go({ id, story: true })} />}</div>;
+  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} story={route.story} /> : <ProjectList onOpen={(id) => go({ id })} onStory={(id) => go({ id, story: true })} onDiscussion={(id) => go({ id, stage: 'deliver', tab: 'discussion' })} />}</div>;
 }
 
 function ProjectView({ id, stage, tab, story }: { id: string; stage?: StageId; tab?: string; story?: boolean }) {

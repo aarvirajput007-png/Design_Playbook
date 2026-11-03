@@ -1,6 +1,6 @@
 /** Studio landing: every project as a card, and the short form that starts one. */
 import { useContext, useEffect, useId, useState } from 'react';
-import { ArrowRight, BookOpen, Check, FileText, Link2, Mic, Plus, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, MessagesSquare, FileText, Link2, Mic, Plus, X } from 'lucide-react';
 import { KITS } from '../styles/kits';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
@@ -13,7 +13,7 @@ import { FieldLabel, Modal, Spinner, StatusDot } from './ui';
 
 export const kitName = (id?: string) => KITS.find((k) => k.id === id)?.name;
 
-export function ProjectList({ onOpen, onStory }: { onOpen: (id: string) => void; onStory: (id: string) => void }) {
+export function ProjectList({ onOpen, onStory, onDiscussion }: { onOpen: (id: string) => void; onStory: (id: string) => void; onDiscussion: (id: string) => void }) {
   const { projects, error, reload } = useProjects();
   const [creating, setCreating] = useState(false);
   const setStat = useContext(PageStatContext);
@@ -48,7 +48,7 @@ export function ProjectList({ onOpen, onStory }: { onOpen: (id: string) => void;
       {projects && projects.length > 0 && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
           {projects.map((p) => (
-            <ProjectCard key={p.id} p={p} onOpen={() => onOpen(p.id)} onStory={() => onStory(p.id)} />
+            <ProjectCard key={p.id} p={p} onOpen={() => onOpen(p.id)} onStory={() => onStory(p.id)} onDiscussion={() => onDiscussion(p.id)} />
           ))}
         </div>
       )}
@@ -80,7 +80,9 @@ function TeamStrip() {
   );
 }
 
-function ProjectCard({ p, onOpen, onStory }: { p: Project; onOpen: () => void; onStory: () => void }) {
+const cardBtn = 'inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-2 rounded-lg border border-line bg-canvas px-3 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent';
+
+function ProjectCard({ p, onOpen, onStory, onDiscussion }: { p: Project; onOpen: () => void; onStory: () => void; onDiscussion: () => void }) {
   const active = activeStage(p);
   const done = approvedCount(p);
   const you = needsYou(p);
@@ -124,11 +126,16 @@ function ProjectCard({ p, onOpen, onStory }: { p: Project; onOpen: () => void; o
             <span className="text-ink">{done}</span> / 5 approved
           </span>
         </div>
-        <div className="relative flex items-center border-t border-line pt-3">
-          <button onClick={onStory} className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-canvas px-3 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent">
+        <div className="relative z-10 flex items-center gap-2 border-t border-line pt-3">
+          <button onClick={onStory} className={cardBtn} title="The case study: who did what, why, and where it ended">
             <BookOpen size={14} /> Storyboard
           </button>
-          <span className="ml-3 text-[12px] text-muted">Who did what, and why</span>
+          <button onClick={onDiscussion} className={cardBtn} title="The three-round expert discussion">
+            <MessagesSquare size={14} /> Discussion room
+          </button>
+          <span className="ml-auto inline-flex items-center gap-1 whitespace-nowrap text-[12px] text-muted transition-colors group-hover:text-ink">
+            Open <ArrowRight size={13} />
+          </span>
         </div>
       </div>
     </div>
