@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Armchair, Footprints, MessagesSquare, Pause, Play, UsersRound } from 'lucide-react';
 import { SPECIALISTS, STAGES, type Project, type StageId } from './types';
+import { Avatar } from './Avatar';
 
 /** The public room module (public/forma/room.js); loaded at runtime, so typed here by hand. */
 interface RoomApi {
@@ -11,6 +12,7 @@ interface RoomApi {
   backToWork(): void;
   readonly meeting: boolean;
   readonly assembled: boolean;
+  readonly status: string;
   onChange(fn: () => void): () => void;
   setPaused(p: boolean): void;
   readonly paused: boolean;
@@ -69,6 +71,7 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
   // a meeting you call yourself; the project's own discussion state can also call one
   const [called, setCalled] = useState(false);
   const [assembled, setAssembled] = useState(false);
+  const [status, setStatus] = useState('Opening the studio…');
   // one speech bubble at a time, rotating, so the room never turns into a wall of text
   const [turn, setTurn] = useState(0);
   useEffect(() => {
@@ -93,7 +96,11 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
         });
         setScenes(m.studioScenes);
         setPaused(room.current.paused);
-        room.current.onChange(() => setAssembled(!!room.current?.assembled));
+        room.current.onChange(() => {
+          setAssembled(!!room.current?.assembled);
+          setStatus(room.current?.status ?? '');
+        });
+        setStatus(room.current.status);
       })
       .catch(() => alive && setFailed(true));
     return () => {
@@ -133,17 +140,21 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
   }, [discussingNow, called]);
 
   const meeting = discussingNow || called;
-  const control = 'btn h-8 px-2.5 text-[12.5px]';
+  // Forma's own layout: scene controls live on a frosted bar over the scene, team actions below it
+  const glass = 'inline-flex h-7 items-center gap-1.5 rounded-md border border-[#dfe6d5] bg-[#fffef9] px-2.5 text-[12px] font-medium text-[#3c4f3a] transition-colors hover:bg-[#eef3e6] disabled:cursor-not-allowed disabled:opacity-45';
   return (
     <section className="overflow-hidden rounded-2xl border border-line bg-panel">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-3">
-        <span className={`size-2 rounded-full ${meeting ? 'bg-[#f5b94a]' : 'bg-accent'}`} />
-        <span className="text-[13.5px] font-medium">The studio</span>
-        <span className="text-[12.5px] text-muted">{meeting ? 'The team is at the review table' : 'Six specialists at their desks — click anyone to open their work'}</span>
-        <div className="ml-auto flex items-center gap-2">
-          {scenes.length > 0 && (
+      <div className="relative">
+        {failed ? (
+          <p className="p-6 text-[13px] text-muted">The studio room could not load. The work is all reachable from the stages below.</p>
+        ) : (
+          <div ref={host} />
+        )}
+        {scenes.length > 0 && (
+          <label className="absolute right-3.5 top-3.5 z-10 flex items-center gap-2 rounded-full border border-white/60 bg-[#fdfbf3e0] py-1 pl-3 pr-1.5 shadow-sm backdrop-blur">
+            <span className="text-[10px] font-semibold tracking-[0.12em] text-[#8c977d]">SCENE</span>
             <select
-              className="field h-8 py-0 text-[12.5px]"
+              className="cursor-pointer bg-transparent pr-1 text-[12.5px] font-semibold text-[#47633c] outline-none"
               aria-label="Studio scene"
               value={scene}
               onChange={(e) => {
@@ -162,10 +173,53 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
                 </option>
               ))}
             </select>
+          </label>
+        )}
+        {!failed && (
+          <div className="absolute inset-x-2.5 bottom-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-white/60 bg-[#fdfcf2e6] py-1 pl-3 pr-1 shadow-sm backdrop-blur">
+            <span className="mr-auto truncate text-[12px] text-[#6d8061]" aria-live="polite">
+              {status}
+            </span>
+            <button
+              className={glass}
+              aria-label={paused ? 'Resume movement' : 'Pause movement'}
+              onClick={() => {
+                room.current?.setPaused(!paused);
+                setPaused(!paused);
+              }}
+            >
+              {paused ? <Play size={13} /> : <Pause size={13} />} {paused ? 'Resume' : 'Pause'}
+            </button>
+            <button className={glass} disabled={meeting} onClick={() => room.current?.walk()}>
+              <Footprints size={13} /> Take a walk
+            </button>
+            <button className={glass} disabled={meeting} onClick={() => room.current?.backToWork()}>
+              <Armchair size={13} /> Back to work
+            </button>
+          </div>
+        )}
+      </div>
+      <footer className="flex flex-wrap items-center gap-4 px-5 py-4">
+        <span className="flex -space-x-2">
+          {SPECIALISTS.map((s) => (
+            <button key={s.id} className="rounded-full ring-2 ring-[var(--color-panel,#171c1c)]" title={`${s.name} · ${s.role}`} aria-label={`Open ${s.name}'s work`} onClick={() => onOpen(s.stage)}>
+              <Avatar id={s.id} size={32} />
+            </button>
+          ))}
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="text-[14px] font-semibold">Six perspectives. One shared context.</span>
+          <span className="text-[12.5px] text-muted">{meeting ? 'The team is at the review table.' : 'Click a teammate or a desk monitor to open their work.'}</span>
+        </span>
+        <span className="ml-auto flex items-center gap-2">
+          {meeting && assembled && (
+            <button className="btn h-10 px-4 text-[13.5px]" onClick={() => onOpen('deliver', 'discussion')}>
+              <MessagesSquare size={15} /> Open discussion ↗
+            </button>
           )}
           {meeting ? (
             <button
-              className={control}
+              className="btn btn-primary h-10 px-4 text-[13.5px]"
               disabled={discussingNow}
               title={discussingNow ? 'The team is mid-discussion; they return to their desks when it concludes' : undefined}
               onClick={() => {
@@ -173,47 +227,15 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
                 room.current?.backToWork();
               }}
             >
-              <Armchair size={13} /> Back to desks
+              <Armchair size={15} /> Back to desks
             </button>
           ) : (
-            <button className={control} onClick={() => setCalled(true)}>
-              <UsersRound size={13} /> Gather the team
+            <button className="btn btn-primary h-10 px-4 text-[13.5px]" onClick={() => setCalled(true)}>
+              <UsersRound size={15} /> Gather the team
             </button>
           )}
-          <button
-            className={control}
-            disabled={meeting}
-            onClick={() => room.current?.walk()}
-          >
-            <Footprints size={13} /> Take a walk
-          </button>
-          <button
-            className={control}
-            disabled={meeting}
-            onClick={() => room.current?.backToWork()}
-          >
-            Back to work
-          </button>
-          <button
-            className="btn h-8 px-2.5 text-[12.5px]"
-            aria-label={paused ? 'Resume movement' : 'Pause movement'}
-            onClick={() => {
-              room.current?.setPaused(!paused);
-              setPaused(!paused);
-            }}
-          >
-            {paused ? <Play size={13} /> : <Pause size={13} />} {paused ? 'Resume' : 'Pause'}
-          </button>
-          <button className={meeting && assembled ? 'btn btn-primary h-8 px-2.5 text-[12.5px]' : control} onClick={() => onOpen('deliver', 'discussion')}>
-            <MessagesSquare size={13} /> {meeting && assembled ? 'Open discussion ↗' : 'Discussion room ↗'}
-          </button>
-        </div>
-      </div>
-      {failed ? (
-        <p className="p-6 text-[13px] text-muted">The studio room could not load. The work is all reachable from the stages below.</p>
-      ) : (
-        <div ref={host} />
-      )}
+        </span>
+      </footer>
     </section>
   );
 }

@@ -452,5 +452,5 @@ body {
 .forma-room .monitor-link:hover, .forma-room .monitor-link:focus-visible { border-color: #f7f5da; box-shadow: 0 0 0 3px #698a6659; background: #c9e2b321; outline: none; }
 .forma-room .monitor-link span { position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%) skewY(18deg); white-space: nowrap; font-size: clamp(8px, 1cqw, 12px); padding: 5px 9px; border-radius: 6px; background: #fffdf0; color: #4c6e40; box-shadow: 0 2px 8px #253e2a28; opacity: 0; pointer-events: none; }
 .forma-room .monitor-link:hover span, .forma-room .monitor-link:focus-visible span { opacity: 1; }
-.forma-room .motion-state { position: absolute; right: 14px; top: 14px; z-index: 5; font-size: 11px; color: #5d6f52; background: #fdfbf3d0; border: 1px solid #ffffff90; padding: 5px 10px; border-radius: 20px; pointer-events: none; }
+.forma-room .motion-state { display: none; position: absolute; right: 14px; top: 14px; z-index: 5; font-size: 11px; color: #5d6f52; background: #fdfbf3d0; border: 1px solid #ffffff90; padding: 5px 10px; border-radius: 20px; pointer-events: none; }
 .forma-room.render-unavailable::after { content: '3D characters need WebGL. Enable hardware acceleration and reload.'; position: absolute; inset: 40% 15% auto; padding: 18px; border-radius: 10px; background: #fff9eb; z-index: 30; font-size: 12px; text-align: center; color: #856d42; }

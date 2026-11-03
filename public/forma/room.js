@@ -14,7 +14,7 @@ import {workstations,monitorLinks,CHARACTER_SCALE,seatRoot} from './workstations
 import {furnitureBlocked} from './furniture-physics.js';
 
 const ring=[[30,51],[43,43],[59,49],[65,62],[60,79],[43,85],[28,77],[25,64]];
-const meeting=[[28,62],[45,44],[64,59],[64,79],[53,88],[29,84]];
+const meeting=[[28,62],[45,44],[64,59],[64,79],[53,84],[29,82]]; // front two raised from Forma's 88 / 84 so their labels clear the scene's control bar
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const wrap=wrapAngle;
 
@@ -35,7 +35,7 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
  const click=e=>{const a=e.target.closest('[data-agent]');if(a){onAgent?.(+a.dataset.agent);return}const m=e.target.closest('[data-monitor]');if(m)onMonitor?.(+m.dataset.monitor)};
  container.addEventListener('click',click);
 
- const listeners=new Set();
+ const listeners=new Set();let status='';
  let renderer=null;
  try{renderer=createCharacterRenderer(container,actors);renderer.setScene(scene)}catch(error){console.error('3D characters could not initialize',error);container.classList.add('render-unavailable')}
 
@@ -95,7 +95,9 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
  const text=(el,v)=>{if(el.textContent!==v)el.textContent=v};
  function paint(){
   container.classList.toggle('motion-paused',paused);container.classList.toggle('team-meeting',meetingMode);
-  text(container.querySelector('.motion-state'),paused?'Movement paused':meetingMode?(assembled?'Team gathered at the review table':'Team walking to the review table…'):'Studio at work');
+  const walking=actors.some(a=>a.walking||a.docking||(a.seat>.01&&!a.atWork));
+  const st=paused?'Movement paused':meetingMode?(assembled?'Team gathered at the review table':'Team walking to the review table…'):walking?'Stretching their legs…':'Studio at work · typing, reading & refining';
+  text(container.querySelector('.motion-state'),st);if(st!==status){status=st;listeners.forEach(f=>f())}
   els.forEach(({el,speech,activity},i)=>{const a=actors[i];el.style.left=a.x.toFixed(3)+'%';el.style.top=a.y.toFixed(3)+'%';el.style.zIndex=String(Math.round(a.y*10));el.dataset.posture=a.atWork?'seated':a.docking?'docking':a.path.length?'walking':'standing';text(activity,label(a,i));el.classList.toggle('walking',a.walking&&!paused);const b=a.bubble&&(!meetingMode||assembled)?a.bubble:'';speech.hidden=!b;text(speech,b)});
   renderer?.draw();
  }
@@ -126,6 +128,7 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
   backToWork(){disperse()},
   get meeting(){return meetingMode},
   get assembled(){return assembled},
+  get status(){return status},
   onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},
   setPaused(p){paused=!!p;paint()},
   get paused(){return paused},
