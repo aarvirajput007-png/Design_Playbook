@@ -1,7 +1,8 @@
 /**
  * Studio: a requirement goes through Brief → Define → Explore → Design → Deliver, each stage owned
  * by named specialists, ending in a three-round discussion and your decision. Routes:
- * #/studio · #/studio/<project> · #/studio/<project>/<stage>[/<tab>] (the workspace dialog).
+ * #/studio · #/studio/<project> · #/studio/<project>/<stage>[/<tab>] (the workspace dialog) ·
+ * #/studio/<project>/storyboard (the case-study view).
  */
 import { useContext, useEffect, useState } from 'react';
 import { PageHeroContext } from '../layout/AppShell';
@@ -13,15 +14,17 @@ import { useProject } from '../studio/store';
 import { ProjectList, kitName } from '../studio/ProjectList';
 import { Overview } from '../studio/Overview';
 import { Workspace } from '../studio/Workspace';
+import { Storyboard } from '../studio/Storyboard';
 import { Spinner, Waiting } from '../studio/ui';
 
-type Route = { id?: string; stage?: StageId; tab?: string };
+type Route = { id?: string; stage?: StageId; tab?: string; story?: boolean };
 function read(): Route {
   const [, id, stage, tab] = window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  if (stage === 'storyboard') return { id: id || undefined, story: true };
   return { id: id || undefined, stage: STAGE_IDS.includes(stage as StageId) ? (stage as StageId) : undefined, tab: tab || undefined };
 }
 const go = (r: Route) => {
-  window.location.hash = ['/studio', r.id, r.id && r.stage, r.id && r.stage && r.tab].filter(Boolean).join('/');
+  window.location.hash = ['/studio', r.id, r.id && (r.story ? 'storyboard' : r.stage), r.id && r.stage && r.tab].filter(Boolean).join('/');
 };
 
 export function StudioPage() {
@@ -31,10 +34,10 @@ export function StudioPage() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} /> : <ProjectList onOpen={(id) => go({ id })} />}</div>;
+  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} story={route.story} /> : <ProjectList onOpen={(id) => go({ id })} onStory={(id) => go({ id, story: true })} />}</div>;
 }
 
-function ProjectView({ id, stage, tab }: { id: string; stage?: StageId; tab?: string }) {
+function ProjectView({ id, stage, tab, story }: { id: string; stage?: StageId; tab?: string; story?: boolean }) {
   const store = useProject(id);
   const toast = useToast();
   const p = store.project;
@@ -43,10 +46,10 @@ function ProjectView({ id, stage, tab }: { id: string; stage?: StageId; tab?: st
   const brand = kitName(p?.brand);
   const sub = p ? [inputKindLabel(p.inputKind), brand && `${brand} kit`, `${approvedCount(p)} / 5 stages approved`, `brief v${p.contextVersion}`].filter(Boolean).join(' · ') : undefined;
   useEffect(() => {
-    setHero(p ? { kicker: requestTypeLabel(p.requestType), headline: p.title, sub, onBack: back } : store.missing ? { kicker: 'Studio', headline: 'Project not found', onBack: back } : null);
+    setHero(p ? { kicker: story ? 'Storyboard' : requestTypeLabel(p.requestType), headline: p.title, sub, onBack: back } : store.missing ? { kicker: 'Studio', headline: 'Project not found', onBack: back } : null);
     // the back handler is stable in effect; re-register when what the hero shows changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p?.title, p?.requestType, sub, store.missing, setHero]);
+  }, [p?.title, p?.requestType, sub, store.missing, setHero, story]);
   useEffect(() => () => setHero(null), [setHero]);
 
   if (store.missing)
@@ -63,11 +66,13 @@ function ProjectView({ id, stage, tab }: { id: string; stage?: StageId; tab?: st
         <Spinner /> Loading project…
       </div>
     );
+  if (story) return <Storyboard p={p} onOpen={(s, t) => go({ id, stage: s, tab: t })} />;
   return (
     <>
       <Overview
         p={p}
         save={store.save}
+        onStory={() => go({ id, story: true })}
         onOpen={(s, t) => go({ id, stage: s, tab: t })}
         onDelete={async () => {
           await store.flush();

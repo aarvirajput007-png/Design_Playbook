@@ -1,6 +1,6 @@
 /** Studio landing: every project as a card, and the short form that starts one. */
 import { useContext, useEffect, useId, useState } from 'react';
-import { ArrowRight, Check, FileText, Link2, Mic, Plus, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, FileText, Link2, Mic, Plus, X } from 'lucide-react';
 import { KITS } from '../styles/kits';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
@@ -13,7 +13,7 @@ import { FieldLabel, Modal, Spinner, StatusDot } from './ui';
 
 export const kitName = (id?: string) => KITS.find((k) => k.id === id)?.name;
 
-export function ProjectList({ onOpen }: { onOpen: (id: string) => void }) {
+export function ProjectList({ onOpen, onStory }: { onOpen: (id: string) => void; onStory: (id: string) => void }) {
   const { projects, error, reload } = useProjects();
   const [creating, setCreating] = useState(false);
   const setStat = useContext(PageStatContext);
@@ -48,7 +48,7 @@ export function ProjectList({ onOpen }: { onOpen: (id: string) => void }) {
       {projects && projects.length > 0 && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
           {projects.map((p) => (
-            <ProjectCard key={p.id} p={p} onOpen={() => onOpen(p.id)} />
+            <ProjectCard key={p.id} p={p} onOpen={() => onOpen(p.id)} onStory={() => onStory(p.id)} />
           ))}
         </div>
       )}
@@ -80,13 +80,15 @@ function TeamStrip() {
   );
 }
 
-function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
+function ProjectCard({ p, onOpen, onStory }: { p: Project; onOpen: () => void; onStory: () => void }) {
   const active = activeStage(p);
   const done = approvedCount(p);
   const you = needsYou(p);
   const brand = kitName(p.brand);
   return (
-    <button onClick={onOpen} className="group flex min-h-[208px] flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition-colors hover:border-[#3f4848] hover:bg-[#1f2425]">
+    <div className="group relative flex min-h-[208px] flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition-colors hover:border-[#3f4848] hover:bg-[#1f2425]">
+      {/* the whole card opens the project; the storyboard button sits above that hit area */}
+      <button onClick={onOpen} className="absolute inset-0 rounded-2xl" aria-label={`Open ${p.title}`} />
       <div className="flex h-6 items-center gap-2">
         <span className="rounded-[6px] border border-accent/45 px-2 py-[4px] text-[10px] font-semibold uppercase leading-none tracking-[0.13em] text-accent">{requestTypeLabel(p.requestType)}</span>
         {p.sample && <span className="text-[11.5px] text-muted">Sample</span>}
@@ -122,8 +124,14 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
             <span className="text-ink">{done}</span> / 5 approved
           </span>
         </div>
+        <div className="relative flex items-center border-t border-line pt-3">
+          <button onClick={onStory} className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-canvas px-3 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent">
+            <BookOpen size={14} /> Storyboard
+          </button>
+          <span className="ml-3 text-[12px] text-muted">Who did what, and why</span>
+        </div>
       </div>
-    </button>
+    </div>
   );
 }
 

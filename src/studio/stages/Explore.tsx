@@ -135,7 +135,7 @@ function Compare({ a, b }: { a: Direction; b: Direction }) {
 }
 
 const STATES = ['default', 'empty', 'loading', 'error', 'permission', 'success'] as const;
-type WState = (typeof STATES)[number];
+export type WState = (typeof STATES)[number];
 
 function Flow({ p, view, setView }: { p: Project; view: 'A' | 'B'; setView: (v: 'A' | 'B') => void }) {
   const [state, setState] = useState<WState>('default');
@@ -186,7 +186,7 @@ function Flow({ p, view, setView }: { p: Project; view: 'A' | 'B'; setView: (v: 
   );
 }
 
-function WireCard({ s, n, state }: { s: WireScreen; n: number; state: WState }) {
+export function WireCard({ s, n, state }: { s: WireScreen; n: number; state: WState }) {
   const note = state === 'default' ? null : s.states?.[state];
   return (
     <article className="flex h-full w-[244px] flex-col overflow-hidden rounded-xl border border-[#3a4242] bg-[#1a1f1f]" aria-label={`Screen ${n}: ${s.name}`}>

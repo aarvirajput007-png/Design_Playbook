@@ -1,0 +1,723 @@
+/**
+ * Storyboard: the project told as a case study, Brief → Deliver. It only reads the project file —
+ * who owned each step, what they concluded and why, the wireframes, the context the work started
+ * from (moodboard), how the discussion moved, and where it ended. Nothing here is editable; every
+ * chapter links back to the stage where the work lives.
+ */
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, ArrowUpRight, Check, CircleDashed, HelpCircle, Minus, Plus, TriangleAlert } from 'lucide-react';
+import { KITS, fontsUrl, type Kit } from '../styles/kits';
+import { KIT_SCREENS } from '../styles/KitScreens';
+import { HERO_W, HERO_H } from '../styles/KitHero';
+import { api } from '../lib/api';
+import type { PatternRef } from '../types';
+import { SPECIALISTS, STAGES, type Message, type Project, type SpecialistId, type StageId } from './types';
+import { allConcerns, fmtDate, inputKindLabel, requestTypeLabel, specialist, STATUS_LABEL } from './helpers';
+import { Avatar } from './Avatar';
+import { ComponentChip, WireCard } from './stages/Explore';
+import { StatusDot } from './ui';
+
+/** the first n sentences: enough to tell the story, the full text lives in the stage */
+const lead = (t: string, n = 2) => {
+  const s = t.split('\n')[0].match(/[^.!?]+[.!?]+['"’”)]*(\s|$)/g);
+  return s ? s.slice(0, n).join('').trim() : t;
+};
+const nameOf = (id: string) => (id === 'you' ? 'You' : specialist(id as SpecialistId).name);
+const msgAuthor = (p: Project, id: string) => p.discussion.rounds.flatMap((r) => r.messages).find((m) => m.id === id)?.by;
+
+const CHAPTERS = [
+  { id: 'brief', n: '01', label: 'Brief' },
+  { id: 'define', n: '02', label: 'Define' },
+  { id: 'moodboard', n: '—', label: 'Moodboard' },
+  { id: 'explore', n: '03', label: 'Explore' },
+  { id: 'design', n: '04', label: 'Design' },
+  { id: 'deliver', n: '05', label: 'Deliver' },
+  { id: 'outcome', n: '→', label: 'Outcome' },
+] as const;
+
+export function Storyboard({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: string) => void }) {
+  const kit = KITS.find((k) => k.id === p.brand);
+  const [on, setOn] = useState<string>('brief');
+  // highlight the chapter in view
+  useEffect(() => {
+    const els = CHAPTERS.map((c) => document.getElementById(`sb-${c.id}`)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setOn(e.target.id.slice(3))), { rootMargin: '-30% 0px -60% 0px' });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="px-8 pb-24 pt-6 max-lg:px-6">
+      <div className="mx-auto grid max-w-[1240px] gap-10 xl:grid-cols-[168px_minmax(0,1fr)]">
+        <nav aria-label="Storyboard chapters" className="sticky top-6 self-start max-xl:hidden">
+          <ol className="flex flex-col gap-0.5 border-l border-line">
+            {CHAPTERS.map((c) => (
+              <li key={c.id}>
+                <a href={`#sb-${c.id}`} onClick={(e) => (e.preventDefault(), document.getElementById(`sb-${c.id}`)?.scrollIntoView({ behavior: 'smooth' }))} className={`-ml-px flex items-center gap-3 border-l py-1.5 pl-4 text-[13px] transition-colors ${on === c.id ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
+                  <span className="w-5 font-mono text-[10.5px]">{c.n}</span>
+                  {c.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="flex min-w-0 flex-col gap-16">
+          <Hero p={p} kit={kit} />
+          <BriefChapter p={p} onOpen={onOpen} />
+          <DefineChapter p={p} onOpen={onOpen} />
+          <Moodboard p={p} kit={kit} />
+          <ExploreChapter p={p} onOpen={onOpen} />
+          <DesignChapter p={p} onOpen={onOpen} />
+          <DeliverChapter p={p} onOpen={onOpen} />
+          <Outcome p={p} onOpen={onOpen} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- frame ---------- */
+
+function Hero({ p, kit }: { p: Project; kit?: Kit }) {
+  return (
+    <header className="flex flex-col gap-6 rounded-3xl border border-line bg-surface p-8 max-md:p-6">
+      <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+        <span className="rounded-[6px] border border-accent/45 px-2 py-[4px] text-[10px] font-semibold uppercase leading-none tracking-[0.13em] text-accent">{requestTypeLabel(p.requestType)}</span>
+        <span>{inputKindLabel(p.inputKind)}</span>
+        {kit && <span>· {kit.name} kit</span>}
+        <span>· Started {fmtDate(p.createdAt)}</span>
+        <span>· Updated {fmtDate(p.updatedAt)}</span>
+      </div>
+      <div className="flex flex-col gap-3">
+        <span className="label-caps">The requirement, as it arrived</span>
+        <blockquote className="max-w-[860px] font-display text-[26px] font-medium leading-snug tracking-[-0.02em] max-md:text-[21px]">{/["“]/.test(p.request) ? p.request : `“${p.request}”`}</blockquote>
+      </div>
+      <ol className="grid grid-cols-5 gap-2 max-md:grid-cols-1">
+        {STAGES.map((s, i) => (
+          <li key={s.id} className="flex flex-col gap-2 rounded-xl border border-line bg-canvas p-3">
+            <span className="flex items-center justify-between">
+              <span className="font-mono text-[10.5px] text-muted">0{i + 1} · {s.name}</span>
+              <StatusDot status={p.stages[s.id].status} />
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="flex -space-x-1.5">
+                {s.owners.map((o) => (
+                  <Avatar key={o} id={o} size={24} />
+                ))}
+              </span>
+              <span className="truncate text-[12.5px] text-ink">{s.owners.map((o) => specialist(o).name).join(' + ')}</span>
+            </span>
+            <span className="text-[11.5px] text-muted">{STATUS_LABEL[p.stages[s.id].status]}</span>
+          </li>
+        ))}
+      </ol>
+    </header>
+  );
+}
+
+function Chapter({ id, stage, n, title, kicker, owners, onOpen, children, tab }: { id: string; stage?: StageId; n: string; title: string; kicker: string; owners: SpecialistId[]; onOpen?: (s: StageId, tab?: string) => void; children: ReactNode; tab?: string }) {
+  return (
+    <section id={`sb-${id}`} className="flex scroll-mt-6 flex-col gap-6">
+      <header className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line pb-5">
+        <span className="font-display text-[44px] font-medium leading-none tracking-[-0.04em] text-[#3d4746]">{n}</span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="label-caps">{kicker}</span>
+          <h2 className="font-display text-[26px] font-medium leading-tight tracking-[-0.025em]">{title}</h2>
+        </div>
+        {owners.length > 0 && (
+          <div className="flex items-center gap-3">
+            {owners.map((o) => {
+              const s = specialist(o);
+              return (
+                <span key={o} className="flex items-center gap-2">
+                  <Avatar id={o} size={32} />
+                  <span className="flex flex-col leading-tight">
+                    <span className="text-[13px] font-medium">{s.name}</span>
+                    <span className="text-[11.5px] text-muted">{s.role}</span>
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        )}
+        {stage && onOpen && (
+          <button className="btn h-8 text-[12.5px]" onClick={() => onOpen(stage, tab)}>
+            Open stage <ArrowUpRight size={13} />
+          </button>
+        )}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Lens({ who, children }: { who: SpecialistId; children?: ReactNode }) {
+  const s = specialist(who);
+  return (
+    <p className="max-w-[860px] text-[14px] leading-relaxed text-[#c9d0c8]">
+      <span className="text-muted">{s.name}’s lens: </span>
+      <span className="text-ink">{s.lens.toLowerCase()}.</span> {children}
+    </p>
+  );
+}
+
+function Block({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={`flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 ${className}`}>
+      <span className="label-caps">{title}</span>
+      {children}
+    </div>
+  );
+}
+
+/* ---------- 01 Brief ---------- */
+
+function BriefChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId) => void }) {
+  const b = p.brief;
+  const by = (k: 'open' | 'answered' | 'assumed') => p.questions.filter((q) => q.status === k).length;
+  return (
+    <Chapter id="brief" stage="brief" n="01" kicker="Brief · how the requirement was read" title={STAGES[0].title} owners={['maya']} onOpen={onOpen}>
+      <Lens who="maya">She turned one sentence into a scoped brief and listed everything that was not said.</Lens>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Block title="Problem">
+          <p className="text-[13.5px] leading-relaxed">{b.problem || '—'}</p>
+        </Block>
+        <Block title="Audience">
+          <p className="text-[13.5px] leading-relaxed">{b.audience || '—'}</p>
+        </Block>
+        <Block title="In scope">
+          <p className="text-[13px] leading-relaxed text-[#c9d0c8]">{b.scope || '—'}</p>
+        </Block>
+        <Block title="Out of scope">
+          <p className="text-[13px] leading-relaxed text-[#c9d0c8]">{b.exclusions || '—'}</p>
+        </Block>
+      </div>
+      <Block title={`Questions for the PM · ${p.questions.length}  —  ${by('answered')} answered · ${by('assumed')} assumed · ${by('open')} open`}>
+        <ol className="flex flex-col divide-y divide-line">
+          {p.questions.map((q) => (
+            <li key={q.id} className="grid gap-x-4 gap-y-1 py-3 md:grid-cols-[92px_minmax(0,1fr)]">
+              <span className={`inline-flex h-6 items-center gap-1.5 self-start text-[11.5px] font-medium ${q.status === 'answered' ? 'text-accent' : q.status === 'assumed' ? 'text-[#f1c45c]' : 'text-muted'}`}>
+                {q.status === 'answered' ? <Check size={13} /> : q.status === 'assumed' ? <TriangleAlert size={13} /> : <HelpCircle size={13} />}
+                {q.status}
+              </span>
+              <div className="flex flex-col gap-1">
+                <span className="text-[13.5px] leading-snug">
+                  <span className="font-mono text-[11px] text-muted">{q.id} · {specialist(q.askedBy).name} · </span>
+                  {q.text}
+                </span>
+                {q.answer && <span className="text-[12.5px] leading-relaxed text-[#c9d0c8]">{q.status === 'assumed' ? 'Assumed: ' : 'Answer: '}{q.answer}</span>}
+                {!q.answer && q.why && <span className="text-[12.5px] leading-relaxed text-muted">Why it matters: {q.why}</span>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Block>
+      <div className="grid gap-3 md:grid-cols-[1fr_1.3fr]">
+        <Block title="Success">
+          <p className="text-[13px] leading-relaxed text-[#c9d0c8]">{b.success || '—'}</p>
+        </Block>
+        <Block title={`Acceptance criteria · ${b.acceptance.length}`}>
+          <ol className="flex flex-col gap-2">
+            {b.acceptance.map((a, i) => (
+              <li key={i} className="flex gap-3 text-[13px] leading-relaxed">
+                <span className="font-mono text-[11px] leading-[20px] text-muted">{i + 1}</span>
+                {a}
+              </li>
+            ))}
+          </ol>
+        </Block>
+      </div>
+    </Chapter>
+  );
+}
+
+/* ---------- 02 Define ---------- */
+
+function DefineChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId) => void }) {
+  const ev = p.define.findings.filter((f) => f.kind === 'evidence');
+  const as = p.define.findings.filter((f) => f.kind === 'assumption');
+  return (
+    <Chapter id="define" stage="define" n="02" kicker="Define · what is known, and what is only believed" title={STAGES[1].title} owners={['kai']} onOpen={onOpen}>
+      <Lens who="kai">Every claim is either sourced or labelled as an assumption, so later decisions can see what they stand on.</Lens>
+      <div className="grid items-start gap-3 md:grid-cols-2">
+        <Block title={`Evidence · ${ev.length}`}>
+          <Findings list={ev} />
+        </Block>
+        <Block title={`Assumptions to validate · ${as.length}`} className="border-[#4a4126]">
+          <Findings list={as} />
+        </Block>
+      </div>
+      {p.define.journey.length > 0 && (
+        <Block title="User journey">
+          <ol className="grid gap-2 md:grid-cols-4">
+            {p.define.journey.map((j, i) => (
+              <li key={i} className="flex flex-col gap-1.5 rounded-xl border border-line bg-canvas p-3">
+                <span className="font-mono text-[10.5px] text-accent">Step {i + 1}</span>
+                <span className="text-[12.5px] leading-relaxed">{j}</span>
+              </li>
+            ))}
+          </ol>
+        </Block>
+      )}
+      {p.define.screens.length > 0 && (
+        <Block title="Screen inventory">
+          <ul className="grid gap-x-6 gap-y-2 md:grid-cols-2">
+            {p.define.screens.map((s) => (
+              <li key={s.id} className="text-[13px] leading-relaxed">
+                <span className="font-mono text-[11px] text-muted">{s.id} </span>
+                <span className="font-medium">{s.name}</span>
+                <span className="text-muted"> — {s.purpose}</span>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+    </Chapter>
+  );
+}
+
+function Findings({ list }: { list: Project['define']['findings'] }) {
+  if (!list.length) return <p className="text-[13px] text-muted">None recorded.</p>;
+  return (
+    <ul className="flex flex-col gap-3">
+      {list.map((f) => (
+        <li key={f.id} className="flex flex-col gap-1">
+          <span className="text-[13px] leading-relaxed">
+            <span className="font-mono text-[11px] text-muted">{f.id} </span>
+            {f.text}
+          </span>
+          {f.source && (
+            /^https?:/.test(f.source) ? (
+              <a href={f.source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 self-start text-[11.5px] text-accent hover:underline">
+                {new URL(f.source).hostname.replace(/^www\./, '')} <ArrowUpRight size={11} />
+              </a>
+            ) : (
+              <span className="text-[11.5px] text-muted">Source: {f.source}</span>
+            )
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------- Moodboard ---------- */
+
+/** A 1280×800 kit screen scaled to its box. */
+function KitShot({ kit, C }: { kit: Kit; C: (x: { k: Kit }) => ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.25);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth / HERO_W);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="relative w-full overflow-hidden rounded-lg border border-line" style={{ aspectRatio: `${HERO_W} / ${HERO_H}` }} inert>
+      <div style={{ width: HERO_W, height: HERO_H, transform: `scale(${scale})`, transformOrigin: '0 0', position: 'absolute', inset: 0 }}>{C({ k: kit })}</div>
+    </div>
+  );
+}
+
+function Moodboard({ p, kit }: { p: Project; kit?: Kit }) {
+  const [refs, setRefs] = useState<Record<string, PatternRef[]>>({});
+  useEffect(() => {
+    api.refs().then(setRefs).catch(() => {});
+    if (kit && !document.getElementById('kit-fonts')) {
+      const l = document.createElement('link');
+      l.id = 'kit-fonts';
+      l.rel = 'stylesheet';
+      l.href = fontsUrl();
+      document.head.appendChild(l);
+    }
+  }, [kit]);
+  const used = [...new Set(p.directions.flatMap((d) => d.components))];
+  const shots = used.flatMap((c) => (refs[c] ?? []).filter((r) => r.image).slice(0, 1).map((r) => ({ c, r }))).slice(0, 8);
+  const screens = kit ? KIT_SCREENS[kit.id] ?? [] : [];
+  const sw = kit ? (['primary', 'ink', 'surface', 'bg', 'accent', 'glow', 'gain', 'loss'] as const).filter((k) => kit.colors[k]).map((k) => [k, kit.colors[k]!] as const) : [];
+  return (
+    <Chapter id="moodboard" n="—" kicker="Moodboard · the context the team designed into" title="What it has to live inside." owners={[]}>
+      {!kit && !shots.length ? (
+        <p className="text-[13.5px] text-muted">No brand kit or references are attached to this project.</p>
+      ) : (
+        <>
+          {kit && (
+            <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
+              <Block title={`${kit.name} · palette`}>
+                <div className="grid grid-cols-4 gap-2">
+                  {sw.map(([k, v]) => (
+                    <div key={k} className="flex flex-col gap-1.5">
+                      <span className="h-14 rounded-lg border border-white/10" style={{ background: v }} />
+                      <span className="text-[11.5px] capitalize">{k}</span>
+                      <span className="font-mono text-[10.5px] text-muted">{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </Block>
+              <Block title="Type and feel">
+                <div className="flex flex-col gap-3 rounded-xl p-4" style={{ background: kit.colors.surface, color: kit.colors.ink }}>
+                  <span style={{ fontFamily: kit.fonts.display.family, fontWeight: kit.fonts.display.weight, fontSize: 26, letterSpacing: `${kit.fonts.display.tracking}em`, lineHeight: 1.1 }}>Reliance Industries ₹2,912.40</span>
+                  <span style={{ fontFamily: kit.fonts.body.family, fontSize: 13, color: kit.colors.muted }}>
+                    {kit.fonts.display.family} for headlines · {kit.fonts.body.family} for data UI{kit.fonts.mono ? ` · ${kit.fonts.mono} for figures` : ''}
+                  </span>
+                  <span className="flex gap-2" style={{ fontFamily: kit.fonts.mono ?? kit.fonts.body.family, fontSize: 13 }}>
+                    <span style={{ color: kit.colors.gain ?? kit.colors.success }}>+1.84%</span>
+                    <span style={{ color: kit.colors.loss ?? kit.colors.danger }}>−0.62%</span>
+                  </span>
+                </div>
+                <p className="text-[12.5px] leading-relaxed text-muted">{kit.mood}</p>
+              </Block>
+            </div>
+          )}
+          {screens.length > 0 && kit && (
+            <Block title="Today’s pages the AI lands on">
+              <div className="grid gap-4 md:grid-cols-2">
+                {screens.map((s) => (
+                  <figure key={s.id} className="flex flex-col gap-2">
+                    <KitShot kit={kit} C={s.C} />
+                    <figcaption className="text-[12px] text-muted">{s.name}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </Block>
+          )}
+          {shots.length > 0 && (
+            <Block title="How others solve the patterns we use · Seen in">
+              <div className="grid grid-cols-4 gap-3 max-md:grid-cols-2">
+                {shots.map(({ c, r }) => (
+                  <a key={c} href={r.url} target="_blank" rel="noreferrer" className="group flex flex-col gap-1.5">
+                    <img src={r.image} alt={`${r.brand}: ${r.title}`} loading="lazy" className="aspect-[4/3] w-full rounded-lg border border-line object-cover object-top transition-opacity group-hover:opacity-85" />
+                    <span className="text-[12px] font-medium">{r.brand}</span>
+                    <span className="truncate font-mono text-[10.5px] text-muted">{c}</span>
+                  </a>
+                ))}
+              </div>
+            </Block>
+          )}
+        </>
+      )}
+    </Chapter>
+  );
+}
+
+/* ---------- 03 Explore ---------- */
+
+function ExploreChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: string) => void }) {
+  return (
+    <Chapter id="explore" stage="explore" n="03" kicker="Explore · two genuinely different ways in" title={STAGES[2].title} owners={['arjun', 'elena']} onOpen={onOpen}>
+      <p className="max-w-[860px] text-[14px] leading-relaxed text-[#c9d0c8]">
+        <span className="text-muted">Arjun</span> mapped what exists and what each idea would break; <span className="text-muted">Elena</span> pushed for the best experience after every action. Together they drew two directions, each with wireframes and states.
+      </p>
+      {p.directions.length === 0 ? (
+        <p className="text-[13.5px] text-muted">No directions drafted yet.</p>
+      ) : (
+        p.directions.map((d) => (
+          <article key={d.id} className={`flex flex-col gap-5 rounded-2xl border p-6 ${p.chosen === d.id ? 'border-accent/55 bg-[#1c231d]' : 'border-line bg-surface'}`}>
+            <div className="flex items-start gap-4">
+              <span className={`grid size-10 shrink-0 place-items-center rounded-full font-display text-[17px] font-semibold ${p.chosen === d.id || (!p.chosen && p.discussion.conclusion?.recommendation === d.id) ? 'bg-accent text-on-accent' : 'bg-hover text-muted'}`}>{d.id}</span>
+              <div className="flex min-w-0 flex-col gap-2">
+                <h3 className="font-display text-[21px] font-medium tracking-[-0.015em]">
+                  {d.title}
+                  {p.chosen === d.id && <span className="ml-3 align-middle text-[11px] font-semibold uppercase tracking-[0.13em] text-accent">Chosen</span>}
+                  {!p.chosen && p.discussion.conclusion?.recommendation === d.id && <span className="ml-3 align-middle text-[11px] font-semibold uppercase tracking-[0.13em] text-accent">Recommended</span>}
+                </h3>
+                <p className="max-w-[860px] text-[13.5px] leading-relaxed text-muted">{d.summary}</p>
+              </div>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <ul className="flex flex-col gap-2" aria-label="Pros">
+                {d.pros.map((x) => (
+                  <li key={x} className="flex gap-2 text-[12.5px] leading-relaxed">
+                    <Plus size={13} className="mt-[3px] shrink-0 text-accent" aria-label="Pro" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <ul className="flex flex-col gap-2" aria-label="Cons">
+                {d.cons.map((x) => (
+                  <li key={x} className="flex gap-2 text-[12.5px] leading-relaxed text-[#c6cec3]">
+                    <Minus size={13} className="mt-[3px] shrink-0 text-[#f5a656]" aria-label="Con" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="label-caps">Wireframe flow · {d.screens.length} screens</span>
+              <div className="-mx-6 overflow-x-auto px-6 pb-2">
+                <ol className="flex min-w-max items-stretch">
+                  {d.screens.map((s, k) => (
+                    <Fragment key={s.id}>
+                      {k > 0 && (
+                        <li aria-hidden className="grid w-8 shrink-0 place-items-center text-muted">
+                          <ArrowRight size={15} />
+                        </li>
+                      )}
+                      <li>
+                        <WireCard s={s} n={k + 1} state="default" />
+                      </li>
+                    </Fragment>
+                  ))}
+                </ol>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {d.components.map((c) => (
+                <ComponentChip key={c} id={c} />
+              ))}
+            </div>
+          </article>
+        ))
+      )}
+    </Chapter>
+  );
+}
+
+/* ---------- 04 Design ---------- */
+
+function DesignChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId) => void }) {
+  const map = p.design.components;
+  const [A, B] = [p.directions.find((d) => d.id === 'A'), p.directions.find((d) => d.id === 'B')];
+  const shared = A && B ? A.components.filter((c) => B.components.includes(c)) : [];
+  return (
+    <Chapter id="design" stage="design" n="04" kicker="Design · craft with what already works" title={STAGES[3].title} owners={['jules']} onOpen={onOpen}>
+      <Lens who="jules">Before anything is drawn, each component is judged: reuse as is, adapt, or build new.</Lens>
+      {map.length > 0 ? (
+        <Block title={`Component map · ${map.length}`}>
+          <ul className="flex flex-col divide-y divide-line">
+            {map.map((c) => (
+              <li key={c.component} className="grid items-start gap-3 py-2.5 md:grid-cols-[180px_80px_minmax(0,1fr)]">
+                <ComponentChip id={c.component} />
+                <span className={`text-[12px] font-medium capitalize ${c.verdict === 'reuse' ? 'text-accent' : c.verdict === 'adapt' ? 'text-[#f1c45c]' : 'text-[#f5a656]'}`}>{c.verdict}</span>
+                <span className="text-[12.5px] leading-relaxed text-[#c9d0c8]">{c.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      ) : (
+        A &&
+        B && (
+          <Block title="Components in play (map not drafted yet)">
+            <p className="text-[12.5px] text-muted">Shared by both directions · {shared.length}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {shared.map((c) => (
+                <ComponentChip key={c} id={c} />
+              ))}
+            </div>
+          </Block>
+        )
+      )}
+      <Pending title="Final design" body={p.chosen ? 'Direction chosen. The final screens are drawn here next, in the brand kit, with every state.' : 'The final screens are drawn after you choose a direction. Until then the wireframes in Explore are the latest design.'} />
+    </Chapter>
+  );
+}
+
+function Pending({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="flex items-start gap-4 rounded-2xl border border-dashed border-[#3d4747] p-6">
+      <CircleDashed size={20} className="mt-0.5 shrink-0 text-muted" />
+      <div className="flex flex-col gap-1">
+        <span className="text-[14px] font-medium">{title} · not yet</span>
+        <span className="text-[13px] leading-relaxed text-muted">{body}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 05 Deliver: the discussion as a story ---------- */
+
+function DeliverChapter({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: string) => void }) {
+  const d = p.discussion;
+  const r = (n: number) => d.rounds.find((x) => x.n === n)?.messages ?? [];
+  const challenges = r(2).flatMap((m) => (m.stances ?? []).filter((s) => s.kind === 'disagree').map((s) => ({ m, s })));
+  const c = d.conclusion;
+  const blockers = allConcerns(p).filter((x) => x.severity === 'blocker' && x.disposition === 'open');
+  return (
+    <Chapter id="deliver" stage="deliver" tab="discussion" n="05" kicker="Deliver · three rounds, then a recommendation" title={STAGES[4].title} owners={['arthur']} onOpen={onOpen}>
+      <Lens who="arthur">He runs the discussion: independent positions first, then a round where everyone must disagree, then a vote.</Lens>
+      {d.rounds.length === 0 ? (
+        <p className="text-[13.5px] text-muted">The team hasn’t discussed this yet.</p>
+      ) : (
+        <ol className="relative flex flex-col gap-8 border-l border-line pl-8">
+          {r(1).length > 0 && (
+            <Round n={1} title="Independent positions" note="Each specialist read the brief and both directions alone, without seeing the others.">
+              <Quotes msgs={r(1)} />
+            </Round>
+          )}
+          {challenges.length > 0 && (
+            <Round n={2} title="The challenge" note={`${challenges.length} disagreements. Who pushed back on whom, and why:`}>
+              <ul className="grid gap-3 md:grid-cols-2">
+                {challenges.map(({ m, s }, i) => {
+                  const to = msgAuthor(p, s.to);
+                  return (
+                    <li key={i} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
+                      <span className="flex items-center gap-2 text-[12.5px]">
+                        <Avatar id={m.by as SpecialistId} size={24} />
+                        <span className="font-medium">{nameOf(m.by)}</span>
+                        <span className="text-[#f5a656]">disagrees with</span>
+                        {to && to !== 'you' && <Avatar id={to} size={24} />}
+                        <span className="font-medium">{to ? nameOf(to) : s.to}</span>
+                      </span>
+                      <span className="text-[12.5px] leading-relaxed text-[#c9d0c8]">{lead(s.reason, 2)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Round>
+          )}
+          {r(3).length > 0 && (
+            <Round n={3} title="Converge and vote" note="What each changed their mind on, and the vote.">
+              <Quotes msgs={r(3)} vote />
+            </Round>
+          )}
+        </ol>
+      )}
+      {c && (
+        <div className="flex flex-col gap-5 rounded-2xl border border-accent/40 bg-[#1a201b] p-6">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="label-caps !text-accent">Recommendation</span>
+            <span className="font-display text-[22px] font-medium">
+              Direction {c.recommendation} · {p.directions.find((x) => x.id === c.recommendation)?.title}
+            </span>
+            <span className="tabular-nums text-[13px] text-muted">
+              {Object.values(c.votes).filter((v) => v === 'A').length}–{Object.values(c.votes).filter((v) => v === 'B').length}
+            </span>
+          </div>
+          <p className="max-w-[900px] text-[13.5px] leading-relaxed text-[#d3dad2]">{c.why}</p>
+          {blockers.length > 0 && (
+            <p className="flex items-center gap-2 self-start rounded-lg border border-[#6b2b2b] bg-[#2a1818] px-3 py-2 text-[12.5px] text-[#f2a3a3]">
+              <TriangleAlert size={14} /> {blockers.length} blocker concern{blockers.length > 1 ? 's' : ''} still open: a majority, not consensus.
+            </p>
+          )}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <span className="label-caps">What the room agreed</span>
+              <ul className="flex flex-col gap-2">
+                {c.agreed.map((a) => (
+                  <li key={a} className="flex gap-2 text-[12.5px] leading-relaxed">
+                    <Check size={13} className="mt-[3px] shrink-0 text-accent" />
+                    {a}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="label-caps !text-[#f5a656]">Minority report · still disagree</span>
+              <ul className="flex flex-col gap-3">
+                {c.minority.map((m, i) => (
+                  <li key={i} className="flex gap-2.5 text-[12.5px] leading-relaxed">
+                    <Avatar id={m.by} size={24} />
+                    <span>
+                      <span className="font-medium">{specialist(m.by).name}: </span>
+                      <span className="text-[#c9d0c8]">{m.point}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+    </Chapter>
+  );
+}
+
+function Round({ n, title, note, children }: { n: number; title: string; note: string; children: ReactNode }) {
+  return (
+    <li className="relative flex flex-col gap-3">
+      <span className="absolute -left-[45px] top-0 grid size-7 place-items-center rounded-full border border-line bg-canvas font-mono text-[11px] text-accent">{n}</span>
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-[15px] font-semibold">Round {n} · {title}</h3>
+        <p className="text-[12.5px] text-muted">{note}</p>
+      </div>
+      {children}
+    </li>
+  );
+}
+
+function Quotes({ msgs, vote }: { msgs: Message[]; vote?: boolean }) {
+  return (
+    <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {msgs.map((m) => (
+        <li key={m.id} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
+          <span className="flex items-center gap-2">
+            {m.by !== 'you' && <Avatar id={m.by} size={24} />}
+            <span className="text-[12.5px] font-medium">{nameOf(m.by)}</span>
+            {m.by !== 'you' && <span className="min-w-0 truncate text-[11.5px] text-muted">{specialist(m.by).role}</span>}
+            {vote && m.vote && <span className="ml-auto shrink-0 whitespace-nowrap rounded-md bg-accent/15 px-1.5 py-0.5 font-mono text-[11px] text-accent">votes {m.vote}</span>}
+          </span>
+          <span className="text-[12.5px] leading-relaxed text-[#c9d0c8]">{lead(m.text, 3)}</span>
+          {!vote && (m.concerns?.length ?? 0) > 0 && (
+            <span className="mt-auto text-[11.5px] text-muted">
+              {m.concerns!.length} concern{m.concerns!.length > 1 ? 's' : ''}
+              {m.concerns!.some((c) => c.severity === 'blocker') && <span className="text-[#f2a3a3]"> · incl. blocker</span>}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------- Outcome ---------- */
+
+function Outcome({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: string) => void }) {
+  const c = p.discussion.conclusion;
+  const chosen = p.directions.find((d) => d.id === p.chosen);
+  return (
+    <Chapter id="outcome" n="→" kicker="Outcome · where it ended" title={chosen ? `Direction ${chosen.id}: ${chosen.title}` : 'The decision is still yours.'} owners={[]}>
+      {chosen ? (
+        <div className="flex flex-col gap-2 rounded-2xl border border-accent/40 bg-[#1c231d] p-6">
+          <span className="label-caps !text-accent">Your decision</span>
+          <p className="text-[14px] leading-relaxed">{p.rationale}</p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-6">
+          <p className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-[#c9d0c8]">
+            {c ? `The team recommends Direction ${c.recommendation}. The recommendation is advice: you choose in Explore, with a written reason, and the final design follows from that.` : 'The team has not concluded yet.'}
+          </p>
+          <button className="btn btn-primary" onClick={() => onOpen('explore', 'review')}>
+            Make the decision <ArrowRight size={14} />
+          </button>
+        </div>
+      )}
+      {c && c.openQuestions.length > 0 && (
+        <Block title={`Still open for the PM · ${c.openQuestions.length}`}>
+          <ul className="flex flex-col gap-2">
+            {c.openQuestions.map((q) => (
+              <li key={q} className="text-[13px] leading-relaxed text-[#c9d0c8]">
+                {q}
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+      {p.decisions.length > 0 && (
+        <Block title="Decision trail">
+          <ol className="flex flex-col divide-y divide-line">
+            {p.decisions.map((d) => (
+              <li key={d.id} className="flex flex-col gap-0.5 py-2.5">
+                <span className="text-[12px] text-muted">
+                  {fmtDate(d.at)} · {STAGES.find((s) => s.id === d.stage)?.name} · {d.question}
+                </span>
+                <span className="text-[13px] font-medium">{d.choice}</span>
+                <span className="text-[12.5px] text-[#c9d0c8]">{d.rationale}</span>
+              </li>
+            ))}
+          </ol>
+        </Block>
+      )}
+      <p className="flex items-center gap-2 text-[12px] text-muted">
+        <span className="flex -space-x-1.5">
+          {SPECIALISTS.map((s) => (
+            <Avatar key={s.id} id={s.id} size={24} />
+          ))}
+        </span>
+        Six perspectives, one shared context. Every section links back to the stage where the work lives.
+      </p>
+    </Chapter>
+  );
+}

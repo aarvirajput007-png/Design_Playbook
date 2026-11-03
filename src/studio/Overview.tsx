@@ -1,6 +1,6 @@
 /** Project overview: five stage cards, the current handoff, the team rail, the discussion and decision trail. */
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Copy, MessagesSquare, Trash2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Copy, MessagesSquare, Trash2 } from 'lucide-react';
 import { copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
 import { SPECIALISTS, STAGES, STAGE_IDS, type Project, type SpecialistId, type StageId } from './types';
@@ -13,7 +13,7 @@ import { Room } from './Room';
 /** a specialist is at work when a stage they own is working, or a discussion round is running */
 export const isWorking = (p: Project, id: SpecialistId) => p.discussion.status === 'running' || STAGES.some((st) => st.owners.includes(id) && p.stages[st.id].status === 'working');
 
-export function Overview({ p, save, onOpen, onDelete }: { p: Project; save: SaveState; onOpen: (s: StageId, tab?: string) => void; onDelete: () => void }) {
+export function Overview({ p, save, onOpen, onDelete, onStory }: { p: Project; save: SaveState; onOpen: (s: StageId, tab?: string) => void; onDelete: () => void; onStory: () => void }) {
   const active = activeStage(p);
   return (
     <div className="flex flex-col gap-5 px-8 pb-12 pt-6 max-lg:px-6">
@@ -21,6 +21,9 @@ export function Overview({ p, save, onOpen, onDelete }: { p: Project; save: Save
         <span className="font-mono text-[11.5px] text-muted">Brief v{p.contextVersion}</span>
         <SaveBadge state={save} />
         <div className="ml-auto flex items-center gap-2">
+          <button className="btn" onClick={onStory}>
+            <BookOpen size={15} /> Storyboard
+          </button>
           <button className="btn" onClick={() => onOpen('deliver', 'discussion')}>
             <MessagesSquare size={15} /> Discussion room
           </button>
