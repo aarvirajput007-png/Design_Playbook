@@ -172,11 +172,7 @@ function needsRaster(el: Element, cs: CSSStyleDeclaration) {
 function overflowExtent(cs: CSSStyleDeclaration) {
   let e = 0;
   if (cs.outlineStyle !== 'none') e = Math.max(e, (parseFloat(cs.outlineWidth) || 0) + Math.max(0, parseFloat(cs.outlineOffset) || 0));
-  for (const x of cs.boxShadow === 'none' ? [] : cs.boxShadow.split(/,(?![^(]*\))/)) {
-    if (/inset/.test(x)) continue;
-    const n = (x.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
-    e = Math.max(e, Math.abs(n[0] ?? 0) + Math.abs(n[1] ?? 0) + (n[2] ?? 0) + Math.max(0, n[3] ?? 0));
-  }
+  // box shadows are native effects, never part of the raster, so they don't extend it
   return Math.ceil(e);
 }
 
@@ -202,7 +198,7 @@ async function inlineUrls(v: string) {
   return out;
 }
 
-const PAINT_PROPS = ['background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'background-origin', 'background-clip', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'mask-image', 'mask-size', 'mask-position', 'mask-repeat', '-webkit-mask-image', '-webkit-mask-size', '-webkit-mask-position', '-webkit-mask-repeat', 'box-shadow', 'outline', 'outline-offset', 'filter', 'object-fit', 'object-position'];
+const PAINT_PROPS = ['background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'background-origin', 'background-clip', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'mask-image', 'mask-size', 'mask-position', 'mask-repeat', '-webkit-mask-image', '-webkit-mask-size', '-webkit-mask-position', '-webkit-mask-repeat', 'outline', 'outline-offset', 'filter', 'object-fit', 'object-position'];
 
 /** brightness(b < 1) on an element with content: an exact black overlay at 1 - b over everything inside */
 function dimOf(el: HTMLElement, cs: CSSStyleDeclaration) {
@@ -511,7 +507,7 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   n.opacity = parseFloat(cs.opacity);
   if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') n.blend = cs.mixBlendMode;
   // all shadows, in CSS order (the first paints on top, as in the Board's renderer)
-  if (cs.boxShadow !== 'none' && !raster) {
+  if (cs.boxShadow !== 'none') {
     const fx: Effect[] = [];
     for (const part of cs.boxShadow.split(/,(?![^(]*\))/)) {
       const col = part.match(/rgba?\([^)]+\)/)?.[0];
@@ -522,6 +518,9 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     }
     if (fx.length) n.effects = fx;
   }
+  // backdrop blur (frosted panels): a native background-blur effect
+  const bf = (cs.getPropertyValue('backdrop-filter') || cs.getPropertyValue('-webkit-backdrop-filter') || '').match(/blur\(([\d.]+)px\)/);
+  if (bf) n.effects = [...n.effects, { id: nid('e'), type: 'BACKGROUND_BLUR', visible: true, x: 0, y: 0, blur: parseFloat(bf[1]), spread: 0, color: '#000000', opacity: 1 } satisfies Effect];
   // flex → auto layout (sizes stay fixed so the Board reproduces the measured layout)
   if (cs.display.includes('flex') && cs.flexWrap !== 'wrap') {
     n.layout = cs.flexDirection.startsWith('column') ? 'V' : 'H';
