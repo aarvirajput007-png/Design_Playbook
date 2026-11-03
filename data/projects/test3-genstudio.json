@@ -1,0 +1,1408 @@
+{
+  "id": "test3-genstudio",
+  "title": "Test3 · GenStudio video builder",
+  "requestType": "critique",
+  "inputKind": "verbal",
+  "request": "Critique this design (a step-by-step AI video builder, 'GenStudio': product source → select presenter → scene & vibe, with an AI Insight panel and a preview) and propose a better version.\n\nOwner's rule for this test: no template design. The result must not look like a generic AI-generated SaaS template. Every choice must be backed by real-world products and examples (verified links), not by convention alone.",
+  "existingScreen": {
+    "image": "/studio/test3-genstudio.png",
+    "note": "Screenshot supplied by the owner"
+  },
+  "ambition": 3,
+  "contextVersion": 1,
+  "brief": {
+    "problem": "A marketer has a product image and needs a short presenter-led promo video without a shoot. The builder has to get them from product to an exported video they trust: AI choices they can understand and override, and the output and cost visible before they commit credits.",
+    "audience": "Marketers and content creators at product brands (assumed: small to mid DTC/e-commerce), not video professionals, making short social ads (9:16 suggests Reels, TikTok or Shorts).",
+    "scope": "The 'New Campaign' creation screen: the guided steps (product source, presenter, scene & vibe, plus the message/script, which the flow implies but doesn't show), the AI rationale for recommendations, the live preview, format/duration/credit summary, and Save Draft / Export.",
+    "exclusions": "Market research; how presenters or videos are generated; buying credits and billing; the Templates, Projects and Assets library pages; any post-export editing timeline; GenStudio's brand identity beyond this screen.",
+    "success": "to be defined with the PM",
+    "acceptance": [
+      "At every step exactly one primary action is shown and it moves to the next step; Export is not available as a primary until all required steps are complete, and when disabled it says what is missing.",
+      "Every AI recommendation shows a short reason next to the option it applies to, and the screen contains no numerical claim without a visible source.",
+      "Each presenter option shows a name and voice/language, can be sampled before confirming, and the user can open the full presenter library from the shortlist.",
+      "From step 2 on, the preview area shows something built from the completed steps (product plus chosen presenter), never only a blank placeholder.",
+      "Before export the user can see and approve what the presenter will say (script/message), and change it.",
+      "Format and credit cost are visible next to the Export action, and the format can be changed or is clearly labelled as fixed."
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "askedBy": "maya",
+      "text": "What does the presenter say? Is the script auto-generated from the product analysis, written by the user, or set in a step that isn't shown?",
+      "why": "The message is the core of a promo video and is absent from the visible flow. It decides whether a step is missing.",
+      "status": "open"
+    },
+    {
+      "id": "q2",
+      "askedBy": "maya",
+      "text": "Who is the primary user: an individual marketer making one ad, or agency/brand teams producing many variants?",
+      "why": "Variants and batch export would change the structure (compare and duplicate versus a single linear path).",
+      "status": "assumed",
+      "answer": "An individual marketer at a small to mid product brand making one social ad at a time."
+    },
+    {
+      "id": "q3",
+      "askedBy": "maya",
+      "text": "Is the format fixed at 9:16, or can the user choose per platform?",
+      "why": "It decides whether format is a control in scope or a fixed constraint to label.",
+      "status": "open"
+    },
+    {
+      "id": "q4",
+      "askedBy": "maya",
+      "text": "Where does the '40% viewer trust' figure come from, and is there data behind it?",
+      "why": "Unsourced claims inside the product put trust and legal standing at risk. Either cite it or remove it.",
+      "status": "open"
+    },
+    {
+      "id": "q5",
+      "askedBy": "maya",
+      "text": "When are credits charged: at preview generation or only at export?",
+      "why": "It decides how much live preview we can show during the steps and where the cost has to appear.",
+      "status": "open"
+    },
+    {
+      "id": "q6",
+      "askedBy": "maya",
+      "text": "Are the 4 presenters the only options, or a shortlist from a larger library?",
+      "why": "It decides whether a browse/search path is in scope for the presenter step.",
+      "status": "assumed",
+      "answer": "A shortlist from a larger library; a 'browse all' path is needed."
+    }
+  ],
+  "define": {
+    "findings": [],
+    "journey": [],
+    "screens": []
+  },
+  "directions": [],
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
+  "discussion": {
+    "status": "not_started",
+    "rounds": []
+  },
+  "decisions": [],
+  "stages": {
+    "brief": {
+      "status": "needs_input",
+      "note": "Critique done by all six. Maya: The screen walks the user through steps well, but it never shows what the video will say, so script, platform and cost need answers before we redesign."
+    },
+    "define": {
+      "status": "upcoming"
+    },
+    "explore": {
+      "status": "upcoming"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "upcoming"
+    }
+  },
+  "requests": [],
+  "createdAt": "2026-11-03T16:37:13Z",
+  "updatedAt": "2026-11-03T16:40:57Z",
+  "critique": {
+    "issues": [
+      {
+        "area": "AI Insight panel: the '40%' claim",
+        "issue": "The panel says that matching Emma's lighting to the product shot 'increases viewer trust by 40%'. The screen gives no source, sample or method for that figure, and it looks invented. A made-up precise number is the quickest way to lose trust in an AI recommender. It also makes the choice feel already settled, so people accept Emma without thinking it through. The headline's 'high-converting asset' has the same problem: it promises an outcome the tool can't back up.",
+        "severity": "blocker",
+        "box": {
+          "x": 69.5,
+          "y": 11.8,
+          "w": 27.4,
+          "h": 13
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "https://pair.withgoogle.com/chapter/explainability-trust/",
+            "label": "Google PAIR: Explainability + Trust",
+            "applies": "PAIR warns that 'a misleadingly high confidence ... may cause users to blindly accept a result' and that numeric indicators are risky. It also says to set out limitations early. An unsourced '+40% trust' is exactly that kind of false certainty."
+          },
+          {
+            "kind": "product",
+            "ref": "https://www.creatify.ai/features/url-to-video",
+            "label": "Creatify URL-to-video",
+            "applies": "Creatify does the same job (product in, avatar ad out). It talks about what it does: it 'analyzes your product details' and lets you 'create multiple variations for testing'. It doesn't promise a lift figure. Testing is offered in place of a promise."
+          }
+        ],
+        "fix": "Drop the statistic and 'high-converting'. Give a specific reason the user can check against the image, such as 'Picked for soft, even lighting and a neutral backdrop, like your studio shot'. Then offer to test it: 'Make 2 variants with different presenters'.",
+        "by": "kai",
+        "id": "i-kai-1"
+      },
+      {
+        "area": "Finish line: Export Video + preview panel",
+        "issue": "The flow never shows where it ends. 'Export Video' sits in the header, pale and with no reason given for why it's off, while the preview only says 'Preview will appear here'. Someone at step 2 can't tell how many steps are left, whether Export is the same as generating, or whether they'll see the video before 15 credits are spent. The most expensive and permanent action has no step of its own and no review first.",
+        "severity": "blocker",
+        "box": {
+          "x": 69.5,
+          "y": 2.9,
+          "w": 27.4,
+          "h": 82
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://help.synthesia.io/en/articles/9184645-how-do-i-preview-my-video-before-generating-it",
+            "label": "Synthesia: preview before generating",
+            "applies": "Synthesia lets you preview a single scene or the whole video before generating, without using credits. The paid step comes only after a free check, and here that check is missing."
+          },
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/peak-end",
+            "label": "Peak-end rule",
+            "applies": "The ending is what people remember about the flow. Here it's a header button that looks disabled, so the ending hasn't been designed at all."
+          }
+        ],
+        "fix": "Add a final 'Review & generate' step to the sequence. It shows a free low-res or storyboard preview, the credit cost next to the user's balance, and a single primary 'Generate (15 credits)'. The header Export only becomes active once a video has rendered, and its disabled state says why ('Finish 2 more steps').",
+        "by": "arjun",
+        "id": "i-arjun-1"
+      },
+      {
+        "area": "AI Insight panel",
+        "issue": "The panel says matching Emma 'increases viewer trust by 40%'. Nothing on the screen supports that number. There is no source, no comparison and no confidence level, and the reason given (her lighting matches the product shot) is about how the photo looks, not about whether the video will convert. One unbacked statistic in the panel meant to build trust puts every other AI claim on the screen in doubt, including 'AI Recommended' and 'Analyzed: Skincare, Glass, Minimalist'. A buyer who spends credits on the strength of that number and gets a flat video will stop trusting the product.",
+        "severity": "blocker",
+        "box": {
+          "x": 69.5,
+          "y": 12,
+          "w": 27.5,
+          "h": 13
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "https://pair.withgoogle.com/chapter/explainability-trust/",
+            "label": "Google PAIR Guidebook: Explainability + Trust",
+            "applies": "PAIR says people shouldn't trust an AI system without question, and that a display of high confidence makes them accept output uncritically. A made-up '40%' is that kind of false confidence."
+          },
+          {
+            "kind": "law",
+            "ref": "mental-models/aesthetic-usability",
+            "label": "Aesthetic-usability effect",
+            "applies": "A polished panel gives the claim credibility it hasn't earned. Polish buys patience, not permission to overclaim."
+          }
+        ],
+        "fix": "Remove the number. Explain the match in plain, checkable terms: 'Picked because: neutral studio lighting like your product photo; calm delivery suits a luxury tone.' Add a 'Why not others?' link or a 'Show all presenters' link. Only show a performance claim if it comes from the customer's own results or a cited test.",
+        "by": "arthur",
+        "id": "i-arthur-1"
+      },
+      {
+        "area": "Step order: presenter before Scene & Vibe, and no script step",
+        "issue": "The flow asks for the presenter before the tone, even though the presenter is supposed to suit the tone. A calm 'Luxury Cinematic' presenter is a different person from a 'High Energy' one. Worse, no step says what the video will say: no script, hook, claim or call to action. The screen promises a 'high-converting asset', but the message is what converts, and the flow never asks for it. Unless the script is hidden in an unseen step 4, this screen doesn't solve the problem it states.",
+        "severity": "blocker",
+        "box": {
+          "x": 20.5,
+          "y": 79,
+          "w": 46,
+          "h": 17
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/goal-gradient",
+            "label": "Goal-gradient effect",
+            "applies": "Steps only build momentum toward the goal if each one moves you closer to a good result. Steps in the wrong order make people go back and redo earlier choices, which wipes out that sense of progress."
+          },
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law",
+            "applies": "The work of deciding what the video says can't be removed. If the UI leaves it out, the AI invents the message silently or the user discovers the gap after spending credits."
+          }
+        ],
+        "fix": "Order the steps by dependency: Product, then Message (AI-drafted script, editable, with the hook and CTA visible), then Tone, then Presenter (recommended for that tone and script), then Preview. Show the drafted script inline so the user can approve the words before choosing a face.",
+        "by": "arthur",
+        "id": "i-arthur-2"
+      },
+      {
+        "area": "Script / message step (missing from the flow)",
+        "issue": "The flow has three steps: product, presenter, vibe. Nothing on screen says what the presenter will actually say. For a 'high-converting' promo video the message, the call to action and the target platform are the core of the job, and the screen either leaves them out or decides them without showing the user. The user can't tell whether they'll get to write or approve the script before credits are spent.",
+        "severity": "major",
+        "box": {
+          "x": 20.6,
+          "y": 22.4,
+          "w": 45.7,
+          "h": 73.7
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law",
+            "applies": "The system can take on the complexity of writing the script, but only if it shows the result. A script nobody sees moves the complexity onto the user at export time, when it's most expensive to fix."
+          }
+        ],
+        "fix": "Make the message a visible step, or a visible auto-filled field. Show the generated script (hook, product claim, CTA) with Edit before the vibe step, so the user approves what will be said before they export.",
+        "by": "maya",
+        "id": "i-maya-1"
+      },
+      {
+        "area": "Header actions (Export Video vs Confirm & Continue)",
+        "issue": "The user is on step 2 of 3, yet 'Export Video' sits top right styled as a primary button, half-faded so it's unclear whether it's disabled. Together with 'Confirm & Continue' that makes two primaries. The user's real next step is to choose a presenter. Export is the end goal, but showing it as available now suggests they could skip the remaining steps.",
+        "severity": "major",
+        "box": {
+          "x": 88.7,
+          "y": 2.9,
+          "w": 8.2,
+          "h": 4.2
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "actions/hierarchy",
+            "label": "Action hierarchy",
+            "applies": "Only one filled action should exist per view. Here the end-of-flow action competes with the current step's action."
+          },
+          {
+            "kind": "law",
+            "ref": "actions/states",
+            "label": "Button states",
+            "applies": "The faded Export doesn't say whether it's disabled or why. A disabled state should explain what is still missing, e.g. '1 step left'."
+          }
+        ],
+        "fix": "Keep Confirm & Continue as the only primary. Show Export as a secondary button that is plainly disabled until all steps are done, with a reason ('Finish Scene & Vibe to export').",
+        "by": "maya",
+        "id": "i-maya-2"
+      },
+      {
+        "area": "AI Insight panel",
+        "issue": "The explanation for picking Emma sits in a separate panel, far from the presenter grid it explains. It also uses an unsourced figure ('increases viewer trust by 40%'). It reads as AI marketing, not as help with a decision. The user can't check the claim, and they have no reasons for the other three presenters, so the insight doesn't help them compare.",
+        "severity": "major",
+        "box": {
+          "x": 69.6,
+          "y": 11.8,
+          "w": 27.3,
+          "h": 13
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "perception/proximity",
+            "label": "Law of proximity",
+            "applies": "A reason belongs next to the choice it explains. Across the page, it reads as a separate, general message."
+          },
+          {
+            "kind": "law",
+            "ref": "mental-models/aesthetic-usability",
+            "label": "Aesthetic–usability effect",
+            "applies": "Polish buys trust, but trust is spent fast when a confident claim turns out to have no source. An unverifiable percentage hurts the credibility of every AI pick on the screen."
+          }
+        ],
+        "fix": "Put a one-line reason with each recommended presenter (e.g. 'Soft studio lighting, matches your product shot'), inside the step. Remove the number, or link it to its source.",
+        "by": "maya",
+        "id": "i-maya-3"
+      },
+      {
+        "area": "Presenter options",
+        "issue": "Presenters can only be judged on their faces. Only the selected one (Emma) has a name. The others have no names, voice, language, accent or tone, and you can't sample any of them. In a talking video, the voice matters at least as much as the face. The user also can't tell whether these 4 are the only choices or a shortlist from a larger library.",
+        "severity": "major",
+        "box": {
+          "x": 22.3,
+          "y": 51.3,
+          "w": 42.3,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/hick",
+            "label": "Hick's law",
+            "applies": "A shortlist of 4 keeps the choice fast, but only if each option carries the details that set it apart. Otherwise the user has to guess, or leave the step to find out."
+          }
+        ],
+        "fix": "Label every card with a name and voice/language. Add a short voice or clip sample on hover or tap. Add a 'Browse all presenters' link that says these 4 are a shortlist.",
+        "by": "maya",
+        "id": "i-maya-4"
+      },
+      {
+        "area": "Preview panel",
+        "issue": "The largest area on the screen is an empty placeholder ('Preview will appear here'). The user has already chosen a product and has Emma selected, but the preview shows neither. They get no feedback that their choices are adding up to the video they want until the very end.",
+        "severity": "major",
+        "box": {
+          "x": 69.6,
+          "y": 27.4,
+          "w": 27.3,
+          "h": 57.8
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "empty-states/anatomy",
+            "label": "Empty state anatomy",
+            "applies": "A blank area should explain what will appear and what triggers it. This one is a large missed chance to show progress."
+          },
+          {
+            "kind": "law",
+            "ref": "speed-and-effort/doherty",
+            "label": "Doherty threshold",
+            "applies": "Each confirmed choice should show up quickly in what the user sees. A still frame of the product with the chosen presenter would be enough."
+          }
+        ],
+        "fix": "Build up the preview step by step: a product frame after step 1, a presenter still or short clip after step 2, a vibe treatment after step 3. Say what each remaining step will add.",
+        "by": "maya",
+        "id": "i-maya-5"
+      },
+      {
+        "area": "Recommendation explained in a different place from the choice",
+        "issue": "The reason for picking Emma sits in a panel at the top right, about 900px from the presenter cards. The 'AI Recommended' badge covers all four avatars, and there's one line of copy for the whole set ('luxury aesthetic'). So the user can't tell why each person is there, or why Emma is ranked first. When they click a different avatar, nothing tells them what they lose.",
+        "severity": "major",
+        "box": {
+          "x": 22.2,
+          "y": 42.8,
+          "w": 42.4,
+          "h": 7
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "https://pair.withgoogle.com/chapter/explainability-trust/",
+            "label": "Google PAIR: explain specific outputs, in response to actions",
+            "applies": "PAIR says to explain 'the rationale behind a specific output for a specific user', and that the best moment is right after the user acts. Here the explanation is general and sits far from where the user makes the choice."
+          },
+          {
+            "kind": "law",
+            "ref": "perception/proximity",
+            "label": "Proximity",
+            "applies": "A reason placed far from the thing it explains won't be read as belonging to it."
+          }
+        ],
+        "fix": "Put a short reason chip on each card, e.g. 'Soft light match' or 'Warm, casual tone'. Make the explanation update when the selection changes. Use the right rail for the preview instead of the explanation.",
+        "by": "kai",
+        "id": "i-kai-2"
+      },
+      {
+        "area": "Presenter cards: static headshots, no voice or motion",
+        "issue": "You're choosing a talking presenter, but each card is a still portrait with no voice, delivery or movement to check, and only Emma has a name. The real presenter libraries let you sample each avatar before committing, because the voice and delivery decide the choice as much as the face. There's also no way to see more than the four AI picks. The comparable tools offer hundreds to over a thousand avatars, so being stuck with four feels like a dead end when none of them fit.",
+        "severity": "major",
+        "box": {
+          "x": 22.2,
+          "y": 51.3,
+          "w": 42.4,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://www.synthesia.io/features/avatars",
+            "label": "Synthesia avatars",
+            "applies": "Every avatar is a named card with play/pause controls on a preview video, drawn from a library of more than 240."
+          },
+          {
+            "kind": "product",
+            "ref": "https://help.heygen.com/en/articles/11049837-create-your-first-video-in-our-studio",
+            "label": "HeyGen Studio: first video",
+            "applies": "HeyGen lets you 'click the Play button next to a voice to hear your script read aloud before generating'. Audio is the cheap preview it offers before the expensive render."
+          },
+          {
+            "kind": "product",
+            "ref": "https://www.arcads.ai/",
+            "label": "Arcads",
+            "applies": "Arcads offers a '1,000+ AI Actors' library plus custom actors, so the shortlist is never the only option."
+          }
+        ],
+        "fix": "Name every card. On hover or tap, play a 3–5 s clip of the avatar saying the user's own hook line. Keep the 4 AI picks first, then add 'Browse all presenters' with filters for tone, age and setting.",
+        "by": "kai",
+        "id": "i-kai-3"
+      },
+      {
+        "area": "Preview: a placeholder with an invented duration",
+        "issue": "About a third of the screen is an empty 'Preview will appear here' box while the user is making the choices that most need a preview. It shows a 00:15 duration, but no script exists yet, so where does that number come from? The real tools know a full render is slow and costly, so they show cheap stand-ins earlier: an editable outline, scene tiles, design samples on hover, or audio.",
+        "severity": "major",
+        "box": {
+          "x": 69.5,
+          "y": 27.4,
+          "w": 27.4,
+          "h": 57.8
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://support.google.com/docs/answer/15067812",
+            "label": "Google Vids: plan your video with AI",
+            "applies": "Google Vids shows the outline as editable scene tiles ('update the tiles that represent each scene'), and 'to preview samples, hover over a design', all before 'Create the draft video'."
+          },
+          {
+            "kind": "product",
+            "ref": "https://help.heygen.com/en/articles/11049837-create-your-first-video-in-our-studio",
+            "label": "HeyGen Studio",
+            "applies": "HeyGen states that 'full video previews aren't available while editing' and offers voice and script playback in their place. That's an honest stand-in, not a blank box."
+          }
+        ],
+        "fix": "Fill the rail with what exists so far: the product shot plus the chosen presenter's still, a draft hook or script, and a scene strip that fills in step by step. Show the duration only once a script exists, and label it as an estimate.",
+        "by": "kai",
+        "id": "i-kai-4"
+      },
+      {
+        "area": "Steps: no script or message step",
+        "issue": "The flow goes product → presenter → vibe and never asks what the presenter will say. In every comparable tool, the script or outline is the main thing you review before anything is generated. Without it, the presenter and vibe are chosen without context, and the 15 credits get spent before the user has approved the message.",
+        "severity": "major",
+        "box": {
+          "x": 20.6,
+          "y": 79.5,
+          "w": 45.7,
+          "h": 16.7
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://help.synthesia.io/en/articles/8703116-ai-video-assistant-2-0",
+            "label": "Synthesia AI Video Assistant 2.0",
+            "applies": "After Create Outline: 'Review the draft and edit the structure, topics, and flow until the outline matches your intent', and only then Create Video. The speaker is optional and can be changed later."
+          },
+          {
+            "kind": "product",
+            "ref": "https://www.creatify.ai/features/url-to-video",
+            "label": "Creatify URL-to-video",
+            "applies": "Creatify analyzes the product, then 'writes the script'. The script is a visible step of its own before avatar and generation."
+          },
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law",
+            "applies": "The AI can handle most of the writing, but approving the message is the one piece of work that has to stay with the user."
+          }
+        ],
+        "fix": "Add a 'Script & hook' step straight after Product Source, with 2–3 AI-drafted hooks the user can edit. Treat presenter and vibe as styling for an approved script.",
+        "by": "kai",
+        "id": "i-kai-5"
+      },
+      {
+        "area": "Step list: missing script step and no overall progress",
+        "issue": "The steps go Product → Presenter → Scene & Vibe, and nothing says whether step 3 is the last one. Nowhere does the user write or approve what the presenter will say: no script, voice or language. The video can't be made without that, so either the AI writes it silently (a hidden decision the user only finds after paying) or a step is missing. The 00:15 duration estimate has nothing to be estimated from.",
+        "severity": "major",
+        "box": {
+          "x": 20.5,
+          "y": 22.4,
+          "w": 45.8,
+          "h": 74
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/goal-gradient",
+            "label": "Goal-gradient effect (Iris: step-indicator)",
+            "applies": "People keep going when they can see how much is left. Numbered cards with no total ('2 of 5') leave the remaining work unknown."
+          },
+          {
+            "kind": "product",
+            "ref": "https://help.synthesia.io/en/articles/9184645-how-do-i-preview-my-video-before-generating-it",
+            "label": "Synthesia: preview checks script accuracy",
+            "applies": "Synthesia treats the script as something the user checks before generating. A presenter video with no script step skips the thing users most need to approve."
+          }
+        ],
+        "fix": "Make the sequence explicit and complete: Product → Script (AI draft, editable) → Presenter & voice → Scene & vibe → Review & generate, with an 'n of 5' indicator. Work out the duration estimate from the script, and show it as unknown until a script exists.",
+        "by": "arjun",
+        "id": "i-arjun-2"
+      },
+      {
+        "area": "Presenter picker: 4 AI picks, no way out",
+        "issue": "Only the 4 avatars the AI recommends are shown. There's no 'Browse all presenters' link and no filter, and only the selected one has a name. If none of them fits (brand, language, gender, region), the user is stuck: their only option is 'Confirm & Continue' with an avatar they didn't want. The AI choice works as a gate, not a default.",
+        "severity": "major",
+        "box": {
+          "x": 22.2,
+          "y": 51.3,
+          "w": 42.3,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law (Iris: smart-default)",
+            "applies": "A smart default should take work off the user, not remove their choice. The pre-selection is fine, but the full set still has to be one step away."
+          },
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/hick",
+            "label": "Hick's law (Iris: progressive-disclosure)",
+            "applies": "Showing 4 first is right for a quick decision. Progressive disclosure still needs the 'show more' link, and here there isn't one."
+          }
+        ],
+        "fix": "Keep the 4 recommended presenters with Emma pre-selected, name each one, and add 'Browse all presenters' that opens the library with filters. Choosing from there replaces the selection and goes back to the same step.",
+        "by": "arjun",
+        "id": "i-arjun-3"
+      },
+      {
+        "area": "Failure, permission and empty paths (whole flow)",
+        "issue": "Every state shown here is the happy path. Nothing covers: product analysis failing or tagging wrongly ('Analyzed: Skincare, Glass, Minimalist' can't be corrected); the user having fewer than 15 credits (no balance is shown anywhere); a premium or restricted avatar the plan doesn't include; generation failing or being slow; or the preview's loading and error states. All of these are where a paid tool loses people.",
+        "severity": "major",
+        "box": {
+          "x": 69.5,
+          "y": 87.7,
+          "w": 27.4,
+          "h": 8.5
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://help.synthesia.io/en/articles/10104506-how-do-i-fix-video-generation-errors",
+            "label": "Synthesia: generation error states",
+            "applies": "Synthesia documents named states for not enough credits, avatar permissions and general generation failure. A comparable product needs each one designed, not left to a generic toast."
+          },
+          {
+            "kind": "guideline",
+            "ref": "feedback/loading",
+            "label": "Form Guidelines: loading feedback",
+            "applies": "Rendering video takes a long time, so the preview panel needs real loading, progress and failure states rather than a static placeholder."
+          }
+        ],
+        "fix": "Show balance next to cost ('15 of 120 credits'), and when the balance is too low change the generate button to 'Top up' before the user commits. Let users edit or override the AI's analysis tags. Mark Pro avatars with a lock and an upgrade path, not a surprise at the end. Give the preview panel queued, rendering, failed and retry states, and tell the user the draft is safe if a render fails.",
+        "by": "arjun",
+        "id": "i-arjun-4"
+      },
+      {
+        "area": "Presenter grid + Preview panel",
+        "issue": "Emma is already selected, but the preview still reads 'Preview will appear here'. Clicking a presenter changes nothing outside the grid, and you can't hear a voice or see a presenter move before you commit. Only Emma has a name, so the other three are anonymous faces. People are picking a voice and a personality from a still photo, and the screen never answers 'what did my click just do?'",
+        "severity": "major",
+        "box": {
+          "x": 22,
+          "y": 27,
+          "w": 75,
+          "h": 40
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "speed-and-effort/doherty",
+            "label": "Doherty threshold",
+            "applies": "Every input should be acknowledged right away. Picking a presenter should update the preview within about 400 ms, even if it's only a poster frame or a short sample clip."
+          },
+          {
+            "kind": "law",
+            "ref": "actions/states",
+            "label": "Signifiers / button states",
+            "applies": "Unnamed tiles with no hover or 'play sample' cue don't say they can be previewed or what choosing one does."
+          }
+        ],
+        "fix": "Selecting a presenter shows them at once in the preview panel, with their name, voice and a 3–5 s sample clip of them saying a line about the product. Every tile is named and has a play control on hover or focus. The preview panel stops being a placeholder from step 1 on: it builds up as each step is confirmed (the product shot first, then the presenter).",
+        "by": "elena",
+        "id": "i-elena-1"
+      },
+      {
+        "area": "AI Recommended badge + AI Insight card",
+        "issue": "The AI quietly picks four presenters and preselects one. It then states 'increases viewer trust by 40%' as a fact, with no source and no way to argue with it. Nothing lets you see more presenters, ask why the others were left out, or turn the suggestion down. The insight sits in a separate card far from the choice it explains, so the reason and the thing it applies to never appear together. If the AI is wrong, the only way out is to accept one of its four picks.",
+        "severity": "major",
+        "box": {
+          "x": 55,
+          "y": 12,
+          "w": 42,
+          "h": 34
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law / smart defaults",
+            "applies": "A smart default is supposed to absorb effort while staying easy to override. Here the default narrows the options and there's no override at all."
+          },
+          {
+            "kind": "law",
+            "ref": "perception/proximity",
+            "label": "Law of proximity",
+            "applies": "The reason ('soft lighting matches your studio shot') is about 50% of the screen width away from the tile it explains, so people won't connect the two."
+          }
+        ],
+        "fix": "Make the recommendation a removable suggestion. Put a short 'Why Emma' reason under her tile, and drop the 40% figure unless it can be sourced. Add 'Browse all presenters' and a way to say 'Not this style', which re-ranks the list. If the user picks someone else, keep the AI's pick marked so they can go back to it with one click.",
+        "by": "elena",
+        "id": "i-elena-2"
+      },
+      {
+        "area": "Save Draft / Export Video (top bar)",
+        "issue": "Export Video is washed out and looks disabled, but nothing says why or what's still missing (step 3? confirming step 2?). Save Draft is a plain text button that never shows saved status. People can't tell whether their choices are kept if they leave, or whether autosave exists at all. That's two unexplained states on the two actions that finish the job.",
+        "severity": "major",
+        "box": {
+          "x": 81,
+          "y": 2,
+          "w": 16,
+          "h": 6
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "actions/states",
+            "label": "Loading and disabled states",
+            "applies": "The Guidelines say not to disable the primary action without explaining why next to the control. Let people press it and show what still needs doing."
+          },
+          {
+            "kind": "guideline",
+            "ref": "forms/saving",
+            "label": "Saving models",
+            "applies": "Pick one saving model and make its state obvious. For a multi-step build that means autosave with a 'Saved · 2s ago' indicator, not a manual button with no feedback."
+          }
+        ],
+        "fix": "Autosave each confirmed step and show 'Draft saved · just now' where Save Draft is now. Keep Export clickable, or label it '1 step left'. If pressed early, it scrolls to the unfinished step and highlights it.",
+        "by": "elena",
+        "id": "i-elena-3"
+      },
+      {
+        "area": "Credit cost + export ending",
+        "issue": "Exporting spends 15 credits. That's the one action here you can't undo, but the cost sits in a footer card far from the Export button, and nothing confirms the cost when you export. After export the flow just stops: no render time, no word on where the video goes, no way to make a variant without starting again. If a render fails or comes out wrong, the user has paid and can't get back to a known-good state.",
+        "severity": "major",
+        "box": {
+          "x": 69,
+          "y": 88,
+          "w": 28,
+          "h": 8
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "destructive-actions/ladder",
+            "label": "Match friction to risk",
+            "applies": "An action that spends credits and can't be reversed needs a confirmation that names the cost. Anything reversible should just act and offer Undo."
+          },
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/peak-end",
+            "label": "Peak–end rule",
+            "applies": "People remember the ending. A paid render with no progress, no result screen and no next step is exactly the bad moment this law warns about."
+          },
+          {
+            "kind": "product",
+            "ref": "https://support.google.com/mail/answer/2819488",
+            "label": "Gmail Undo Send",
+            "applies": "Gmail gives a 5–30 s window to cancel an action that would otherwise be final. A short 'Cancel render' window before credits are charged follows the same pattern."
+          }
+        ],
+        "fix": "The Export button shows the cost on the button itself ('Export · 15 credits'). Pressing it opens a short summary (presenter, vibe, format, cost) with Confirm. Rendering then shows progress with a cancel window before charging. It ends on a result screen offering Download, Share and 'Make a variant', which reopens this flow with every choice kept.",
+        "by": "elena",
+        "id": "i-elena-4"
+      },
+      {
+        "area": "Overall look (sidebar, headline, step cards)",
+        "issue": "The template look comes from a stack of default choices that all show up together. There's a lightning-bolt logo in a blue square, a CREATE / LIBRARY sidebar in small caps, and a friendly 'Let's build your video' headline with a reassuring subline. The type is one neutral sans at every level, and every surface is a white or tinted card with a 1px border and an 8px radius. AI is signalled by a sparkle badge and a robot icon. Nothing on the screen belongs to video or to this brand's product. The three step cards each use a different container (green tint, blue outline, grey fill), so the containers aren't one system either. Each choice is fine alone, but together they read as a stock dashboard.",
+        "severity": "major",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 67,
+          "h": 100
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "mental-models/aesthetic-usability",
+            "label": "Aesthetic–usability effect",
+            "applies": "Customers use the look to judge whether this tool makes premium ads. A stock UI undercuts the 'luxury' output it promises."
+          },
+          {
+            "kind": "law",
+            "ref": "perception/common-region",
+            "label": "Common region",
+            "applies": "Three different container treatments for three states of one component means the box style no longer tells you what kind of thing you're looking at."
+          },
+          {
+            "kind": "product",
+            "ref": "https://runway.com/product",
+            "label": "Runway product page (verified loads)",
+            "applies": "A real video tool puts the media first: video thumbnails and short headings, not chrome and slogans. The character comes from the content, not from cards."
+          }
+        ],
+        "fix": "Let the media carry the character. Make the right side a neutral dark 'stage' where the product and presenter are always visible. Use one step container whose state shows through a status marker and an expanded or collapsed height, not through three fills. Drop the slogan headline for the campaign name ('Luxe Serum · New Campaign') set in a display weight. Use one typeface pairing with a real scale jump, and keep plain icons for navigation only.",
+        "by": "jules",
+        "id": "i-jules-1"
+      },
+      {
+        "area": "Preview panel",
+        "issue": "The biggest and darkest element on the screen is an empty placeholder: decorative gradient waves, a play button that does nothing and 'Preview will appear here'. The product photo is already analysed and Emma is already picked, yet neither shows up here. So the heaviest region gives no information while the actual decisions sit in small thumbnails on the left. The white caption on the mid-grey waves is also borderline for contrast.",
+        "severity": "major",
+        "box": {
+          "x": 69.6,
+          "y": 27.4,
+          "w": 27.3,
+          "h": 57.8
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "empty-states/anatomy",
+            "label": "Empty state anatomy",
+            "applies": "An empty region should say what goes there and move the user forward. This one just decorates."
+          },
+          {
+            "kind": "product",
+            "ref": "https://www.capcut.com/tools/ai-video-generator",
+            "label": "CapCut AI video generator (verified)",
+            "applies": "CapCut has users preview and edit the generated video before export, so the preview is the working surface, not a promise."
+          },
+          {
+            "kind": "law",
+            "ref": "visual-design/contrast",
+            "label": "Contrast",
+            "applies": "White caption text over a light-grey gradient needs a checked 4.5:1 ratio. A scrim or a solid surface would guarantee it."
+          }
+        ],
+        "fix": "Build the preview up step by step. After step 1, show the product shot in a 9:16 frame. After step 2, put the chosen presenter in that frame with the product, as a poster frame that can play a 2–3 s voice sample. Remove the decorative waves. Keep duration and format as an overlay on a solid scrim.",
+        "by": "jules",
+        "id": "i-jules-2"
+      },
+      {
+        "area": "Accent colour (blue everywhere)",
+        "issue": "One blue does six jobs: the active nav item, the step-2 number, the 'AI Recommended' badge, the AI Insight title and icon, Confirm & Continue, and Export Video. When the AI labels, the navigation and the primary action share one colour, none of them stands out. Confirm & Continue has to compete with a badge and a sidebar item for attention. The completed step adds a second colour family (green tint plus a green check) for a state that should be quiet.",
+        "severity": "major",
+        "box": {
+          "x": 20.5,
+          "y": 2.5,
+          "w": 76.5,
+          "h": 72
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "perception/von-restorff",
+            "label": "Von Restorff effect (Iris: loud-accent)",
+            "applies": "A saturated accent only marks the important thing while it's used once. Here it's used in six places."
+          },
+          {
+            "kind": "law",
+            "ref": "visual-design/colour",
+            "label": "Colour roles",
+            "applies": "AI attribution, navigation state, progress and the primary action are different roles. Each needs its own token, not the same blue."
+          }
+        ],
+        "fix": "Save the saturated accent for the single primary action in view. Show the active nav with weight and a neutral fill. Give AI attribution a neutral treatment (a small 'Suggested' label and the reason in plain text). Show completed steps with a neutral check and a collapsed height instead of a green field.",
+        "by": "jules",
+        "id": "i-jules-3"
+      },
+      {
+        "area": "Export Video button",
+        "issue": "Export Video is pale blue with white text, which reads as disabled, and the ratio looks well below 4.5:1. Nothing says why it's unavailable or what's left to do. Save Draft is plain text next to it, so the top bar looks like it has no available action at all. If export is actually enabled, the contrast fails outright. If it's disabled, it needs a reason.",
+        "severity": "major",
+        "box": {
+          "x": 88.7,
+          "y": 2.9,
+          "w": 8.2,
+          "h": 4.2
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
+            "label": "WCAG 2.1 SC 1.4.3 (verified)",
+            "applies": "Text needs 4.5:1. Only truly inactive controls are exempt, so the state has to be unambiguous."
+          },
+          {
+            "kind": "guideline",
+            "ref": "https://carbondesignsystem.com/patterns/disabled-states/",
+            "label": "Carbon: disabled states (verified)",
+            "applies": "When a disabled control is the flow's primary action, Carbon recommends an inline message telling users how to enable it."
+          },
+          {
+            "kind": "law",
+            "ref": "actions/states",
+            "label": "Button states",
+            "applies": "Enabled, disabled, hover and focus have to look clearly different. A tinted primary sits ambiguously in between."
+          }
+        ],
+        "fix": "Show export as a neutral secondary with a step counter, e.g. 'Export · 1 step left', or a tooltip naming the missing step. Make it the single filled accent only once step 3 is done. Give Save Draft a visible secondary style and a 'Saved 2 min ago' status.",
+        "by": "jules",
+        "id": "i-jules-4"
+      },
+      {
+        "area": "Preview panel",
+        "issue": "The biggest panel on the screen is a placeholder ('Preview will appear here') at the exact moment the user is choosing a presenter. They pick from four still headshots and never hear a voice or see the presenter with their product. That leaves 'is this a good video?' unanswerable until after they export and pay. It also costs the most valuable space on the page for nothing.",
+        "severity": "major",
+        "box": {
+          "x": 69.5,
+          "y": 27,
+          "w": 27.5,
+          "h": 58
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/peak-end",
+            "label": "Peak-end rule",
+            "applies": "People judge the flow by its ending. Here the ending is a paid export the user couldn't check beforehand, so the moment they remember is either a lucky win or credits wasted."
+          }
+        ],
+        "fix": "Use the panel for a free low-resolution draft that updates with each step. At the presenter step, play a 3 to 5 second clip of the selected presenter saying the first line of the script, with the product composited. Then the panel shows the actual video being decided on.",
+        "by": "arthur",
+        "id": "i-arthur-3"
+      },
+      {
+        "area": "Presenter shortlist",
+        "issue": "'Based on your product's luxury aesthetic, we selected these 4 avatars' turns the AI's taste into a hard filter. The user can't see the full library or filter by language, voice, age or market, and only Emma has a name. Whoever the AI quietly decides suits 'luxury' gets top billing, and the brand can't see why or override it. That carries brand and representation risk.",
+        "severity": "major",
+        "box": {
+          "x": 22,
+          "y": 40,
+          "w": 44.5,
+          "h": 27
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "https://pair.withgoogle.com/chapter/explainability-trust/",
+            "label": "Google PAIR Guidebook: Explainability + Trust",
+            "applies": "PAIR says to tell people when they need to use their own judgment. Choosing who represents a brand is that kind of decision, and the AI's shortlist should help it, not settle it."
+          },
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law",
+            "applies": "Using a smart default to absorb complexity is right, but the user still needs a way to reach the rest of the options."
+          }
+        ],
+        "fix": "Keep the four as 'Suggested', name all of them, and give each a one-line reason (voice, delivery). Add 'Browse all presenters' with filters for language, voice and market.",
+        "by": "arthur",
+        "id": "i-arthur-4"
+      },
+      {
+        "area": "Export Video button and credit cost",
+        "issue": "'Export Video' sits top right in pale primary blue and competes with 'Confirm & Continue'. It also suggests you can export at step 2 of 3. The real cost, 15 credits, is in small type at the bottom of the right column, far from the button that spends it. The screen never says whether changing the presenter after export costs another 15. The cost of each choice is hidden at the point where the user makes it.",
+        "severity": "major",
+        "box": {
+          "x": 69.5,
+          "y": 2.5,
+          "w": 27.5,
+          "h": 93
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "actions/hierarchy",
+            "label": "Action hierarchy",
+            "applies": "A view should have one filled primary button. Two blue buttons, one of them unusable, make people stop and compare instead of acting."
+          }
+        ],
+        "fix": "Hide Export until the final step, then show it as the only primary button with the cost on it: 'Render final video · 15 credits'. Say what is free (drafts, previews, edits before render) and what costs extra (re-renders).",
+        "by": "arthur",
+        "id": "i-arthur-5"
+      },
+      {
+        "area": "Format and credit cost",
+        "issue": "The 9:16 format is decided silently, with no way to change it, and the 15-credit cost sits in small text at the bottom of the right column. Format and cost are fixed constraints on the output. The user needs them before they commit (which platform? can I afford variants?), and right now they're the easiest things on the page to miss.",
+        "severity": "minor",
+        "box": {
+          "x": 69.6,
+          "y": 87.7,
+          "w": 27.3,
+          "h": 8.4
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law",
+            "applies": "A smart default for format is good. A default the user can't see or change isn't. They should be able to confirm it."
+          }
+        ],
+        "fix": "Show format as a visible default that can be changed (9:16 / 1:1 / 16:9, labelled by platform). Show the credit cost next to the Export action, where the user commits.",
+        "by": "maya",
+        "id": "i-maya-6"
+      },
+      {
+        "area": "Top bar: Export Video disabled, no Generate action",
+        "issue": "The only primary action in the header is a disabled 'Export Video', with no reason given. The costly step, generating the video and spending credits, has no named button anywhere. In the real tools, generating and spending credits is its own clearly marked action, because re-renders cost money.",
+        "severity": "minor",
+        "box": {
+          "x": 88.7,
+          "y": 2.9,
+          "w": 8.2,
+          "h": 4.2
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://help.heygen.com/en/articles/15544929-avatar-voice-faq-troubleshooting-best-practices-and-credits",
+            "label": "HeyGen avatar and voice credits FAQ",
+            "applies": "HeyGen notes that credits depend on the motion engine and that changes 'require the scene to be re-rendered, which consumes credits'. It advises previewing before the final render. The spend needs its own clear moment."
+          }
+        ],
+        "fix": "Make the last step a 'Generate video · 15 credits' button that sits with the cost summary. Keep Export for after rendering. While a button is disabled, say why, e.g. 'Finish step 3 to generate'.",
+        "by": "kai",
+        "id": "i-kai-6"
+      },
+      {
+        "area": "Entry and saving: breadcrumb, Save Draft, Edit",
+        "issue": "The entry point says three different things: the sidebar highlights 'New Project', the breadcrumb says 'Projects > New Campaign', and the page says 'build your video'. Is this a project, a campaign or a video, and where will it be found later? 'Save Draft' suggests nothing autosaves, so leaving via the sidebar may lose work. 'Edit' on the finished Product step doesn't say whether changing the product resets the AI presenter pick downstream.",
+        "severity": "minor",
+        "box": {
+          "x": 20.5,
+          "y": 2.9,
+          "w": 76.2,
+          "h": 4.5
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "forms/saving",
+            "label": "Form Guidelines: saving",
+            "applies": "In a multi-step flow, the user should never have to remember to save. Autosave plus a visible saved state removes the risk when they leave."
+          },
+          {
+            "kind": "law",
+            "ref": "mental-models/jakob",
+            "label": "Jakob's law",
+            "applies": "One noun used everywhere ('Video' saved under Projects) matches how people expect to find their work again."
+          }
+        ],
+        "fix": "Use one noun throughout (Projects > Untitled video) and autosave with a 'Saved' status in place of the Save Draft button. When the user edits an earlier step that feeds a later AI choice, warn inline ('Changing the product will refresh presenter suggestions') and keep their manual picks.",
+        "by": "arjun",
+        "id": "i-arjun-5"
+      },
+      {
+        "area": "Confirm & Continue → Scene & Vibe (locked step)",
+        "issue": "After Confirm, nobody knows whether the presenter choice is locked or can still be changed. Step 1's Edit doesn't warn that changing the product will throw away or redo the AI presenter picks. Step 3's chips are greyed so heavily they look broken rather than 'next', and you can't look ahead to see what's coming.",
+        "severity": "minor",
+        "box": {
+          "x": 20,
+          "y": 70,
+          "w": 46,
+          "h": 26
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/goal-gradient",
+            "label": "Goal-gradient / step indicator",
+            "applies": "Progress should show where you are and what's left, with a step count and a time estimate. Upcoming steps should read as previewable, not dead."
+          }
+        ],
+        "fix": "After Confirm, step 2 collapses to a summary row with Edit, the same treatment step 1 gets. Upcoming steps are readable and say 'Step 3 of 3 · about 30 s'. Editing an earlier step warns in place: 'Changing the product will refresh presenter suggestions; your pick (Emma) is kept if she still fits.'",
+        "by": "elena",
+        "id": "i-elena-5"
+      },
+      {
+        "area": "Presenter picker",
+        "issue": "Presenters are shown as cropped stock-style headshots with no names except the selected one. The only selection cue is a thin blue outline plus a name chip that covers the face. You're choosing a voice and on-camera delivery, but there's no voice, motion, accent or tone info. The cards have no visible focus or hover state, so keyboard users can't tell where they are in the row.",
+        "severity": "minor",
+        "box": {
+          "x": 22.3,
+          "y": 51.3,
+          "w": 42.3,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://www.synthesia.io/features/avatars",
+            "label": "Synthesia avatars (verified)",
+            "applies": "Synthesia shows each avatar by name with play and pause controls on a video preview. The pick is made on how the avatar moves and sounds, not on a still."
+          },
+          {
+            "kind": "law",
+            "ref": "perception/similarity",
+            "label": "Law of similarity",
+            "applies": "Only the selected card has a name label, so the other cards look like a different kind of object."
+          },
+          {
+            "kind": "guideline",
+            "ref": "accessibility/focus",
+            "label": "Focus",
+            "applies": "A radio-like card row needs a visible focus ring that looks different from the selected state."
+          }
+        ],
+        "fix": "Make it a radio group of cards. Each card shows the name and a short line (tone, accent) under the image, never over the face. Add a play-voice button, and selection shown by a check plus a thicker border. Arrow keys move the visible focus ring.",
+        "by": "jules",
+        "id": "i-jules-5"
+      },
+      {
+        "area": "Scene & Vibe (locked step) and AI Insight placement",
+        "issue": "Step 3 is grey text on a grey fill, and its four vibe chips look like disabled pills with low contrast. They're also text-only, which is a missed chance for a video tool where 'Calm' and 'Cinematic' are visual ideas. Separately, the AI Insight that explains why Emma was picked sits far away in the right column, not next to the presenter row it explains. Its '40%' claim has no source and is set in bold, which reads like marketing copy rather than an explanation.",
+        "severity": "minor",
+        "box": {
+          "x": 20.6,
+          "y": 11.9,
+          "w": 76.4,
+          "h": 84.2
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "perception/proximity",
+            "label": "Law of proximity",
+            "applies": "A reason belongs next to what it justifies. Across the page it reads as a separate ad."
+          },
+          {
+            "kind": "law",
+            "ref": "visual-design/contrast",
+            "label": "Contrast",
+            "applies": "The step-3 question and labels are still information while the step is locked, so they need readable contrast."
+          }
+        ],
+        "fix": "Move the reason inline, under the presenter row, as one plain sentence without the unsourced percentage. Show the locked step as a collapsed row with a readable title and a 'next' label. When it opens, give each vibe a small motion or still thumbnail so the choice is visual.",
+        "by": "jules",
+        "id": "i-jules-6"
+      },
+      {
+        "area": "Step structure (done step collapsed, current open, next visible but dimmed)",
+        "issue": "The task is clear: one step open, the finished one folded with Edit, the next one previewed. The user always knows where they are and what's left, which is the main job of a guided builder.",
+        "box": {
+          "x": 20.6,
+          "y": 22.4,
+          "w": 45.7,
+          "h": 73.7
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/goal-gradient",
+            "label": "Goal-gradient effect",
+            "applies": "Visible progress with a short remaining path keeps people moving toward export."
+          }
+        ],
+        "fix": "Keep as is, but add the missing message/script step to the sequence.",
+        "by": "maya",
+        "id": "k-maya-1",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Product Source analysis tags",
+        "issue": "'Analyzed: Skincare, Glass, Minimalist' shows what the AI understood from the upload. That lets the user check the input behind every later recommendation and correct it with Edit.",
+        "box": {
+          "x": 20.6,
+          "y": 22.4,
+          "w": 45.7,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law",
+            "applies": "The system takes on the analysis and shows its result, so the user can check it in one glance."
+          }
+        ],
+        "fix": "Keep, and make the tags editable so a wrong reading can be fixed without uploading again.",
+        "by": "maya",
+        "id": "k-maya-2",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Product Source: done card with analyzed tags",
+        "issue": "The finished step collapses into a short summary showing the file, the AI's reading of it ('Skincare, Glass, Minimalist') and an Edit link. The AI's interpretation is visible and easy to correct, which matches how product-to-video tools start: analyze first, then build on that analysis.",
+        "box": {
+          "x": 20.6,
+          "y": 22.4,
+          "w": 45.7,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://www.creatify.ai/features/url-to-video",
+            "label": "Creatify URL-to-video",
+            "applies": "Creatify's first step 'analyzes your product details, features, benefits' and everything after it builds on that."
+          },
+          {
+            "kind": "guideline",
+            "ref": "https://pair.withgoogle.com/chapter/explainability-trust/",
+            "label": "Google PAIR",
+            "applies": "Showing what the AI took from the input sets expectations early and lets the user correct it."
+          }
+        ],
+        "fix": "Keep, but make each tag editable on its own, since these tags drive the presenter and vibe picks.",
+        "by": "kai",
+        "id": "k-kai-1",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Format and credit cost shown before generating",
+        "issue": "Format (9:16) and cost (15 credits) are visible before the user commits. In credit-based video tools, re-renders cost money, so showing the cost up front is right.",
+        "box": {
+          "x": 69.5,
+          "y": 87.7,
+          "w": 27.4,
+          "h": 8.6
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://help.heygen.com/en/articles/15544929-avatar-voice-faq-troubleshooting-best-practices-and-credits",
+            "label": "HeyGen credits FAQ",
+            "applies": "HeyGen's credits depend on the engine, and edits that trigger re-renders cost more, so users need to see the spend ahead of time."
+          }
+        ],
+        "fix": "Keep, but move it next to the Generate action and update it live when choices change the cost.",
+        "by": "kai",
+        "id": "k-kai-2",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Completed step collapses to a summary with Edit",
+        "issue": "Step 1 shrinks to a short summary with a thumbnail, the file name and what the AI picked up, plus a way back. Future steps are visible but greyed out. The user sees what they've done and what's next without leaving the page, which suits a linear builder.",
+        "box": {
+          "x": 20.5,
+          "y": 22.4,
+          "w": 45.8,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/miller",
+            "label": "Miller's law (Iris: chunking)",
+            "applies": "Only one step is open at a time, so the user handles one decision while earlier ones stay as short summaries."
+          }
+        ],
+        "fix": "Keep, but add the 'n of 5' progress and the missing Script and Review steps to the same pattern.",
+        "by": "arjun",
+        "id": "k-arjun-1",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Format and credit cost shown before committing",
+        "issue": "Cost and format stay visible throughout, so the price isn't a surprise at the end. That's the right move for a credit-metered tool.",
+        "box": {
+          "x": 69.5,
+          "y": 87.7,
+          "w": 27.4,
+          "h": 8.5
+        },
+        "backing": [
+          {
+            "kind": "product",
+            "ref": "https://help.synthesia.io/en/articles/10104506-how-do-i-fix-video-generation-errors",
+            "label": "Synthesia: insufficient-credits error",
+            "applies": "Synthesia has to recover from 'not enough credits' after the fact. Showing cost early is how to avoid that, and it works fully once the balance sits next to it."
+          }
+        ],
+        "fix": "Keep, but add the user's balance and update the cost live as format and duration change.",
+        "by": "arjun",
+        "id": "k-arjun-2",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Product Source summary with Edit",
+        "issue": "The finished step collapses into a compact summary: the file name, what the AI read from it ('Skincare, Glass, Minimalist') and an Edit button. The user can check what the AI understood and fix it without leaving the flow. That's the right way to recover from a mistake, and it makes the AI's input visible.",
+        "box": {
+          "x": 20,
+          "y": 22,
+          "w": 46,
+          "h": 16
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/goal-gradient",
+            "label": "Goal-gradient effect",
+            "applies": "Work already done stays visible as finished progress, which keeps people moving toward the goal."
+          }
+        ],
+        "fix": "Keep it, but make the 'Analyzed' tags editable as well (tap a tag to correct it), since they drive the presenter recommendation.",
+        "by": "elena",
+        "id": "k-elena-1",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Persistent output summary (duration, format, credits)",
+        "issue": "The duration, format and cost of the final video are always on screen, so the user knows what they're building at every step.",
+        "box": {
+          "x": 69,
+          "y": 79,
+          "w": 28,
+          "h": 17
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "choice-and-complexity/tesler",
+            "label": "Tesler's law / smart defaults",
+            "applies": "9:16 and 15 s are sensible defaults shown openly, so most people do nothing but can see what they're getting."
+          }
+        ],
+        "fix": "Keep it, but make Format and duration editable in place, and move the credit cost onto the Export button too.",
+        "by": "elena",
+        "id": "k-elena-2",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Completed step summary (Product Source)",
+        "issue": "The finished step collapses into a compact summary with a thumbnail, the file name, the analysed tags and an Edit button. That shows progress and keeps the earlier decision visible and reversible without taking up space.",
+        "box": {
+          "x": 20.6,
+          "y": 22.4,
+          "w": 45.7,
+          "h": 15.3
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/goal-gradient",
+            "label": "Goal-gradient effect (Iris: step-indicator)",
+            "applies": "Done steps shrinking while the current one expands makes progress visible and keeps people going."
+          }
+        ],
+        "fix": "Keep the pattern but drop the green field. Use a neutral container with a check, so 'done' is quieter than 'current'.",
+        "by": "jules",
+        "id": "k-jules-1",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "One primary action per step",
+        "issue": "Each step has a single filled 'Confirm & Continue' at the bottom right, where the reading path ends. That's a clear and consistent action hierarchy.",
+        "box": {
+          "x": 51.7,
+          "y": 70.1,
+          "w": 12.9,
+          "h": 4.3
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "actions/hierarchy",
+            "label": "Action hierarchy (Iris: one-primary)",
+            "applies": "One filled button per view stops people comparing actions instead of acting."
+          }
+        ],
+        "fix": "Keep it, and make it the only use of the saturated accent on the screen.",
+        "by": "jules",
+        "id": "k-jules-2",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Product Source summary",
+        "issue": "The completed step shows what the AI took from the upload ('Analyzed: Skincare, Glass, Minimalist') and has an Edit button. This is the most honest AI moment on the screen: the system's reading of the product is visible and can be corrected before it drives later choices.",
+        "box": {
+          "x": 20.5,
+          "y": 22,
+          "w": 46,
+          "h": 15.5
+        },
+        "backing": [
+          {
+            "kind": "guideline",
+            "ref": "https://pair.withgoogle.com/chapter/explainability-trust/",
+            "label": "Google PAIR Guidebook: Explainability + Trust",
+            "applies": "Showing the inputs the AI used, in plain words, lets people check its reasoning instead of trusting it blindly."
+          }
+        ],
+        "fix": "Keep it, and make each tag editable in place so a wrong reading (for example 'Glass' when the bottle is plastic) takes one click to fix.",
+        "by": "arthur",
+        "id": "k-arthur-1",
+        "severity": "minor",
+        "keep": true
+      },
+      {
+        "area": "Stacked steps with done / active / upcoming states",
+        "issue": "Completed, current and upcoming steps are clear at a glance: a green tick, a numbered active card and a greyed-out future step. People always know where they are and how much is left.",
+        "box": {
+          "x": 20.5,
+          "y": 22,
+          "w": 46,
+          "h": 74
+        },
+        "backing": [
+          {
+            "kind": "law",
+            "ref": "memory-and-motivation/goal-gradient",
+            "label": "Goal-gradient effect",
+            "applies": "Visible progress keeps people moving through a multi-step task."
+          }
+        ],
+        "fix": "Keep the pattern but reorder and add steps as described above (message before tone, tone before presenter).",
+        "by": "arthur",
+        "id": "k-arthur-2",
+        "severity": "minor",
+        "keep": true
+      }
+    ]
+  },
+  "intents": [
+    {
+      "op": "sequence",
+      "text": "One path from product to export: the current step and its single next action lead, finished steps fold away with Edit, and Export waits until the end."
+    },
+    {
+      "op": "infer",
+      "text": "AI decisions explain themselves where they're made, so the user can see what was chosen for them, why, and how to override it, without a separate insight panel."
+    },
+    {
+      "op": "differentiate",
+      "text": "The user's own video, building up in the preview, stands out as the thing being made, above chrome and AI promotion."
+    },
+    {
+      "op": "group",
+      "text": "Everything that sets the output (format, duration, credit cost) sits together with the preview and the Export decision."
+    }
+  ],
+  "constellation": {
+    "focus": "What do real AI video and presenter tools do at these same steps?",
+    "techniques": [],
+    "refs": [
+      {
+        "product": "Synthesia",
+        "title": "AI Video Assistant 2.0: outline review before generating",
+        "url": "https://help.synthesia.io/en/articles/8703116-ai-video-assistant-2-0",
+        "borrow": "An editable outline or script step between the source and generating, with the speaker as an optional, later choice",
+        "why": "The message gets approved before credits or visual choices are spent on it, which is the gap in this flow",
+        "fail": "An outline-first flow can feel like paperwork for a 15 s ad. Keep it to a hook plus 3 beats, not a document.",
+        "tech": []
+      },
+      {
+        "product": "Google Vids",
+        "title": "Plan your video with AI: scene tiles and hover design samples",
+        "url": "https://support.google.com/docs/answer/15067812",
+        "borrow": "A storyboard of scene tiles you can edit, add to or delete, plus hover-to-preview style samples before 'Create the draft video'",
+        "why": "It gives the empty preview rail real content, and lets 'Scene & Vibe' chips show a sample instead of a bare label",
+        "fail": "Tiles get busy on a narrow rail. Show at most 3–4 scenes for short vertical ads.",
+        "tech": []
+      },
+      {
+        "product": "Synthesia",
+        "title": "Avatars library: named cards with video preview",
+        "url": "https://www.synthesia.io/features/avatars",
+        "borrow": "Every presenter is a named card with an inline play preview, backed by a large library",
+        "why": "Presenters are chosen on voice and delivery, not just the face. A still headshot hides what matters.",
+        "fail": "Autoplaying 4+ videos is heavy and noisy. Play on hover or tap only, muted until the user asks for sound.",
+        "tech": []
+      },
+      {
+        "product": "HeyGen",
+        "title": "Create your first video in Studio: audio preview before render",
+        "url": "https://help.heygen.com/en/articles/11049837-create-your-first-video-in-our-studio",
+        "borrow": "Be honest that a full preview isn't possible yet, and offer voice and script playback as the cheap stand-in",
+        "why": "It replaces 'Preview will appear here' with something useful, without implying a render that doesn't exist",
+        "fail": "Hearing audio without lip-sync can mislead. Label it 'voice sample' so nobody expects the final result.",
+        "tech": []
+      },
+      {
+        "product": "Creatify",
+        "title": "URL to Video: analyze → script → avatar → variations",
+        "url": "https://www.creatify.ai/features/url-to-video",
+        "borrow": "Show the product analysis, a visible AI-written script, and 'make variations for testing' as the answer to 'which will perform?'",
+        "why": "It's the closest competitor in this space. It sells testing, not an invented performance number like '+40% trust'.",
+        "fail": "Variant generation multiplies credit cost. Show the total before the user confirms.",
+        "tech": []
+      },
+      {
+        "product": "Arcads",
+        "title": "AI actor library plus custom actors and emotion control",
+        "url": "https://www.arcads.ai/",
+        "borrow": "A way past the 4-avatar shortlist (browse 1,000+ or generate one), with delivery and emotion directed in plain words",
+        "why": "An AI shortlist with no way out becomes a dead end the moment none of the four fit the brand",
+        "fail": "Big libraries cause choice overload. Keep the AI shortlist as the default and put the library one click behind it.",
+        "tech": []
+      },
+      {
+        "product": "Google PAIR Guidebook",
+        "title": "Explainability + Trust",
+        "url": "https://pair.withgoogle.com/chapter/explainability-trust/",
+        "borrow": "Give a specific reason for each recommendation, shown at the moment the user picks, with no unexplained numeric confidence or outcome claims",
+        "why": "This sets the rules for the AI Insight copy and the per-card reason chips",
+        "fail": "Too much explanation turns into noise. One short reason per card is enough, with detail on demand.",
+        "tech": []
+      }
+    ]
+  }
+}

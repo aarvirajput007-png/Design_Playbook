@@ -109,6 +109,10 @@ export interface CritiqueIssue {
   backing: Backing[];
   /** what the better version does instead */
   fix: string;
+  /** where on the screenshot, in % of its width and height, for pins */
+  box?: { x: number; y: number; w: number; h: number };
+  /** what already works, kept in the better version */
+  keep?: boolean;
 }
 
 export interface Direction {

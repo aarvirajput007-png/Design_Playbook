@@ -929,13 +929,16 @@ function WireWithInspiration({ s, p }: { s: WireScreen; p: Project }) {
 function CritiqueChapter({ p }: { p: Project }) {
   const shot = p.existingScreen;
   const issues = p.critique?.issues ?? [];
+  const [activeIssue, setActiveIssue] = useState<number | undefined>();
+  const [show, setShow] = useState<'all' | 'blocker' | 'keep' | SpecialistId>('all');
+  const visible = issues.map((x, i) => ({ x, i })).filter(({ x }) => show === 'all' || (show === 'keep' ? x.keep : show === 'blocker' ? x.severity === 'blocker' && !x.keep : x.by === show));
   const sev = { blocker: 'text-[#f2a3a3] border-[#6b2b2b] bg-[#2a1818]', major: 'text-[#f5a656] border-[#6a4620] bg-[#1f1b16]', minor: 'text-muted border-line bg-canvas' } as const;
   return (
     <Chapter id="critique" n="00" kicker="The design you brought" title="What works, what doesn’t, and why." owners={['maya', 'kai', 'arjun', 'elena', 'jules', 'arthur']}>
-      <div className="grid items-start gap-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="flex flex-col items-center gap-2 lg:sticky lg:top-6">
           {shot?.image ? (
-            <ShotFrame src={shot.image} url={shot.url} />
+            <ShotFrame src={shot.image} url={shot.url} pins={issues.flatMap((x, i) => (x.box ? [{ n: i + 1, box: x.box, keep: x.keep }] : []))} active={activeIssue} onPin={setActiveIssue} />
           ) : (
             <div className="grid aspect-[16/10] place-items-center rounded-xl border border-dashed border-line text-[13px] text-muted">No screenshot, only a link</div>
           )}
@@ -947,15 +950,27 @@ function CritiqueChapter({ p }: { p: Project }) {
         </div>
         <div className="flex flex-col gap-2">
           <span className="label-caps">Issues the team found · {issues.length}</span>
+          {issues.length > 0 && (
+            <select className="field h-9" value={show} onChange={(e) => setShow(e.target.value as typeof show)} aria-label="Filter issues">
+              <option value="all">Everything · {issues.length}</option>
+              <option value="blocker">Blockers · {issues.filter((x) => x.severity === 'blocker' && !x.keep).length}</option>
+              <option value="keep">Worth keeping · {issues.filter((x) => x.keep).length}</option>
+              {SPECIALISTS.map((sp) => (
+                <option key={sp.id} value={sp.id}>
+                  {sp.name} · {issues.filter((x) => x.by === sp.id).length}
+                </option>
+              ))}
+            </select>
+          )}
           {issues.length === 0 ? (
             <p className="text-[13px] leading-relaxed text-muted">The critique is queued. Each issue will name where on the screen it is, who raised it, what backs it, and what the better version does instead.</p>
           ) : (
             <ol className="flex flex-col gap-3">
-              {issues.map((x, i) => (
-                <li key={x.id} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
+              {visible.map(({ x, i }) => (
+                <li key={x.id} id={`issue-${i + 1}`} onClick={() => setActiveIssue(i + 1)} className={`flex cursor-pointer flex-col gap-2 rounded-xl border bg-surface p-4 ${activeIssue === i + 1 ? 'border-accent/60' : x.keep ? 'border-[#2f5a37]' : 'border-line'}`}>
                   <span className="flex flex-wrap items-center gap-2 text-[12px]">
                     <span className="font-mono text-muted">{i + 1}</span>
-                    <span className={`rounded-md border px-1.5 py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.1em] ${sev[x.severity]}`}>{x.severity}</span>
+                    <span className={`rounded-md border px-1.5 py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.1em] ${x.keep ? 'border-[#2f5a37] bg-[#18261b] text-accent' : sev[x.severity]}`}>{x.keep ? 'keep' : x.severity}</span>
                     <span className="font-medium">{x.area}</span>
                     <span className="ml-auto flex items-center gap-1.5 text-muted">
                       <Avatar id={x.by} size={24} /> {specialist(x.by).name}
@@ -993,7 +1008,7 @@ function CritiqueChapter({ p }: { p: Project }) {
  * The design under critique, in a device frame that fits its shape: a phone for portrait
  * screenshots, a browser window for wide ones. Fixed height, scrolls inside, click for full size.
  */
-function ShotFrame({ src, url }: { src: string; url?: string }) {
+function ShotFrame({ src, url, pins = [], active, onPin }: { src: string; url?: string; pins?: { n: number; box: { x: number; y: number; w: number; h: number }; keep?: boolean }[]; active?: number; onPin?: (n: number) => void }) {
   const [shape, setShape] = useState<'phone' | 'browser' | null>(null);
   const [full, setFull] = useState(false);
   const img = (
@@ -1005,14 +1020,30 @@ function ShotFrame({ src, url }: { src: string; url?: string }) {
     />
   );
   const open = (
-    <button type="button" onClick={() => setFull(true)} className="block w-full cursor-zoom-in text-left" aria-label="Open the screenshot full size">
-      {img}
-    </button>
+    <div className="relative">
+      <button type="button" onClick={() => setFull(true)} className="block w-full cursor-zoom-in text-left" aria-label="Open the screenshot full size">
+        {img}
+      </button>
+      {pins.filter((p) => p.n === active).map((p) => (
+        <span key={p.n}>
+          {active === p.n && <span className="pointer-events-none absolute rounded border-2 border-[#9be26b] bg-[#9be26b]/10" style={{ left: `${p.box.x}%`, top: `${p.box.y}%`, width: `${p.box.w}%`, height: `${p.box.h}%` }} />}
+          <button
+            type="button"
+            onClick={() => onPin?.(p.n)}
+            aria-label={`Issue ${p.n}`}
+            className={`absolute grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-[10px] font-bold shadow ${active === p.n ? 'border-[#1b2614] bg-[#c5f48b] text-[#1b2614]' : p.keep ? 'border-white bg-[#2f6b3c] text-white' : 'border-white bg-[#1b2614] text-white'}`}
+            style={{ left: `${p.box.x}%`, top: `${p.box.y}%` }}
+          >
+            {p.n}
+          </button>
+        </span>
+      ))}
+    </div>
   );
   return (
     <>
       {shape === 'browser' ? (
-        <div className="w-[min(560px,100%)] overflow-hidden rounded-xl border border-[#3a4242] bg-[#222828] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)]">
+        <div className="w-full overflow-hidden rounded-xl border border-[#3a4242] bg-[#222828] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)]">
           <div className="flex items-center gap-2 border-b border-[#3a4242] px-3 py-2">
             <span className="flex gap-1.5" aria-hidden>
               <span className="size-2.5 rounded-full bg-[#4a5352]" />
@@ -1021,7 +1052,7 @@ function ShotFrame({ src, url }: { src: string; url?: string }) {
             </span>
             <span className="mx-auto max-w-[70%] truncate rounded-md bg-canvas px-3 py-0.5 text-[11px] text-muted">{url ? url.replace(/^https?:\/\//, '') : 'Screenshot'}</span>
           </div>
-          <div className="max-h-[420px] overflow-y-auto">{open}</div>
+          <div className="max-h-[640px] overflow-y-auto">{open}</div>
         </div>
       ) : (
         // phone, and the frame shown while the image measures itself
