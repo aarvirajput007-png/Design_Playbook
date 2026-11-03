@@ -39,7 +39,8 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
  let renderer=null;
  try{renderer=createCharacterRenderer(container,actors);renderer.setScene(scene)}catch(error){console.error('3D characters could not initialize',error);container.classList.add('render-unavailable')}
 
- function planRoute(i,target){const a=actors[i];a.routeTarget=[...target];const others=actors.filter((_,j)=>j!==i).map(o=>[o.x,o.y]);const path=findRoute([a.x,a.y],target,others);a.path=path||[];a.waitingTarget=path?null:[...target];a.blockedFor=0;a.speed=0;if(reduced){a.x=target[0];a.y=target[1];a.path=[];a.waitingTarget=null}a.walking=!paused&&a.path.length>0}
+ function planRoute(i,target){const a=actors[i];a.routeTarget=[...target];// a teammate already standing at my shoulder can't block my start (stepping away is always allowed), and after waiting ~3s I stop yielding altogether, so two characters can never wait on each other forever
+const stuck=(a.waitedFor||0)>3;const others=stuck?[]:actors.filter((o,j)=>j!==i&&Math.hypot(o.x-a.x,o.y-a.y)>=7).map(o=>[o.x,o.y]);const path=findRoute([a.x,a.y],target,others);a.path=path||[];a.waitingTarget=path?null:[...target];a.waitedFor=path?0:a.waitedFor||0;a.blockedFor=0;a.speed=0;if(reduced){a.x=target[0];a.y=target[1];a.path=[];a.waitingTarget=null}a.walking=!paused&&a.path.length>0}
  function route(i,target){const a=actors[i];a.pendingWork=false;a.returnAt=null;a.autoVisit=false;if(a.atWork||a.docking||a.seat>.01){a.atWork=false;a.nextGoal=[...target];a.exitAligned=false;a.docking={target:workstations[i].approach,exit:true,path:null};a.path=[];a.waitingTarget=null;a.speed=0}else planRoute(i,target)}
  function goHome(i){if(actors[i].atWork)return;route(i,workstations[i].approach);actors[i].pendingWork=true}
  function label(a,i){return a.waitingTarget?'Letting a teammate pass':a.seat>.01&&!a.atWork?'Getting up':a.docking&&!a.docking.exit?'Taking a seat':a.path.length||a.docking?'Walking':meetingMode?'At the review table':a.activity||workstations[i].label}
@@ -68,7 +69,7 @@ export function createRoom(container,{names,roles,sceneId,onAgent,onMonitor,moni
    a.seat=Math.max(0,a.seat-dt*.95);a.walking=false;return;
   }
   if(a.docking){dock(a,i,dt);return}
-  if(a.waitingTarget){a.blockedFor=(a.blockedFor||0)+dt;if(a.blockedFor>1)planRoute(i,a.waitingTarget);return}
+  if(a.waitingTarget){a.blockedFor=(a.blockedFor||0)+dt;a.waitedFor=(a.waitedFor||0)+dt;if(a.blockedFor>1)planRoute(i,a.waitingTarget);return}
   let dx=0,dy=0,d=0,desiredSpeed=0,turning=0;
   if(a.path.length){
    const target=a.path[0];dx=target[0]-a.x;dy=target[1]-a.y;d=Math.hypot(dx,dy);
