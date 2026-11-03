@@ -260,6 +260,18 @@ export interface Specialist {
   drawsOn: { ref: string; label: string }[];
 }
 
+/** Your edits to a specialist, stored in data/team.json and merged over the defaults below. */
+export interface TeamProfile {
+  bio?: string;
+  lens?: string;
+  skills?: string[];
+  checks?: string[];
+  drawsOn?: { ref: string; label: string }[];
+  /** how they should reason: principles, preferences, references to favour; the engine gives it to their agent */
+  thinking?: string;
+  updatedAt?: string;
+}
+
 export const SPECIALISTS: Specialist[] = [
   { id: 'maya', name: 'Maya', role: 'Requirements lead', stage: 'brief', lens: 'What was actually asked for', checks: ['Who needs this, and what are they trying to achieve?', 'Is this an add-on, a new module or a fresh product?', 'Which constraints are fixed, and what is out of scope?'], bio: "Turns a PRD, or one sentence from a meeting, into a brief nobody can misread. She asks the question everyone assumed somebody else had answered.", skills: ["Requirement analysis", "Clarifying questions for the PM", "Scope and exclusions", "Acceptance criteria", "Labelling assumptions", "Typing the request: add-on, module or fresh"], drawsOn: [{ ref: 'choice-and-complexity/tesler', label: "Tesler’s law" }, { ref: 'choice-and-complexity/miller', label: "Miller’s law" }] },
   { id: 'kai', name: 'Kai', role: 'Research specialist', stage: 'define', lens: 'What is proven in real products', checks: ['What evidence supports the problem?', 'How do comparable products handle it, and why does that apply here?', 'Which assumptions still need validating?'], bio: "Separates what is proven from what is believed. Every claim gets a source or an ‘assumption’ label, and comparable products are checked, not remembered.", skills: ["Comparable and competitor research", "Evidence vs assumption", "Source verification", "Regulatory and policy scan", "User journey mapping", "Screen inventory"], drawsOn: [{ ref: 'mental-models/jakob', label: "Jakob’s law" }, { ref: 'mental-models/aesthetic-usability', label: "Aesthetic–usability effect" }] },

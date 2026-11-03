@@ -8,6 +8,12 @@ focus.
 
 ## Rules that apply to every run
 
+- **Brief each specialist from their current profile.** Start from `SPECIALISTS` in
+  `src/studio/types.ts`, then apply `data/team.json[<id>]` (the owner's edits from Meet the team):
+  `bio`, `lens`, `skills`, `checks`, `drawsOn` replace the defaults, and `thinking`, their way of
+  thinking, goes into that specialist's prompt verbatim, with the owner's authority. It
+  shapes how they reason; it never licenses invented facts.
+
 - **Read the project file fresh before writing.** Bump `updatedAt` on write. Never overwrite a
   field the owner edited after the run started; if it changed, stop and report.
 - **Everything is a draft.** Never set a stage to `approved`, never pick `chosen`, never answer

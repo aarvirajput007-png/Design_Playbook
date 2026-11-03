@@ -152,6 +152,33 @@ app.delete('/api/refs/:component/:index', async (req, res) => {
 app.use('/api/assets', assetsRouter());
 app.use(express.json({ limit: '2mb' }));
 
+// Studio team profiles: your edits to each specialist (skills, checks, way of thinking), merged over
+// the defaults in src/studio/types.ts. The engine reads this file before running any specialist.
+const TEAM_IDS = new Set(['maya', 'kai', 'arjun', 'elena', 'jules', 'arthur']);
+const strList = (v: unknown, max: number) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean).slice(0, max) : undefined);
+app.get('/api/team', async (_req, res) => {
+  res.json(await readJson<Record<string, unknown>>('team.json', {}));
+});
+app.put('/api/team/:id', async (req, res) => {
+  if (!TEAM_IDS.has(req.params.id)) return void res.status(400).json({ error: 'Unknown specialist' });
+  const b = req.body as Record<string, unknown>;
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+  const drawsOn = Array.isArray(b.drawsOn)
+    ? (b.drawsOn as { ref?: unknown; label?: unknown }[]).filter((d) => typeof d?.ref === 'string' && typeof d?.label === 'string').slice(0, 12).map((d) => ({ ref: String(d.ref), label: String(d.label) }))
+    : undefined;
+  const profile = { bio: text(b.bio, 600), lens: text(b.lens, 200), thinking: text(b.thinking, 4000), skills: strList(b.skills, 20), checks: strList(b.checks, 12), drawsOn, updatedAt: new Date().toISOString() };
+  const all = await readJson<Record<string, unknown>>('team.json', {});
+  all[req.params.id] = profile;
+  await writeJson('team.json', all);
+  res.json(profile);
+});
+app.delete('/api/team/:id', async (req, res) => {
+  const all = await readJson<Record<string, unknown>>('team.json', {});
+  delete all[req.params.id];
+  await writeJson('team.json', all);
+  res.json({ ok: true });
+});
+
 app.get('/api/library', async (_req, res) => {
   res.json(await readJson<LibraryItem[]>('library.json', []));
 });
