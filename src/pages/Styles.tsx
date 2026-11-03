@@ -608,7 +608,6 @@ export function Styles() {
   return (
     <div className="flex flex-col">
       <Toolbar search={{ value: query, onChange: setQuery, placeholder: 'Search styles, fonts, moods…', count: countLabel(visible.length, 'style') }}>
-        {views}
         <div className="seg-group" role="tablist">
           {(['all', 'light', 'dark'] as const).map((m) => (
             <button key={m} role="tab" aria-selected={mode === m} className="seg capitalize" data-active={mode === m} onClick={() => setMode(m)}>
@@ -617,6 +616,8 @@ export function Styles() {
           ))}
         </div>
         <MultiSelect label="Industry" options={options} selected={industries} onChange={setIndustries} align="right" />
+        {/* last, so the view switch sits in the same place in both views */}
+        {views}
       </Toolbar>
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(440px,100%),1fr))] gap-x-6 gap-y-10 p-6">
