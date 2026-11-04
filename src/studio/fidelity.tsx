@@ -129,9 +129,22 @@ export async function checkFigma(doc: BoardDoc, frames: string[], tol = 1) {
     const used = new Set<(typeof nodeChanges)[number]>();
     const misses: FigmaMiss[] = [];
     let images = 0;
+    // layers inside a linked instance are Figma's to derive from the component: the paste carries the
+    // instance and its overrides, not those layers
+    const derived = (id: string): boolean => {
+      for (let p = doc.nodes[id]?.parent; p && doc.nodes[p]; p = doc.nodes[p].parent) {
+        const a = doc.nodes[p];
+        if (a.type === 'INSTANCE' && a.componentId && doc.nodes[a.componentId]?.type === 'COMPONENT') return true;
+      }
+      return false;
+    };
+    const hiddenAbove = (id: string): boolean => {
+      for (let p = doc.nodes[id]?.parent; p && doc.nodes[p] && p !== f; p = doc.nodes[p].parent) if (!doc.nodes[p].visible) return true;
+      return false;
+    };
     for (const id of descendants(doc, f)) {
       const n = doc.nodes[id];
-      if (!n.visible) continue;
+      if (!n.visible || hiddenAbove(id) || derived(id)) continue;
       const a = absOf(doc, id, f);
       const want = { x: a.x, y: a.y, w: n.w, h: n.h };
       // text: Figma measures pasted text itself (the encoder ships a placeholder size on purpose), so
@@ -503,14 +516,15 @@ export async function diffPngs(a64: string, b64: string, cell = 16, pxTol = 48, 
 /* ---------- behaviour: change content in the design and in its Board copy, compare how everything responds ---------- */
 
 type Box = { x: number; y: number; w: number; h: number };
-export type BehaviourResult = { frame: string; pairs: number; samples: number; failed: number; shrinkWrap: number; examples: string[] };
+export type BehaviourResult = { frame: string; pairs: number; samples: number; failed: number; shrinkWrap: number; examples: string[]; details?: string[] };
 
 /**
  * Lengthen sample texts in the live design and in its Board copy, re-lay both out, and compare
  * how every mapped box moves and resizes (Hug, Fill, Fixed, wrapping). Movement is compared, not
  * absolute position, so static offsets don't count; a failure means the layout *behaves* differently.
  */
-export async function behaviourCheck(C: (p: { k: unknown }) => React.ReactNode, kit: unknown, doc: BoardDoc, frameId: string, opts: { samples?: number; add?: string; tol?: number; mode?: 'grow' | 'wrap' } = {}): Promise<BehaviourResult> {
+export async function behaviourCheck(C: (p: { k: unknown }) => React.ReactNode, kit: unknown, doc: BoardDoc, frameId: string, opts: { samples?: number; add?: string; tol?: number; mode?: 'grow' | 'wrap'; detail?: boolean } = {}): Promise<BehaviourResult> {
+  const details: string[] = [];
   const add = opts.add ?? ' and several more words';
   const tol = opts.tol ?? 1.5;
   const host = document.createElement('div');
@@ -568,7 +582,9 @@ export async function behaviourCheck(C: (p: { k: unknown }) => React.ReactNode, 
       const want = (n.text ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
       const c = texts.filter((x) => x.s.toLowerCase() === want && x.el.childNodes.length === 1).sort((p, q) => Math.hypot(rect(p.el).x - b.x, rect(p.el).y - b.y) - Math.hypot(rect(q.el).x - b.x, rect(q.el).y - b.y))[0];
       // a hugging text is its glyphs: compare it with the design's glyph extent, not the CSS box around them
-      if (c && Math.hypot(rect(c.el).x - b.x, rect(c.el).y - b.y) < 8) pairs.push({ id, el: c.el, text: c.t, name: `TEXT "${want.slice(0, 20)}"`, ink: n.sizeH === 'HUG' });
+      // (a hugging text that shrinks is its box, like the CSS flex item it came from — not its glyphs)
+      // (a hugging text that shrinks in a row, or wraps at a max width, is its box — like the CSS item it came from)
+      if (c && Math.hypot(rect(c.el).x - b.x, rect(c.el).y - b.y) < 8) pairs.push({ id, el: c.el, text: c.t, name: `TEXT "${want.slice(0, 20)}"`, ink: n.sizeH === 'HUG' && n.maxW == null && !(n.shrink && base.doc.nodes[n.parent]?.layout === 'H') });
     } else if (n.type === 'FRAME' && !['Paint', 'Dim', 'Underline', 'Spacer'].includes(n.name) && !n.name.startsWith('Border ')) {
       const e = els.find((x) => near(rect(x), b, 0.6));
       if (e) pairs.push({ id, el: e, name: `FRAME "${n.name.slice(0, 24)}"` });
@@ -611,14 +627,51 @@ export async function behaviourCheck(C: (p: { k: unknown }) => React.ReactNode, 
     const designWrapped = sAfter[i0].h - sBefore[i0].h > 1 && lineCount(sp) === 1 && base.doc.nodes[sp.id].sizeH === 'HUG';
     if (bad.length && designWrapped) {
       shrinkWrap++;
+      if (opts.detail) {
+        const c0 = getComputedStyle(sp.el);
+        const s0 = (sp.el as HTMLElement).style;
+        const p0 = sp.el.parentElement ? getComputedStyle(sp.el.parentElement) : null;
+        const bnode = base.doc.nodes[sp.id];
+        const bp = base.doc.nodes[bnode.parent];
+        details.push(`#MAXW ${sp.name} self Δ design w${(sAfter[i0].w - sBefore[i0].w).toFixed(1)} h${(sAfter[i0].h - sBefore[i0].h).toFixed(1)} board w${(bAfter[i0].w - bBefore[i0].w).toFixed(1)} h${(bAfter[i0].h - bBefore[i0].h).toFixed(1)} css{w:${s0.width || 'auto'} minW:${c0.minWidth} maxW:${c0.maxWidth} shrink:${c0.flexShrink} ws:${c0.whiteSpace} ta:${c0.textAlign} | parent ${p0?.display} ${p0?.flexDirection} ai:${p0?.alignItems} w:${sp.el.parentElement?.getBoundingClientRect().width.toFixed(0)}} board{${bnode.sizeH}/${bnode.sizeV} ${bnode.w.toFixed(0)}×${bnode.h.toFixed(0)}${bnode.shrink ? ' shrink' : ''}${bnode.maxW != null ? ` maxW:${bnode.maxW}` : ''} | parent ${bp?.layout} ${bp?.sizeH}/${bp?.sizeV} ${bp?.w.toFixed(0)}×${bp?.h.toFixed(0)}} | ${bad.slice(0, 3).map((l) => l.slice(0, 80)).join(' | ')}`);
+      }
       continue;
     }
     if (bad.length) {
       failed++;
       if (examples.length < 6) examples.push(`lengthen ${sp.name} → ${bad.length} differ, e.g. ${bad.slice(0, 2).join(' | ')}`);
+      if (opts.detail) {
+        // why: the design element's sizing CSS next to the Board layer's sizing, for the changed text and each layer that differs
+        const css = (e: Element) => {
+          const c = getComputedStyle(e);
+          const s = (e as HTMLElement).style;
+          const p = e.parentElement;
+          const pc = p ? getComputedStyle(p) : null;
+          return `css{w:${s.width || 'auto'} minW:${c.minWidth} maxW:${c.maxWidth} grow:${c.flexGrow} shrink:${c.flexShrink} basis:${s.flexBasis || 'auto'} self:${c.alignSelf} ws:${c.whiteSpace} ov:${c.overflow} clamp:${(c as unknown as Record<string, string>).webkitLineClamp} | parent ${pc?.display} ${pc?.flexDirection} jc:${pc?.justifyContent} ai:${pc?.alignItems} wrap:${pc?.flexWrap}}`;
+        };
+        const bn = (id: string) => {
+          const n = base.doc.nodes[id];
+          const p = base.doc.nodes[n.parent];
+          const x = [n.layout !== 'NONE' ? n.layout : '', n.absolute ? 'abs' : '', n.truncate ? 'trunc' : '', n.shrink ? 'shrink' : '', n.alignSelf ? `self:${n.alignSelf}` : '', n.minW != null ? `minW:${n.minW}` : '', n.maxW != null ? `maxW:${n.maxW}` : '', n.type === 'TEXT' ? `lh:${n.lineHeight ?? 'auto'}` : ''].filter(Boolean).join(' ');
+          return `board{${n.type} ${n.sizeH}/${n.sizeV} ${n.w.toFixed(0)}×${n.h.toFixed(0)} ${x} | parent ${p?.layout} ${p?.sizeH}/${p?.sizeV} main:${p?.mainAlign} cross:${p?.crossAlign}}`;
+        };
+        const chain: string[] = [];
+        for (let p = base.doc.nodes[sp.id]?.parent; base.doc.nodes[p] && chain.length < 5; p = base.doc.nodes[p].parent) {
+          const a = base.doc.nodes[p];
+          chain.push(`${a.name.slice(0, 14)}[${a.layout} ${a.sizeH}/${a.sizeV} ${a.w.toFixed(0)}×${a.h.toFixed(0)}${a.wrap ? ' wrap' : ''}]`);
+        }
+        const i0b = pairs.indexOf(sp);
+        const selfD = `self Δ design w${(sAfter[i0b].w - sBefore[i0b].w).toFixed(1)} h${(sAfter[i0b].h - sBefore[i0b].h).toFixed(1)} board w${(bAfter[i0b].w - bBefore[i0b].w).toFixed(1)} h${(bAfter[i0b].h - bBefore[i0b].h).toFixed(1)}`;
+        details.push(`#${sp.name} ${selfD} ${css(sp.el)} ${bn(sp.id)} chain: ${chain.join(' > ')}`);
+        for (const line of bad.slice(0, 8)) {
+          const name = line.slice(0, line.indexOf(':'));
+          const p = pairs.find((x) => x.name === name);
+          if (p) details.push(`   ↳ ${line.slice(0, 90)} ${css(p.el)} ${bn(p.id)}`);
+        }
+      }
     }
   }
   root.unmount();
   host.remove();
-  return { frame: base.doc.nodes[frameId].name, pairs: pairs.length, samples: samples.length, failed, shrinkWrap, examples };
+  return { frame: base.doc.nodes[frameId].name, pairs: pairs.length, samples: samples.length, failed, shrinkWrap, examples, details };
 }

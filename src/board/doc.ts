@@ -324,20 +324,26 @@ export function insideInstance(doc: BoardDoc, id: string) {
 /** A layer's own size along one axis, ignoring any Fill: text at its natural width (or its height at
  *  its current width), an auto-layout frame hugging its children, anything else as it is. */
 function naturalSize(d: Draft, c: BNode, horizontal: boolean): number {
-  if (c.type === 'TEXT') return horizontal ? measureText(c, null).w : measureText(c, c.sizeH === 'HUG' ? null : c.w).h;
+  // a truncating text is always one line tall, however long it gets
+  if (c.type === 'TEXT') return horizontal ? clampW(c, measureText(c, null).w) : clampH(c, measureText(c, c.sizeH === 'HUG' || c.truncate ? null : c.w).h);
   if (!isFrameish(c) || c.layout === 'NONE' || c.layout === 'GRID') return horizontal ? c.w : c.h;
   const fixed = horizontal ? c.sizeH === 'FIXED' : c.sizeV === 'FIXED';
   if (fixed) return horizontal ? c.w : c.h;
   const [pt, pr, pb, pl] = c.pad;
   const kids = c.children.map((k) => d.get(k)!).filter((k) => k && k.visible && !k.absolute);
-  const sizes = kids.map((k) => naturalSize(d, k, horizontal));
+  const sizes = kids.map((k) => naturalSize(d, k, horizontal) + marginAlong(k, horizontal));
   const along = (c.layout === 'H') === horizontal;
   const pad = horizontal ? pl + pr : pt + pb;
-  if (along) return sizes.reduce((s, v) => s + v, 0) + (c.mainAlign === 'SPACE_BETWEEN' ? 0 : c.gap * Math.max(0, kids.length - 1)) + pad;
-  return Math.max(0, ...sizes) + pad;
+  const raw = along ? sizes.reduce((s, v) => s + v, 0) + (c.mainAlign === 'SPACE_BETWEEN' ? 0 : c.gap * Math.max(0, kids.length - 1)) + pad : Math.max(0, ...sizes) + pad;
+  return horizontal ? clampW(c, raw) : clampH(c, raw);
 }
 
-function layoutNode(d: Draft, id: string) {
+/** CSS margins a child keeps around itself: the two along an axis, and the leading one. */
+const marginAlong = (c: BNode, horizontal: boolean) => (c.margin ? (horizontal ? c.margin[3] + c.margin[1] : c.margin[0] + c.margin[2]) : 0);
+const marginLead = (c: BNode, horizontal: boolean) => (c.margin ? (horizontal ? c.margin[3] : c.margin[0]) : 0);
+
+/** fixW / fixH: lay out at the size already set on that axis (a hugging frame its parent just shrank), instead of hugging. */
+function layoutNode(d: Draft, id: string, opts: { fixW?: boolean; fixH?: boolean } = {}) {
   const n = d.get(id);
   if (!n) return;
   for (const c of n.children) {
@@ -360,72 +366,160 @@ function layoutNode(d: Draft, id: string) {
   const crossSizing = (c: BNode) => (hz ? c.sizeV : c.sizeH);
   const padMain = hz ? pl + pr : pt + pb;
   const padCross = hz ? pt + pb : pl + pr;
-  const hugMain = (hz ? f.sizeH : f.sizeV) === 'HUG';
-  const hugCross = (hz ? f.sizeV : f.sizeH) === 'HUG';
+  const hugMain = !(hz ? opts.fixW : opts.fixH) && (hz ? f.sizeH : f.sizeV) === 'HUG';
+  const hugCross = !(hz ? opts.fixH : opts.fixW) && (hz ? f.sizeV : f.sizeH) === 'HUG';
   const gaps = f.mainAlign === 'SPACE_BETWEEN' ? 0 : f.gap * Math.max(0, flow.length - 1);
 
   // Figma: a Fill child along an axis its parent hugs counts with its own natural size there
   const own = (c: BNode, horizontal: boolean) => ((horizontal ? c.sizeH : c.sizeV) === 'FILL' ? naturalSize(d, c, horizontal) : horizontal ? c.w : c.h);
+  const setMain = (c: BNode, v: number) => {
+    const m = d.mut(c.id);
+    if (hz) m.w = v;
+    else m.h = v;
+    if (isContainer(m) || m.type === 'TEXT') layoutNode(d, c.id);
+  };
+  const clampMain = (c: BNode, v: number) => (hz ? clampW(c, v) : clampH(c, v));
   // main axis
   if (hugMain) {
-    const total = flow.reduce((s, c) => s + own(c, hz), 0) + gaps + padMain;
-    if (hz) f.w = Math.max(total, 0.01);
-    else f.h = Math.max(total, 0.01);
+    const total = flow.reduce((s, c) => s + own(c, hz) + marginAlong(c, hz), 0) + gaps + padMain;
+    const v = Math.max(hz ? clampW(f, total) : clampH(f, total), 0.01);
+    if (hz) {
+      // a hugging frame anchored at its centre / right keeps that edge when its width changes (CSS left:50% / right:)
+      if (f.anchorX === 'CENTER') f.x += (n.w - v) / 2;
+      else if (f.anchorX === 'MAX') f.x += n.w - v;
+      f.w = v;
+    } else f.h = v;
+    // Figma: a Fill child of a hugging parent is exactly its natural size (there is no space left to fill)
+    for (const c of flow) if (mainSizing(c) === 'FILL' && Math.abs(mainOf(c) - own(c, hz)) > 0.01) setMain(c, own(c, hz));
   } else {
-    const fills = flow.filter((c) => mainSizing(c) === 'FILL');
+    const innerMainAll = (hz ? f.w : f.h) - padMain;
+    // a percentage child takes its fraction of the parent, like CSS width: 40%
+    for (const c of flow) {
+      const p = hz ? c.pct?.w : c.pct?.h;
+      if (mainSizing(c) === 'FILL' && p != null) setMain(c, clampMain(c, Math.max(1, innerMainAll * p)));
+    }
+    const fills = flow.filter((c) => mainSizing(c) === 'FILL' && (hz ? c.pct?.w : c.pct?.h) == null);
     if (fills.length) {
-      const fixed = flow.filter((c) => mainSizing(c) !== 'FILL').reduce((s, c) => s + mainOf(c), 0);
-      const each = Math.max(1, ((hz ? f.w : f.h) - padMain - fixed - (f.mainAlign === 'SPACE_BETWEEN' ? 0 : f.gap * Math.max(0, flow.length - 1))) / fills.length);
-      for (const c of fills) {
-        const m = d.mut(c.id);
-        if (hz) m.w = each;
-        else m.h = each;
-        if (isContainer(m) || m.type === 'TEXT') layoutNode(d, c.id);
+      // Fill children share the space left; one that hits its min or max keeps that and the rest re-share
+      const fixed = flow.filter((c) => !fills.includes(c)).reduce((s, c) => s + mainOf(c), 0) + flow.reduce((s, c) => s + marginAlong(c, hz), 0);
+      let free = (hz ? f.w : f.h) - padMain - fixed - (f.mainAlign === 'SPACE_BETWEEN' ? 0 : f.gap * Math.max(0, flow.length - 1));
+      let open = [...fills];
+      const got = new Map<string, number>();
+      for (let round = 0; round < 3 && open.length; round++) {
+        // (no room left: a Fill child collapses to nothing, as a CSS flex: 1 spacer does)
+        const each = Math.max(0.01, free / open.length);
+        const stuck = open.filter((c) => clampMain(c, each) !== each);
+        if (!stuck.length) {
+          open.forEach((c) => got.set(c.id, each));
+          break;
+        }
+        for (const c of stuck) {
+          const v = clampMain(c, each);
+          got.set(c.id, v);
+          free -= v;
+        }
+        open = open.filter((c) => !stuck.includes(c));
+        open.forEach((c) => got.set(c.id, Math.max(0.01, free / Math.max(1, open.length))));
+      }
+      for (const c of fills) setMain(c, got.get(c.id) ?? 1);
+    }
+  }
+  // CSS flex-shrink: when the children overflow a parent that isn't hugging, the ones marked shrink give up
+  // space in proportion to their size, down to their min content; texts wrap (or truncate) at the new width
+  const fresh = () => f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
+  if (!hugMain) {
+    const now = fresh();
+    const overflow = now.reduce((s, c) => s + mainOf(c) + marginAlong(c, hz), 0) + gaps + padMain - (hz ? f.w : f.h);
+    const shrinkers = now.filter((c) => c.shrink && mainSizing(c) !== 'FILL');
+    if (overflow > 0.01 && shrinkers.length) {
+      // like CSS: each shrinker gives up space in proportion to its size, until it reaches its floor; then the rest share
+      const pool = shrinkers.map((c) => ({ c, size: mainOf(c), floor: Math.min(mainOf(c), minContent(d, c, hz)) }));
+      let left = overflow;
+      let live = [...pool];
+      for (let round = 0; round < 4 && left > 0.01 && live.length; round++) {
+        const room = live.reduce((s, p) => s + (p.size - p.floor), 0);
+        if (room <= 0) break;
+        const take = Math.min(left, room);
+        const scale = live.reduce((s, p) => s + p.size, 0) || 1;
+        let taken = 0;
+        for (const p of live) {
+          const cut = Math.min((take * p.size) / scale, p.size - p.floor);
+          p.size -= cut;
+          taken += cut;
+        }
+        left -= taken;
+        live = live.filter((p) => p.size - p.floor > 0.01);
+      }
+      // a text keeps its hug but is measured at the shrunk width (wraps, or truncates); a frame re-lays out
+      for (const p of pool) {
+        if (Math.abs(p.size - mainOf(p.c)) < 0.01) continue;
+        const m = d.mut(p.c.id);
+        if (hz) m.w = Math.max(1, p.size);
+        else m.h = Math.max(1, p.size);
+        if (m.type === 'TEXT') {
+          if (hz && !m.truncate && m.sizeV !== 'FIXED') m.h = clampH(m, measureText(m, m.w).h);
+        } else if (isContainer(m)) layoutNode(d, p.c.id, hz ? { fixW: true } : { fixH: true });
       }
     }
   }
   // cross axis
-  const fresh = () => f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
+  // Text baseline (rows): each child's first text baseline lines up; a child without text uses its bottom
+  const baselineOf = (cid: string): number | null => {
+    const k = d.get(cid);
+    if (!k || k.visible === false) return null;
+    const shift = k.baselineShift ?? 0; // a raised child (CSS vertical-align) lines its baseline up that much higher
+    if (k.type === 'TEXT') return textBaseline(k) + shift;
+    for (const kk of k.children) {
+      const b = baselineOf(kk);
+      if (b != null) return d.get(kk)!.y + b + shift;
+    }
+    return null;
+  };
+  const baseOf = (list: BNode[]) => (hz && f.crossAlign === 'BASELINE' ? list.map((c) => baselineOf(c.id) ?? crossOf(d.get(c.id)!)) : null);
   if (hugCross) {
-    const max = Math.max(0, ...fresh().map((c) => own(c, !hz)));
-    if (hz) f.h = Math.max(max + padCross, 0.01);
-    else f.w = Math.max(max + padCross, 0.01);
+    const list = fresh();
+    const bl = baseOf(list);
+    const mb = bl ? Math.max(...bl) : 0;
+    // on a baseline row a child pushed down to line up its baseline sticks out below the tallest child
+    const max = Math.max(0, ...list.map((c, i) => own(c, !hz) + marginAlong(c, !hz) + (bl && !c.alignSelf ? mb - bl[i] : 0)));
+    const v = Math.max(hz ? clampH(f, max + padCross) : clampW(f, max + padCross), 0.01);
+    if (hz) f.h = v;
+    else {
+      if (f.anchorX === 'CENTER') f.x += (n.w - v) / 2;
+      else if (f.anchorX === 'MAX') f.x += n.w - v;
+      f.w = v;
+    }
   }
   const innerCross = (hz ? f.h : f.w) - padCross;
   for (const c of fresh()) {
     if (crossSizing(c) === 'FILL') {
       const m = d.mut(c.id);
-      if (hz) m.h = Math.max(1, innerCross);
-      else m.w = Math.max(1, innerCross);
+      const p = hz ? c.pct?.h : c.pct?.w;
+      const v = Math.max(1, p != null ? innerCross * p : innerCross - marginAlong(c, !hz));
+      if (hz) m.h = clampH(m, v);
+      else m.w = clampW(m, v);
       if (isContainer(m) || m.type === 'TEXT') layoutNode(d, c.id);
     }
   }
   // positions
   const items = fresh();
-  const used = items.reduce((s, c) => s + mainOf(c), 0);
+  const used = items.reduce((s, c) => s + mainOf(c) + marginAlong(c, hz), 0);
   const innerMain = (hz ? f.w : f.h) - padMain;
   let cursor = hz ? pl : pt;
   let gap = f.gap;
   if (f.mainAlign === 'CENTER') cursor += (innerMain - used - gaps) / 2;
   else if (f.mainAlign === 'MAX') cursor += innerMain - used - gaps;
   else if (f.mainAlign === 'SPACE_BETWEEN') gap = items.length > 1 ? (innerMain - used) / (items.length - 1) : 0;
-  // Text baseline (rows): each child's first text baseline lines up; a child without text uses its bottom
-  const baselineOf = (id: string): number | null => {
-    const n = d.get(id);
-    if (!n || n.visible === false) return null;
-    if (n.type === 'TEXT') return textBaseline(n);
-    for (const k of n.children) {
-      const b = baselineOf(k);
-      if (b != null) return d.get(k)!.y + b;
-    }
-    return null;
-  };
-  const base = hz && f.crossAlign === 'BASELINE' ? items.map((c) => baselineOf(c.id) ?? crossOf(d.get(c.id)!)) : null;
+  const base = baseOf(items);
   const maxBase = base ? Math.max(...base) : 0;
   for (const [i, c] of items.entries()) {
     const m = d.mut(c.id);
-    const free = innerCross - crossOf(m);
-    const off = (hz ? pt : pl) + (base ? maxBase - base[i] : f.crossAlign === 'CENTER' ? free / 2 : f.crossAlign === 'MAX' ? free : 0);
+    // a child's margins (CSS) sit around it on both axes
+    const free = innerCross - crossOf(m) - marginAlong(m, !hz);
+    // a child's own alignment (CSS align-self) wins over the parent's
+    const align = m.alignSelf ?? f.crossAlign;
+    const off = (hz ? pt : pl) + marginLead(m, !hz) + (base && !m.alignSelf ? maxBase - base[i] : align === 'CENTER' ? free / 2 : align === 'MAX' ? free : 0);
+    cursor += marginLead(m, hz);
     if (hz) {
       m.x = cursor;
       m.y = off;
@@ -433,7 +527,7 @@ function layoutNode(d: Draft, id: string) {
       m.y = cursor;
       m.x = off;
     }
-    cursor += mainOf(m) + gap;
+    cursor += mainOf(m) + (marginAlong(m, hz) - marginLead(m, hz)) + gap;
   }
 }
 
@@ -545,20 +639,52 @@ export function matchingLayers(doc: BoardDoc, pageId: string, ids: string[]): st
     .map((n) => n.id);
 }
 
+/** Figma's min / max on a size. */
+const clampW = (n: BNode, v: number) => Math.min(n.maxW ?? Infinity, Math.max(n.minW ?? 0, v));
+const clampH = (n: BNode, v: number) => Math.min(n.maxH ?? Infinity, Math.max(n.minH ?? 0, v));
+
 function sizeText(d: Draft, id: string) {
   const n = d.get(id)!;
   if (n.truncate && n.sizeH !== 'HUG') {
     const m = measureText(n, null);
-    if (Math.abs(m.h - n.h) > 0.01) d.mut(id).h = m.h;
+    const h = n.sizeV === 'HUG' ? clampH(n, m.h) : n.h;
+    if (Math.abs(h - n.h) > 0.01) d.mut(id).h = h;
     return;
   }
   if (n.sizeH === 'HUG') {
-    const m = measureText(n, null);
-    if (Math.abs(m.w - n.w) > 0.01 || Math.abs(m.h - n.h) > 0.01) Object.assign(d.mut(id), { w: Math.max(1, m.w), h: m.h });
+    let m = measureText(n, null);
+    let w = clampW(n, m.w);
+    // a hugging text wider than its max width wraps there and its box is that width (CSS shrink-to-fit, Figma's max width)
+    if (n.maxW != null && m.w > n.maxW && !n.truncate) (m = measureText(n, n.maxW)), (w = n.maxW);
+    const h = n.sizeV === 'HUG' ? clampH(n, m.h) : n.h;
+    if (Math.abs(w - n.w) > 0.01 || Math.abs(h - n.h) > 0.01) {
+      const mm = d.mut(id);
+      // an anchored text keeps its centre / right edge as it grows (CSS left:50% / right:)
+      if (n.anchorX === 'CENTER') mm.x += (n.w - Math.max(1, w)) / 2;
+      else if (n.anchorX === 'MAX') mm.x += n.w - Math.max(1, w);
+      Object.assign(mm, { w: Math.max(1, w), h });
+    }
   } else if (n.sizeV === 'HUG') {
     const m = measureText(n, n.w);
-    if (Math.abs(m.h - n.h) > 0.01) d.mut(id).h = m.h;
+    const h = clampH(n, m.h);
+    if (Math.abs(h - n.h) > 0.01) d.mut(id).h = h;
   }
+}
+
+/** The narrowest a child can get when its parent runs out of room (CSS min-content): its min width if set,
+ *  a text's longest word, a frame's narrowest content. Only children marked shrink give up space. */
+function minContent(d: Draft, c: BNode, horizontal: boolean): number {
+  const floor = horizontal ? c.minW : c.minH;
+  if (floor != null) return floor;
+  if (c.type === 'TEXT') return horizontal ? (c.truncate ? 0 : measureText(c, 'min').w) : measureText(c, c.sizeH === 'HUG' ? null : c.w).h;
+  if (!isFrameish(c) || c.layout === 'NONE' || c.layout === 'GRID') return horizontal ? c.w : c.h;
+  const [pt, pr, pb, pl] = c.pad;
+  const kids = c.children.map((k) => d.get(k)!).filter((k) => k && k.visible && !k.absolute);
+  const along = (c.layout === 'H') === horizontal;
+  const pad = horizontal ? pl + pr : pt + pb;
+  const sizes = kids.map((k) => (k.shrink || (horizontal ? k.sizeH : k.sizeV) === 'FILL' ? minContent(d, k, horizontal) : horizontal ? k.w : k.h) + marginAlong(k, horizontal));
+  if (along) return sizes.reduce((s, v) => s + v, 0) + (c.mainAlign === 'SPACE_BETWEEN' ? 0 : c.gap * Math.max(0, kids.length - 1)) + pad;
+  return Math.max(0, ...sizes) + pad;
 }
 
 /** A group is exactly the bounds of its children; children stay put on the page. */

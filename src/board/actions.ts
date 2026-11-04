@@ -361,10 +361,7 @@ export function pasteClip(c: EditorCtx, clip: Clip, mode: 'normal' | 'over' | 'r
       // an instance whose main is gone becomes a frame
       for (const n of clones) if (n.type === 'INSTANCE' && n.componentId && !d.get(n.componentId) && !arriving.has(n.componentId)) n.type = 'FRAME';
       // pasted main components become instances of the original when it's still here (Figma does the same on a second paste)
-      // like ⌘D: a pasted copy never shares a name — "Frame 3" → the next free Frame N, "Card" → "Card 2"
-      const auto = root.name.match(/^(Frame|Rectangle|Ellipse|Polygon|Star|Vector|Group|Line|Arrow|Section|Component) \d+$/);
-      if (auto) root.name = nextName(d.doc, auto[1]);
-      else if (root.type !== 'TEXT') root.name = uniqueAmong(d.doc, target, root.name);
+      // a pasted layer keeps its name exactly, as in Figma ("Frame 1441" stays "Frame 1441", even beside its original)
       insertClones(d, clones);
       ids.push(root.id);
     }

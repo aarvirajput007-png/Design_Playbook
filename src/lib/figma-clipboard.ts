@@ -335,7 +335,7 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     strokeAlign: nc.strokeAlign === 'CENTER' ? 'CENTER' : nc.strokeAlign === 'OUTSIDE' ? 'OUTSIDE' : 'INSIDE',
     radius: nc.cornerRadius ?? 0,
     effects: effectsOf(nc.effects),
-    clip: ['FRAME', 'SYMBOL', 'INSTANCE'].includes(type) ? nc.frameMaskDisabled !== true : false,
+    clip: ['FRAME', 'SYMBOL', 'INSTANCE'].includes(type) && !nc.isStateGroup ? nc.frameMaskDisabled !== true : false,
     layout: 'NONE',
     gap: 0,
     pad: [0, 0, 0, 0],
@@ -448,6 +448,35 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     n.mask = true;
     n.maskType = nc.maskType === 'OUTLINE' ? 'VECTOR' : nc.maskType === 'LUMINANCE' ? 'LUMINANCE' : 'ALPHA';
   }
+  // min / max (Figma's vectors; 0 = none), then Form's own layout extras when the copy came from Form
+  if (nc.minSize?.value) {
+    if (nc.minSize.value.x > 0) n.minW = r2(nc.minSize.value.x);
+    if (nc.minSize.value.y > 0) n.minH = r2(nc.minSize.value.y);
+  }
+  if (nc.maxSize?.value) {
+    if (nc.maxSize.value.x > 0 && isFinite(nc.maxSize.value.x)) n.maxW = r2(nc.maxSize.value.x);
+    if (nc.maxSize.value.y > 0 && isFinite(nc.maxSize.value.y)) n.maxH = r2(nc.maxSize.value.y);
+  }
+  const lay = (nc.pluginData ?? []).find((p: Any) => p.pluginID === 'form' && p.key === 'layout');
+  if (lay) {
+    try {
+      const l = JSON.parse(lay.value);
+      for (const k of ['minW', 'maxW', 'minH', 'maxH'] as const) if (typeof l[k] === 'number') n[k] = l[k];
+      if (l.alignSelf === 'MIN' || l.alignSelf === 'CENTER' || l.alignSelf === 'MAX') n.alignSelf = l.alignSelf;
+      if (l.shrink) {
+        n.shrink = true;
+        if (type === 'TEXT') n.sizeH = 'HUG'; // pasted as Fixed at its squeezed width; it hugs and shrinks here
+      }
+      if (l.keepWords) n.keepWords = true;
+      if (Array.isArray(l.margin) && l.margin.length === 4 && l.margin.every((v: unknown) => typeof v === 'number')) n.margin = l.margin;
+      if (l.anchorX === 'CENTER' || l.anchorX === 'MAX') n.anchorX = l.anchorX;
+      if (typeof l.baselineShift === 'number') n.baselineShift = l.baselineShift;
+      if (l.pct && typeof l.pct === 'object') n.pct = { ...(typeof l.pct.w === 'number' ? { w: l.pct.w } : {}), ...(typeof l.pct.h === 'number' ? { h: l.pct.h } : {}) };
+    } catch {
+      /* not ours */
+    }
+  }
+  if (type === 'TEXT' && nc.fontVariantNumericSpacing === 'TABULAR') n.tnum = true;
   if (nc.scrollDirection && nc.scrollDirection !== 'NONE') n.overflow = nc.scrollDirection;
   if (nc.overlayPositionType) {
     const bg = nc.overlayBackgroundAppearance;

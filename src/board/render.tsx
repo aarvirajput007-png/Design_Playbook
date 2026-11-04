@@ -165,7 +165,8 @@ export function nodeStyle(n: BNode, root = false): CSSProperties {
       display: n.visible ? 'flex' : 'none',
       flexDirection: 'column',
       justifyContent: n.textAlignV === 'CENTER' ? 'center' : n.textAlignV === 'BOTTOM' ? 'flex-end' : 'flex-start',
-      whiteSpace: n.sizeH === 'HUG' ? 'pre' : 'pre-wrap',
+      // a hugging text draws on one line, unless it was shrunk by its parent (then it wraps at its width)
+      whiteSpace: n.sizeH === 'HUG' && !n.shrink ? 'pre' : 'pre-wrap',
     });
   }
   return s;

@@ -100,6 +100,27 @@ export interface BNode {
   sizeH: Sizing;
   sizeV: Sizing;
   absolute?: boolean; // ignore auto layout of the parent
+  /** Figma's min / max width and height: hugging stops at the max, filling stops at the min; a hugging text wraps at its max width */
+  minW?: number;
+  maxW?: number;
+  minH?: number;
+  maxH?: number;
+  /** this child's own cross-axis alignment inside an auto-layout parent (CSS align-self; Figma has only Fill = stretch) */
+  alignSelf?: 'MIN' | 'CENTER' | 'MAX';
+  /** a hugging child that gives up space when its auto-layout parent runs out, down to its min width (CSS flex-shrink) */
+  shrink?: boolean;
+  /** TEXT: tabular figures (font-variant-numeric: tabular-nums) */
+  tnum?: boolean;
+  /** TEXT: a word wider than the box overflows instead of breaking (CSS default); unset = break like Figma */
+  keepWords?: boolean;
+  /** space this child keeps around itself inside an auto-layout parent (CSS margin: t r b l; Figma has none) */
+  margin?: [number, number, number, number];
+  /** a free or absolute child that hugs: which edge stays put when its width changes (CSS left:50% / right:) */
+  anchorX?: 'CENTER' | 'MAX';
+  /** Fill as a fraction of the parent's inner size (CSS percentage width / height), 0–1 */
+  pct?: { w?: number; h?: number };
+  /** on a baseline row: this child's baseline sits this much higher (CSS vertical-align: 2px) */
+  baselineShift?: number;
   /* text */
   text?: string;
   fontFamily?: string;

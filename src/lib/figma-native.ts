@@ -776,6 +776,13 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
     c.mask = true;
     c.maskType = n.maskType === 'VECTOR' ? 'OUTLINE' : n.maskType === 'LUMINANCE' ? 'LUMINANCE' : 'ALPHA';
   }
+  // Figma's min / max (a vector per pair: 0 = no min; a max needs both axes), plus the Board's layout extras
+  // in plugin data so a paste back into Form keeps them exactly
+  if (n.minW != null || n.minH != null) c.minSize = { value: { x: n.minW ?? 0, y: n.minH ?? 0 } };
+  if (n.maxW != null && n.maxH != null) c.maxSize = { value: { x: n.maxW, y: n.maxH } };
+  const lay: Record<string, unknown> = {};
+  for (const k of ['minW', 'maxW', 'minH', 'maxH', 'alignSelf', 'shrink', 'keepWords', 'margin', 'anchorX', 'pct', 'baselineShift'] as const) if (n[k] != null && n[k] !== false) lay[k] = n[k];
+  if (Object.keys(lay).length) c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'layout', value: JSON.stringify(lay) }];
   if (n.propRefs) {
     const refs: Change[] = [];
     if (n.propRefs.visible) refs.push({ defID: enc.propGuid(n.propRefs.visible), componentPropNodeField: 'VISIBLE', isDeleted: false });
@@ -792,7 +799,7 @@ function base(n: TreeNode, guid: GUID, parent: GUID, index: number, x: number, y
     parentIndex: { guid: parent, position: position(index) },
     type,
     name: n.name,
-    visible: true,
+    visible: !n.hidden,
     opacity: n.opacity ?? 1,
     size: { x: Math.max(0.01, n.w), y: Math.max(0.01, n.h) },
     transform: { ...IDENTITY, m02: x, m12: y },
@@ -898,12 +905,15 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
   if (n.layout !== 'NONE') {
     const hz = n.layout === 'H';
     const hug = (s: string) => (s === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED');
-    const bw = n.strokeW && n.strokes.some((p) => (p as { visible?: boolean }).visible !== false) ? n.strokeW : 0;
+    const stroke = n.strokeW && n.strokes.some((p) => (p as { visible?: boolean }).visible !== false) ? n.strokeW : 0;
+    // the tree's padding is measured from the frame's edge (CSS padding + border). When every side has room
+    // for the stroke, Figma's "borders take space" counts it once, inside the padding; a frame whose padding
+    // is thinner than its stroke keeps its content where it is (the stroke draws over it, as in the Board)
+    const takes = stroke > 0 && n.pad.every((p) => p >= stroke);
+    const bw = takes ? stroke : 0;
     Object.assign(c, {
       stackMode: hz ? 'HORIZONTAL' : 'VERTICAL',
       stackSpacing: n.gap, // kept under Auto (space-between) too, as Figma does: it returns if spacing is set back to fixed
-      // the tree's padding is measured from the frame's edge (CSS padding + border); with the frame's own
-      // stroke taking space in Figma (bordersTakeSpace), the stroke is counted once, there
       stackVerticalPadding: Math.max(0, n.pad[0] - bw),
       stackPaddingRight: Math.max(0, n.pad[1] - bw),
       stackPaddingBottom: Math.max(0, n.pad[2] - bw),
@@ -914,7 +924,7 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
       stackPrimarySizing: hug(hz ? n.sizeH : n.sizeV),
       stackCounterSizing: hug(hz ? n.sizeV : n.sizeH),
       stackLayoutVersion: 1,
-      bordersTakeSpace: true,
+      bordersTakeSpace: stroke > 0 ? takes : true,
     });
     if (n.wrap) {
       c.stackWrap = 'WRAP';
@@ -961,7 +971,7 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
   // the true box and sizing travel with the layer (Figma keeps plugin data), so pasting back into Form is
   // exact even though the Figma-side size is bent below to make Figma lay the text out
   const orig = (n as TextNode & { orig?: { sizeH: string; sizeV: string } }).orig ?? { sizeH: n.sizeH, sizeV: n.sizeV };
-  c.pluginData = [{ pluginID: 'form', key: 'box', value: JSON.stringify({ w: n.w, h: n.h, sizeH: orig.sizeH, sizeV: orig.sizeV, chars: characters }) }];
+  c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'box', value: JSON.stringify({ w: n.w, h: n.h, sizeH: orig.sizeH, sizeV: orig.sizeV, chars: characters }) }];
   Object.assign(c, {
     fontSize: first.size,
     fontName: fontName(n.family, first.weight, first.italic),
@@ -978,6 +988,7 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
       ...(overrides.length ? { characterStyleIDs: ids, styleOverrideTable: overrides } : {}),
       lines: characters.split('\n').map(() => ({ lineType: 'PLAIN', styleId: 0, indentationLevel: 0, sourceDirectionality: 'AUTO', listStartOffset: 0, isFirstLineOfList: false })),
     },
+    fontVariantNumericSpacing: n.tnum ? 'TABULAR' : 'NORMAL',
     fontVariantCommonLigatures: true,
     fontVariantContextualLigatures: true,
     textUserLayoutVersion: 5,

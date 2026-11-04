@@ -1,5 +1,6 @@
 import type { FigmaPayload, FrameNode, Paint as FPaint, TreeNode, Effect as FEffect } from '../lib/figma-tree';
 import { reactionsOf } from './proto';
+import { measureText } from './measure';
 import type { BNode, BoardDoc, Paint } from './types';
 
 /** Board layers → the Playbook Figma payload, so ⌘V in Figma gives the same auto layout, not a flattened picture. */
@@ -64,9 +65,10 @@ function svgFor(n: BNode): string {
 
 function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null {
   const n = doc.nodes[id];
-  if (!n || !n.visible) return null;
+  if (!n) return null;
   const base = {
     name: n.name,
+    hidden: n.visible ? undefined : true, // a hidden layer pastes hidden, as Figma's own copy does
     x: n.x,
     y: n.y,
     w: n.w,
@@ -85,14 +87,30 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     flow: n.flow,
     mask: n.mask || undefined,
     maskType: n.mask ? n.maskType ?? 'ALPHA' : undefined,
+    minW: n.minW,
+    maxW: n.maxW,
+    minH: n.minH,
+    maxH: n.maxH,
+    alignSelf: n.alignSelf,
+    shrink: n.shrink || undefined,
+    keepWords: n.keepWords || undefined,
+    tnum: n.tnum || undefined,
+    margin: n.margin,
+    anchorX: n.anchorX,
+    pct: n.pct,
+    baselineShift: n.baselineShift,
     props: n.props?.length ? n.props : undefined,
     propRefs: n.propRefs && Object.keys(n.propRefs).length ? n.propRefs : undefined,
     propValues: n.propValues && Object.keys(n.propValues).length ? n.propValues : undefined,
   };
   if (n.type === 'TEXT') {
     const f = n.fills.filter((p) => p.visible).slice(-1)[0];
+    // a hugging text its row has squeezed (it wraps at less than its natural width) has no Figma equivalent:
+    // it pastes at that width as Fixed, and the plugin data brings its hug + shrink back into Form
+    const squeezed = n.shrink && n.sizeH === 'HUG' && measureText(n, null).w > n.w + 0.5;
     return {
       ...base,
+      ...(squeezed ? { sizeH: 'FIXED' as const } : {}),
       t: 'text',
       runs: [{ text: n.text ?? '', size: n.fontSize ?? 16, weight: n.fontWeight ?? 400, italic: !!n.italic, color: f ? rgba(f.color, f.opacity) : { r: 0, g: 0, b: 0, a: 1 }, underline: !!n.underline, strike: !!n.strike }],
       family: n.fontFamily ?? 'Inter',

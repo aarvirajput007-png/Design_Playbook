@@ -33,6 +33,8 @@ interface Base {
   opacity?: number;
   /** Board layer id (stable key for components, instances and their mirrored layers) */
   bid?: string;
+  /** a hidden layer travels hidden, as Figma's own copy does */
+  hidden?: boolean;
   /** inside an instance: the main component's layer this one mirrors, and which props differ from it */
   mainRef?: string;
   overrides?: string[];
@@ -41,6 +43,20 @@ interface Base {
   overlay?: import('../board/types').OverlaySettings;
   overflow?: 'NONE' | 'HORIZONTAL' | 'VERTICAL' | 'BOTH';
   flow?: string;
+  /** Figma's min / max sizes, and the Board's own layout extras (align-self, shrink, word breaking) */
+  minW?: number;
+  maxW?: number;
+  minH?: number;
+  maxH?: number;
+  alignSelf?: 'MIN' | 'CENTER' | 'MAX';
+  shrink?: boolean;
+  keepWords?: boolean;
+  margin?: [number, number, number, number];
+  anchorX?: 'CENTER' | 'MAX';
+  pct?: { w?: number; h?: number };
+  baselineShift?: number;
+  /** TEXT: tabular figures */
+  tnum?: boolean;
   /** this layer masks the siblings above it */
   mask?: boolean;
   maskType?: 'ALPHA' | 'VECTOR' | 'LUMINANCE';

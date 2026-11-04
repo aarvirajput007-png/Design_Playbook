@@ -326,6 +326,8 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
             {n.type === 'STAR' && <NumField label="%" title="Ratio" value={Math.round((n.innerRadius ?? 0.38) * 100)} min={1} max={100} onChange={(v) => ap.setLive({ innerRadius: v / 100 })} onCommit={ap.commit} />}
           </div>
         )}
+        {nodes.length === 1 && <MinMaxRow ctx={ctx} n={n} />}
+        {nodes.length === 1 && <ChildFlow ctx={ctx} n={n} />}
         {frame && frame.layout !== 'NONE' && <AutoLayoutControls ctx={ctx} n={frame} />}
         {nodes.some(isFrameish) && (
           <label className="flex items-center gap-2 text-[11px] text-[#e6e6e6]">
@@ -643,8 +645,71 @@ function SizeField({ ctx, nodes, axis }: { ctx: EditorCtx; nodes: BNode[]; axis:
                 {o.label}
               </button>
             ))}
+            {/* Figma: min / max live in the size field's menu */}
+            <div className="my-1 border-t" style={{ borderColor: C.line }} />
+            {(['min', 'max'] as const).map((kind) => {
+              const k = (kind + (axis === 'w' ? 'W' : 'H')) as 'minW' | 'maxW' | 'minH' | 'maxH';
+              const has = n[k] != null;
+              return (
+                <button
+                  key={k}
+                  className="flex h-7 w-full items-center gap-2 px-3 text-left text-[12px] text-white hover:bg-[#0D99FF]"
+                  onClick={() => {
+                    setMenu(false);
+                    ap.set((x) => ({ [k]: has ? undefined : Math.round(x[axis]) }) as Partial<BNode>);
+                  }}
+                >
+                  <span className="w-3" />
+                  {has ? 'Remove' : 'Add'} {kind} {axis === 'w' ? 'width' : 'height'}
+                </button>
+              );
+            })}
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+/** The min / max sizes a layer has, each editable and removable (Figma shows them under W / H). */
+function MinMaxRow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
+  const ap = useApply(ctx, [n.id]);
+  const keys = (['minW', 'maxW', 'minH', 'maxH'] as const).filter((k) => n[k] != null);
+  if (!keys.length) return null;
+  const label: Record<(typeof keys)[number], string> = { minW: 'Min W', maxW: 'Max W', minH: 'Min H', maxH: 'Max H' };
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {keys.map((k) => (
+        <NumField key={k} label={label[k]} value={n[k]!} min={0} onChange={(v) => ap.setLive({ [k]: v } as Partial<BNode>)} onCommit={ap.commit} right={<RemoveBtn title={`Remove ${label[k].toLowerCase()}`} onClick={() => ap.set({ [k]: undefined } as Partial<BNode>)} />} />
+      ))}
+    </div>
+  );
+}
+
+/** How this child sits in its auto-layout parent beyond Fill / Hug / Fixed: its own alignment and whether it shrinks. */
+function ChildFlow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
+  const ap = useApply(ctx, [n.id]);
+  const parent = ctx.store.doc.nodes[n.parent];
+  if (!parent || parent.layout === 'NONE' || parent.layout === 'GRID' || n.absolute) return null;
+  const hz = parent.layout === 'H';
+  const mainHug = hz ? n.sizeH === 'HUG' : n.sizeV === 'HUG';
+  return (
+    <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+      <span>Align self</span>
+      <Select
+        value={n.alignSelf ?? 'AUTO'}
+        options={[
+          { value: 'AUTO', label: 'Auto (parent)' },
+          { value: 'MIN', label: hz ? 'Top' : 'Left' },
+          { value: 'CENTER', label: 'Center' },
+          { value: 'MAX', label: hz ? 'Bottom' : 'Right' },
+        ]}
+        onChange={(v) => ap.set({ alignSelf: v === 'AUTO' ? undefined : (v as BNode['alignSelf']) })}
+      />
+      {mainHug && (
+        <label className="col-span-2 flex items-center gap-2" title="Gives up space when the parent runs out of room, down to its min width (CSS flex-shrink; Figma has no equivalent — it travels in the paste's plugin data)">
+          <input type="checkbox" checked={!!n.shrink} onChange={(e) => ap.set({ shrink: e.target.checked || undefined })} /> Shrink to fit
+        </label>
       )}
     </div>
   );
