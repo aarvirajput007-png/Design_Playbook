@@ -707,13 +707,16 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
   if (n.layout !== 'NONE') {
     const hz = n.layout === 'H';
     const hug = (s: string) => (s === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED');
+    const bw = n.strokeW && n.strokes.some((p) => (p as { visible?: boolean }).visible !== false) ? n.strokeW : 0;
     Object.assign(c, {
       stackMode: hz ? 'HORIZONTAL' : 'VERTICAL',
       stackSpacing: n.gap, // kept under Auto (space-between) too, as Figma does: it returns if spacing is set back to fixed
-      stackVerticalPadding: n.pad[0],
-      stackPaddingRight: n.pad[1],
-      stackPaddingBottom: n.pad[2],
-      stackHorizontalPadding: n.pad[3],
+      // the tree's padding is measured from the frame's edge (CSS padding + border); with the frame's own
+      // stroke taking space in Figma (bordersTakeSpace), the stroke is counted once, there
+      stackVerticalPadding: Math.max(0, n.pad[0] - bw),
+      stackPaddingRight: Math.max(0, n.pad[1] - bw),
+      stackPaddingBottom: Math.max(0, n.pad[2] - bw),
+      stackHorizontalPadding: Math.max(0, n.pad[3] - bw),
       stackPrimaryAlignItems: n.main,
       stackCounterAlignItems: n.cross === 'BASELINE' && !hz ? 'MIN' : n.cross,
       // a FILL child is sized by its parent; its own axis setting stays fixed

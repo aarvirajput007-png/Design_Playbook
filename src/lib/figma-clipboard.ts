@@ -356,7 +356,9 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     n.gap = nc.stackSpacing ?? 0;
     const pl = nc.stackHorizontalPadding ?? nc.stackPaddingLeft ?? 0;
     const pt = nc.stackVerticalPadding ?? nc.stackPaddingTop ?? 0;
-    n.pad = [pt, nc.stackPaddingRight ?? pl, nc.stackPaddingBottom ?? pt, pl];
+    // the Board measures padding from the frame's edge: a stroke that takes space in Figma adds to it
+    const sw = nc.bordersTakeSpace !== false && (nc.strokePaints ?? []).some((p: Any) => p.visible !== false) ? (nc.strokeAlign === 'OUTSIDE' ? 0 : nc.strokeAlign === 'CENTER' ? (nc.strokeWeight ?? 0) / 2 : nc.strokeWeight ?? 0) : 0;
+    n.pad = [pt + sw, (nc.stackPaddingRight ?? pl) + sw, (nc.stackPaddingBottom ?? pt) + sw, pl + sw];
     const main = nc.stackPrimaryAlignItems;
     n.mainAlign = main === 'CENTER' ? 'CENTER' : main === 'MAX' ? 'MAX' : main === 'SPACE_EVENLY' || main === 'SPACE_BETWEEN' ? 'SPACE_BETWEEN' : 'MIN';
     const cross = nc.stackCounterAlignItems;
