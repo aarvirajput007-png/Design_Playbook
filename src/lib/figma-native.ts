@@ -612,6 +612,10 @@ class Encoder {
   blobs: { bytes: Uint8Array }[] = [];
   /** shaped text (glyph outlines Figma draws from); null when a font or glyph was missing */
   shapes = new Map<TextNode, Shaped | null>();
+  /** guids fixed ahead of encoding: every layer of a component, so instances can point at them */
+  pre = new Map<string, GUID>();
+  /** component (Board id) → its SYMBOL guid */
+  symbols = new Map<string, GUID>();
   private glyphIdx = new Map<string, number>();
   glyph(bytes: Uint8Array) {
     const k = String.fromCharCode(...bytes);
@@ -686,8 +690,56 @@ function childSizing(c: Change, n: TreeNode, parent: FrameNode | null) {
   if (counter === 'FILL') c.stackChildAlignSelf = 'STRETCH';
 }
 
+/** The glyph layout Figma draws a text from (see text()). */
+function derived(enc: Encoder, shaped: Shaped) {
+  return {
+    layoutSize: shaped.size,
+    baselines: shaped.baselines,
+    glyphs: shaped.glyphs.map((g) => ({ commandsBlob: enc.glyph(g.blob), position: { x: g.x, y: g.y }, styleID: g.styleID, fontSize: g.fontSize, firstCharacter: g.firstCharacter, advance: g.advance, rotation: 0 })),
+    ...(shaped.decorations.length ? { decorations: shaped.decorations } : {}),
+    fontMetaData: shaped.fonts,
+    logicalIndexToCharacterOffsetMap: shaped.offsets,
+    derivedLines: [{ directionality: 'LTR' }],
+    truncationStartIndex: shaped.truncationStartIndex,
+    truncatedHeight: shaped.truncatedHeight,
+  };
+}
+
+/** An instance's changed layers, as Figma stores them: one override per main layer, holding only the changed fields. */
+function symbolOverrides(enc: Encoder, inst: FrameNode): Change[] {
+  const out: Change[] = [];
+  const walk = (t: TreeNode) => {
+    const target = t.mainRef ? enc.pre.get(t.mainRef) : undefined;
+    if (target && t.overrides?.length) {
+      const o: Change = { guidPath: { guids: [target] } };
+      for (const k of t.overrides) {
+        if (k === 'fills' && t.t !== 'svg') o.fillPaints = t.t === 'frame' ? paints(t.fills) : [solid(t.runs[0].color)];
+        else if (k === 'strokes' && t.t === 'frame') o.strokePaints = paints(t.strokes);
+        else if (k === 'opacity') o.opacity = t.opacity ?? 1;
+        else if (k === 'name') o.name = t.name;
+        else if ((k === 'w' || k === 'h') && t.t === 'frame') o.size = { x: Math.max(0.01, t.w), y: Math.max(0.01, t.h) };
+        else if (k === 'text' && t.t === 'text') {
+          const characters = t.runs.map((r) => r.text).join('');
+          o.textData = { characters, lines: characters.split('\n').map(() => ({ lineType: 'PLAIN', styleId: 0, indentationLevel: 0, sourceDirectionality: 'AUTO', listStartOffset: 0, isFirstLineOfList: false })) };
+          const sh = enc.shapes.get(t);
+          if (sh) o.derivedTextData = derived(enc, sh);
+        }
+      }
+      if (Object.keys(o).length > 1) out.push(o);
+    }
+    if (t.t === 'frame') t.children.forEach(walk);
+  };
+  inst.children.forEach(walk);
+  return out;
+}
+
 function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
-  const c = base(n, guid, parent, index, x, y, 'FRAME');
+  // an instance whose component travels with the paste is a real INSTANCE (no children of its own: Figma
+  // derives them from the component, plus the overrides below); otherwise it pastes as a frame
+  const linked = n.kind === 'INSTANCE' && n.ref && enc.symbols.has(n.ref);
+  const c = base(n, guid, parent, index, x, y, n.kind === 'COMPONENT' ? 'SYMBOL' : linked ? 'INSTANCE' : 'FRAME');
+  if (n.kind === 'COMPONENT_SET') c.isStateGroup = true;
+  if (linked) c.symbolData = { symbolID: enc.symbols.get(n.ref!), symbolOverrides: symbolOverrides(enc, n), uniformScaleFactor: 1 };
   const [tl, tr, br, bl] = n.radius;
   Object.assign(c, {
     fillPaints: paints(n.fills),
@@ -739,7 +791,7 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
   if (parentNode?.clipPathD) c.frameMaskDisabled = true;
   enc.changes.push(c);
   if (n.clipPathD) maskVector(enc, n.clipPathD, guid);
-  n.children.forEach((child, i) => node(enc, child, guid, i + 1, n));
+  if (!linked) n.children.forEach((child, i) => node(enc, child, guid, i + 1, n));
 }
 
 function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
@@ -811,17 +863,7 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
   if (shaped) {
     c.textAutoResize = n.sizeH === 'HUG' ? 'WIDTH_AND_HEIGHT' : n.truncate ? 'NONE' : 'HEIGHT';
     c.textUserLayoutVersion = 4;
-    c.derivedTextData = {
-      layoutSize: shaped.size,
-      baselines: shaped.baselines,
-      glyphs: shaped.glyphs.map((g) => ({ commandsBlob: enc.glyph(g.blob), position: { x: g.x, y: g.y }, styleID: g.styleID, fontSize: g.fontSize, firstCharacter: g.firstCharacter, advance: g.advance, rotation: 0 })),
-      ...(shaped.decorations.length ? { decorations: shaped.decorations } : {}),
-      fontMetaData: shaped.fonts,
-      logicalIndexToCharacterOffsetMap: shaped.offsets,
-      derivedLines: [{ directionality: 'LTR' }],
-      truncationStartIndex: shaped.truncationStartIndex,
-      truncatedHeight: shaped.truncatedHeight,
-    };
+    c.derivedTextData = derived(enc, shaped);
     enc.changes.push(c);
     return;
   }
@@ -910,7 +952,7 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
 }
 
 function node(enc: Encoder, n: TreeNode, parent: GUID, index: number, parentNode: FrameNode | null) {
-  const guid = enc.guid();
+  const guid = (n.bid ? enc.pre.get(n.bid) : undefined) ?? enc.guid();
   const [x, y] = parentNode ? [n.x, n.y] : [0, 0];
   if (n.t === 'frame') frame(enc, n, guid, parent, index, parentNode, x, y);
   else if (n.t === 'text') {
@@ -961,6 +1003,22 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[])
   const texts: TextNode[] = [];
   const collect = (t: TreeNode) => (t.t === 'text' ? texts.push(t) : t.t === 'frame' ? t.children.forEach(collect) : 0);
   payloads.forEach((pl) => collect(pl.root));
+  const mains = payloads.flatMap((pl) => pl.mains ?? []);
+  mains.forEach(collect);
+  // components get their guids now, so an instance can point at its component and at the component's layers
+  const preassign = (t: TreeNode, inside: boolean) => {
+    if (t.t === 'frame' && t.kind === 'COMPONENT' && t.ref) {
+      const g = enc.guid();
+      if (t.bid) enc.pre.set(t.bid, g);
+      enc.symbols.set(t.ref, g);
+      t.children.forEach((k) => preassign(k, true));
+      return;
+    }
+    if (inside && t.bid) enc.pre.set(t.bid, enc.guid());
+    if (t.t === 'frame') t.children.forEach((k) => preassign(k, inside));
+  };
+  payloads.forEach((pl) => preassign(pl.root, false));
+  mains.forEach((m) => preassign(m, false));
   await Promise.all(texts.map(async (t) => enc.shapes.set(t, await shapeText(t).catch(() => null))));
   const rootGuids: GUID[] = [];
   const hashes = new Set<string>();
@@ -979,6 +1037,16 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[])
     }
   }
   const rootGuid = rootGuids[0];
+  // components used by the pasted instances but not part of the selection ride along on a hidden canvas
+  if (mains.length) {
+    const INTERNAL = { sessionID: 0, localID: 2 };
+    enc.changes.push({ guid: INTERNAL, phase: 'CREATED', parentIndex: { guid: DOC, position: '"' }, type: 'CANVAS', name: 'Internal', visible: true, opacity: 1, transform: IDENTITY, internalOnly: true, backgroundOpacity: 1, backgroundEnabled: true });
+    for (const [i, m] of mains.entries()) {
+      await loadImages(enc, m);
+      for (const im of images.values()) hashes.add(hex(im.hash));
+      node(enc, m, INTERNAL, i, null);
+    }
+  }
   const pasteID = Math.floor(Math.random() * 2 ** 31);
   const fileKey = 'PlaybookDesignLocal000';
   const message = {

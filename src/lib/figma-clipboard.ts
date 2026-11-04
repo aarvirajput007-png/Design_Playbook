@@ -100,6 +100,10 @@ interface Ctx {
   blobs: Uint8Array[];
   out: BNode[];
   notes: Set<string>;
+  /** Figma guid → Board id, for layers converted as themselves (not as part of an instance) */
+  ids: Map<string, string>;
+  /** instances to link once every main component is converted */
+  links: { node: BNode; symbol: string; from: Map<string, string> }[];
 }
 
 function imageUrl(bytes: Uint8Array): string {
@@ -275,7 +279,8 @@ function withOverrides(nc: Any, path: string, ov: Overrides, props: Map<string, 
   return out;
 }
 
-function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, inst: { path: string; ov: Overrides; props: Map<string, Any> } | null): string | null {
+type Inst = { path: string; ov: Overrides; props: Map<string, Any>; from?: Map<string, string> };
+function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, inst: Inst | null): string | null {
   let nc = inst ? withOverrides(ncIn, inst.path, inst.ov, inst.props) : ncIn;
   // Form wraps texts that have no auto-layout parent in a bare auto-layout frame (so Figma draws them);
   // collapse that wrapper back into the text at the wrapper's place
@@ -303,10 +308,11 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
 
   const geometryOnly = ['VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'REGULAR_POLYGON'].includes(type);
   const map: Record<string, BNode['type']> = {
-    FRAME: 'FRAME', GROUP: 'FRAME', SECTION: 'SECTION', SYMBOL: 'COMPONENT', INSTANCE: 'FRAME',
+    FRAME: 'FRAME', GROUP: 'FRAME', SECTION: 'SECTION', SYMBOL: 'COMPONENT', INSTANCE: 'INSTANCE',
     RECTANGLE: 'RECTANGLE', ROUNDED_RECTANGLE: 'RECTANGLE', ELLIPSE: 'ELLIPSE', LINE: 'LINE', TEXT: 'TEXT',
   };
-  const btype: BNode['type'] = geometryOnly ? 'VECTOR' : map[type] ?? 'FRAME';
+  // a component set is a frame Figma marks as a state group; its children are the variants
+  const btype: BNode['type'] = geometryOnly ? 'VECTOR' : type === 'FRAME' && nc.isStateGroup ? 'COMPONENT_SET' : map[type] ?? 'FRAME';
   const n: BNode = {
     id: uid(),
     type: btype,
@@ -437,6 +443,8 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
   }
 
   ctx.out.push(n);
+  if (!inst) ctx.ids.set(key(nc.guid), n.id);
+  else if (inst.from) inst.from.set(n.id, key(nc.guid)); // which main layer this instance layer mirrors
 
   // children: own children, or an instance's main component expanded with its overrides
   if (!geometryOnly) {
@@ -445,6 +453,7 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     if (type === 'INSTANCE') {
       const main = ctx.byKey.get(key(nc.symbolData?.symbolID));
       if (main) {
+        if (!inst) ctx.links.push({ node: n, symbol: key(main.guid), from: new Map() });
         if (!kids.length) kids = ctx.kids.get(key(main.guid)) ?? [];
         const base = inst ? `${inst.path}/` : '';
         const ov: Overrides = new Map(inst?.ov ?? []);
@@ -454,8 +463,11 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
         }
         const props = new Map(inst?.props ?? []);
         for (const a of nc.componentPropAssignments ?? []) props.set(key(a.defID), a.value);
-        next = { path: inst ? inst.path : '', ov, props };
-      } else ctx.notes.add('an instance whose main component wasn’t on the clipboard is imported as a frame');
+        next = { path: inst ? inst.path : '', ov, props, from: inst?.from ?? ctx.links[ctx.links.length - 1].from };
+      } else {
+        n.type = 'FRAME';
+        ctx.notes.add('an instance whose main component wasn’t on the clipboard is imported as a frame');
+      }
     }
     for (const k of kids) {
       const childInst = next && type === 'INSTANCE' ? { ...next, path: (next.path ? next.path + '/' : '') + key(k.guid) } : next ? { ...next, path: `${next.path}/${key(k.guid)}` } : null;
@@ -467,7 +479,7 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
 }
 
 /** A Board clip (the Board's own paste format) built from a Figma clipboard. */
-export async function figmaHtmlToClip(html: string, pageId: string): Promise<{ clip: { kind: 'board-clip'; roots: { nodes: BNode[]; abs: { x: number; y: number }; parent: string }[] }; notes: string[] }> {
+export async function figmaHtmlToClip(html: string, pageId: string, existing?: BoardDoc): Promise<{ clip: { kind: 'board-clip'; roots: { nodes: BNode[]; abs: { x: number; y: number }; parent: string }[] }; notes: string[] }> {
   const msg = await decodeFigmaHtml(html);
   const byKey = new Map<string, Any>();
   const kids = new Map<string, Any[]>();
@@ -481,7 +493,7 @@ export async function figmaHtmlToClip(html: string, pageId: string): Promise<{ c
     kids.set(p, [...(kids.get(p) ?? []), nc]);
   }
   for (const list of kids.values()) list.sort((a, b) => ((a.parentIndex?.position ?? '') < (b.parentIndex?.position ?? '') ? -1 : 1));
-  const ctx: Ctx = { byKey, kids, blobs: (msg.blobs ?? []).map((b) => b.bytes), out: [], notes: new Set() };
+  const ctx: Ctx = { byKey, kids, blobs: (msg.blobs ?? []).map((b) => b.bytes), out: [], notes: new Set(), ids: new Map(), links: [] };
 
   // what was selected in Figma: the selection regions, else every top-level layer on a visible page
   let roots: Any[] = (msg.clipboardSelectionRegions ?? []).flatMap((r) => (r.nodes ?? []).map((g: Any) => byKey.get(key(g)))).filter(Boolean);
@@ -491,7 +503,7 @@ export async function figmaHtmlToClip(html: string, pageId: string): Promise<{ c
       return p?.type === 'CANVAS' && !p.internalOnly;
     });
 
-  const out = [];
+  const out: { nodes: BNode[]; abs: { x: number; y: number }; parent: string }[] = [];
   for (const r of roots) {
     ctx.out = [];
     const id = convert(r, pageId, null, ctx, null);
@@ -500,6 +512,78 @@ export async function figmaHtmlToClip(html: string, pageId: string): Promise<{ c
     out.push({ nodes: ctx.out, abs: { x: root.x, y: root.y }, parent: pageId });
   }
   if (!out.length) throw new Error('Nothing on the Figma clipboard that the Board can show');
+  // components the pasted instances use that weren't selected ride on Figma's hidden canvas: reuse a
+  // component of the same name and size the Board already has, else bring the component in beside the paste
+  const hidden = [...byKey.values()].filter((nc) => byKey.get(key(nc.parentIndex?.guid))?.internalOnly && (nc.type === 'SYMBOL' || (nc.type === 'FRAME' && nc.isStateGroup)));
+  const needed = new Set(ctx.links.map((L) => L.symbol));
+  const usesIt = (nc: Any): boolean => needed.has(key(nc.guid)) || (ctx.kids.get(key(nc.guid)) ?? []).some(usesIt);
+  let right = Math.max(...out.map((r) => r.abs.x + r.nodes[0].w), -Infinity);
+  let top = Math.min(...out.map((r) => r.abs.y));
+  let reused = 0;
+  for (const nc of hidden.filter(usesIt)) {
+    const match = existing && Object.values(existing.nodes).find((n) => (n.type === 'COMPONENT' || n.type === 'COMPONENT_SET') && n.name === nc.name && Math.abs(n.w - (nc.size?.x ?? 0)) < 0.5 && Math.abs(n.h - (nc.size?.y ?? 0)) < 0.5);
+    if (match) {
+      ctx.ids.set(key(nc.guid), match.id);
+      if (match.type === 'COMPONENT_SET') for (const k of ctx.kids.get(key(nc.guid)) ?? []) { const v = match.children.map((c) => existing!.nodes[c]).find((c) => c && c.name === k.name); if (v) ctx.ids.set(key(k.guid), v.id); }
+      reused++;
+      continue;
+    }
+    ctx.out = [];
+    const id = convert(nc, pageId, null, ctx, null);
+    if (!id) continue;
+    const root = ctx.out[0];
+    root.x = right + 80;
+    root.y = top;
+    top += root.h + 40;
+    out.push({ nodes: ctx.out, abs: { x: root.x, y: root.y }, parent: pageId });
+  }
+  if (reused) ctx.notes.add(`${reused} component${reused > 1 ? 's' : ''} already in this board reused`);
+  // instances: link each to its main component when that came along; otherwise it stays a plain frame
+  // (Figma does the same when the main isn't in the file). Props that differ from the main become overrides.
+  const all = new Map(out.flatMap((r) => r.nodes).map((n) => [n.id, n]));
+  if (existing) for (const n of Object.values(existing.nodes)) if (!all.has(n.id)) all.set(n.id, n);
+  const ROOT_KEEP = new Set(['id', 'type', 'parent', 'children', 'x', 'y', 'componentId', 'overrides', 'mainRef', 'name', 'locked', 'absolute', 'link']);
+  const CHILD_KEEP = new Set(['id', 'parent', 'children', 'mainRef', 'overrides', 'x', 'y']);
+  const strip = (v: unknown) => (Array.isArray(v) ? v.map((x) => (x && typeof x === 'object' ? { ...(x as object), id: undefined } : x)) : v);
+  const same = (a: unknown, b: unknown) => JSON.stringify(strip(a) ?? null) === JSON.stringify(strip(b) ?? null);
+  const LAYOUT = new Set(['gap', 'pad', 'mainAlign', 'crossAlign', 'wrap', 'rowGap']);
+  const diff = (n: BNode, m: BNode, keep: Set<string>) => {
+    const o: string[] = [];
+    const rn = n as unknown as Record<string, unknown>;
+    const rm = m as unknown as Record<string, unknown>;
+    for (const k of new Set([...Object.keys(rn), ...Object.keys(rm)])) {
+      if (keep.has(k)) continue;
+      if (LAYOUT.has(k) && n.layout === 'NONE' && m.layout === 'NONE') continue;
+      if ((k === 'w' && n.sizeH !== 'FIXED') || (k === 'h' && n.sizeV !== 'FIXED')) continue;
+      if (!same(rn[k], rm[k])) o.push(k);
+    }
+    return o;
+  };
+  let linked = 0;
+  for (const L of ctx.links) {
+    const mainId = ctx.ids.get(L.symbol);
+    const main = mainId ? all.get(mainId) : undefined;
+    if (!main || main.type !== 'COMPONENT') {
+      L.node.type = 'FRAME';
+      ctx.notes.add('an instance whose main component wasn’t on the clipboard is imported as a frame');
+      continue;
+    }
+    L.node.componentId = mainId;
+    L.node.overrides = diff(L.node, main, ROOT_KEEP);
+    const walk = (id: string) => {
+      const c = all.get(id)!;
+      const ref = L.from.get(id);
+      const mainChild = ref ? ctx.ids.get(ref) : undefined;
+      if (mainChild && all.get(mainChild)) {
+        c.mainRef = mainChild;
+        c.overrides = diff(c, all.get(mainChild)!, CHILD_KEEP);
+      }
+      c.children.forEach(walk);
+    };
+    L.node.children.forEach(walk);
+    linked++;
+  }
+  if (linked) ctx.notes.add(`${linked} instance${linked > 1 ? 's' : ''} linked to ${linked > 1 ? 'their' : 'its'} component`);
   // images: ask Figma's image service for the hashes the clipboard named
   const holes = out.flatMap((r) => r.nodes.flatMap((n) => [...n.fills, ...n.strokes])).filter((f) => (f as Paint & { figmaHash?: string }).figmaHash) as (Paint & { figmaHash?: string })[];
   if (holes.length) {

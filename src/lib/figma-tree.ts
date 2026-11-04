@@ -31,6 +31,11 @@ interface Base {
   sizeH: Sizing;
   sizeV: Sizing;
   opacity?: number;
+  /** Board layer id (stable key for components, instances and their mirrored layers) */
+  bid?: string;
+  /** inside an instance: the main component's layer this one mirrors, and which props differ from it */
+  mainRef?: string;
+  overrides?: string[];
 }
 export interface FrameNode extends Base {
   t: 'frame';
@@ -50,6 +55,9 @@ export interface FrameNode extends Base {
   /** CSS clip-path: path(…) in element-local px; becomes a vector mask in Figma. */
   clipPathD?: string;
   children: TreeNode[];
+  /** a component, a component set (variants as children) or an instance (ref = its component's bid) */
+  kind?: 'COMPONENT' | 'COMPONENT_SET' | 'INSTANCE';
+  ref?: string;
 }
 export interface TextRun {
   text: string;
@@ -85,6 +93,8 @@ export interface FigmaPayload {
   name: string;
   platform: string;
   root: TreeNode;
+  /** main components of instances in the root that live elsewhere: they travel along, hidden, so the paste can link to them */
+  mains?: FrameNode[];
 }
 
 export const FIGMA_PREFIX = 'PLAYBOOK_FIGMA:';
