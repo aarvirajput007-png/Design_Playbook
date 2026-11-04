@@ -37,6 +37,9 @@ function loadExact(family: string, weight: number, italic: boolean, text = '') {
         const url = `/api/board-fonts?family=${encodeURIComponent(family)}&weight=${weight}&italic=${italic ? 1 : 0}${text ? `&text=${encodeURIComponent(text)}` : ''}`;
         let r = await fetch(url).catch(() => null);
         if (!r || r.status >= 500) r = await fetch(url).catch(() => null); // one retry: Google can blip
+        // the hosted site has no font service: the fonts the project uses ship as static files
+        if ((!r || !r.ok || !/font|octet/.test(r.headers.get('content-type') ?? '')) && !text) r = await fetch(`/static-api/fonts/${family.replace(/ /g, '_')}-${weight}${italic ? 'i' : ''}.ttf`).catch(() => null);
+        if (r?.ok && !/font|octet/.test(r.headers.get('content-type') ?? '')) r = null; // an HTML page is not a font
         if (!r?.ok) {
           if (!r || r.status >= 500) fonts.delete(key); // a network failure isn't remembered; a missing weight is
           return null;

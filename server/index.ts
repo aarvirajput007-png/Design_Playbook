@@ -3,7 +3,8 @@ import type { DiscoverEntry, IconEntry, LibraryItem, PatternRef, UxLaw } from '.
 import { readJson, writeJson } from './store.ts';
 import { entryId, getDiscover, tagFor } from './discover.ts';
 import { assetsRouter } from './assets.ts';
-import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -91,6 +92,345 @@ app.delete('/api/projects/:id', async (req, res) => {
   const file = projectFile(req.params.id);
   if (!file) return void res.status(400).json({ error: 'Bad project id' });
   await unlink(file).catch(() => {});
+  res.json({ ok: true });
+});
+
+// Board design files: one JSON file each under data/boards/
+const BOARDS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/boards');
+const boardFile = (id: string) => (/^[a-z0-9-]{1,80}$/.test(id) ? path.join(BOARDS_DIR, `${id}.json`) : null);
+/**
+ * The file browser only needs a thumbnail: send each board's first page down to three levels deep,
+ * without embedded image data, instead of the whole file (a Studio export can be 2 MB and 2,000+
+ * layers, and drawing all of that per card made the browser sluggish to hover and click).
+ * The editor still loads the full file from /api/boards/:id.
+ */
+type PNode = { id: string; parent: string; children: string[]; fills?: { src?: string; type?: string }[] };
+function previewOf(doc: { pages?: { id: string; children: string[] }[]; nodes?: Record<string, PNode> } & Record<string, unknown>) {
+  const page = doc.pages?.[0];
+  const nodes: Record<string, PNode> = {};
+  const keep = (id: string, depth: number) => {
+    const n = doc.nodes?.[id];
+    if (!n || depth > 3) return;
+    nodes[id] = {
+      ...n,
+      children: depth === 3 ? [] : n.children,
+      fills: (n.fills ?? []).map((f) => (f.type === 'IMAGE' && f.src?.startsWith('data:') ? { ...f, type: 'SOLID', src: undefined } : f)),
+    };
+    if (depth < 3) n.children.forEach((c) => keep(c, depth + 1));
+  };
+  page?.children.forEach((c) => keep(c, 1));
+  const { system: _s, comments: _c, ...rest } = doc;
+  return { ...rest, nodes, preview: true } as Record<string, unknown> & { updatedAt?: string };
+}
+app.get('/api/boards', async (_req, res) => {
+  const files = (await readdir(BOARDS_DIR).catch(() => [] as string[])).filter((f) => f.endsWith('.json'));
+  const list = [];
+  for (const f of files) {
+    try {
+      const L = live.get(f.replace(/\.json$/, ''));
+      list.push(previewOf(L ? L.doc : JSON.parse(await readFile(path.join(BOARDS_DIR, f), 'utf8'))));
+    } catch {
+      /* skip a half-written file */
+    }
+  }
+  list.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  res.json(list);
+});
+/*
+ * Saving works the way Figma describes it: the editor sends only the layers that changed (PATCH),
+ * the server applies them to its live copy and appends them to a journal, and writes a full
+ * snapshot now and then. Loading = snapshot + journal. Images live outside the document, once each,
+ * named by their content hash, so a board stays small and a save stays a few kilobytes.
+ */
+type BDoc = Record<string, unknown> & { id: string; nodes: Record<string, Record<string, unknown>>; pages: unknown[]; version?: number; updatedAt?: string };
+type BPatch = { nodes?: Record<string, Record<string, unknown> | null>; pages?: unknown[]; meta?: Record<string, unknown>; /** the version the client last saw: a patch built on an older board is stale */ base?: number };
+const ASSET_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/board-assets');
+const journalFile = (id: string) => path.join(BOARDS_DIR, `${id}.journal.ndjson`);
+const live = new Map<string, { doc: BDoc; pending: number; timer?: ReturnType<typeof setTimeout> }>();
+
+/** data: images → files under data/board-assets, referenced by URL. Returns whether anything moved. */
+async function externalise(nodes: Record<string, Record<string, unknown> | null>): Promise<boolean> {
+  let moved = false;
+  for (const n of Object.values(nodes)) {
+    if (!n) continue;
+    for (const key of ['fills', 'strokes'] as const) {
+      const list = n[key] as { src?: string }[] | undefined;
+      if (!Array.isArray(list)) continue;
+      for (const f of list) {
+        const m = typeof f?.src === 'string' ? f.src.match(/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,(.+)$/) : null;
+        if (!m) continue;
+        const bytes = Buffer.from(m[2], 'base64');
+        const ext = m[1] === 'jpeg' ? 'jpg' : m[1] === 'svg+xml' ? 'svg' : m[1];
+        const name = `${createHash('sha1').update(bytes).digest('hex')}.${ext}`;
+        await mkdir(ASSET_DIR, { recursive: true });
+        await writeFile(path.join(ASSET_DIR, name), bytes, { flag: 'wx' }).catch(() => {}); // already there: same content
+        f.src = `/api/board-assets/${name}`;
+        moved = true;
+      }
+    }
+  }
+  return moved;
+}
+
+function applyPatch(doc: BDoc, p: BPatch) {
+  for (const [id, n] of Object.entries(p.nodes ?? {})) {
+    if (n === null) delete doc.nodes[id];
+    else doc.nodes[id] = n;
+  }
+  if (p.pages) doc.pages = p.pages;
+  for (const [k, v] of Object.entries(p.meta ?? {})) {
+    if (k === 'nodes' || k === 'pages' || k === 'id') continue;
+    if (v === null) delete doc[k];
+    else doc[k] = v;
+  }
+}
+
+async function writeSnapshot(id: string) {
+  const L = live.get(id);
+  const file = boardFile(id);
+  if (!L || !file) return;
+  if (L.timer) clearTimeout(L.timer);
+  L.timer = undefined;
+  const count = L.pending;
+  await mkdir(BOARDS_DIR, { recursive: true });
+  const tmp = `${file}.tmp`;
+  await writeFile(tmp, JSON.stringify(L.doc) + '\n');
+  // keep the last five snapshots next to the file, so any bad write can be undone by hand
+  for (let i = 4; i >= 1; i--) await rename(`${file}.bak${i}`, `${file}.bak${i + 1}`).catch(() => {});
+  await rename(file, `${file}.bak1`).catch(() => {});
+  await rename(tmp, file);
+  // the snapshot holds everything journaled so far; start the journal again
+  if (L.pending === count) {
+    await unlink(journalFile(id)).catch(() => {});
+    L.pending = 0;
+  }
+}
+
+function scheduleSnapshot(id: string) {
+  const L = live.get(id);
+  if (!L) return;
+  if (L.pending >= 200) return void writeSnapshot(id);
+  if (L.timer) clearTimeout(L.timer);
+  L.timer = setTimeout(() => void writeSnapshot(id), 5000);
+}
+
+async function loadLive(id: string): Promise<BDoc | null> {
+  const hit = live.get(id);
+  if (hit) return hit.doc;
+  const file = boardFile(id);
+  if (!file) return null;
+  let doc: BDoc;
+  try {
+    doc = JSON.parse(await readFile(file, 'utf8'));
+  } catch {
+    return null;
+  }
+  let pending = 0;
+  const journal = await readFile(journalFile(id), 'utf8').catch(() => '');
+  for (const line of journal.split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      applyPatch(doc, JSON.parse(line));
+      doc.version = (doc.version ?? 0) + 1;
+      pending++;
+    } catch {
+      break; // a half-written last line: everything before it stands
+    }
+  }
+  live.set(id, { doc, pending });
+  // boards saved before images moved out: migrate once
+  if ((await externalise(doc.nodes)) || pending) await writeSnapshot(id);
+  return doc;
+}
+
+app.get('/api/boards/:id', async (req, res) => {
+  const doc = await loadLive(req.params.id);
+  if (!doc) return void res.status(boardFile(req.params.id) ? 404 : 400).json({ error: 'No such board' });
+  res.json(doc);
+});
+app.put('/api/boards/:id', express.json({ limit: '60mb' }), async (req, res) => {
+  const file = boardFile(req.params.id);
+  const body = req.body as BDoc;
+  if (!file || body?.id !== req.params.id) return void res.status(400).json({ error: 'Body must be a board whose id matches the URL' });
+  // a board whose pages point at layers it doesn't have is damaged: never let that overwrite a good copy
+  const missing = (body.pages as { children?: string[] }[] | undefined)?.flatMap((p) => (p.children ?? []).filter((c) => !body.nodes?.[c])) ?? [];
+  await mkdir(BOARDS_DIR, { recursive: true });
+  await appendFile(path.join(BOARDS_DIR, `${req.params.id}.patch.log`), `${new Date().toISOString()} PUT nodes=${Object.keys(body.nodes ?? {}).length} missingRoots=${missing.length}\n`);
+  if (missing.length && !req.query.force) return void res.status(409).json({ error: `Refused: ${missing.length} page layer(s) are missing from the board`, ids: missing.slice(0, 20) });
+  await externalise(body.nodes ?? {});
+  const prev = live.get(req.params.id);
+  if (prev?.timer) clearTimeout(prev.timer);
+  const doc = { ...body, updatedAt: new Date().toISOString(), version: (prev?.doc.version ?? body.version ?? 0) + 1 };
+  live.set(req.params.id, { doc, pending: prev?.pending ?? 0 });
+  await writeSnapshot(req.params.id);
+  res.json({ ok: true, updatedAt: doc.updatedAt, version: doc.version });
+});
+/** Only the layers that changed: { nodes: { id: layer | null }, pages?, meta? }. */
+app.patch('/api/boards/:id', express.json({ limit: '30mb' }), async (req, res) => {
+  const id = req.params.id;
+  const doc = await loadLive(id);
+  if (!doc) return void res.status(404).json({ error: 'No such board' });
+  const patch = req.body as BPatch;
+  // a real delete removes a whole subtree; a patch that would leave a deleted layer's children behind
+  // is corruption (or a stale client), never an edit — refuse it and keep the evidence
+  const gone = Object.entries(patch.nodes ?? {}).filter(([, n]) => n === null).map(([k]) => k);
+  const goneSet = new Set(gone);
+  const orphaning = gone.filter((k) => (doc.nodes[k]?.children as string[] | undefined)?.some((c) => doc.nodes[c] && !goneSet.has(c)));
+  const added = Object.values(patch.nodes ?? {}).filter((n) => n !== null).length;
+  await mkdir(BOARDS_DIR, { recursive: true });
+  await appendFile(path.join(BOARDS_DIR, `${id}.patch.log`), `${new Date().toISOString()} ua=${JSON.stringify(req.headers['user-agent'] ?? '').slice(0, 40)} +${added} -${gone.length}${orphaning.length ? ` ORPHANING ${orphaning.length}: ${orphaning.slice(0, 5).join(',')}` : ''}${patch.pages ? ' pages' : ''}${patch.meta ? ' meta:' + Object.keys(patch.meta).join('/') : ''}\n`);
+  if (orphaning.length) return void res.status(409).json({ error: `Refused: the patch deletes ${orphaning.length} layer(s) but leaves their children in place`, ids: orphaning.slice(0, 20) });
+  // a patch built on an older version of the board (another tab or an export wrote in between) must be
+  // rebuilt on the current board by the client, the way Figma reconciles edits made offline
+  if (patch.base !== undefined && patch.base !== (doc.version ?? 0)) return void res.status(409).json({ stale: true, version: doc.version ?? 0, error: `Stale: the board is at version ${doc.version ?? 0}, the patch was built on ${patch.base}` });
+  // page lists may only point at layers the board has (after this patch's additions)
+  const willHave = (id: string) => (patch.nodes && id in patch.nodes ? patch.nodes[id] !== null : !!doc.nodes[id]);
+  const badRefs = ((patch.pages ?? []) as { children?: string[] }[]).flatMap((pg) => (pg.children ?? []).filter((c) => !willHave(c)));
+  if (badRefs.length) return void res.status(409).json({ error: `Refused: page lists point at ${badRefs.length} layer(s) the board doesn't have`, ids: badRefs.slice(0, 20) });
+  await externalise(patch.nodes ?? {}); // a pasted image travels as data once, then lives as a file
+  applyPatch(doc, patch);
+  doc.version = (doc.version ?? 0) + 1;
+  doc.updatedAt = new Date().toISOString();
+  const L = live.get(id)!;
+  await appendFile(journalFile(id), JSON.stringify({ ...patch, base: undefined, meta: { ...(patch.meta ?? {}), updatedAt: doc.updatedAt } }) + '\n');
+  L.pending++;
+  scheduleSnapshot(id);
+  res.json({ ok: true, updatedAt: doc.updatedAt, version: doc.version });
+});
+/** Figma's clipboard carries image hashes, not pixels: fetch them from Figma's image service (as the
+ *  Figma app does), check each against its SHA-1, and keep them with the board's other images. */
+app.post('/api/board-figma-images', express.json(), async (req, res) => {
+  const { fileKey, hashes } = req.body as { fileKey?: string; hashes?: string[] };
+  const want = [...new Set((hashes ?? []).filter((h) => /^[a-f0-9]{40}$/.test(h)))];
+  if (!fileKey || !/^[\w-]{1,128}$/.test(fileKey) || !want.length) return void res.json({});
+  const out: Record<string, string> = {};
+  try {
+    const batch = await fetch(`https://www.figma.com/file/${encodeURIComponent(fileKey)}/image/batch`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sha1s: want, needs_compressed_textures: false }), signal: AbortSignal.timeout(15000) });
+    const urls = ((await batch.json()) as { meta?: { s3_urls?: Record<string, string> } }).meta?.s3_urls ?? {};
+    await mkdir(ASSET_DIR, { recursive: true });
+    await Promise.all(
+      want.map(async (h) => {
+        if (!urls[h]) return;
+        const r = await fetch(urls[h], { signal: AbortSignal.timeout(15000) }).catch(() => null);
+        if (!r?.ok) return;
+        const bytes = Buffer.from(await r.arrayBuffer());
+        if (createHash('sha1').update(bytes).digest('hex') !== h) return;
+        const ext = bytes[0] === 0x89 ? 'png' : bytes[0] === 0x47 ? 'gif' : bytes[0] === 0x52 ? 'webp' : 'jpg';
+        await writeFile(path.join(ASSET_DIR, `${h}.${ext}`), bytes, { flag: 'wx' }).catch(() => {});
+        out[h] = `/api/board-assets/${h}.${ext}`;
+      }),
+    );
+  } catch {
+    /* offline or not allowed: the paste keeps placeholders */
+  }
+  res.json(out);
+});
+/** A font file (static TTF per weight) for shaping text that is copied to Figma: Figma draws pasted
+ *  text from glyph outlines sent with it. Fetched once from Google Fonts, kept on disk. */
+const FONT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/board-fonts');
+app.get('/api/board-fonts', async (req, res) => {
+  const family = String(req.query.family ?? '');
+  const weight = Math.round(Number(req.query.weight ?? 400) / 100) * 100;
+  const italic = req.query.italic === '1';
+  // text=…: a small file with just these characters (the Latin files leave out ₹, →, ▲ …)
+  const text = typeof req.query.text === 'string' ? req.query.text.slice(0, 200) : '';
+  if (!/^[\w \-]{1,60}$/.test(family) || weight < 100 || weight > 900) return void res.status(400).end();
+  const tag = text ? `-${createHash('sha1').update(text).digest('hex').slice(0, 12)}` : '';
+  const file = path.join(FONT_DIR, `${family.replace(/ /g, '_')}-${weight}${italic ? 'i' : ''}${tag}.ttf`);
+  try {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return void res.type('font/ttf').send(await readFile(file));
+  } catch {
+    /* not cached yet */
+  }
+  try {
+    // an old user agent gets TrueType (not WOFF2) from Google Fonts
+    const api = text
+      ? `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:${italic ? `ital,wght@1,${weight}` : `wght@${weight}`}&text=${encodeURIComponent(text)}`
+      : `https://fonts.googleapis.com/css?family=${encodeURIComponent(family)}:${weight}${italic ? 'i' : ''}`;
+    const css = await (await fetch(api, { headers: { 'User-Agent': 'Mozilla/4.0' }, signal: AbortSignal.timeout(15000) })).text();
+    const url = css.match(/url\((https:[^)]+?)\)\s*format\('truetype'\)/)?.[1] ?? css.match(/url\((https:[^)]+\.ttf)\)/)?.[1];
+    if (!url) return void res.status(404).end();
+    const bytes = Buffer.from(await (await fetch(url, { signal: AbortSignal.timeout(15000) })).arrayBuffer());
+    await mkdir(FONT_DIR, { recursive: true });
+    await writeFile(file, bytes);
+    res.type('font/ttf').send(bytes);
+  } catch {
+    res.status(502).end();
+  }
+});
+/** Every Figma clipboard the Board decodes is kept (data/figma-pastes/), so a paste can be checked and replayed. */
+const PASTE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/figma-pastes');
+app.post('/api/figma-pastes', express.text({ type: '*/*', limit: '200mb' }), async (req, res) => {
+  const name = `${new Date().toISOString().replace(/[:.]/g, '-')}.html`;
+  await mkdir(PASTE_DIR, { recursive: true });
+  await writeFile(path.join(PASTE_DIR, name), String(req.body));
+  res.json({ ok: true, file: name });
+});
+app.get('/api/board-assets/:file', (req, res) => {
+  if (!/^[a-f0-9]{40}\.(png|jpg|gif|webp|svg)$/.test(req.params.file)) return void res.status(400).end();
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.sendFile(path.join(ASSET_DIR, req.params.file), (err) => err && !res.headersSent && res.status(404).end());
+});
+app.delete('/api/boards/:id', async (req, res) => {
+  const file = boardFile(req.params.id);
+  if (!file) return void res.status(400).json({ error: 'Bad board id' });
+  const L = live.get(req.params.id);
+  if (L?.timer) clearTimeout(L.timer);
+  live.delete(req.params.id);
+  await unlink(journalFile(req.params.id)).catch(() => {});
+  await unlink(file).catch(() => {});
+  res.json({ ok: true });
+});
+
+// Board snapshots: named or automatic copies of a board, one file each, with a light index for the list
+const SNAP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/board-snapshots');
+type SnapMeta = { id: string; name: string; at: string; auto?: boolean; layers: number; pages: number };
+const snapDir = (id: string) => (/^[a-z0-9-]{1,80}$/.test(id) ? path.join(SNAP_DIR, id) : null);
+const readIndex = async (dir: string): Promise<SnapMeta[]> => JSON.parse(await readFile(path.join(dir, 'index.json'), 'utf8').catch(() => '[]'));
+app.get('/api/boards/:id/snapshots', async (req, res) => {
+  const dir = snapDir(req.params.id);
+  if (!dir) return void res.status(400).json({ error: 'Bad board id' });
+  res.json(await readIndex(dir));
+});
+app.post('/api/boards/:id/snapshots', express.json({ limit: '60mb' }), async (req, res) => {
+  const dir = snapDir(req.params.id);
+  const body = req.body as { name?: string; auto?: boolean; doc?: { nodes?: object; pages?: unknown[] } };
+  if (!dir || !body?.doc) return void res.status(400).json({ error: 'Send { name, doc }' });
+  await mkdir(dir, { recursive: true });
+  const meta: SnapMeta = { id: `s-${Date.now().toString(36)}`, name: String(body.name || 'Snapshot'), at: new Date().toISOString(), auto: !!body.auto, layers: Object.keys(body.doc.nodes ?? {}).length, pages: body.doc.pages?.length ?? 0 };
+  await writeFile(path.join(dir, `${meta.id}.json`), JSON.stringify(body.doc));
+  let index = [meta, ...(await readIndex(dir))];
+  // keep the 30 newest automatic snapshots; named ones stay until you delete them
+  const autos = index.filter((s) => s.auto);
+  for (const old of autos.slice(30)) {
+    await unlink(path.join(dir, `${old.id}.json`)).catch(() => {});
+    index = index.filter((s) => s.id !== old.id);
+  }
+  await writeFile(path.join(dir, 'index.json'), JSON.stringify(index, null, 1));
+  res.json(meta);
+});
+app.get('/api/boards/:id/snapshots/:sid', async (req, res) => {
+  const dir = snapDir(req.params.id);
+  if (!dir || !/^s-[a-z0-9]+$/.test(req.params.sid)) return void res.status(400).json({ error: 'Bad id' });
+  try {
+    res.json(JSON.parse(await readFile(path.join(dir, `${req.params.sid}.json`), 'utf8')));
+  } catch {
+    res.status(404).json({ error: 'No such snapshot' });
+  }
+});
+app.patch('/api/boards/:id/snapshots/:sid', express.json(), async (req, res) => {
+  const dir = snapDir(req.params.id);
+  if (!dir) return void res.status(400).json({ error: 'Bad board id' });
+  const index = (await readIndex(dir)).map((s) => (s.id === req.params.sid ? { ...s, name: String(req.body?.name ?? s.name), auto: false } : s));
+  await writeFile(path.join(dir, 'index.json'), JSON.stringify(index, null, 1));
+  res.json({ ok: true });
+});
+app.delete('/api/boards/:id/snapshots/:sid', async (req, res) => {
+  const dir = snapDir(req.params.id);
+  if (!dir || !/^s-[a-z0-9]+$/.test(req.params.sid)) return void res.status(400).json({ error: 'Bad id' });
+  await unlink(path.join(dir, `${req.params.sid}.json`)).catch(() => {});
+  await writeFile(path.join(dir, 'index.json'), JSON.stringify((await readIndex(dir)).filter((s) => s.id !== req.params.sid), null, 1));
   res.json({ ok: true });
 });
 

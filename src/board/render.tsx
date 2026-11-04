@@ -1,0 +1,291 @@
+import { useEffect, useRef, type CSSProperties, memo } from 'react';
+import { textCss } from './measure';
+import type { BNode, BoardDoc, Paint } from './types';
+
+export function hexA(hex: string, a = 1): string {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.padEnd(6, '0');
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/** Fills are stored bottom → top, like Figma's list read from the bottom. */
+function paintLayer(p: Paint): string {
+  if (p.type === 'IMAGE' && p.src) return `url("${p.src}")`;
+  if (p.type === 'LINEAR') return `linear-gradient(180deg, ${hexA(p.color, p.opacity)}, ${hexA(p.to ?? '#ffffff', p.opacity)})`;
+  const c = hexA(p.color, p.opacity);
+  return `linear-gradient(${c}, ${c})`;
+}
+
+function backgrounds(fills: Paint[]): CSSProperties {
+  const vis = fills.filter((f) => f.visible).reverse();
+  if (!vis.length) return {};
+  return {
+    backgroundImage: vis.map(paintLayer).join(', '),
+    backgroundSize: vis.map((f) => (f.type === 'IMAGE' ? (f.fit === 'FIT' ? 'contain' : 'cover') : 'auto')).join(', '),
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+  };
+}
+
+const firstVisible = (ps: Paint[]) => ps.filter((p) => p.visible).slice(-1)[0];
+
+function shadows(n: BNode): string[] {
+  const out: string[] = [];
+  const st = firstVisible(n.strokes);
+  if (st && n.strokeWeight > 0) {
+    const c = hexA(st.color, st.opacity);
+    const w = n.strokeWeight;
+    if (n.strokeAlign === 'INSIDE') out.push(`inset 0 0 0 ${w}px ${c}`);
+    else if (n.strokeAlign === 'OUTSIDE') out.push(`0 0 0 ${w}px ${c}`);
+    else out.push(`inset 0 0 0 ${w / 2}px ${c}`, `0 0 0 ${w / 2}px ${c}`);
+  }
+  for (const e of n.effects) {
+    if (!e.visible) continue;
+    if (e.type === 'DROP_SHADOW') out.push(`${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`);
+    if (e.type === 'INNER_SHADOW') out.push(`inset ${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`);
+  }
+  return out;
+}
+
+export function radiusCss(n: BNode): string | undefined {
+  if (n.type === 'ELLIPSE') return '50%';
+  if (n.radii) return n.radii.map((r) => `${r}px`).join(' ');
+  return n.radius ? `${n.radius}px` : undefined;
+}
+
+function polyPoints(n: BNode): string {
+  const pts: string[] = [];
+  const cx = n.w / 2;
+  const cy = n.h / 2;
+  const count = Math.max(3, n.points ?? 3);
+  const star = n.type === 'STAR';
+  const steps = star ? count * 2 : count;
+  for (let i = 0; i < steps; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / steps;
+    const k = star && i % 2 === 1 ? (n.innerRadius ?? 0.38) : 1;
+    pts.push(`${cx + Math.cos(a) * cx * k},${cy + Math.sin(a) * cy * k}`);
+  }
+  return pts.join(' ');
+}
+
+function SvgShape({ n }: { n: BNode }) {
+  const fill = firstVisible(n.fills);
+  const st = firstVisible(n.strokes);
+  const sw = st ? n.strokeWeight : 0;
+  const gid = `g-${n.id}`;
+  const fillAttr = !fill ? 'none' : fill.type === 'IMAGE' ? `url(#${gid})` : fill.type === 'LINEAR' ? `url(#${gid})` : hexA(fill.color, fill.opacity);
+  const strokeAttr = st ? hexA(st.color, st.opacity) : 'none';
+  const defs = fill && (fill.type === 'LINEAR' || fill.type === 'IMAGE') && (
+    <defs>
+      {fill.type === 'LINEAR' ? (
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={hexA(fill.color, fill.opacity)} />
+          <stop offset="1" stopColor={hexA(fill.to ?? '#ffffff', fill.opacity)} />
+        </linearGradient>
+      ) : (
+        <pattern id={gid} width="1" height="1" patternContentUnits="objectBoundingBox">
+          <image href={fill.src} width="1" height="1" preserveAspectRatio={fill.fit === 'FIT' ? 'xMidYMid meet' : 'xMidYMid slice'} />
+        </pattern>
+      )}
+    </defs>
+  );
+  if (n.type === 'LINE' || n.type === 'ARROW') {
+    const hw = Math.max(sw, 1);
+    const head = Math.max(6, sw * 4);
+    return (
+      <svg width={Math.max(n.w, 1)} height={hw} style={{ position: 'absolute', left: 0, top: -hw / 2, overflow: 'visible' }}>
+        <line x1={0} y1={hw / 2} x2={n.w} y2={hw / 2} stroke={strokeAttr} strokeWidth={sw} strokeLinecap="butt" />
+        {n.type === 'ARROW' && <polyline points={`${n.w - head},${hw / 2 - head * 0.6} ${n.w},${hw / 2} ${n.w - head},${hw / 2 + head * 0.6}`} fill="none" stroke={strokeAttr} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" />}
+      </svg>
+    );
+  }
+  const common = { fill: fillAttr, stroke: strokeAttr, strokeWidth: sw, vectorEffect: 'non-scaling-stroke' as const, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  if (n.type === 'VECTOR') {
+    const [vw, vh] = n.viewBox ?? [n.w, n.h];
+    return (
+      <svg width={n.w} height={n.h} viewBox={`0 0 ${vw || 1} ${vh || 1}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+        {defs}
+        <path d={n.path} {...common} />
+      </svg>
+    );
+  }
+  return (
+    <svg width={n.w} height={n.h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+      {defs}
+      <polygon points={polyPoints(n)} {...common} />
+    </svg>
+  );
+}
+
+export function nodeStyle(n: BNode, root = false): CSSProperties {
+  const tr: string[] = [];
+  if (n.rotation) tr.push(`rotate(${n.rotation}deg)`);
+  if (n.flipX) tr.push('scaleX(-1)');
+  if (n.flipY) tr.push('scaleY(-1)');
+  const svgShape = ['POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type);
+  const filters: string[] = [];
+  for (const e of n.effects) {
+    if (!e.visible) continue;
+    if (e.type === 'LAYER_BLUR') filters.push(`blur(${e.blur}px)`);
+    if (svgShape && e.type === 'DROP_SHADOW') filters.push(`drop-shadow(${e.x}px ${e.y}px ${e.blur / 2}px ${hexA(e.color, e.opacity)})`);
+  }
+  const bgBlur = n.effects.find((e) => e.visible && e.type === 'BACKGROUND_BLUR');
+  const s: CSSProperties = {
+    position: 'absolute',
+    left: root ? 0 : n.x,
+    top: root ? 0 : n.y,
+    width: n.w,
+    height: n.type === 'LINE' || n.type === 'ARROW' ? 0 : n.h,
+    transform: tr.length ? tr.join(' ') : undefined,
+    opacity: n.opacity !== 1 ? n.opacity : undefined,
+    display: n.visible ? undefined : 'none',
+    borderRadius: n.type === 'TEXT' || svgShape ? undefined : radiusCss(n),
+    overflow: n.clip && n.type !== 'SECTION' ? 'hidden' : 'visible',
+    filter: filters.length ? filters.join(' ') : undefined,
+    backdropFilter: bgBlur ? `blur(${bgBlur.blur}px)` : undefined,
+    mixBlendMode: (n.blend as CSSProperties['mixBlendMode']) || undefined,
+    boxSizing: 'border-box',
+  };
+  if (!svgShape && n.type !== 'TEXT') {
+    Object.assign(s, backgrounds(n.fills));
+    const sh = shadows(n);
+    if (sh.length) s.boxShadow = sh.join(', ');
+  }
+  if (n.type === 'SECTION') {
+    s.borderRadius = 2;
+    if (!s.boxShadow) s.boxShadow = 'inset 0 0 0 1px rgba(0,0,0,0.1)';
+  }
+  if (n.type === 'TEXT') {
+    const f = firstVisible(n.fills);
+    Object.assign(s, textCss(n), {
+      color: f ? hexA(f.color, f.opacity) : 'transparent',
+      display: n.visible ? 'flex' : 'none',
+      flexDirection: 'column',
+      justifyContent: n.textAlignV === 'CENTER' ? 'center' : n.textAlignV === 'BOTTOM' ? 'flex-end' : 'flex-start',
+      whiteSpace: n.sizeH === 'HUG' ? 'pre' : 'pre-wrap',
+    });
+  }
+  return s;
+}
+
+/** Stretch raw SVG to its layer box. */
+const svgCache = new Map<string, string>();
+function fitSvg(svg: string): string {
+  let out = svgCache.get(svg);
+  if (out) return out;
+  out = svg.replace(/<svg\b([^>]*)>/, (_m, attrs: string) => {
+    const rest = attrs.replace(/\s(width|height)="[^"]*"/g, '').replace(/style="[^"]*"/, '');
+    return `<svg${rest} width="100%" height="100%" style="display:block;overflow:visible">`;
+  });
+  if (svgCache.size > 500) svgCache.clear();
+  svgCache.set(svg, out);
+  return out;
+}
+
+type NodeViewProps = { id: string; doc: BoardDoc; editing?: string | null; onTextChange?: (id: string, text: string) => void; onTextDone?: () => void; root?: boolean };
+/** Same layer and same layers beneath it (by reference: an edit copies only what it changes). */
+function sameSubtree(a: BoardDoc, b: BoardDoc, id: string): boolean {
+  const x = a.nodes[id];
+  if (x !== b.nodes[id]) return false;
+  if (x) for (const c of x.children) if (!sameSubtree(a, b, c)) return false;
+  return true;
+}
+/** A layer re-renders only when it, or something inside it, changed: moving one frame redraws that frame,
+ *  not the other few thousand layers on the page. */
+export const NodeView = memo(NodeViewImpl, (p: NodeViewProps, q: NodeViewProps) => p.id === q.id && p.editing === q.editing && p.onTextChange === q.onTextChange && p.onTextDone === q.onTextDone && p.root === q.root && (p.doc === q.doc || sameSubtree(p.doc, q.doc, p.id)));
+
+const TRUNCATE: CSSProperties = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+
+function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root }: NodeViewProps) {
+  const n = doc.nodes[id];
+  if (!n) return null;
+  const style = nodeStyle(n, root);
+  if (n.type === 'TEXT') {
+    if (editing === id) return <TextEditor n={n} style={style} onChange={(t) => onTextChange?.(id, t)} onDone={() => onTextDone?.()} />;
+    return (
+      <div data-node={id} style={style}>
+        <span style={n.truncate ? TRUNCATE : undefined}>{n.text || '​'}</span>
+      </div>
+    );
+  }
+  if (n.svg) {
+    const f = firstVisible(n.fills);
+    return <div data-node={id} style={{ ...style, color: f ? hexA(f.color, f.opacity) : undefined, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: fitSvg(n.svg) }} />;
+  }
+  const svg = ['POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type);
+  return (
+    <div data-node={id} style={style}>
+      {svg && <SvgShape n={n} />}
+      {n.children.map((c) => (
+        <NodeView key={c} id={c} doc={doc} editing={editing} onTextChange={onTextChange} onTextDone={onTextDone} />
+      ))}
+      {n.type === 'COMPONENT_SET' && <div style={{ position: 'absolute', inset: 0, border: '1px dashed #9747FF', borderRadius: radiusCss(n), pointerEvents: 'none' }} />}
+    </div>
+  );
+}
+
+function TextEditor({ n, style, onChange, onDone }: { n: BNode; style: CSSProperties; onChange: (t: string) => void; onDone: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.innerText = n.text ?? '';
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div
+      ref={ref}
+      data-node={n.id}
+      data-editing="true"
+      contentEditable
+      suppressContentEditableWarning
+      spellCheck={false}
+      style={{ ...style, outline: 'none', cursor: 'text', display: 'block', minWidth: 2, caretColor: '#0D99FF' }}
+      onInput={(e) => onChange((e.currentTarget as HTMLDivElement).innerText.replace(/\n$/, ''))}
+      onBlur={onDone}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onDone();
+        }
+        e.stopPropagation();
+      }}
+      onPaste={(e) => {
+        e.preventDefault();
+        document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+      }}
+    />
+  );
+}
+
+/** Static render of a page or node, scaled to fit a box. Used for file thumbnails and the assets panel. */
+export function Thumb({ doc, ids, width, height, bg }: { doc: BoardDoc; ids: string[]; width: number; height: number; bg?: string }) {
+  const nodes = ids.map((i) => doc.nodes[i]).filter(Boolean);
+  if (!nodes.length) return <div style={{ width, height, background: bg }} />;
+  const x1 = Math.min(...nodes.map((n) => n.x));
+  const y1 = Math.min(...nodes.map((n) => n.y));
+  const x2 = Math.max(...nodes.map((n) => n.x + n.w));
+  const y2 = Math.max(...nodes.map((n) => n.y + n.h));
+  const k = Math.min(width / Math.max(1, x2 - x1), height / Math.max(1, y2 - y1)) * 0.86;
+  const ox = (width - (x2 - x1) * k) / 2;
+  const oy = (height - (y2 - y1) * k) / 2;
+  return (
+    <div style={{ width, height, background: bg, position: 'relative', overflow: 'hidden', pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${ox}px, ${oy}px) scale(${k}) translate(${-x1}px, ${-y1}px)` }}>
+        {ids.map((i) => (
+          <NodeView key={i} id={i} doc={doc} />
+        ))}
+      </div>
+    </div>
+  );
+}

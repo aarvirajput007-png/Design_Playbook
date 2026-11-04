@@ -1,0 +1,161 @@
+import type { FigmaPayload, FrameNode, Paint as FPaint, TreeNode, Effect as FEffect } from '../lib/figma-tree';
+import type { BNode, BoardDoc, Paint } from './types';
+
+/** Board layers → the Playbook Figma payload, so ⌘V in Figma gives the same auto layout, not a flattened picture. */
+
+const rgba = (hex: string, a: number) => {
+  const h = hex.replace('#', '').padEnd(6, '0');
+  return { r: parseInt(h.slice(0, 2), 16) / 255, g: parseInt(h.slice(2, 4), 16) / 255, b: parseInt(h.slice(4, 6), 16) / 255, a };
+};
+
+function paints(ps: Paint[]): FPaint[] {
+  return ps
+    .filter((p) => p.visible && (p.type !== 'IMAGE' || p.src))
+    .map((p): FPaint =>
+      p.type === 'IMAGE'
+        ? { type: 'IMAGE', src: p.src!, fit: p.fit === 'FIT' ? 'FIT' : 'FILL', opacity: p.opacity }
+        : p.type === 'LINEAR'
+        ? { type: 'GRADIENT_LINEAR' as const, angle: 180, stops: [{ pos: 0, color: rgba(p.color, p.opacity) }, { pos: 1, color: rgba(p.to ?? '#ffffff', p.opacity) }] }
+        : { type: 'SOLID' as const, color: rgba(p.color, p.opacity) },
+    );
+}
+
+function effects(n: BNode): FEffect[] {
+  return n.effects
+    .filter((e) => e.visible)
+    .map((e) => ({ type: e.type, color: rgba(e.color, e.opacity), x: e.x, y: e.y, blur: e.blur, spread: e.spread }));
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function svgFor(n: BNode): string {
+  const f = n.fills.filter((p) => p.visible).slice(-1)[0];
+  const s = n.strokes.filter((p) => p.visible).slice(-1)[0];
+  const fill = f ? (f.type === 'IMAGE' ? '#D9D9D9' : f.color) : 'none';
+  const fo = f ? f.opacity : 1;
+  const stroke = s ? `stroke="${s.color}" stroke-opacity="${s.opacity}" stroke-width="${n.strokeWeight}"` : '';
+  const w = Math.max(n.w, 1);
+  const h = Math.max(n.h, 1);
+  let body = '';
+  if (n.type === 'ELLIPSE') body = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" fill-opacity="${fo}" ${stroke}/>`;
+  else if (n.type === 'LINE' || n.type === 'ARROW') {
+    const head = Math.max(6, n.strokeWeight * 4);
+    body = `<path d="M0 0 L${w} 0${n.type === 'ARROW' ? ` M${w - head} ${-head * 0.6} L${w} 0 L${w - head} ${head * 0.6}` : ''}" fill="none" ${stroke || 'stroke="#000"'}/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1" viewBox="0 0 ${w} 1" style="overflow:visible">${body}</svg>`;
+  } else if (n.type === 'VECTOR') {
+    const [vw, vh] = n.viewBox ?? [w, h];
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none" style="overflow:visible"><path d="${esc(n.path ?? '')}" fill="${fill}" fill-opacity="${fo}" ${stroke}/></svg>`;
+  } else {
+    const cx = w / 2;
+    const cy = h / 2;
+    const count = Math.max(3, n.points ?? 3);
+    const steps = n.type === 'STAR' ? count * 2 : count;
+    const pts: string[] = [];
+    for (let i = 0; i < steps; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / steps;
+      const k = n.type === 'STAR' && i % 2 ? (n.innerRadius ?? 0.38) : 1;
+      pts.push(`${(cx + Math.cos(a) * cx * k).toFixed(2)},${(cy + Math.sin(a) * cy * k).toFixed(2)}`);
+    }
+    body = `<polygon points="${pts.join(' ')}" fill="${fill}" fill-opacity="${fo}" ${stroke}/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible">${body}</svg>`;
+}
+
+function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null {
+  const n = doc.nodes[id];
+  if (!n || !n.visible) return null;
+  const base = {
+    name: n.name,
+    x: n.x,
+    y: n.y,
+    w: n.w,
+    h: n.h,
+    abs: parentAL ? !!n.absolute : undefined,
+    sizeH: parentAL || n.type === 'TEXT' || n.layout !== 'NONE' ? n.sizeH : ('FIXED' as const),
+    sizeV: parentAL || n.type === 'TEXT' || n.layout !== 'NONE' ? n.sizeV : ('FIXED' as const),
+    opacity: n.opacity !== 1 ? n.opacity : undefined,
+    bid: n.id,
+    mainRef: n.mainRef,
+    overrides: n.overrides?.length ? n.overrides : undefined,
+  };
+  if (n.type === 'TEXT') {
+    const f = n.fills.filter((p) => p.visible).slice(-1)[0];
+    return {
+      ...base,
+      t: 'text',
+      runs: [{ text: n.text ?? '', size: n.fontSize ?? 16, weight: n.fontWeight ?? 400, italic: !!n.italic, color: f ? rgba(f.color, f.opacity) : { r: 0, g: 0, b: 0, a: 1 }, underline: !!n.underline, strike: !!n.strike }],
+      family: n.fontFamily ?? 'Inter',
+      line: n.lineHeight ?? null,
+      tracking: ((n.letterSpacing ?? 0) / 100) * (n.fontSize ?? 16),
+      align: n.textAlign === 'JUSTIFY' ? 'LEFT' : (n.textAlign ?? 'LEFT'),
+      upper: n.textCase === 'UPPER',
+      truncate: !!n.truncate || (n.sizeH === 'FIXED' && !!n.clip && !!n.lineHeight && n.h <= n.lineHeight * 1.5),
+    };
+  }
+  if (n.svg) {
+    // icons draw in currentColor: bake the layer's fill in so Figma gets the colour
+    const f = n.fills.filter((p) => p.visible).slice(-1)[0];
+    return { ...base, t: 'svg', svg: f ? n.svg.replace(/currentColor/g, f.color) : n.svg };
+  }
+  if (['ELLIPSE', 'POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type)) return { ...base, t: 'svg', svg: svgFor(n) };
+  // grid flow has no Figma-clipboard equivalent yet: its laid-out positions paste as a plain frame
+  const al = n.layout !== 'NONE' && n.layout !== 'GRID';
+  const r = n.radii ?? [n.radius, n.radius, n.radius, n.radius];
+  const st = n.strokes.filter((p) => p.visible);
+  const frame: FrameNode = {
+    ...base,
+    t: 'frame',
+    layout: n.layout === 'GRID' ? 'NONE' : n.layout,
+    wrap: n.wrap,
+    gap: n.gap,
+    pad: n.pad,
+    main: n.mainAlign,
+    cross: n.crossAlign,
+    fills: n.type === 'GROUP' ? [] : paints(n.fills),
+    strokes: paints(st),
+    strokeW: st.length ? n.strokeWeight : 0,
+    radius: r,
+    effects: effects(n),
+    clip: n.type === 'GROUP' ? false : n.clip,
+    children: n.children.map((c) => convert(doc, c, al)).filter((c): c is TreeNode => !!c),
+  };
+  if (!al) frame.layout = 'NONE';
+  if (n.type === 'COMPONENT') (frame.kind = 'COMPONENT'), (frame.ref = n.id);
+  else if (n.type === 'COMPONENT_SET') frame.kind = 'COMPONENT_SET';
+  else if (n.type === 'INSTANCE' && n.componentId && doc.nodes[n.componentId]?.type === 'COMPONENT') (frame.kind = 'INSTANCE'), (frame.ref = n.componentId);
+  return frame;
+}
+
+/** Main components used by instances under `id` that are not themselves under `id` (nor under another main found). */
+function mainsOutside(doc: BoardDoc, id: string): string[] {
+  const under = (n: string, root: string) => {
+    for (let c = doc.nodes[n]; c; c = doc.nodes[c.parent]) if (c.id === root) return true;
+    return false;
+  };
+  const out: string[] = [];
+  const scan = (root: string) => {
+    const walk = (n: string) => {
+      const x = doc.nodes[n];
+      if (!x) return;
+      if (x.type === 'INSTANCE' && x.componentId && doc.nodes[x.componentId]?.type === 'COMPONENT' && !under(x.componentId, id) && !out.some((m) => under(x.componentId!, m)) && !out.includes(x.componentId)) {
+        out.push(x.componentId);
+        scan(x.componentId);
+      }
+      x.children.forEach(walk);
+    };
+    walk(root);
+  };
+  scan(id);
+  return out;
+}
+
+export function boardToFigma(doc: BoardDoc, id: string): FigmaPayload {
+  const root = convert(doc, id, false);
+  if (!root) throw new Error('Nothing visible to copy');
+  root.x = 0;
+  root.y = 0;
+  const mains = mainsOutside(doc, id)
+    .map((m) => convert(doc, m, false))
+    .filter((m): m is FrameNode => !!m && m.t === 'frame');
+  return { kind: 'playbook-figma', version: 1, name: doc.nodes[id].name, platform: 'web', root, ...(mains.length ? { mains } : {}) };
+}

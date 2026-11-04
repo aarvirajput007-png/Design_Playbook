@@ -14,3 +14,11 @@ scripts/refs/rejected.txt
 
 # screenshots brought into Studio critique projects: client work, keep out of git and the public site
 public/studio/
+
+# Board working files: automatic snapshots, rotating backups, journals, captured Figma pastes
+data/board-snapshots/
+data/boards/*.bak*
+data/boards/*.journal.ndjson
+data/boards/*.tmp
+data/boards/zz-*
+data/figma-pastes/

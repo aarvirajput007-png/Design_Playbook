@@ -1,9 +1,10 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, Brush, Calculator, ChevronLeft, Compass, Eye, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes, UsersRound } from 'lucide-react';
-import type { Page } from '../lib/route';
+import { BookOpen, Brush, Calculator, PenTool, ChevronLeft, Compass, Eye, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes, UsersRound } from 'lucide-react';
+import { useHash, type Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
 const NAV: { id: Page; label: string; icon: typeof LayoutGrid; kicker: string; headline: string; sub: string }[] = [
+  { id: 'board', label: 'Board', icon: PenTool, kicker: 'Design files', headline: 'Design it here.', sub: 'A Figma-style canvas — frames, sections, components, auto layout — with the same shortcuts. Copies into Figma as real auto layout.' },
   { id: 'studio', label: 'Studio', icon: UsersRound, kicker: 'Six specialists, one brief', headline: 'From requirement to approach.', sub: 'Bring a PRD or a hallway conversation. The team questions it, explores two directions and argues it out before you decide.' },
   { id: 'library', label: 'Library', icon: LayoutGrid, kicker: 'Curated component library', headline: 'Build smarter interfaces.', sub: 'Production-ready patterns with the spacing, states and logic behind each one.' },
   { id: 'kits', label: 'Kits', icon: Rocket, kicker: 'Start from zero', headline: 'The first screens, solved.', sub: 'Complete flows — sign-in, onboarding, checkout — in order, ready to paste and adapt.' },
@@ -66,6 +67,9 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
   // no page-change clearing here: the detail view that set the hero clears it on unmount.
   // An AppShell-level clear also fires after the detail's mount effect on a fresh page load
   // and wipes the hero the detail just set.
+  const hash = useHash();
+  // an open board is a full-bleed editor: no hero, no page scroll
+  const fullBleed = page === 'board' && /^#\/?board\/[^/?]+/.test(hash);
   const current = NAV.find((n) => n.id === page)!;
   const h = hero ?? current;
 
@@ -120,6 +124,9 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {fullBleed ? (
+          <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
+        ) : (
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className={`flex items-end justify-between gap-8 px-8 max-lg:px-6 ${hero ? 'border-b border-line pb-6 pt-7' : 'pb-6 pt-7'}`}>
             {hero ? (
@@ -163,6 +170,7 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
             <PageHeroContext.Provider value={setHero}>{children}</PageHeroContext.Provider>
           </PageStatContext.Provider>
         </main>
+        )}
       </div>
     </div>
   );

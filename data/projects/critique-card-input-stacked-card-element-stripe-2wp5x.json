@@ -1,0 +1,64 @@
+{
+  "id": "critique-card-input-stacked-card-element-stripe-2wp5x",
+  "title": "Critique · Card input / Stacked card element (Stripe)",
+  "requestType": "critique",
+  "inputKind": "prd",
+  "request": "Critique this design: what works, what doesn’t and why, and propose a better version.",
+  "existingScreen": {
+    "image": "/studio/critique-card-input-stacked-card-element-stripe-2wp5x-1793730774359.png",
+    "note": "From Board — Untitled / Card input / Stacked card element (Stripe) (400×475)"
+  },
+  "ambition": 2,
+  "contextVersion": 1,
+  "brief": {
+    "problem": "",
+    "audience": "",
+    "scope": "",
+    "exclusions": "",
+    "success": "",
+    "acceptance": []
+  },
+  "questions": [],
+  "define": {
+    "findings": [],
+    "journey": [],
+    "screens": []
+  },
+  "directions": [],
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
+  "discussion": {
+    "status": "not_started",
+    "rounds": []
+  },
+  "decisions": [],
+  "stages": {
+    "brief": {
+      "status": "working"
+    },
+    "define": {
+      "status": "upcoming"
+    },
+    "explore": {
+      "status": "upcoming"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "upcoming"
+    }
+  },
+  "requests": [
+    {
+      "id": "r-eu0stpnf4",
+      "kind": "critique",
+      "at": "2026-11-03T18:32:54.352Z"
+    }
+  ],
+  "createdAt": "2026-11-03T18:32:54.352Z",
+  "updatedAt": "2026-11-03T18:32:54.359Z"
+}

@@ -10,11 +10,13 @@ import { CalculatorPage } from './pages/Calculator';
 import { StudioPage } from './pages/Studio';
 import { Guidelines } from './pages/Guidelines';
 import { Discover } from './pages/Discover';
+import { BoardPage } from './pages/Board';
 
 export function App() {
   const [page, navigate] = useRoute();
   return (
     <AppShell page={page} onNavigate={navigate}>
+      {page === 'board' && <BoardPage />}
       {page === 'studio' && <StudioPage />}
       {page === 'library' && <Library />}
       {page === 'kits' && <Kits />}

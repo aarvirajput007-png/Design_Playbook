@@ -3,7 +3,7 @@
  * dist/static-api/*.json. vercel.json rewrites /api/... to these files, so the deployed
  * site browses exactly like local; edits stay a local-only feature.
  */
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,4 +40,36 @@ const files: Record<string, unknown> = {
 
 await mkdir(OUT, { recursive: true });
 for (const [name, value] of Object.entries(files)) await writeFile(path.join(OUT, name), JSON.stringify(value));
-console.log(`static api: ${Object.keys(files).length} files → dist/static-api`);
+
+// Boards: the list (light, for the file browser) and each board in full. The hosted site is read-only:
+// edits made there stay in that browser. Board images and the fonts used for Figma copies ship too.
+type BNode = { id: string; parent: string; children: string[]; fills?: { src?: string; type?: string }[] };
+type BDoc = { id: string; pages?: { id: string; children: string[] }[]; nodes?: Record<string, BNode>; updatedAt?: string } & Record<string, unknown>;
+const boardsDir = path.join(ROOT, 'data/boards');
+const boardFiles = (await readdir(boardsDir).catch(() => [] as string[])).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.startsWith('zz-'));
+const previews: unknown[] = [];
+await mkdir(path.join(OUT, 'boards'), { recursive: true });
+for (const f of boardFiles) {
+  const doc = JSON.parse(await readFile(path.join(boardsDir, f), 'utf8')) as BDoc;
+  await writeFile(path.join(OUT, 'boards', f), JSON.stringify(doc));
+  const page = doc.pages?.[0];
+  const nodes: Record<string, BNode> = {};
+  const keep = (id: string, depth: number) => {
+    const n = doc.nodes?.[id];
+    if (!n || depth > 3) return;
+    nodes[id] = { ...n, children: depth === 3 ? [] : n.children, fills: (n.fills ?? []).map((p) => (p.type === 'IMAGE' && p.src?.startsWith('data:') ? { ...p, type: 'SOLID', src: undefined } : p)) };
+    if (depth < 3) n.children.forEach((c) => keep(c, depth + 1));
+  };
+  page?.children.forEach((c) => keep(c, 1));
+  const { system: _s, comments: _c, ...rest } = doc;
+  previews.push({ ...rest, nodes, preview: true });
+}
+previews.sort((a, b) => String((b as BDoc).updatedAt).localeCompare(String((a as BDoc).updatedAt)));
+await writeFile(path.join(OUT, 'boards.json'), JSON.stringify(previews));
+for (const [from, to] of [['data/board-assets', 'board-assets'], ['data/board-fonts', 'fonts']] as const) {
+  const src = path.join(ROOT, from);
+  const dst = path.join(OUT, to);
+  await mkdir(dst, { recursive: true });
+  for (const f of await readdir(src).catch(() => [] as string[])) await copyFile(path.join(src, f), path.join(dst, f));
+}
+console.log(`static api: ${Object.keys(files).length} files, ${boardFiles.length} boards, images and fonts → dist/static-api`);

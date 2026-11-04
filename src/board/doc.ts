@@ -1,0 +1,1231 @@
+import { measureText, textBaseline } from './measure';
+import { applySystem, unbindFor } from './system';
+import { applyVariables, unbindVars } from './vars';
+import { isContainer, isFrameish, type BNode, type BoardDoc, type BPage, type Box, type NodeType, type Paint } from './types';
+
+/* ---------- ids & defaults ---------- */
+
+let seq = 0;
+export const uid = () => `${Date.now().toString(36)}${(seq++ % 1296).toString(36).padStart(2, '0')}${Math.random().toString(36).slice(2, 6)}`;
+
+export const solid = (color: string, opacity = 1): Paint => ({ id: uid(), type: 'SOLID', color, opacity, visible: true });
+
+const NAMES: Partial<Record<NodeType, string>> = {
+  FRAME: 'Frame',
+  SECTION: 'Section',
+  GROUP: 'Group',
+  COMPONENT: 'Component',
+  COMPONENT_SET: 'Component set',
+  RECTANGLE: 'Rectangle',
+  ELLIPSE: 'Ellipse',
+  POLYGON: 'Polygon',
+  STAR: 'Star',
+  LINE: 'Line',
+  ARROW: 'Arrow',
+  VECTOR: 'Vector',
+  TEXT: 'Text',
+  IMAGE: 'Image',
+};
+
+/** Figma numbers new layers per kind: Frame 1, Frame 2, Rectangle 1… */
+export function nextName(doc: BoardDoc, base: string): string {
+  const re = new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (\\d+)$`);
+  let max = 0;
+  for (const n of Object.values(doc.nodes)) {
+    const m = n.name.match(re);
+    if (m) max = Math.max(max, +m[1]);
+  }
+  return `${base} ${max + 1}`;
+}
+
+export const baseName = (type: NodeType) => NAMES[type] ?? type;
+
+export function makeNode(type: NodeType, parent: string, box: Partial<Box> = {}, extra: Partial<BNode> = {}): BNode {
+  const shape = ['RECTANGLE', 'ELLIPSE', 'POLYGON', 'STAR', 'VECTOR'].includes(type);
+  const frameish = ['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE'].includes(type);
+  const line = type === 'LINE' || type === 'ARROW';
+  const n: BNode = {
+    id: uid(),
+    type,
+    name: NAMES[type] ?? type,
+    parent,
+    children: [],
+    x: Math.round(box.x ?? 0),
+    y: Math.round(box.y ?? 0),
+    w: Math.max(box.w ?? 100, line ? 0 : 0.01),
+    h: Math.max(box.h ?? 100, 0),
+    rotation: 0,
+    visible: true,
+    locked: false,
+    opacity: 1,
+    fills: frameish ? [solid('#FFFFFF')] : type === 'SECTION' ? [solid('#FFFFFF')] : shape ? [solid('#D9D9D9')] : type === 'TEXT' ? [solid('#000000')] : [],
+    strokes: line ? [solid('#000000')] : type === 'VECTOR' ? [solid('#000000')] : [],
+    strokeWeight: 1,
+    strokeAlign: line || type === 'VECTOR' ? 'CENTER' : 'INSIDE',
+    radius: type === 'SECTION' ? 0 : 0,
+    effects: [],
+    clip: frameish && type !== 'COMPONENT_SET',
+    layout: 'NONE',
+    gap: 10,
+    pad: [0, 0, 0, 0],
+    mainAlign: 'MIN',
+    crossAlign: 'MIN',
+    sizeH: 'FIXED',
+    sizeV: 'FIXED',
+    ...extra,
+  };
+  if (type === 'TEXT') {
+    Object.assign(n, {
+      text: extra.text ?? '',
+      fontFamily: 'Inter',
+      fontSize: 16,
+      fontWeight: 400,
+      lineHeight: null,
+      letterSpacing: 0,
+      textAlign: 'LEFT',
+      textAlignV: 'TOP',
+      sizeH: 'HUG',
+      sizeV: 'HUG',
+      ...extra,
+    });
+  }
+  if (type === 'POLYGON') n.points = extra.points ?? 3;
+  if (type === 'STAR') {
+    n.points = extra.points ?? 5;
+    n.innerRadius = extra.innerRadius ?? 0.38;
+  }
+  if (type === 'COMPONENT_SET') {
+    n.fills = [];
+    n.strokes = [{ ...solid('#9747FF'), id: uid() }];
+    n.strokeAlign = 'INSIDE';
+    n.radius = 5;
+  }
+  return n;
+}
+
+/* ---------- draft: copy-on-write editing ---------- */
+
+const same = (a: unknown, b: unknown) => a === b || (typeof a === 'object' && typeof b === 'object' && a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
+function sameRecord(a: object, b: object) {
+  const ra = a as Record<string, unknown>;
+  const rb = b as Record<string, unknown>;
+  for (const k in ra) if (!same(ra[k], rb[k])) return false;
+  for (const k in rb) if (!(k in ra) && rb[k] !== undefined) return false;
+  return true;
+}
+
+export class Draft {
+  doc: BoardDoc;
+  private touched = new Set<string>();
+  private base: BoardDoc;
+  constructor(base: BoardDoc) {
+    this.base = base;
+    this.doc = { ...base, nodes: { ...base.nodes }, pages: base.pages.map((p) => ({ ...p, children: [...p.children] })) };
+  }
+  /** The top-level layers whose layout this edit can affect. A layer that only moved (x/y) inside a page
+   *  or a frame without auto layout affects nothing: moving a frame never re-lays out its children. */
+  layoutRoots(): string[] {
+    const roots = new Set<string>();
+    for (const id of this.touched) {
+      const now = this.doc.nodes[id];
+      const was = this.base.nodes[id];
+      if (!now) continue;
+      if (was) {
+        const parent = this.doc.nodes[now.parent];
+        const free = !parent || parent.layout === 'NONE';
+        if (free) {
+          let onlyMoved = true;
+          for (const k in now) if (k !== 'x' && k !== 'y' && !same((now as unknown as Record<string, unknown>)[k], (was as unknown as Record<string, unknown>)[k])) (onlyMoved = false);
+          if (onlyMoved) continue;
+        }
+      }
+      let top = id;
+      for (let p = now.parent; this.doc.nodes[p]; p = this.doc.nodes[p].parent) top = p;
+      roots.add(top);
+    }
+    return [...roots];
+  }
+  /** Layers and pages that were copied but ended up as they were get their original object back,
+   *  so a save sends only real changes and React re-renders only what changed. */
+  settle() {
+    for (const id of this.touched) {
+      const was = this.base.nodes[id];
+      const now = this.doc.nodes[id];
+      if (was && now && now !== was && sameRecord(was, now)) this.doc.nodes[id] = was;
+    }
+    this.doc.pages = this.doc.pages.map((p) => {
+      const b = this.base.pages.find((x) => x.id === p.id);
+      return b && sameRecord(b, p) ? b : p;
+    });
+    if (this.doc.pages.every((p, i) => p === this.base.pages[i]) && this.doc.pages.length === this.base.pages.length) this.doc.pages = this.base.pages;
+  }
+  get(id: string): BNode | undefined {
+    return this.doc.nodes[id];
+  }
+  mut(id: string): BNode {
+    if (!this.touched.has(id)) {
+      const cur = this.doc.nodes[id];
+      if (!cur) throw new Error(`No node ${id}`);
+      this.doc.nodes[id] = { ...cur, children: [...cur.children] };
+      this.touched.add(id);
+    }
+    return this.doc.nodes[id];
+  }
+  page(id: string): BPage | undefined {
+    return this.doc.pages.find((p) => p.id === id);
+  }
+  /** children array of a node or page, mutable */
+  kids(parent: string): string[] {
+    const pg = this.page(parent);
+    if (pg) return pg.children;
+    return this.mut(parent).children;
+  }
+  add(n: BNode, index?: number) {
+    this.doc.nodes[n.id] = n;
+    this.touched.add(n.id);
+    const k = this.kids(n.parent);
+    if (index === undefined || index < 0 || index > k.length) k.push(n.id);
+    else k.splice(index, 0, n.id);
+  }
+  remove(id: string) {
+    const n = this.get(id);
+    if (!n) return;
+    const k = this.kids(n.parent);
+    const i = k.indexOf(id);
+    if (i >= 0) k.splice(i, 1);
+    const drop = (x: string) => {
+      const c = this.doc.nodes[x];
+      if (!c) return;
+      c.children.forEach(drop);
+      delete this.doc.nodes[x];
+    };
+    drop(id);
+  }
+}
+
+/* ---------- tree helpers ---------- */
+
+export const isPageId = (doc: BoardDoc, id: string) => doc.pages.some((p) => p.id === id);
+
+export function pageOf(doc: BoardDoc, id: string): string {
+  let cur = id;
+  for (let i = 0; i < 200; i++) {
+    if (isPageId(doc, cur)) return cur;
+    const n = doc.nodes[cur];
+    if (!n) return doc.pages[0].id;
+    cur = n.parent;
+  }
+  return doc.pages[0].id;
+}
+
+export function ancestors(doc: BoardDoc, id: string): string[] {
+  const out: string[] = [];
+  let cur = doc.nodes[id]?.parent;
+  while (cur && doc.nodes[cur]) {
+    out.push(cur);
+    cur = doc.nodes[cur].parent;
+  }
+  return out;
+}
+
+export function isAncestor(doc: BoardDoc, anc: string, id: string) {
+  return ancestors(doc, id).includes(anc);
+}
+
+export function childrenOf(doc: BoardDoc, parent: string): string[] {
+  return doc.nodes[parent]?.children ?? doc.pages.find((p) => p.id === parent)?.children ?? [];
+}
+
+export function descendants(doc: BoardDoc, id: string): string[] {
+  const out: string[] = [];
+  const walk = (x: string) => {
+    for (const c of doc.nodes[x]?.children ?? []) {
+      out.push(c);
+      walk(c);
+    }
+  };
+  walk(id);
+  return out;
+}
+
+/** Absolute (page) position of a node's top-left, ignoring ancestor rotation. */
+export function absPos(doc: BoardDoc, id: string): { x: number; y: number } {
+  let x = 0;
+  let y = 0;
+  let cur: BNode | undefined = doc.nodes[id];
+  while (cur) {
+    x += cur.x;
+    y += cur.y;
+    cur = doc.nodes[cur.parent];
+  }
+  return { x, y };
+}
+
+export function absBox(doc: BoardDoc, id: string): Box {
+  const n = doc.nodes[id];
+  const p = absPos(doc, id);
+  if (!n) return { x: 0, y: 0, w: 0, h: 0 };
+  if (!n.rotation) return { x: p.x, y: p.y, w: n.w, h: n.h };
+  // axis-aligned bounds of the rotated box
+  const cx = p.x + n.w / 2;
+  const cy = p.y + n.h / 2;
+  const a = (n.rotation * Math.PI) / 180;
+  const c = Math.abs(Math.cos(a));
+  const s = Math.abs(Math.sin(a));
+  const w = n.w * c + n.h * s;
+  const h = n.w * s + n.h * c;
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+
+export function unionBox(boxes: Box[]): Box {
+  if (!boxes.length) return { x: 0, y: 0, w: 0, h: 0 };
+  const x1 = Math.min(...boxes.map((b) => b.x));
+  const y1 = Math.min(...boxes.map((b) => b.y));
+  const x2 = Math.max(...boxes.map((b) => b.x + b.w));
+  const y2 = Math.max(...boxes.map((b) => b.y + b.h));
+  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+}
+
+export const inAutoLayout = (doc: BoardDoc, n: BNode) => {
+  const p = doc.nodes[n.parent];
+  return !!p && isFrameish(p) && p.layout !== 'NONE' && !n.absolute;
+};
+
+/** Sort ids by their z-order (document order). */
+export function docOrder(doc: BoardDoc, ids: string[]): string[] {
+  const order = new Map<string, number>();
+  let i = 0;
+  const walk = (list: string[]) => {
+    for (const c of list) {
+      order.set(c, i++);
+      walk(doc.nodes[c]?.children ?? []);
+    }
+  };
+  doc.pages.forEach((p) => walk(p.children));
+  return [...ids].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+}
+
+/** Drop ids whose ancestor is also in the list. */
+export function topmost(doc: BoardDoc, ids: string[]): string[] {
+  const set = new Set(ids);
+  return ids.filter((id) => !ancestors(doc, id).some((a) => set.has(a)));
+}
+
+export function insideInstance(doc: BoardDoc, id: string) {
+  return ancestors(doc, id).some((a) => doc.nodes[a]?.type === 'INSTANCE');
+}
+
+/* ---------- layout engine ---------- */
+
+/** A layer's own size along one axis, ignoring any Fill: text at its natural width (or its height at
+ *  its current width), an auto-layout frame hugging its children, anything else as it is. */
+function naturalSize(d: Draft, c: BNode, horizontal: boolean): number {
+  if (c.type === 'TEXT') return horizontal ? measureText(c, null).w : measureText(c, c.sizeH === 'HUG' ? null : c.w).h;
+  if (!isFrameish(c) || c.layout === 'NONE' || c.layout === 'GRID') return horizontal ? c.w : c.h;
+  const fixed = horizontal ? c.sizeH === 'FIXED' : c.sizeV === 'FIXED';
+  if (fixed) return horizontal ? c.w : c.h;
+  const [pt, pr, pb, pl] = c.pad;
+  const kids = c.children.map((k) => d.get(k)!).filter((k) => k && k.visible && !k.absolute);
+  const sizes = kids.map((k) => naturalSize(d, k, horizontal));
+  const along = (c.layout === 'H') === horizontal;
+  const pad = horizontal ? pl + pr : pt + pb;
+  if (along) return sizes.reduce((s, v) => s + v, 0) + (c.mainAlign === 'SPACE_BETWEEN' ? 0 : c.gap * Math.max(0, kids.length - 1)) + pad;
+  return Math.max(0, ...sizes) + pad;
+}
+
+function layoutNode(d: Draft, id: string) {
+  const n = d.get(id);
+  if (!n) return;
+  for (const c of n.children) {
+    const cn = d.get(c);
+    if (cn && (isContainer(cn) || cn.type === 'TEXT')) layoutNode(d, c);
+  }
+  if (n.type === 'TEXT') return sizeText(d, id);
+  if (n.type === 'GROUP') return fitGroup(d, id);
+  if (!isFrameish(n) || n.layout === 'NONE') return;
+  if (n.layout === 'GRID') return layoutGrid(d, id);
+  if (n.layout === 'H' && n.wrap && n.sizeH !== 'HUG') return layoutWrap(d, id);
+
+  const f = d.mut(id);
+  const hz = f.layout === 'H';
+  const [pt, pr, pb, pl] = f.pad;
+  const flow = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
+  const mainOf = (c: BNode) => (hz ? c.w : c.h);
+  const crossOf = (c: BNode) => (hz ? c.h : c.w);
+  const mainSizing = (c: BNode) => (hz ? c.sizeH : c.sizeV);
+  const crossSizing = (c: BNode) => (hz ? c.sizeV : c.sizeH);
+  const padMain = hz ? pl + pr : pt + pb;
+  const padCross = hz ? pt + pb : pl + pr;
+  const hugMain = (hz ? f.sizeH : f.sizeV) === 'HUG';
+  const hugCross = (hz ? f.sizeV : f.sizeH) === 'HUG';
+  const gaps = f.mainAlign === 'SPACE_BETWEEN' ? 0 : f.gap * Math.max(0, flow.length - 1);
+
+  // Figma: a Fill child along an axis its parent hugs counts with its own natural size there
+  const own = (c: BNode, horizontal: boolean) => ((horizontal ? c.sizeH : c.sizeV) === 'FILL' ? naturalSize(d, c, horizontal) : horizontal ? c.w : c.h);
+  // main axis
+  if (hugMain) {
+    const total = flow.reduce((s, c) => s + own(c, hz), 0) + gaps + padMain;
+    if (hz) f.w = Math.max(total, 0.01);
+    else f.h = Math.max(total, 0.01);
+  } else {
+    const fills = flow.filter((c) => mainSizing(c) === 'FILL');
+    if (fills.length) {
+      const fixed = flow.filter((c) => mainSizing(c) !== 'FILL').reduce((s, c) => s + mainOf(c), 0);
+      const each = Math.max(1, ((hz ? f.w : f.h) - padMain - fixed - (f.mainAlign === 'SPACE_BETWEEN' ? 0 : f.gap * Math.max(0, flow.length - 1))) / fills.length);
+      for (const c of fills) {
+        const m = d.mut(c.id);
+        if (hz) m.w = each;
+        else m.h = each;
+        if (isContainer(m) || m.type === 'TEXT') layoutNode(d, c.id);
+      }
+    }
+  }
+  // cross axis
+  const fresh = () => f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
+  if (hugCross) {
+    const max = Math.max(0, ...fresh().map((c) => own(c, !hz)));
+    if (hz) f.h = Math.max(max + padCross, 0.01);
+    else f.w = Math.max(max + padCross, 0.01);
+  }
+  const innerCross = (hz ? f.h : f.w) - padCross;
+  for (const c of fresh()) {
+    if (crossSizing(c) === 'FILL') {
+      const m = d.mut(c.id);
+      if (hz) m.h = Math.max(1, innerCross);
+      else m.w = Math.max(1, innerCross);
+      if (isContainer(m) || m.type === 'TEXT') layoutNode(d, c.id);
+    }
+  }
+  // positions
+  const items = fresh();
+  const used = items.reduce((s, c) => s + mainOf(c), 0);
+  const innerMain = (hz ? f.w : f.h) - padMain;
+  let cursor = hz ? pl : pt;
+  let gap = f.gap;
+  if (f.mainAlign === 'CENTER') cursor += (innerMain - used - gaps) / 2;
+  else if (f.mainAlign === 'MAX') cursor += innerMain - used - gaps;
+  else if (f.mainAlign === 'SPACE_BETWEEN') gap = items.length > 1 ? (innerMain - used) / (items.length - 1) : 0;
+  // Text baseline (rows): each child's first text baseline lines up; a child without text uses its bottom
+  const baselineOf = (id: string): number | null => {
+    const n = d.get(id);
+    if (!n || n.visible === false) return null;
+    if (n.type === 'TEXT') return textBaseline(n);
+    for (const k of n.children) {
+      const b = baselineOf(k);
+      if (b != null) return d.get(k)!.y + b;
+    }
+    return null;
+  };
+  const base = hz && f.crossAlign === 'BASELINE' ? items.map((c) => baselineOf(c.id) ?? crossOf(d.get(c.id)!)) : null;
+  const maxBase = base ? Math.max(...base) : 0;
+  for (const [i, c] of items.entries()) {
+    const m = d.mut(c.id);
+    const free = innerCross - crossOf(m);
+    const off = (hz ? pt : pl) + (base ? maxBase - base[i] : f.crossAlign === 'CENTER' ? free / 2 : f.crossAlign === 'MAX' ? free : 0);
+    if (hz) {
+      m.x = cursor;
+      m.y = off;
+    } else {
+      m.y = cursor;
+      m.x = off;
+    }
+    cursor += mainOf(m) + gap;
+  }
+}
+
+/** Grid flow: equal tracks; children fill their cell when set to Fill, otherwise sit at the cell's start. */
+function layoutGrid(d: Draft, id: string) {
+  const f = d.mut(id);
+  const [pt, pr, pb, pl] = f.pad;
+  const items = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
+  const cols = Math.max(1, f.gridCols ?? 2);
+  const rows = Math.max(1, f.gridRows ?? Math.ceil(items.length / cols), Math.ceil(items.length / cols));
+  const cg = f.gap;
+  const rg = f.rowGap ?? f.gap;
+  let colW: number;
+  let rowH: number;
+  if (f.sizeH === 'HUG') {
+    colW = Math.max(1, ...items.filter((c) => c.sizeH !== 'FILL').map((c) => c.w));
+    f.w = pl + pr + colW * cols + cg * (cols - 1);
+  } else colW = Math.max(1, (f.w - pl - pr - cg * (cols - 1)) / cols);
+  if (f.sizeV === 'HUG') {
+    rowH = Math.max(1, ...items.filter((c) => c.sizeV !== 'FILL').map((c) => c.h));
+    f.h = pt + pb + rowH * rows + rg * (rows - 1);
+  } else rowH = Math.max(1, (f.h - pt - pb - rg * (rows - 1)) / rows);
+  items.forEach((c, i) => {
+    const m = d.mut(c.id);
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    if (m.sizeH === 'FILL') m.w = colW;
+    if (m.sizeV === 'FILL') m.h = rowH;
+    if (isContainer(m) || m.type === 'TEXT') layoutNode(d, c.id);
+    const fx = colW - m.w;
+    const fy = rowH - m.h;
+    const ax = f.mainAlign === 'CENTER' ? fx / 2 : f.mainAlign === 'MAX' ? fx : 0;
+    const ay = f.crossAlign === 'CENTER' ? fy / 2 : f.crossAlign === 'MAX' ? fy : 0;
+    m.x = pl + col * (colW + cg) + ax;
+    m.y = pt + row * (rowH + rg) + ay;
+  });
+}
+
+/** Horizontal flow with wrap: items break onto new rows when they run out of width. */
+function layoutWrap(d: Draft, id: string) {
+  const f = d.mut(id);
+  const [pt, pr, pb, pl] = f.pad;
+  const items = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
+  const inner = f.w - pl - pr;
+  const rg = f.rowGap ?? f.gap;
+  const lines: BNode[][] = [[]];
+  let used = 0;
+  for (const c of items) {
+    const line = lines[lines.length - 1];
+    if (line.length && used + f.gap + c.w > inner) {
+      lines.push([c]);
+      used = c.w;
+    } else {
+      used += (line.length ? f.gap : 0) + c.w;
+      line.push(c);
+    }
+  }
+  let y = pt;
+  for (const line of lines) {
+    const lh = Math.max(0, ...line.map((c) => c.h));
+    const lw = line.reduce((s, c) => s + c.w, 0) + f.gap * Math.max(0, line.length - 1);
+    let x = pl + (f.mainAlign === 'CENTER' ? (inner - lw) / 2 : f.mainAlign === 'MAX' ? inner - lw : 0);
+    const gap = f.mainAlign === 'SPACE_BETWEEN' && line.length > 1 ? (inner - line.reduce((s, c) => s + c.w, 0)) / (line.length - 1) : f.gap;
+    for (const c of line) {
+      const m = d.mut(c.id);
+      m.x = x;
+      m.y = y + (f.crossAlign === 'CENTER' ? (lh - m.h) / 2 : f.crossAlign === 'MAX' ? lh - m.h : 0);
+      x += m.w + gap;
+    }
+    y += lh + rg;
+  }
+  if (f.sizeV === 'HUG') f.h = Math.max(0.01, y - rg + pb);
+}
+
+/** ⌥⇧⌘R — a frame or group shrinks (or grows) to wrap its children exactly. */
+export function resizeToFit(d: Draft, ids: string[]) {
+  for (const id of ids) {
+    const n = d.get(id);
+    if (!n || !isFrameish(n) || !n.children.length) continue;
+    if (n.layout !== 'NONE') {
+      const m = d.mut(id);
+      m.sizeH = 'HUG';
+      m.sizeV = 'HUG';
+      continue;
+    }
+    const kids = n.children.map((c) => d.get(c)!).filter((c) => c.visible);
+    if (!kids.length) continue;
+    const b = unionBox(kids.map((k) => ({ x: k.x, y: k.y, w: k.w, h: k.h })));
+    const m = d.mut(id);
+    m.x += b.x;
+    m.y += b.y;
+    m.w = b.w;
+    m.h = b.h;
+    for (const k of kids) {
+      const km = d.mut(k.id);
+      km.x -= b.x;
+      km.y -= b.y;
+    }
+  }
+}
+
+/** ⌥⌘A — layers on the page that look the same as the selection (type, fills, strokes, text style). */
+export function matchingLayers(doc: BoardDoc, pageId: string, ids: string[]): string[] {
+  const key = (n: BNode) =>
+    JSON.stringify([n.type, n.fills.map((f) => [f.type, f.color, f.opacity]), n.strokes.map((f) => [f.color, f.opacity]), n.strokeWeight, n.radius, n.fontFamily, n.fontSize, n.fontWeight, n.type === 'INSTANCE' ? n.componentId : 0]);
+  const want = new Set(ids.map((i) => doc.nodes[i]).filter(Boolean).map(key));
+  return Object.values(doc.nodes)
+    .filter((n) => n.visible && !n.locked && pageOf(doc, n.id) === pageId && want.has(key(n)) && !insideInstance(doc, n.id))
+    .map((n) => n.id);
+}
+
+function sizeText(d: Draft, id: string) {
+  const n = d.get(id)!;
+  if (n.truncate && n.sizeH !== 'HUG') {
+    const m = measureText(n, null);
+    if (Math.abs(m.h - n.h) > 0.01) d.mut(id).h = m.h;
+    return;
+  }
+  if (n.sizeH === 'HUG') {
+    const m = measureText(n, null);
+    if (Math.abs(m.w - n.w) > 0.01 || Math.abs(m.h - n.h) > 0.01) Object.assign(d.mut(id), { w: Math.max(1, m.w), h: m.h });
+  } else if (n.sizeV === 'HUG') {
+    const m = measureText(n, n.w);
+    if (Math.abs(m.h - n.h) > 0.01) d.mut(id).h = m.h;
+  }
+}
+
+/** A group is exactly the bounds of its children; children stay put on the page. */
+function fitGroup(d: Draft, id: string) {
+  const g = d.get(id)!;
+  const kids = g.children.map((c) => d.get(c)!).filter(Boolean);
+  if (!kids.length) return;
+  const x1 = Math.min(...kids.map((k) => k.x));
+  const y1 = Math.min(...kids.map((k) => k.y));
+  const x2 = Math.max(...kids.map((k) => k.x + k.w));
+  const y2 = Math.max(...kids.map((k) => k.y + k.h));
+  if (Math.abs(x1) < 0.001 && Math.abs(y1) < 0.001 && Math.abs(x2 - x1 - g.w) < 0.001 && Math.abs(y2 - y1 - g.h) < 0.001) return;
+  const m = d.mut(id);
+  m.x += x1;
+  m.y += y1;
+  m.w = x2 - x1;
+  m.h = y2 - y1;
+  if (x1 || y1)
+    for (const k of kids) {
+      const km = d.mut(k.id);
+      km.x -= x1;
+      km.y -= y1;
+    }
+}
+
+/** Run after every edit: instances follow their main, groups fit, auto layout flows. */
+export function normalize(d: Draft, opts: { incremental?: boolean } = {}) {
+  // empty groups disappear
+  for (const id of Object.keys(d.doc.nodes)) {
+    const n = d.get(id);
+    if (n?.type === 'GROUP' && n.children.length === 0) d.remove(id);
+  }
+  syncInstances(d);
+  applySystem(d);
+  applyVariables(d);
+  // an edit re-lays out only the top-level layers it can affect; everything else re-lays out the board
+  if (opts.incremental) for (const id of d.layoutRoots()) layoutNode(d, id);
+  else for (const p of d.doc.pages) for (const id of [...p.children]) layoutNode(d, id);
+  d.settle();
+}
+
+/* ---------- structural edits ---------- */
+
+/** Move a node to a new parent, keeping where it sits on the page. */
+export function reparent(d: Draft, id: string, parent: string, index?: number) {
+  const n = d.get(id);
+  if (!n) return;
+  if (id === parent || isAncestor(d.doc, id, parent)) return;
+  const before = absPos(d.doc, id);
+  const oldKids = d.kids(n.parent);
+  const oi = oldKids.indexOf(id);
+  if (oi >= 0) oldKids.splice(oi, 1);
+  const m = d.mut(id);
+  m.parent = parent;
+  const k = d.kids(parent);
+  if (index === undefined || index < 0 || index > k.length) k.push(id);
+  else k.splice(index, 0, id);
+  const pp = d.get(parent) ? absPos(d.doc, parent) : { x: 0, y: 0 };
+  m.x = before.x - pp.x;
+  m.y = before.y - pp.y;
+  if (m.sizeH === 'FILL' && !(d.get(parent) && d.get(parent)!.layout !== 'NONE')) m.sizeH = m.type === 'TEXT' ? 'FIXED' : 'FIXED';
+  if (m.sizeV === 'FILL' && !(d.get(parent) && d.get(parent)!.layout !== 'NONE')) m.sizeV = 'FIXED';
+}
+
+export function cloneSubtree(doc: BoardDoc, id: string, parent: string, keepMainRef = true, ids?: Map<string, string>): BNode[] {
+  const out: BNode[] = [];
+  const walk = (src: string, par: string): string => {
+    const s = doc.nodes[src];
+    const nid = ids?.get(src) ?? uid();
+    const copy: BNode = JSON.parse(JSON.stringify(s));
+    copy.id = nid;
+    copy.parent = par;
+    copy.fills = copy.fills.map((p) => ({ ...p, id: uid() }));
+    copy.strokes = copy.strokes.map((p) => ({ ...p, id: uid() }));
+    copy.effects = copy.effects.map((e) => ({ ...e, id: uid() }));
+    if (!keepMainRef) delete copy.mainRef;
+    out.push(copy);
+    copy.children = s.children.map((c) => walk(c, nid));
+    return nid;
+  };
+  walk(id, parent);
+  // links between copied layers (an instance and its component, a mirror and its main layer) follow the copies
+  if (ids)
+    for (const n of out) {
+      if (n.componentId && ids.has(n.componentId)) n.componentId = ids.get(n.componentId);
+      if (n.mainRef && ids.has(n.mainRef)) n.mainRef = ids.get(n.mainRef);
+    }
+  return out;
+}
+
+export function insertClones(d: Draft, nodes: BNode[], index?: number) {
+  const [root, ...rest] = nodes;
+  d.add(root, index);
+  for (const n of rest) d.doc.nodes[n.id] = n;
+}
+
+export function duplicate(d: Draft, ids: string[], offset: { x: number; y: number } | null = null): string[] {
+  const out: string[] = [];
+  for (const id of docOrder(d.doc, topmost(d.doc, ids))) {
+    const n = d.get(id)!;
+    if (insideInstance(d.doc, id)) continue;
+    const clones = cloneSubtree(d.doc, id, n.parent);
+    const root = clones[0];
+    // "Frame 2" duplicates as "Frame 3"; names you typed yourself stay as they are
+    const auto = n.name.match(/^(.*) (\d+)$/);
+    if (auto && Object.values(NAMES).includes(auto[1])) root.name = nextName(d.doc, auto[1]);
+    else {
+      // a copy next to its original gets its own name, so the two can be told apart: "Top bar" → "Top bar 2"
+      const sibs = new Set(d.kids(n.parent).map((i) => d.get(i)?.name));
+      if (sibs.has(root.name) && n.type !== 'TEXT') {
+        const stem = root.name.replace(/ \d+$/, '');
+        let k = 2;
+        while (sibs.has(`${stem} ${k}`)) k++;
+        root.name = `${stem} ${k}`;
+      }
+    }
+    const isTop = isPageId(d.doc, n.parent);
+    if (offset) {
+      root.x += offset.x;
+      root.y += offset.y;
+    } else if (isTop && isFrameish(n)) {
+      root.x = n.x + n.w + 40;
+    }
+    const k = d.kids(n.parent);
+    insertClones(d, clones, k.indexOf(id) + 1);
+    out.push(root.id);
+  }
+  return out;
+}
+
+export function deleteNodes(d: Draft, ids: string[]) {
+  for (const id of topmost(d.doc, ids)) {
+    if (insideInstance(d.doc, id)) {
+      d.mut(id).visible = false; // can't remove a layer from an instance: hide it
+      addOverride(d, id, ['visible']);
+      continue;
+    }
+    d.remove(id);
+  }
+}
+
+function commonParent(doc: BoardDoc, ids: string[]): string {
+  const ps = new Set(ids.map((i) => doc.nodes[i].parent));
+  if (ps.size === 1) return [...ps][0];
+  return pageOf(doc, ids[0]);
+}
+
+/** Wrap nodes in a new container (group / frame / component). */
+export function wrap(d: Draft, ids: string[], type: 'GROUP' | 'FRAME' | 'COMPONENT' | 'SECTION'): string | null {
+  const list = docOrder(d.doc, topmost(d.doc, ids)).filter((i) => !insideInstance(d.doc, i));
+  if (!list.length) return null;
+  const parent = commonParent(d.doc, list);
+  const box = unionBox(list.map((i) => absBox(d.doc, i)));
+  const pp = d.get(parent) ? absPos(d.doc, parent) : { x: 0, y: 0 };
+  const k = d.kids(parent);
+  const index = Math.max(...list.map((i) => k.indexOf(i)).filter((i) => i >= 0), 0);
+  const pad = type === 'SECTION' ? 80 : 0;
+  const g = makeNode(type, parent, { x: box.x - pp.x - pad, y: box.y - pp.y - pad, w: box.w + pad * 2, h: box.h + pad * 2 });
+  if (type === 'FRAME' || type === 'COMPONENT') {
+    g.fills = [];
+    g.clip = false;
+  }
+  g.name = nextName(d.doc, NAMES[type] ?? type);
+  d.add(g, index + 1);
+  for (const id of list) reparent(d, id, g.id); // list is already in stacking order
+  return g.id;
+}
+
+export function ungroup(d: Draft, ids: string[]): string[] {
+  const out: string[] = [];
+  for (const id of ids) {
+    const n = d.get(id);
+    if (!n || !isContainer(n) || n.type === 'INSTANCE' || insideInstance(d.doc, id)) continue;
+    const parent = n.parent;
+    const k = d.kids(parent);
+    let at = k.indexOf(id);
+    const kids = [...n.children];
+    for (const c of kids) {
+      reparent(d, c, parent, at++);
+      const cm = d.mut(c);
+      if (n.rotation) cm.rotation = (cm.rotation + n.rotation) % 360;
+      if (n.opacity !== 1) cm.opacity *= n.opacity;
+      out.push(c);
+    }
+    d.remove(id);
+  }
+  return out;
+}
+
+/* ---------- auto layout ---------- */
+
+export function addAutoLayout(d: Draft, ids: string[]): string[] {
+  const list = topmost(d.doc, ids);
+  if (list.length === 1) {
+    const n = d.get(list[0])!;
+    if (isFrameish(n) && n.layout === 'NONE') {
+      enableAutoLayout(d, n.id);
+      return [n.id];
+    }
+  }
+  const f = wrap(d, list, 'FRAME');
+  if (!f) return [];
+  enableAutoLayout(d, f);
+  const m = d.mut(f);
+  m.sizeH = 'HUG';
+  m.sizeV = 'HUG';
+  return [f];
+}
+
+function enableAutoLayout(d: Draft, id: string) {
+  const f = d.mut(id);
+  const kids = f.children.map((c) => d.get(c)!);
+  // direction from how the children are arranged
+  let hz = false;
+  if (kids.length > 1) {
+    const xs = unionBox(kids.map((k) => ({ x: k.x, y: 0, w: k.w, h: 1 })));
+    const ys = unionBox(kids.map((k) => ({ x: 0, y: k.y, w: 1, h: k.h })));
+    hz = xs.w - Math.max(...kids.map((k) => k.w)) > ys.h - Math.max(...kids.map((k) => k.h));
+  }
+  f.layout = hz ? 'H' : 'V';
+  // order children by position, gap = median spacing
+  const sorted = [...kids].sort((a, b) => (hz ? a.x - b.x : a.y - b.y));
+  f.children = sorted.map((k) => k.id);
+  const gaps: number[] = [];
+  for (let i = 1; i < sorted.length; i++) gaps.push(Math.round(hz ? sorted[i].x - (sorted[i - 1].x + sorted[i - 1].w) : sorted[i].y - (sorted[i - 1].y + sorted[i - 1].h)));
+  f.gap = gaps.length ? Math.max(0, gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)]) : 10;
+  if (kids.length) {
+    const b = unionBox(kids);
+    f.pad = [Math.max(0, Math.round(b.y)), Math.max(0, Math.round(f.w - b.x - b.w)), Math.max(0, Math.round(f.h - b.y - b.h)), Math.max(0, Math.round(b.x))];
+    f.sizeH = 'HUG';
+    f.sizeV = 'HUG';
+  } else {
+    f.pad = [10, 10, 10, 10];
+  }
+}
+
+export function removeAutoLayout(d: Draft, ids: string[]) {
+  for (const id of ids) {
+    const n = d.get(id);
+    if (n && isFrameish(n) && n.layout !== 'NONE') {
+      const m = d.mut(id);
+      m.layout = 'NONE';
+      if (m.sizeH === 'HUG') m.sizeH = 'FIXED';
+      if (m.sizeV === 'HUG') m.sizeV = 'FIXED';
+      for (const c of m.children) {
+        const cm = d.mut(c);
+        if (cm.sizeH === 'FILL') cm.sizeH = 'FIXED';
+        if (cm.sizeV === 'FILL') cm.sizeV = 'FIXED';
+      }
+    }
+  }
+}
+
+/* ---------- arrange ---------- */
+
+export type AlignHow = 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom';
+
+export function align(d: Draft, ids: string[], how: AlignHow) {
+  const list = topmost(d.doc, ids).filter((i) => !inAutoLayout(d.doc, d.get(i)!));
+  if (!list.length) return;
+  let target: Box;
+  if (list.length === 1) {
+    const n = d.get(list[0])!;
+    const p = d.get(n.parent);
+    if (!p) return;
+    target = { ...absPos(d.doc, p.id), w: p.w, h: p.h };
+  } else target = unionBox(list.map((i) => absBox(d.doc, i)));
+  for (const id of list) {
+    const b = absBox(d.doc, id);
+    const m = d.mut(id);
+    if (how === 'left') m.x += target.x - b.x;
+    if (how === 'right') m.x += target.x + target.w - (b.x + b.w);
+    if (how === 'hcenter') m.x += target.x + target.w / 2 - (b.x + b.w / 2);
+    if (how === 'top') m.y += target.y - b.y;
+    if (how === 'bottom') m.y += target.y + target.h - (b.y + b.h);
+    if (how === 'vcenter') m.y += target.y + target.h / 2 - (b.y + b.h / 2);
+    m.x = Math.round(m.x);
+    m.y = Math.round(m.y);
+  }
+}
+
+export function distribute(d: Draft, ids: string[], axis: 'h' | 'v') {
+  const list = topmost(d.doc, ids).filter((i) => !inAutoLayout(d.doc, d.get(i)!));
+  if (list.length < 3) return;
+  const boxes = list.map((id) => ({ id, b: absBox(d.doc, id) })).sort((a, b) => (axis === 'h' ? a.b.x - b.b.x : a.b.y - b.b.y));
+  const all = unionBox(boxes.map((x) => x.b));
+  const used = boxes.reduce((s, x) => s + (axis === 'h' ? x.b.w : x.b.h), 0);
+  const gap = ((axis === 'h' ? all.w : all.h) - used) / (boxes.length - 1);
+  let cur = axis === 'h' ? all.x : all.y;
+  for (const { id, b } of boxes) {
+    const m = d.mut(id);
+    if (axis === 'h') m.x += Math.round(cur - b.x);
+    else m.y += Math.round(cur - b.y);
+    cur += (axis === 'h' ? b.w : b.h) + gap;
+  }
+}
+
+export function zorder(d: Draft, ids: string[], how: 'front' | 'back' | 'forward' | 'backward') {
+  const byParent = new Map<string, string[]>();
+  for (const id of topmost(d.doc, ids)) {
+    const p = d.get(id)!.parent;
+    byParent.set(p, [...(byParent.get(p) ?? []), id]);
+  }
+  for (const [p, list] of byParent) {
+    const k = d.kids(p);
+    const set = new Set(list);
+    if (how === 'front' || how === 'back') {
+      const rest = k.filter((x) => !set.has(x));
+      const moved = k.filter((x) => set.has(x));
+      k.splice(0, k.length, ...(how === 'front' ? [...rest, ...moved] : [...moved, ...rest]));
+    } else if (how === 'forward') {
+      for (let i = k.length - 2; i >= 0; i--) if (set.has(k[i]) && !set.has(k[i + 1])) [k[i], k[i + 1]] = [k[i + 1], k[i]];
+    } else {
+      for (let i = 1; i < k.length; i++) if (set.has(k[i]) && !set.has(k[i - 1])) [k[i], k[i - 1]] = [k[i - 1], k[i]];
+    }
+  }
+}
+
+/* ---------- components ---------- */
+
+function addOverride(d: Draft, id: string, keys: string[]) {
+  const n = d.get(id);
+  if (!n?.mainRef && !(n?.type === 'INSTANCE')) return;
+  const m = d.mut(id);
+  m.overrides = [...new Set([...(m.overrides ?? []), ...keys])];
+}
+
+/** Property edits made through the panels. Edits inside an instance are remembered as overrides. */
+export function setProps(d: Draft, id: string, patch: Partial<BNode>) {
+  const n = d.get(id);
+  if (!n) return;
+  Object.assign(d.mut(id), patch, unbindFor(n, patch), unbindVars(n, patch));
+  if (n.mainRef || n.type === 'INSTANCE') {
+    const keys = Object.keys(patch).filter((k) => !['parent', 'children', 'id'].includes(k));
+    addOverride(d, id, keys);
+  }
+}
+
+export function createComponent(d: Draft, ids: string[]): string[] {
+  const list = topmost(d.doc, ids).filter((i) => !insideInstance(d.doc, i));
+  if (!list.length) return [];
+  if (list.length === 1) {
+    const n = d.get(list[0])!;
+    if (n.type === 'FRAME') {
+      d.mut(n.id).type = 'COMPONENT';
+      return [n.id];
+    }
+    if (n.type === 'COMPONENT' || n.type === 'INSTANCE' || n.type === 'SECTION') return [];
+    if (n.type === 'GROUP') {
+      const kids = [...n.children];
+      const c = wrap(d, [n.id], 'COMPONENT')!;
+      d.mut(c).name = n.name;
+      ungroup(d, [n.id]);
+      void kids;
+      return [c];
+    }
+    const c = wrap(d, list, 'COMPONENT')!;
+    d.mut(c).name = n.name;
+    return [c];
+  }
+  // several selected frames → one component each; otherwise one component around them
+  if (list.every((i) => d.get(i)!.type === 'FRAME')) {
+    for (const i of list) d.mut(i).type = 'COMPONENT';
+    return list;
+  }
+  const c = wrap(d, list, 'COMPONENT');
+  return c ? [c] : [];
+}
+
+export function createInstance(d: Draft, componentId: string, parent: string, x: number, y: number, index?: number): string {
+  const comp = d.get(componentId)!;
+  const inst: BNode = {
+    ...JSON.parse(JSON.stringify(comp)),
+    id: uid(),
+    type: 'INSTANCE',
+    parent,
+    x: Math.round(x),
+    y: Math.round(y),
+    children: [],
+    componentId,
+    overrides: [],
+    description: undefined,
+  };
+  delete inst.mainRef;
+  d.add(inst, index);
+  syncInstance(d, inst.id);
+  return inst.id;
+}
+
+const ROOT_KEEP = ['id', 'type', 'parent', 'children', 'x', 'y', 'componentId', 'overrides', 'mainRef', 'name', 'locked', 'absolute', 'link'];
+const CHILD_KEEP = ['id', 'parent', 'children', 'mainRef', 'overrides'];
+
+function namePath(doc: BoardDoc, root: string, id: string): string {
+  const parts: string[] = [];
+  let cur = doc.nodes[id];
+  while (cur && cur.id !== root) {
+    parts.unshift(cur.name);
+    cur = doc.nodes[cur.parent];
+  }
+  return parts.join('/');
+}
+
+function syncInstance(d: Draft, instId: string) {
+  const inst = d.get(instId);
+  if (!inst?.componentId) return;
+  const main = d.get(inst.componentId);
+  if (!main || main.type !== 'COMPONENT') return;
+  // existing mirrors, by main id and by layer path (so a variant swap keeps text overrides)
+  const byRef = new Map<string, BNode>();
+  const byPath = new Map<string, BNode>();
+  for (const id of descendants(d.doc, instId)) {
+    const c = d.get(id)!;
+    if (c.mainRef) byRef.set(c.mainRef, c);
+    byPath.set(namePath(d.doc, instId, id), c);
+  }
+  // root: take everything from the main except the instance's own placement & overrides
+  const rootOver = new Set(inst.overrides ?? []);
+  const r = d.mut(instId);
+  for (const [k, v] of Object.entries(main)) {
+    if (ROOT_KEEP.includes(k) || rootOver.has(k)) continue;
+    (r as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(v ?? null)) ?? undefined;
+  }
+  if (!rootOver.has('w')) r.w = main.w;
+  if (!rootOver.has('h')) r.h = main.h;
+  r.type = 'INSTANCE';
+  const used = new Set<string>();
+  const build = (mainId: string, parent: string): string => {
+    const m = d.get(mainId)!;
+    const old = byRef.get(mainId) ?? byPath.get(namePath(d.doc, main.id, mainId));
+    const id = old && !used.has(old.id) ? old.id : uid();
+    used.add(id);
+    const next: BNode = JSON.parse(JSON.stringify(m));
+    next.id = id;
+    next.parent = parent;
+    next.mainRef = mainId;
+    next.overrides = old?.overrides ?? [];
+    for (const k of next.overrides) (next as unknown as Record<string, unknown>)[k] = (old as unknown as Record<string, unknown>)[k];
+    if (next.type === 'INSTANCE' && old?.type === 'INSTANCE' && next.overrides.includes('componentId')) next.componentId = old.componentId;
+    next.children = m.children.map((c) => build(c, id));
+    // keep object identity when nothing changed
+    const prev = d.doc.nodes[id];
+    if (prev && JSON.stringify(prev) === JSON.stringify(next)) return id;
+    d.doc.nodes[id] = next;
+    return id;
+  };
+  const kids = main.children.map((c) => build(c, instId));
+  for (const id of descendants(d.doc, instId)) if (!used.has(id)) delete d.doc.nodes[id];
+  r.children = kids;
+  void CHILD_KEEP;
+}
+
+export function syncInstances(d: Draft) {
+  const insts = Object.values(d.doc.nodes).filter((n) => n.type === 'INSTANCE' && n.componentId);
+  if (!insts.length) return;
+  // instances nested inside components first, so outer instances copy finished trees
+  const depth = (id: string) => ancestors(d.doc, id).length;
+  for (let pass = 0; pass < 2; pass++) {
+    const list = Object.values(d.doc.nodes)
+      .filter((n) => n.type === 'INSTANCE' && n.componentId)
+      .sort((a, b) => depth(b.id) - depth(a.id));
+    for (const n of list) if (d.doc.nodes[n.id]) syncInstance(d, n.id);
+  }
+}
+
+export function detachInstance(d: Draft, ids: string[]): string[] {
+  const out: string[] = [];
+  for (const id of ids) {
+    const n = d.get(id);
+    if (n?.type !== 'INSTANCE') continue;
+    const m = d.mut(id);
+    m.type = 'FRAME';
+    delete m.componentId;
+    delete m.overrides;
+    delete m.mainRef;
+    for (const c of descendants(d.doc, id)) {
+      if (d.get(c)?.type === 'INSTANCE' && ancestors(d.doc, c).includes(id)) {
+        /* nested instances stay instances */
+      }
+      const cm = d.mut(c);
+      delete cm.mainRef;
+      delete cm.overrides;
+    }
+    out.push(id);
+  }
+  return out;
+}
+
+export function resetInstance(d: Draft, ids: string[]) {
+  for (const id of ids) {
+    const n = d.get(id);
+    if (!n) continue;
+    const targets = n.type === 'INSTANCE' ? [id, ...descendants(d.doc, id)] : [id];
+    for (const t of targets) {
+      const tn = d.get(t)!;
+      if (tn.overrides?.length) d.mut(t).overrides = [];
+    }
+  }
+}
+
+export function variantProps(name: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of name.split(',')) {
+    const [k, v] = part.split('=').map((s) => s.trim());
+    if (k && v !== undefined) out[k] = v;
+  }
+  return out;
+}
+
+export function combineAsVariants(d: Draft, ids: string[]): string | null {
+  // variants are named in reading order: the top-left one is the default
+  const comps = topmost(d.doc, ids)
+    .filter((i) => d.get(i)?.type === 'COMPONENT')
+    .sort((a, b) => {
+      const pa = absPos(d.doc, a);
+      const pb = absPos(d.doc, b);
+      return Math.abs(pa.y - pb.y) > 4 ? pa.y - pb.y : pa.x - pb.x;
+    });
+  if (comps.length < 1) return null;
+  const set = wrap(d, comps, 'FRAME');
+  if (!set) return null;
+  const s = d.mut(set);
+  const base = d.get(comps[0])!.name.split(/[/=]/)[0].trim() || 'Component';
+  Object.assign(s, makeNode('COMPONENT_SET', s.parent), { id: s.id, parent: s.parent, children: s.children, x: s.x - 20, y: s.y - 20, w: s.w + 40, h: s.h + 40, name: base });
+  for (const c of s.children) {
+    const cm = d.mut(c);
+    cm.x += 20;
+    cm.y += 20;
+  }
+  comps.forEach((c, i) => {
+    const cm = d.mut(c);
+    if (!cm.name.includes('=')) cm.name = `Property 1=${i === 0 ? 'Default' : `Variant${i + 1}`}`;
+  });
+  return set;
+}
+
+export function addVariant(d: Draft, setId: string): string | null {
+  const s = d.get(setId);
+  if (s?.type !== 'COMPONENT_SET' || !s.children.length) return null;
+  const last = d.get(s.children[s.children.length - 1])!;
+  const [id] = duplicate(d, [last.id], { x: 0, y: last.h + 20 });
+  const m = d.mut(id);
+  const props = variantProps(last.name);
+  const first = Object.keys(props)[0] ?? 'Property 1';
+  m.name = Object.entries({ ...props, [first]: `Variant${s.children.length + 1}` })
+    .map(([k, v]) => `${k}=${v}`)
+    .join(', ');
+  const sm = d.mut(setId);
+  if (sm.layout === 'NONE') sm.h = Math.max(sm.h, m.y + m.h + 20);
+  return id;
+}
+
+/* ---------- scale tool ---------- */
+
+export function scaleSubtree(d: Draft, id: string, k: number) {
+  const walk = (x: string, root: boolean) => {
+    const m = d.mut(x);
+    if (!root) {
+      m.x *= k;
+      m.y *= k;
+    }
+    m.w *= k;
+    m.h *= k;
+    m.strokeWeight *= k;
+    m.radius *= k;
+    if (m.radii) m.radii = m.radii.map((r) => r * k) as [number, number, number, number];
+    m.gap *= k;
+    m.pad = m.pad.map((p) => p * k) as [number, number, number, number];
+    if (m.fontSize) m.fontSize *= k;
+    if (m.lineHeight) m.lineHeight *= k;
+    m.effects = m.effects.map((e) => ({ ...e, x: e.x * k, y: e.y * k, blur: e.blur * k, spread: e.spread * k }));
+    m.children.forEach((c) => walk(c, false));
+  };
+  walk(id, true);
+}
+
+/** Resize a group's children (and their children's boxes) to follow a new group size. */
+export function resizeChildrenProportionally(d: Draft, id: string, sx: number, sy: number) {
+  for (const c of d.get(id)!.children) {
+    const m = d.mut(c);
+    m.x *= sx;
+    m.y *= sy;
+    if (m.type === 'TEXT') {
+      m.w *= sx;
+      if (sx !== 1 && m.sizeH === 'HUG') m.sizeH = 'FIXED';
+    } else {
+      m.w *= sx;
+      m.h *= sy;
+    }
+    if (m.type === 'GROUP') resizeChildrenProportionally(d, c, sx, sy);
+  }
+}
+
+/* ---------- new documents ---------- */
+
+export function newDoc(name = 'Untitled'): BoardDoc {
+  const now = new Date().toISOString();
+  return {
+    id: `b-${uid()}`.toLowerCase().replace(/[^a-z0-9-]/g, ''),
+    name,
+    pages: [{ id: `p-${uid()}`, name: 'Page 1', children: [], bg: '#F5F5F5' }],
+    nodes: {},
+    createdAt: now,
+    updatedAt: now,
+    colorStyles: [],
+  };
+}
+
+/* ---------- hit testing ---------- */
+
+/** Inverse-rotate a page point into a node's local, unrotated box. */
+export function toLocal(doc: BoardDoc, id: string, px: number, py: number): { x: number; y: number } {
+  const n = doc.nodes[id];
+  const p = absPos(doc, id);
+  if (!n.rotation) return { x: px - p.x, y: py - p.y };
+  const cx = p.x + n.w / 2;
+  const cy = p.y + n.h / 2;
+  const a = (-n.rotation * Math.PI) / 180;
+  const dx = px - cx;
+  const dy = py - cy;
+  return { x: dx * Math.cos(a) - dy * Math.sin(a) + n.w / 2, y: dx * Math.sin(a) + dy * Math.cos(a) + n.h / 2 };
+}
+
+function hitsSelf(doc: BoardDoc, n: BNode, px: number, py: number, tol: number): boolean {
+  const l = toLocal(doc, n.id, px, py);
+  if (n.type === 'LINE' || n.type === 'ARROW') {
+    // the line runs from (0,0) to (w,h)
+    const len2 = n.w * n.w + n.h * n.h || 1;
+    const t = Math.max(0, Math.min(1, (l.x * n.w + l.y * n.h) / len2));
+    return Math.hypot(l.x - t * n.w, l.y - t * n.h) <= Math.max(tol, n.strokeWeight / 2 + tol / 2);
+  }
+  const inBox = l.x >= -tol && l.y >= -tol && l.x <= n.w + tol && l.y <= n.h + tol;
+  if (!inBox) return false;
+  if (n.type === 'ELLIPSE') {
+    const rx = n.w / 2 + tol;
+    const ry = n.h / 2 + tol;
+    return ((l.x - n.w / 2) / rx) ** 2 + ((l.y - n.h / 2) / ry) ** 2 <= 1;
+  }
+  return true;
+}
+
+/** Deepest visible, unlocked node under a page point (topmost in z-order). */
+export function hitTest(doc: BoardDoc, pageId: string, px: number, py: number, tol = 0): string[] {
+  // returns the ancestry chain [top … leaf]
+  const page = doc.pages.find((p) => p.id === pageId);
+  if (!page) return [];
+  const visit = (ids: string[], chain: string[]): string[] | null => {
+    for (let i = ids.length - 1; i >= 0; i--) {
+      const n = doc.nodes[ids[i]];
+      if (!n || !n.visible || n.locked) continue;
+      const self = hitsSelf(doc, n, px, py, tol);
+      if (n.clip && isFrameish(n) && !self) continue;
+      if (isContainer(n) && n.children.length) {
+        const deeper = visit(n.children, [...chain, n.id]);
+        if (deeper) return deeper;
+      }
+      if (self && n.type !== 'GROUP') return [...chain, n.id];
+    }
+    return null;
+  };
+  return visit(page.children, []) ?? [];
+}
+
+export function nodesInRect(doc: BoardDoc, parent: string, r: Box, contain = false): string[] {
+  const out: string[] = [];
+  for (const id of childrenOf(doc, parent)) {
+    const n = doc.nodes[id];
+    if (!n || !n.visible || n.locked) continue;
+    const b = absBox(doc, id);
+    const touches = b.x < r.x + r.w && b.x + b.w > r.x && b.y < r.y + r.h && b.y + b.h > r.y;
+    const inside = b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h;
+    if (contain ? inside : touches) out.push(id);
+  }
+  return out;
+}

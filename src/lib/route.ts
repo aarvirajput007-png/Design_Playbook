@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export type Page = 'studio' | 'library' | 'kits' | 'icons' | 'illustrations' | 'styles' | 'calculator' | 'guidelines' | 'iris' | 'discover';
-const PAGES: Page[] = ['studio', 'library', 'kits', 'icons', 'illustrations', 'styles', 'calculator', 'guidelines', 'iris', 'discover'];
+export type Page = 'board' | 'studio' | 'library' | 'kits' | 'icons' | 'illustrations' | 'styles' | 'calculator' | 'guidelines' | 'iris' | 'discover';
+const PAGES: Page[] = ['board', 'studio', 'library', 'kits', 'icons', 'illustrations', 'styles', 'calculator', 'guidelines', 'iris', 'discover'];
 
 function read(): Page {
   // first path segment only: #/guidelines/forms is the guidelines page
@@ -18,4 +18,15 @@ export function useRoute(): [Page, (p: Page) => void] {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return [page, (p) => (window.location.hash = `/${p}`)];
+}
+
+/** The full hash, for pages with their own sub-routes (#/board/<id>). */
+export function useHash(): string {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return hash;
 }

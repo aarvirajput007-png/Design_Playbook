@@ -11,6 +11,9 @@
     { "source": "/api/ux-laws", "destination": "/static-api/ux-laws.json" },
     { "source": "/api/discover", "destination": "/static-api/discover.json" },
     { "source": "/api/discover/saved", "destination": "/static-api/discover-saved.json" },
-    { "source": "/api/assets", "destination": "/static-api/assets.json" }
+    { "source": "/api/assets", "destination": "/static-api/assets.json" },
+    { "source": "/api/boards", "destination": "/static-api/boards.json" },
+    { "source": "/api/boards/:id", "destination": "/static-api/boards/:id.json" },
+    { "source": "/api/board-assets/:file", "destination": "/static-api/board-assets/:file" }
   ]
 }

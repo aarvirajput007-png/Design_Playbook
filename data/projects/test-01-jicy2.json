@@ -1,0 +1,63 @@
+{
+  "id": "test-01-jicy2",
+  "title": "Test_01",
+  "requestType": "critique",
+  "inputKind": "prd",
+  "request": "What is working ? what is not working ? what could be done better. Improve the design",
+  "existingScreen": {
+    "image": "/studio/test-01-jicy2-1793699569429.png"
+  },
+  "ambition": 2,
+  "contextVersion": 1,
+  "brief": {
+    "problem": "",
+    "audience": "",
+    "scope": "",
+    "exclusions": "",
+    "success": "",
+    "acceptance": []
+  },
+  "questions": [],
+  "define": {
+    "findings": [],
+    "journey": [],
+    "screens": []
+  },
+  "directions": [],
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
+  "discussion": {
+    "status": "not_started",
+    "rounds": []
+  },
+  "decisions": [],
+  "stages": {
+    "brief": {
+      "status": "working"
+    },
+    "define": {
+      "status": "upcoming"
+    },
+    "explore": {
+      "status": "upcoming"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "upcoming"
+    }
+  },
+  "requests": [
+    {
+      "id": "r-o1zsdftin",
+      "kind": "critique",
+      "at": "2026-11-03T09:52:49.386Z"
+    }
+  ],
+  "createdAt": "2026-11-03T09:52:49.386Z",
+  "updatedAt": "2026-11-03T09:52:49.429Z"
+}
