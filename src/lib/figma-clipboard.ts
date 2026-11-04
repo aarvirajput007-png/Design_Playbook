@@ -104,6 +104,8 @@ interface Ctx {
   notes: Set<string>;
   /** Figma guid → Board id, for layers converted as themselves (not as part of an instance) */
   ids: Map<string, string>;
+  /** a variant's child property definition → the set's definition it mirrors (the Board keeps one id per property) */
+  parentDef: Map<string, string>;
   /** instances to link once every main component is converted */
   links: { node: BNode; symbol: string; from: Map<string, string> }[];
 }
@@ -502,13 +504,15 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
       }));
       if (n.props!.some((p) => p.type === 'INSTANCE_SWAP')) ctx.pending.push({ node: n, swapDefaults: true });
     }
+    // a variant's layers and an instance of it name the variant's child definitions; the Board keys by the set's
+    const def = (g: Any) => ctx.parentDef.get(key(g)) ?? key(g);
     const refs = (nc.componentPropRefs ?? []).filter((r: Any) => !r.isDeleted && r.defID);
     if (refs.length) {
       const pr: NonNullable<BNode['propRefs']> = {};
       for (const r of refs) {
-        if (r.componentPropNodeField === 'VISIBLE') pr.visible = key(r.defID);
-        else if (r.componentPropNodeField === 'TEXT_DATA') pr.text = key(r.defID);
-        else if (r.componentPropNodeField === 'OVERRIDDEN_SYMBOL_ID') pr.swap = key(r.defID);
+        if (r.componentPropNodeField === 'VISIBLE') pr.visible = def(r.defID);
+        else if (r.componentPropNodeField === 'TEXT_DATA') pr.text = def(r.defID);
+        else if (r.componentPropNodeField === 'OVERRIDDEN_SYMBOL_ID') pr.swap = def(r.defID);
       }
       if (Object.keys(pr).length) n.propRefs = pr;
     }
@@ -517,9 +521,9 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
       const swaps: Record<string, Any> = {};
       for (const a of nc.componentPropAssignments) {
         const v = a.value ?? {};
-        if (v.boolValue != null) vals[key(a.defID)] = !!v.boolValue;
-        else if (v.textValue) vals[key(a.defID)] = v.textValue.characters ?? '';
-        else if (v.guidValue) swaps[key(a.defID)] = v.guidValue;
+        if (v.boolValue != null) vals[def(a.defID)] = !!v.boolValue;
+        else if (v.textValue) vals[def(a.defID)] = v.textValue.characters ?? '';
+        else if (v.guidValue) swaps[def(a.defID)] = v.guidValue;
       }
       if (Object.keys(vals).length) n.propValues = vals;
       if (Object.keys(swaps).length) ctx.pending.push({ node: n, swapValues: swaps });
@@ -632,7 +636,9 @@ export async function figmaHtmlToClip(html: string, pageId: string, existing?: B
     kids.set(p, [...(kids.get(p) ?? []), nc]);
   }
   for (const list of kids.values()) list.sort((a, b) => ((a.parentIndex?.position ?? '') < (b.parentIndex?.position ?? '') ? -1 : 1));
-  const ctx: Ctx = { byKey, kids, blobs: (msg.blobs ?? []).map((b) => b.bytes), out: [], notes: new Set(), ids: new Map(), links: [], pending: [] };
+  const parentDef = new Map<string, string>();
+  for (const nc of byKey.values()) for (const d of nc.componentPropDefs ?? []) if (d.parentPropDefId && d.id) parentDef.set(key(d.id), key(d.parentPropDefId));
+  const ctx: Ctx = { byKey, kids, blobs: (msg.blobs ?? []).map((b) => b.bytes), out: [], notes: new Set(), ids: new Map(), links: [], pending: [], parentDef };
 
   // what was selected in Figma: the selection regions, else every top-level layer on a visible page
   let roots: Any[] = (msg.clipboardSelectionRegions ?? []).flatMap((r) => (r.nodes ?? []).map((g: Any) => byKey.get(key(g)))).filter(Boolean);

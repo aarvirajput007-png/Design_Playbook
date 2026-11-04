@@ -624,6 +624,23 @@ class Encoder {
     if (!g) this.propGuids.set(id, (g = this.guid()));
     return g;
   }
+  /** variants (component Board id) whose properties are defined on their set */
+  variants = new Set<string>();
+  /** component property (Board id) → its type, from every main and set in the copy */
+  propTypes = new Map<string, 'BOOLEAN' | 'TEXT' | 'INSTANCE_SWAP'>();
+  /** the variant whose layers are being encoded (their property refs point at the variant's child definitions) */
+  curVariant: string | null = null;
+  /** Figma gives every variant its own child definition of each set property; refs and assignments use those */
+  childPropGuid(variantRef: string, propId: string): GUID {
+    const k = `${variantRef}\u0000${propId}`;
+    let g = this.propGuids.get(k);
+    if (!g) this.propGuids.set(k, (g = this.guid()));
+    return g;
+  }
+  /** the definition a layer's ref should point at: the enclosing variant's child, else the main's own */
+  refGuid(propId: string): GUID {
+    return this.curVariant ? this.childPropGuid(this.curVariant, propId) : this.propGuid(propId);
+  }
   private glyphIdx = new Map<string, number>();
   glyph(bytes: Uint8Array) {
     const k = String.fromCharCode(...bytes);
@@ -785,9 +802,9 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
   if (Object.keys(lay).length) c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'layout', value: JSON.stringify(lay) }];
   if (n.propRefs) {
     const refs: Change[] = [];
-    if (n.propRefs.visible) refs.push({ defID: enc.propGuid(n.propRefs.visible), componentPropNodeField: 'VISIBLE', isDeleted: false });
-    if (n.propRefs.text) refs.push({ defID: enc.propGuid(n.propRefs.text), componentPropNodeField: 'TEXT_DATA', isDeleted: false });
-    if (n.propRefs.swap) refs.push({ defID: enc.propGuid(n.propRefs.swap), componentPropNodeField: 'OVERRIDDEN_SYMBOL_ID', isDeleted: false });
+    if (n.propRefs.visible) refs.push({ defID: enc.refGuid(n.propRefs.visible), componentPropNodeField: 'VISIBLE' });
+    if (n.propRefs.text) refs.push({ defID: enc.refGuid(n.propRefs.text), componentPropNodeField: 'TEXT_DATA' });
+    if (n.propRefs.swap) refs.push({ defID: enc.refGuid(n.propRefs.swap), componentPropNodeField: 'OVERRIDDEN_SYMBOL_ID' });
     if (refs.length) c.componentPropRefs = refs;
   }
 }
@@ -870,21 +887,41 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
   if (n.kind === 'COMPONENT_SET') c.isStateGroup = true;
   if (linked) c.symbolData = { symbolID: enc.symbols.get(n.ref!), symbolOverrides: symbolOverrides(enc, n), uniformScaleFactor: 1 };
   extras(enc, n, c);
-  // component properties: definitions on the main / set, values on the instance
+  // component properties, as Figma stores them: definitions on the main (or on the set, with a child
+  // definition per variant pointing at the set's), values on the instance — each carrying the value twice,
+  // as the legacy ComponentPropValue and as the VariableData Figma reads today
+  const propValue = (type: 'BOOLEAN' | 'TEXT' | 'INSTANCE_SWAP', v: unknown): { value: Change; varValue: Change } | null => {
+    if (type === 'BOOLEAN') {
+      const b = v === true;
+      return { value: { boolValue: b }, varValue: { value: { boolValue: b }, dataType: 'BOOLEAN', resolvedDataType: 'BOOLEAN' } };
+    }
+    if (type === 'TEXT') {
+      const characters = String(v ?? '');
+      return { value: { textValue: { characters } }, varValue: { value: { textDataValue: { characters } }, dataType: 'TEXT_DATA', resolvedDataType: 'TEXT_DATA' } };
+    }
+    const g = typeof v === 'string' ? enc.symbols.get(v) : undefined;
+    return g ? { value: { guidValue: g }, varValue: { value: { symbolIdValue: { guid: g } }, dataType: 'SYMBOL_ID', resolvedDataType: 'SYMBOL_ID' } } : null;
+  };
   if (n.props?.length && (n.kind === 'COMPONENT' || n.kind === 'COMPONENT_SET')) {
     c.componentPropDefs = n.props.map((p, i) => {
-      const def: Change = { id: enc.propGuid(p.id), name: p.name, type: p.type === 'BOOLEAN' ? 'BOOL' : p.type === 'TEXT' ? 'TEXT' : 'INSTANCE_SWAP', sortPosition: position(i), isDeleted: false };
-      if (p.type === 'BOOLEAN') def.initialValue = { boolValue: p.default === true };
-      else if (p.type === 'TEXT') def.initialValue = { textValue: { characters: String(p.default ?? '') } };
-      else if (typeof p.default === 'string' && enc.symbols.has(p.default)) def.initialValue = { guidValue: enc.symbols.get(p.default) };
+      const def: Change = { id: enc.propGuid(p.id), name: p.name, type: p.type === 'BOOLEAN' ? 'BOOL' : p.type === 'TEXT' ? 'TEXT' : 'INSTANCE_SWAP', sortPosition: position(i), preferredValues: {} };
+      const v = propValue(p.type, p.default);
+      if (v) (def.initialValue = v.value), (def.varValue = v.varValue);
       return def;
     });
   }
+  const setProps = n.kind === 'COMPONENT' && parentNode?.kind === 'COMPONENT_SET' ? parentNode.props : undefined;
+  if (setProps?.length && n.ref) {
+    const ref = n.ref;
+    c.componentPropDefs = setProps.map((p) => ({ id: enc.childPropGuid(ref, p.id), parentPropDefId: enc.propGuid(p.id) }));
+  }
   if (linked && n.propValues) {
-    c.componentPropAssignments = Object.entries(n.propValues).map(([pid, v]) => ({
-      defID: enc.propGuid(pid),
-      value: typeof v === 'boolean' ? { boolValue: v } : enc.symbols.has(v) ? { guidValue: enc.symbols.get(v) } : { textValue: { characters: v } },
-    }));
+    const ref = n.ref!;
+    c.componentPropAssignments = Object.entries(n.propValues).flatMap(([pid, v]) => {
+      const type = enc.propTypes.get(pid) ?? (typeof v === 'boolean' ? 'BOOLEAN' : enc.symbols.has(v) ? 'INSTANCE_SWAP' : 'TEXT');
+      const pv = propValue(type, v);
+      return pv ? [{ defID: enc.variants.has(ref) ? enc.childPropGuid(ref, pid) : enc.propGuid(pid), ...pv }] : [];
+    });
   }
   const [tl, tr, br, bl] = n.radius;
   Object.assign(c, {
@@ -940,7 +977,12 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
   if (parentNode?.clipPathD) c.frameMaskDisabled = true;
   enc.changes.push(c);
   if (n.clipPathD) maskVector(enc, n.clipPathD, guid);
-  if (!linked) n.children.forEach((child, i) => node(enc, child, guid, i + 1, n));
+  if (!linked) {
+    const prev = enc.curVariant;
+    if (setProps?.length) enc.curVariant = n.ref ?? null;
+    n.children.forEach((child, i) => node(enc, child, guid, i + 1, n));
+    enc.curVariant = prev;
+  }
 }
 
 function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
@@ -1166,6 +1208,8 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[])
   // components get their guids now, so an instance can point at its component and at the component's layers
   // (every layer with a Board id gets its guid now, so prototype destinations resolve wherever they are)
   const preassign = (t: TreeNode, inside: boolean) => {
+    if (t.t === 'frame' && t.props) for (const p of t.props) enc.propTypes.set(p.id, p.type);
+    if (t.t === 'frame' && t.kind === 'COMPONENT_SET' && t.props?.length) for (const k of t.children) if (k.t === 'frame' && k.kind === 'COMPONENT' && k.ref) enc.variants.add(k.ref);
     if (t.t === 'frame' && t.kind === 'COMPONENT' && t.ref) {
       const g = enc.guid();
       if (t.bid) enc.pre.set(t.bid, g);
