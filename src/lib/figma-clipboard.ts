@@ -358,7 +358,7 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     const main = nc.stackPrimaryAlignItems;
     n.mainAlign = main === 'CENTER' ? 'CENTER' : main === 'MAX' ? 'MAX' : main === 'SPACE_EVENLY' || main === 'SPACE_BETWEEN' ? 'SPACE_BETWEEN' : 'MIN';
     const cross = nc.stackCounterAlignItems;
-    n.crossAlign = cross === 'CENTER' ? 'CENTER' : cross === 'MAX' ? 'MAX' : 'MIN';
+    n.crossAlign = cross === 'CENTER' ? 'CENTER' : cross === 'MAX' ? 'MAX' : cross === 'BASELINE' && hz ? 'BASELINE' : 'MIN';
     if (nc.stackWrap === 'WRAP') n.wrap = true;
     const pHug = hug(nc.stackPrimarySizing);
     const cHug = hug(nc.stackCounterSizing);

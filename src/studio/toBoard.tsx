@@ -12,6 +12,8 @@ import { KITS } from '../styles/kits';
 import { SCREEN_H, SCREEN_W } from '../styles/KitScreens';
 import { TECHNIQUES } from '../iris/taxonomy';
 import type { BComment, BNode, BoardDoc, BPage, Effect, Paint } from '../board/types';
+import { Draft, normalize } from '../board/doc';
+import { textBaseline } from '../board/measure';
 import type { TextStyle } from '../board/system';
 import type { FinalDesign } from './designs/types';
 import { SPECIALISTS, type Project } from './types';
@@ -281,6 +283,39 @@ function tnumSpacing(text: string, cs: CSSStyleDeclaration, inkW: number): numbe
   return Math.round(((base + extra) / fs) * 1000) / 10;
 }
 
+type Sizing = BNode['sizeH'];
+/** How the design sizes this element, read from its authored (inline) styles and its flex context:
+ *  explicit size → Fixed, flex-grow or 100% → Fill, stretched on the cross axis → Fill, otherwise Hug. */
+function sizingIntent(el: HTMLElement, cs: CSSStyleDeclaration): { h: Sizing; v: Sizing } {
+  const p = el.parentElement;
+  const pcs = p ? getComputedStyle(p) : null;
+  const flex = !!pcs && pcs.display.includes('flex') && cs.position !== 'absolute';
+  const row = flex && pcs!.flexDirection.startsWith('row');
+  const st = el.style;
+  const authored = (v: string) => !!v && v !== 'auto' && v !== 'initial';
+  const one = (dim: 'width' | 'height'): Sizing => {
+    const v = st[dim];
+    const main = flex && (dim === 'width') === row;
+    if (authored(v) && v.endsWith('%')) return flex ? 'FILL' : 'FIXED';
+    if (authored(v)) return 'FIXED';
+    if (main) {
+      if (parseFloat(cs.flexGrow) > 0) return 'FILL';
+      const basis = st.flexBasis;
+      if (authored(basis) && !basis.endsWith('%') && parseFloat(cs.flexShrink) === 0) return 'FIXED';
+      return 'HUG';
+    }
+    if (flex) {
+      const self = cs.alignSelf;
+      const items = pcs!.alignItems;
+      const stretch = self === 'stretch' || ((self === 'auto' || self === 'normal') && (items === 'stretch' || items === 'normal'));
+      return stretch ? 'FILL' : 'HUG';
+    }
+    // a block in normal flow: its width follows the parent (fixed here), its height its content
+    return dim === 'width' ? 'FIXED' : 'HUG';
+  };
+  return { h: one('width'), v: one('height') };
+}
+
 /** a text node cut at its rendered line breaks: one range per line box */
 function lineSegments(tn: Text): { text: string; range: Range; rect: DOMRect }[] {
   const src = tn.textContent ?? '';
@@ -324,12 +359,19 @@ function ascentOf(cs: CSSStyleDeclaration) {
 }
 
 /** text runs as TEXT layers, one per rendered line; custom underlines (own colour or offset) as line layers */
-function emitText(tn: Text, cs: CSSStyleDeclaration, into: BNode, ctx: Ctx, abs: { x: number; y: number }) {
+function emitText(tn: Text, cs: CSSStyleDeclaration, into: BNode, ctx: Ctx, abs: { x: number; y: number }, whole = false) {
   const col = rgba(cs.color) ?? { color: '#000000', opacity: 1 };
   const fs = parseFloat(cs.fontSize);
   const under = cs.textDecorationLine.includes('underline');
   const custom = under && (cs.textUnderlineOffset !== 'auto' || cs.textDecorationColor !== cs.color);
-  const segs = lineSegments(tn);
+  let segs = lineSegments(tn);
+  // the only text of a block that wraps: one layer filling the block, so it reflows like the design
+  if (whole && segs.length > 1) {
+    const range = document.createRange();
+    range.selectNodeContents(tn);
+    const text = (tn.textContent ?? '').replace(/\s+/g, ' ').trim();
+    segs = [{ text, range, rect: range.getBoundingClientRect() }];
+  }
   for (const sg of segs) {
     const rr = sg.rect;
     const t = base('TEXT', into.id, { x: rr.left - ctx.origin.x - abs.x, y: rr.top - ctx.origin.y - abs.y, w: rr.width + 1, h: rr.height }, sg.text.slice(0, 28));
@@ -350,7 +392,11 @@ function emitText(tn: Text, cs: CSSStyleDeclaration, into: BNode, ctx: Ctx, abs:
     t.y = Math.round(lb.y * 100) / 100;
     t.h = Math.max(1, Math.round(lb.h * 100) / 100);
     t.sizeH = 'HUG';
-    const tn = tnumSpacing(t.text ?? '', cs, rr.width);
+    if (whole && lb.h > lb.lh * 1.5) {
+      t.sizeH = 'FILL';
+      t.sizeV = 'HUG';
+    }
+    const tn = lb.h > lb.lh * 1.5 ? null : tnumSpacing(t.text ?? '', cs, rr.width);
     if (tn != null) t.letterSpacing = tn;
     t.w = Math.round(rr.width * 100) / 100;
     ctx.styles.add(t);
@@ -439,7 +485,9 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     // a wrapped paragraph stays one layer so its lines remain intact
     return (k.display === 'inline' || k.display === 'inline-block') && same && !rgba(k.backgroundColor) && !(c instanceof SVGElement) && c.children.length === 0;
   });
-  const plain = !bg && !border && !edges.length && !hasImg && !needsRaster(el, cs);
+  // padding around text: a padded element is a frame (auto layout + padding) around its text, as in Figma
+  const padded = (['top', 'right', 'bottom', 'left'] as const).some((k) => (parseFloat(cs.getPropertyValue(`padding-${k}`)) || 0) > 0.5);
+  const plain = !bg && !border && !edges.length && !hasImg && !needsRaster(el, cs) && !padded;
   // a pure-text inline that wraps mid-paragraph, or text with a custom underline: per-line layers in the parent
   const customUnder = cs.textDecorationLine.includes('underline') && (cs.textUnderlineOffset !== 'auto' || cs.textDecorationColor !== cs.color);
   if (ownText && elKids.length === 0 && plain && ((cs.display === 'inline' && wraps) || customUnder)) {
@@ -488,7 +536,11 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     const parentFlex = el.parentElement ? getComputedStyle(el.parentElement) : null;
     const grows = !!parentFlex && parentFlex.display.includes('flex') && parentFlex.flexDirection.startsWith('row') && parseFloat(cs.flexGrow) > 0;
     // single-line text never wraps in the Board when it hugs; a fixed width only when the CSS box is really wider
-    if (r.height < lh * 1.6 && !truncated) n.sizeH = grows ? 'FILL' : r.width - ink > 1.5 ? 'FIXED' : 'HUG';
+    const it = sizingIntent(el, cs);
+    const nowrap = /nowrap|pre(?!-wrap|-line)/.test(cs.whiteSpace) || cs.textWrapMode === 'nowrap';
+    if (r.height < lh * 1.6 && !truncated) n.sizeH = nowrap && !grows ? 'HUG' : grows ? 'FILL' : r.width - ink > 1.5 ? (it.h === 'FILL' ? 'FILL' : 'FIXED') : 'HUG';
+    else if (!truncated && it.h === 'FILL') n.sizeH = 'FILL';
+    if (!truncated) n.sizeV = 'HUG';
     // tabular figures (Inter's tnum also widens punctuation): match the browser's width with letter spacing
     const tn = tnumSpacing(n.text ?? '', cs, ink);
     if (tn != null && r.height < lh * 1.6) n.letterSpacing = tn;
@@ -570,23 +622,42 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   const bf = (cs.getPropertyValue('backdrop-filter') || cs.getPropertyValue('-webkit-backdrop-filter') || '').match(/blur\(([\d.]+)px\)/);
   if (bf) n.effects = [...n.effects, { id: nid('e'), type: 'BACKGROUND_BLUR', visible: true, x: 0, y: 0, blur: parseFloat(bf[1]), spread: 0, color: '#000000', opacity: 1 } satisfies Effect];
   // flex → auto layout (sizes stay fixed so the Board reproduces the measured layout)
-  if (cs.display.includes('flex') && cs.flexWrap !== 'wrap') {
+  const wrapRow = cs.display.includes('flex') && cs.flexWrap === 'wrap' && cs.flexDirection.startsWith('row');
+  if (cs.display.includes('flex') && (cs.flexWrap !== 'wrap' || wrapRow)) {
     n.layout = cs.flexDirection.startsWith('column') ? 'V' : 'H';
+    if (wrapRow) {
+      n.wrap = true;
+      n.rowGap = parseFloat(cs.rowGap) || 0;
+    }
     n.gap = parseFloat(n.layout === 'H' ? cs.columnGap : cs.rowGap) || parseFloat(cs.gap) || 0;
     // the Board measures padding from the frame edge; CSS content starts after border + padding
     n.pad = (['Top', 'Right', 'Bottom', 'Left'] as const).map((k) => (parseFloat(cs.getPropertyValue(`padding-${k.toLowerCase()}`)) || 0) + (parseFloat(cs.getPropertyValue(`border-${k.toLowerCase()}-width`)) || 0)) as BNode['pad'];
     const j = cs.justifyContent;
     n.mainAlign = j.includes('between') ? 'SPACE_BETWEEN' : j.includes('center') ? 'CENTER' : j.includes('end') ? 'MAX' : 'MIN';
     const a = cs.alignItems;
-    n.crossAlign = a.includes('center') ? 'CENTER' : a.includes('end') ? 'MAX' : 'MIN';
+    n.crossAlign = a.includes('baseline') && n.layout === 'H' ? 'BASELINE' : a.includes('center') ? 'CENTER' : a.includes('end') ? 'MAX' : 'MIN';
+  }
+  // a block that only holds text (a padded label, a pill, a tab): one-child auto layout, aligned like its text
+  else if (ownText && elKids.length === 0) {
+    n.layout = 'H';
+    n.gap = 0;
+    n.pad = (['Top', 'Right', 'Bottom', 'Left'] as const).map((k) => (parseFloat(cs.getPropertyValue(`padding-${k.toLowerCase()}`)) || 0) + (parseFloat(cs.getPropertyValue(`border-${k.toLowerCase()}-width`)) || 0)) as BNode['pad'];
+    n.mainAlign = cs.textAlign === 'center' ? 'CENTER' : cs.textAlign === 'right' || cs.textAlign === 'end' ? 'MAX' : 'MIN';
+    n.crossAlign = 'MIN';
+  }
+  // sizing as the design means it (Hug / Fill / Fixed); a frame without auto layout can't hug
+  {
+    const it = sizingIntent(el, cs);
+    n.sizeH = it.h === 'HUG' && n.layout === 'NONE' ? 'FIXED' : it.h;
+    n.sizeV = it.v === 'HUG' && n.layout === 'NONE' ? 'FIXED' : it.v;
   }
   ctx.nodes.push(n);
   parent.children.push(n.id);
 
   for (const c of el.childNodes) {
     if (c.nodeType === Node.TEXT_NODE && c.textContent!.trim()) {
-      // text mixed with elements: TEXT layers at the run's own lines
-      emitText(c as Text, cs, n, ctx, abs);
+      // text mixed with elements: TEXT layers at the run's own lines; a block's only text stays one layer
+      emitText(c as Text, cs, n, ctx, abs, elKids.length === 0);
     } else if (c instanceof HTMLElement || c instanceof SVGElement) {
       const before = n.children.length;
       walk(c, n, ctx, abs);
@@ -596,6 +667,10 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   }
   if (n.layout !== 'NONE' && !layoutMatches(n, ctx)) n.layout = 'NONE';
   // fill only means something inside auto layout: children of a fixed-position frame keep their measured size
+  if (n.layout === 'NONE') {
+    if (n.sizeH === 'HUG') n.sizeH = 'FIXED';
+    if (n.sizeV === 'HUG') n.sizeV = 'FIXED';
+  }
   if (n.layout === 'NONE')
     for (const id of n.children) {
       const k = ctx.nodes.find((x) => x.id === id);
@@ -635,6 +710,34 @@ function lmFail(n: BNode, k: BNode, axis: string, d: number) {
 function layoutMatches(n: BNode, ctx: Ctx): boolean {
   const kids = n.children.map((id) => ctx.nodes.find((x) => x.id === id)!).filter((k) => k && !k.absolute);
   if (!kids.length) return true;
+  // wrapping row: lay it out the way the Board's wrap engine does and compare
+  if (n.wrap && n.layout === 'H') {
+    const [pt, pr, , pl] = n.pad;
+    const inner = n.w - pl - pr;
+    const rg = n.rowGap ?? n.gap;
+    const lines: BNode[][] = [[]];
+    let used = 0;
+    for (const c of kids) {
+      const line = lines[lines.length - 1];
+      if (line.length && used + n.gap + c.w > inner) (lines.push([c]), (used = c.w));
+      else (used += (line.length ? n.gap : 0) + c.w), line.push(c);
+    }
+    let y = pt;
+    for (const line of lines) {
+      const lh = Math.max(0, ...line.map((c) => c.h));
+      const lw = line.reduce((t, c) => t + c.w, 0) + n.gap * Math.max(0, line.length - 1);
+      let x = pl + (n.mainAlign === 'CENTER' ? (inner - lw) / 2 : n.mainAlign === 'MAX' ? inner - lw : 0);
+      const gap = n.mainAlign === 'SPACE_BETWEEN' && line.length > 1 ? (inner - line.reduce((t, c) => t + c.w, 0)) / (line.length - 1) : n.gap;
+      for (const c of line) {
+        const wy = y + (n.crossAlign === 'CENTER' ? (lh - c.h) / 2 : n.crossAlign === 'MAX' ? lh - c.h : 0);
+        if (Math.abs(c.x - x) > 0.75) return lmFail(n, c, 'wrap-x', c.x - x);
+        if (Math.abs(c.y - wy) > 0.75) return lmFail(n, c, 'wrap-y', c.y - wy);
+        x += c.w + gap;
+      }
+      y += lh + rg;
+    }
+    return true;
+  }
   const hz = n.layout === 'H';
   const [pt, pr, pb, pl] = n.pad;
   const main = (k: BNode) => (hz ? k.x : k.y);
@@ -647,8 +750,28 @@ function layoutMatches(n: BNode, ctx: Ctx): boolean {
   const free = total - (hz ? pl + pr : pt + pb) - sum - n.gap * (kids.length - 1);
   let cur = (hz ? pl : pt) + (n.mainAlign === 'CENTER' ? free / 2 : n.mainAlign === 'MAX' ? free : 0);
   const step = n.mainAlign === 'SPACE_BETWEEN' && kids.length > 1 ? (free + n.gap * (kids.length - 1)) / (kids.length - 1) : n.gap;
+  // Text baseline: the Board lines up each child's first text baseline; check the design does the same
+  if (n.crossAlign === 'BASELINE') {
+    const byId = (id: string) => ctx.nodes.find((x) => x.id === id);
+    const baseOf = (k: BNode): number | null => {
+      if (k.type === 'TEXT') return textBaseline(k);
+      for (const c of k.children) {
+        const ch = byId(c);
+        const b = ch && baseOf(ch);
+        if (b != null) return ch!.y + b;
+      }
+      return null;
+    };
+    const lines = kids.map((k) => k.y + (baseOf(k) ?? k.h));
+    const top = Math.max(...kids.map((k, i) => lines[i] - k.y)) + pt;
+    for (const [i, k] of kids.entries()) if (Math.abs(lines[i] - top) > 0.75) return lmFail(n, k, 'baseline', lines[i] - top);
+  }
   for (const k of kids) {
     if (Math.abs(main(k) - cur) > 0.75) return lmFail(n, k, 'main', main(k) - cur);
+    if (n.crossAlign === 'BASELINE') {
+      cur += size(k) + step;
+      continue;
+    }
     const cs0 = hz ? pt : pl;
     const cspace = ctotal - (hz ? pt + pb : pl + pr);
     const want = n.crossAlign === 'CENTER' ? cs0 + (cspace - csize(k)) / 2 : n.crossAlign === 'MAX' ? cs0 + cspace - csize(k) : cs0;
@@ -656,6 +779,44 @@ function layoutMatches(n: BNode, ctx: Ctx): boolean {
     cur += size(k) + step;
   }
   return true;
+}
+
+/** Re-lay the screen out with the Board's own engine; any axis whose Hug / Fill would not reproduce
+ *  the design exactly goes back to Fixed, until the layout is stable. Appearance stays exact while
+ *  everything that can respond like the design does. */
+function verifySizing(frame: BNode, nodes: BNode[], pageId: string) {
+  const root = document.documentElement;
+  const prev = root.style.fontOpticalSizing;
+  root.style.fontOpticalSizing = 'none'; // the Board's measurer, as on the Board page
+  try {
+    const measured = new Map(nodes.map((n) => [n.id, { x: n.x, y: n.y, w: n.w, h: n.h }]));
+    const byId = new Map([frame, ...nodes].map((n) => [n.id, n]));
+    for (let round = 0; round < 40; round++) {
+      const doc = { id: 'verify', name: '', pages: [{ id: pageId, name: '', bg: '#fff', children: [frame.id] }], nodes: Object.fromEntries([frame, ...nodes].map((n) => [n.id, n])) } as BoardDoc;
+      const d = new Draft(doc);
+      normalize(d);
+      let reverted = 0;
+      // only the topmost mismatch per round: a child measured inside a wrong parent is wrong for the parent's sake
+      const hit = new Set<string>();
+      const under = (n: BNode) => {
+        for (let p = n.parent; p; p = byId.get(p)?.parent ?? '') if (hit.has(p)) return true;
+        return false;
+      };
+      for (const n of nodes) {
+        const m = measured.get(n.id)!;
+        const got = d.doc.nodes[n.id];
+        if (!got || under(n)) continue;
+        const before = reverted;
+        const log = (axis: string, g: number, w: number) => ((window as unknown as { __vs?: unknown[] }).__vs ??= []).push({ n: `${n.type} ${n.name.slice(0, 30)}`, axis, mode: axis === 'w' ? n.sizeH : n.sizeV, got: Math.round(g * 100) / 100, want: Math.round(w * 100) / 100 });
+        if (n.sizeH !== 'FIXED' && Math.abs(got.w - m.w) > 0.75 && !(n.type === 'TEXT' && n.sizeH === 'HUG')) (log('w', got.w, m.w), (n.sizeH = 'FIXED'), reverted++);
+        if (n.sizeV !== 'FIXED' && Math.abs(got.h - m.h) > 0.75) (log('h', got.h, m.h), (n.sizeV = 'FIXED'), reverted++);
+        if (reverted > before) hit.add(n.id);
+      }
+      if (!reverted) break;
+    }
+  } finally {
+    root.style.fontOpticalSizing = prev;
+  }
 }
 
 /** Render one screen off-screen at 1:1 and convert it. */
@@ -715,6 +876,7 @@ async function screenToNodes(C: FinalDesign['screens'][number]['C'], kit: (typeo
   const ctx: Ctx = { origin: { x: hr.left, y: hr.top }, nodes: [], pins, jobs: [], styles };
   if (top) walk(top, frame, ctx, { x: 0, y: 0 });
   await Promise.all(ctx.jobs);
+  verifySizing(frame, ctx.nodes, pageId);
   root.unmount();
   host.remove();
   return { frame, nodes: ctx.nodes, pinBoxes };

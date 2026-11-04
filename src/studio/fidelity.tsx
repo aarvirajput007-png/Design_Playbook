@@ -8,7 +8,7 @@
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { NodeView } from '../board/render';
-import { Draft, normalize } from '../board/doc';
+import { Draft, absPos, normalize } from '../board/doc';
 import type { BoardDoc } from '../board/types';
 
 export interface Mismatch {
@@ -497,4 +497,128 @@ export async function diffPngs(a64: string, b64: string, cell = 16, pxTol = 48, 
   g.lineWidth = 2;
   for (const r of rects) g.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
   return { cells: total, of: cols * rows, rects, marked: B.c.toDataURL('image/png').split(',')[1] };
+}
+
+
+/* ---------- behaviour: change content in the design and in its Board copy, compare how everything responds ---------- */
+
+type Box = { x: number; y: number; w: number; h: number };
+export type BehaviourResult = { frame: string; pairs: number; samples: number; failed: number; shrinkWrap: number; examples: string[] };
+
+/**
+ * Lengthen sample texts in the live design and in its Board copy, re-lay both out, and compare
+ * how every mapped box moves and resizes (Hug, Fill, Fixed, wrapping). Movement is compared, not
+ * absolute position, so static offsets don't count; a failure means the layout *behaves* differently.
+ */
+export async function behaviourCheck(C: (p: { k: unknown }) => React.ReactNode, kit: unknown, doc: BoardDoc, frameId: string, opts: { samples?: number; add?: string; tol?: number; mode?: 'grow' | 'wrap' } = {}): Promise<BehaviourResult> {
+  const add = opts.add ?? ' and several more words';
+  const tol = opts.tol ?? 1.5;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-30000px;top:0;width:1280px;height:800px;font-optical-sizing:none;';
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  flushSync(() => root.render(<C k={kit} />));
+  host.normalize();
+  await document.fonts?.ready;
+  await new Promise((r) => setTimeout(r, 200));
+  const o = host.getBoundingClientRect();
+  const rect = (e: Element): Box => {
+    const r = e.getBoundingClientRect();
+    return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+  };
+  const inkRect = (t: Text): Box => {
+    const rg = document.createRange();
+    rg.selectNodeContents(t);
+    const r = rg.getBoundingClientRect();
+    return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+  };
+  const measure = (p: { el: Element; text?: Text; ink?: boolean }) => (p.ink && p.text ? inkRect(p.text) : rect(p.el));
+  const base = new Draft(doc);
+  normalize(base);
+  const f0 = absPos(base.doc, frameId);
+  const bbox = (D: BoardDoc, id: string): Box => {
+    const p = absPos(D, id);
+    const n = D.nodes[id];
+    return { x: p.x - f0.x, y: p.y - f0.y, w: n.w, h: n.h };
+  };
+  // Board layers under the frame
+  const ids: string[] = [];
+  const walk = (id: string) => {
+    const n = base.doc.nodes[id];
+    if (!n || n.visible === false) return;
+    ids.push(id);
+    n.children.forEach(walk);
+  };
+  base.doc.nodes[frameId].children.forEach(walk);
+  // source text nodes and elements
+  const texts: { t: Text; el: HTMLElement; s: string }[] = [];
+  const tw = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+  for (let t = tw.nextNode() as Text | null; t; t = tw.nextNode() as Text | null) {
+    const s = (t.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (s && t.parentElement) texts.push({ t, el: t.parentElement, s });
+  }
+  const els = [...host.querySelectorAll<HTMLElement>('*')].filter((e) => !(e instanceof SVGElement));
+  const near = (a: Box, b: Box, k: number) => Math.abs(a.x - b.x) <= k && Math.abs(a.y - b.y) <= k && Math.abs(a.w - b.w) <= k && Math.abs(a.h - b.h) <= k;
+  type Pair = { id: string; el: Element; text?: Text; name: string; ink?: boolean };
+  const pairs: Pair[] = [];
+  for (const id of ids) {
+    const n = base.doc.nodes[id];
+    const b = bbox(base.doc, id);
+    if (n.type === 'TEXT') {
+      const want = (n.text ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const c = texts.filter((x) => x.s.toLowerCase() === want && x.el.childNodes.length === 1).sort((p, q) => Math.hypot(rect(p.el).x - b.x, rect(p.el).y - b.y) - Math.hypot(rect(q.el).x - b.x, rect(q.el).y - b.y))[0];
+      // a hugging text is its glyphs: compare it with the design's glyph extent, not the CSS box around them
+      if (c && Math.hypot(rect(c.el).x - b.x, rect(c.el).y - b.y) < 8) pairs.push({ id, el: c.el, text: c.t, name: `TEXT "${want.slice(0, 20)}"`, ink: n.sizeH === 'HUG' });
+    } else if (n.type === 'FRAME' && !['Paint', 'Dim', 'Underline', 'Spacer'].includes(n.name) && !n.name.startsWith('Border ')) {
+      const e = els.find((x) => near(rect(x), b, 0.6));
+      if (e) pairs.push({ id, el: e, name: `FRAME "${n.name.slice(0, 24)}"` });
+    }
+  }
+  // grow: a short addition that fits the space around it; wrap: a long addition, only on texts that already wrap
+  const lineCount = (p: Pair) => {
+    const rg = document.createRange();
+    rg.selectNodeContents(p.text!);
+    return new Set([...rg.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size;
+  };
+  const textPairs = pairs.filter((p) => p.text && (opts.mode === 'wrap' ? lineCount(p) > 1 : true));
+  const want = Math.min(opts.samples ?? 24, textPairs.length);
+  const step = textPairs.length / Math.max(1, want);
+  const samples = Array.from({ length: want }, (_, i) => textPairs[Math.floor(i * step)]);
+  let failed = 0;
+  let shrinkWrap = 0;
+  const examples: string[] = [];
+  for (const sp of samples) {
+    const sBefore = pairs.map(measure);
+    const bBefore = pairs.map((p) => bbox(base.doc, p.id));
+    const orig = sp.text!.textContent ?? '';
+    sp.text!.textContent = orig + add;
+    const sAfter = pairs.map(measure);
+    sp.text!.textContent = orig;
+    const d = new Draft(base.doc);
+    const m = d.mut(sp.id);
+    m.text = (m.text ?? '') + (m.textCase === 'UPPER' ? add.toUpperCase() : add);
+    normalize(d);
+    const bAfter = pairs.map((p) => bbox(d.doc, p.id));
+    const bad: string[] = [];
+    pairs.forEach((p, i) => {
+      const ds = { x: sAfter[i].x - sBefore[i].x, y: sAfter[i].y - sBefore[i].y, w: sAfter[i].w - sBefore[i].w, h: sAfter[i].h - sBefore[i].h };
+      const db = { x: bAfter[i].x - bBefore[i].x, y: bAfter[i].y - bBefore[i].y, w: bAfter[i].w - bBefore[i].w, h: bAfter[i].h - bBefore[i].h };
+      const off = (['x', 'y', 'w', 'h'] as const).filter((k) => Math.abs(ds[k] - db[k]) > tol);
+      if (off.length) bad.push(`${p.name}: ${off.map((k) => `${k} design ${ds[k].toFixed(1)} board ${db[k].toFixed(1)}`).join(', ')}`);
+    });
+    // CSS shrinks a hugging text and wraps it at the space left; Figma (and the Board) need a max width for that
+    const i0 = pairs.indexOf(sp);
+    const designWrapped = sAfter[i0].h - sBefore[i0].h > 1 && lineCount(sp) === 1 && base.doc.nodes[sp.id].sizeH === 'HUG';
+    if (bad.length && designWrapped) {
+      shrinkWrap++;
+      continue;
+    }
+    if (bad.length) {
+      failed++;
+      if (examples.length < 6) examples.push(`lengthen ${sp.name} → ${bad.length} differ, e.g. ${bad.slice(0, 2).join(' | ')}`);
+    }
+  }
+  root.unmount();
+  host.remove();
+  return { frame: base.doc.nodes[frameId].name, pairs: pairs.length, samples: samples.length, failed, shrinkWrap, examples };
 }
