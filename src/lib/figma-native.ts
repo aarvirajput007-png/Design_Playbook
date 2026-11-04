@@ -624,6 +624,8 @@ class Encoder {
     if (!g) this.propGuids.set(id, (g = this.guid()));
     return g;
   }
+  /** flow starting points emitted so far (each gets the next position in the page's flow order) */
+  flows = 0;
   /** variants (component Board id) whose properties are defined on their set */
   variants = new Set<string>();
   /** component property (Board id) → its type, from every main and set in the copy */
@@ -788,7 +790,9 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
     c.overlayBackgroundAppearance = { backgroundType: bg ? 'SOLID_COLOR' : 'NONE', backgroundColor: { r: parseInt(h.slice(0, 2), 16) / 255, g: parseInt(h.slice(2, 4), 16) / 255, b: parseInt(h.slice(4, 6), 16) / 255, a: n.overlay.bgOpacity ?? 0.25 } };
   }
   if (n.overflow && n.overflow !== 'NONE') c.scrollDirection = n.overflow;
-  if (n.flow) c.prototypeStartingPoint = { name: n.flow, description: '', position: '!' };
+  // a flow's position orders it in the page's flow list; Figma's own copies start at '"' ('!' is the open lower
+  // bound of its fractional index and a start placed there is dropped on paste)
+  if (n.flow) c.prototypeStartingPoint = { name: n.flow, description: '', position: String.fromCharCode(34 + enc.flows++) };
   if (n.mask) {
     c.mask = true;
     c.maskType = n.maskType === 'VECTOR' ? 'OUTLINE' : n.maskType === 'LUMINANCE' ? 'LUMINANCE' : 'ALPHA';
