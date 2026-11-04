@@ -8,6 +8,7 @@
 import { compileSchema, decodeBinarySchema } from 'kiwi-schema';
 import { FIGMA_SCHEMA, FIGMA_SCHEMA_VERSION } from './figma-schema';
 import type { Effect, FigmaPayload, FrameNode, Paint, SvgNode, TextNode, TreeNode } from './figma-tree';
+import { shapeText, type Shaped } from './figma-text';
 
 type RGBA = { r: number; g: number; b: number; a: number };
 type GUID = { sessionID: number; localID: number };
@@ -609,6 +610,15 @@ function bounds(subs: Sub[]): [number, number, number, number] {
 class Encoder {
   changes: Change[] = [];
   blobs: { bytes: Uint8Array }[] = [];
+  /** shaped text (glyph outlines Figma draws from); null when a font or glyph was missing */
+  shapes = new Map<TextNode, Shaped | null>();
+  private glyphIdx = new Map<string, number>();
+  glyph(bytes: Uint8Array) {
+    const k = String.fromCharCode(...bytes);
+    let i = this.glyphIdx.get(k);
+    if (i == null) (i = this.blob(bytes)), this.glyphIdx.set(k, i);
+    return i;
+  }
   private next = 2;
   blob(bytes: Uint8Array) {
     return this.blobs.push({ bytes }) - 1;
@@ -718,7 +728,7 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
     }
     // text children get stretched on the cross axis (see text()); a parent that hugs that axis would
     // then size from them while they size from it, and collapse — pin it at its measured size
-    if (n.children.some((k) => k.t === 'text' && !k.abs) && (hz ? n.sizeV : n.sizeH) === 'HUG') c.stackCounterSizing = 'FIXED';
+    if (n.children.some((k) => k.t === 'text' && !k.abs && !enc.shapes.get(k)) && (hz ? n.sizeV : n.sizeH) === 'HUG') c.stackCounterSizing = 'FIXED';
   }
   childSizing(c, n, parentNode);
   if (n.clipPathD) c.frameMaskDisabled = true; // the mask does the clipping
@@ -792,7 +802,27 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
     c.maxLines = 1;
   }
   childSizing(c, n, parentNode);
-  // We don't ship glyph layout, and Figma only lays text out on paste when auto layout resizes it.
+  // With glyphs, Figma draws the text as sent: keep its true sizing (Hug → auto width, Fill or Fixed
+  // width → auto height, truncated → fixed), with no stretch and no wrapper.
+  const shaped = enc.shapes.get(n);
+  if (shaped) {
+    c.textAutoResize = n.sizeH === 'HUG' ? 'WIDTH_AND_HEIGHT' : n.truncate ? 'NONE' : 'HEIGHT';
+    c.textUserLayoutVersion = 4;
+    c.derivedTextData = {
+      layoutSize: shaped.size,
+      baselines: shaped.baselines,
+      glyphs: shaped.glyphs.map((g) => ({ commandsBlob: enc.glyph(g.blob), position: { x: g.x, y: g.y }, styleID: g.styleID, fontSize: g.fontSize, firstCharacter: g.firstCharacter, advance: g.advance, rotation: 0 })),
+      ...(shaped.decorations.length ? { decorations: shaped.decorations } : {}),
+      fontMetaData: shaped.fonts,
+      logicalIndexToCharacterOffsetMap: shaped.offsets,
+      derivedLines: [{ directionality: 'LTR' }],
+      truncationStartIndex: -1,
+      truncatedHeight: -1,
+    };
+    enc.changes.push(c);
+    return;
+  }
+  // No glyphs (a font or glyph we couldn't load): Figma only lays text out on paste when auto layout resizes it.
   // So every text stretches on its parent's cross axis, aligned the way the parent aligned it:
   // a row keeps hug width (height fills, text centred like the row); a column fills width.
   if (parentNode && parentNode.layout !== 'NONE' && !n.abs) {
@@ -884,7 +914,7 @@ function node(enc: Encoder, n: TreeNode, parent: GUID, index: number, parentNode
     // Figma lays a pasted text out (and draws it) only when auto layout resizes it. A text with no
     // auto-layout parent, or positioned absolutely, would paste invisible — so it travels inside a
     // tight auto-layout wrapper at the same place (the Board's Figma import collapses it again).
-    if (!parentNode || parentNode.layout === 'NONE' || n.abs) {
+    if ((!parentNode || parentNode.layout === 'NONE' || n.abs) && !enc.shapes.get(n)) {
       const wrap: FrameNode = {
         t: 'frame',
         name: n.name,
@@ -924,6 +954,11 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[])
     { guid: PAGE, phase: 'CREATED', parentIndex: { guid: DOC, position: '!' }, type: 'CANVAS', name: 'Page 1', visible: true, opacity: 1, transform: IDENTITY, backgroundOpacity: 1, backgroundEnabled: true },
   );
   // several roots (a multi-selection) paste side by side at their own positions, like Figma's own copy
+  // shape every text first (fonts load in parallel)
+  const texts: TextNode[] = [];
+  const collect = (t: TreeNode) => (t.t === 'text' ? texts.push(t) : t.t === 'frame' ? t.children.forEach(collect) : 0);
+  payloads.forEach((pl) => collect(pl.root));
+  await Promise.all(texts.map(async (t) => enc.shapes.set(t, await shapeText(t).catch(() => null))));
   const rootGuids: GUID[] = [];
   const hashes = new Set<string>();
   for (const [i, pl] of payloads.entries()) {
