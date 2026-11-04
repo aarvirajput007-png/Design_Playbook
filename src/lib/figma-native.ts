@@ -654,8 +654,11 @@ class Encoder {
   blob(bytes: Uint8Array) {
     return this.blobs.push({ bytes }) - 1;
   }
+  /** every id of a copy shares one session, fresh per copy: a Figma file owns its own session 1 (its property
+   *  definitions live there), and a pasted id that clashes with one of those loses its bindings */
+  private session = 0x40000000 + Math.floor(Math.random() * 0x3fffffff);
   guid(): GUID {
-    return { sessionID: 1, localID: this.next++ };
+    return { sessionID: this.session, localID: this.next++ };
   }
 }
 
