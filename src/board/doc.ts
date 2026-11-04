@@ -926,6 +926,7 @@ export function createComponent(d: Draft, ids: string[]): string[] {
 
 export function createInstance(d: Draft, componentId: string, parent: string, x: number, y: number, index?: number): string {
   const comp = d.get(componentId)!;
+  const set = d.get(comp.parent);
   const inst: BNode = {
     ...JSON.parse(JSON.stringify(comp)),
     id: uid(),
@@ -937,6 +938,7 @@ export function createInstance(d: Draft, componentId: string, parent: string, x:
     componentId,
     overrides: [],
     description: undefined,
+    name: set?.type === 'COMPONENT_SET' ? set.name : comp.name,
   };
   delete inst.mainRef;
   d.add(inst, index);

@@ -794,14 +794,15 @@ function Header({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
   const n = nodes[0];
   if (nodes.length > 1) {
     const framesOnly = nodes.every((x) => x.type === 'FRAME' || x.type === 'COMPONENT') && !nodes.some((x) => !!x.mainRef);
+    const allComponents = nodes.every((x) => x.type === 'COMPONENT');
     const anyInstance = nodes.some((x) => x.type === 'INSTANCE');
     return (
       <div className="border-b px-4 py-3" style={{ borderColor: C.line }}>
         <div className="text-[11px] font-semibold">{nodes.length} layers selected</div>
         {(framesOnly || anyInstance) && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {framesOnly && <SmallBtn onClick={() => runAction(ctx, 'cmp.create')}>Create components</SmallBtn>}
-            {framesOnly && <SmallBtn onClick={() => runAction(ctx, 'cmp.set')}>Create component set</SmallBtn>}
+            {framesOnly && !allComponents && <SmallBtn onClick={() => runAction(ctx, 'cmp.create')}>Create components</SmallBtn>}
+            {framesOnly && <SmallBtn onClick={() => runAction(ctx, allComponents ? 'cmp.variants' : 'cmp.set')}>{allComponents ? 'Combine as variants' : 'Create component set'}</SmallBtn>}
             {anyInstance && <SmallBtn onClick={() => runAction(ctx, 'cmp.detach')}>Detach instances</SmallBtn>}
           </div>
         )}
@@ -859,6 +860,7 @@ function Header({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
       )}
       {instance && (
         <div className="mt-2 flex flex-col gap-2">
+          {propNames.length > 0 && <div className="text-[11px] text-[#8c8c8c]">Current variant</div>}
           {propNames.map((p) => {
             const values = [...new Set(variants.map((v) => variantProps(v.name)[p]).filter(Boolean))];
             const pick = (v: string) => {
@@ -866,12 +868,17 @@ function Header({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
               const match = variants.find((x) => Object.entries(want).every(([k, val]) => variantProps(x.name)[k] === val)) ?? variants.find((x) => variantProps(x.name)[p] === v);
               if (match) st.edit((d) => setProps(d, instance.id, { componentId: match.id }));
             };
-            if (values.length === 2) {
-              const on = (current[p] ?? values[0]) === values[1];
+            const truthy = (v: string) => /^(on|true|yes|enabled|active|checked)$/i.test(v);
+            const falsy = (v: string) => /^(off|false|no|disabled|inactive|unchecked)$/i.test(v);
+            const boolLike = values.length === 2 && values.some(truthy) && values.some(falsy);
+            if (boolLike) {
+              const onValue = values.find(truthy)!;
+              const offValue = values.find(falsy)!;
+              const on = (current[p] ?? values[0]) === onValue;
               return (
                 <div key={p} className="flex items-center justify-between text-[11px] text-[#e6e6e6]">
                   <span className="truncate">{p}</span>
-                  <button role="switch" aria-checked={on} title={`${values[0]} / ${values[1]}`} className="relative h-4 w-7 rounded-full transition-colors" style={{ background: on ? '#0D99FF' : '#5a5a5a' }} onClick={() => pick(on ? values[0] : values[1])}>
+                  <button role="switch" aria-checked={on} title={`${offValue} / ${onValue}`} className="relative h-4 w-7 rounded-full transition-colors" style={{ background: on ? '#0D99FF' : '#5a5a5a' }} onClick={() => pick(on ? offValue : onValue)}>
                     <span className="absolute top-0.5 size-3 rounded-full bg-white transition-all" style={{ left: on ? 14 : 2 }} />
                   </button>
                 </div>

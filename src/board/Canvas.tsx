@@ -1271,7 +1271,6 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         if (!n || !n.visible) continue;
         if (isFrameish(n) || n.type === 'SECTION') out.push(n);
         if (n.type === 'SECTION') walk(n.children);
-        if (n.type === 'COMPONENT_SET') for (const c of n.children) if (doc.nodes[c]) out.push(doc.nodes[c]);
       }
     };
     walk(page.children);
