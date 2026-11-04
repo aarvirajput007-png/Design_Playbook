@@ -345,6 +345,8 @@ interface Shape {
   join: string;
   evenodd: boolean;
   opacity: number;
+  /** stroke-dasharray, in the shape's final px */
+  dash?: number[];
 }
 
 /** 2x3 affine in SVG order [a b c d e f]: x' = ax + cy + e, y' = bx + dy + f. */
@@ -397,7 +399,7 @@ function svgShapes(n: SvgNode, current: RGBA): Shape[] {
     offY = (n.h - (vb[3] || n.h) * u) / 2;
     sx = sy = u;
   }
-  const inherit = { fill: root.fill ?? 'black', stroke: root.stroke, 'stroke-width': root['stroke-width'] ?? '1', 'stroke-linecap': root['stroke-linecap'], 'stroke-linejoin': root['stroke-linejoin'] };
+  const inherit = { fill: root.fill ?? 'black', stroke: root.stroke, 'stroke-width': root['stroke-width'] ?? '1', 'stroke-linecap': root['stroke-linecap'], 'stroke-linejoin': root['stroke-linejoin'], 'stroke-dasharray': root['stroke-dasharray'] };
   // gradient defs, so url(#id) fills survive as real gradients
   const gradDefs = new Map<string, Paint>();
   for (const gm of n.svg.matchAll(/<(linearGradient|radialGradient)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
@@ -478,6 +480,7 @@ function svgShapes(n: SvgNode, current: RGBA): Shape[] {
       join: a['stroke-linejoin'] === 'round' ? 'ROUND' : a['stroke-linejoin'] === 'bevel' ? 'BEVEL' : 'MITER',
       evenodd: a['fill-rule'] === 'evenodd',
       opacity: Math.min(1, opacity),
+      dash: a['stroke-dasharray'] && a['stroke-dasharray'] !== 'none' ? a['stroke-dasharray'].split(/[\s,]+/).map(parseFloat).filter((v) => Number.isFinite(v) && v >= 0).map((v) => v * (detScale || sx)) : undefined,
     });
   }
   return out;
@@ -750,6 +753,10 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
     for (let k = 0; k < r.text.length; k++) ids.push(id);
   }
   const wraps = n.sizeH !== 'HUG';
+  // the true box and sizing travel with the layer (Figma keeps plugin data), so pasting back into Form is
+  // exact even though the Figma-side size is bent below to make Figma lay the text out
+  const orig = (n as TextNode & { orig?: { sizeH: string; sizeV: string } }).orig ?? { sizeH: n.sizeH, sizeV: n.sizeV };
+  c.pluginData = [{ pluginID: 'form', key: 'box', value: JSON.stringify({ w: n.w, h: n.h, sizeH: orig.sizeH, sizeV: orig.sizeV, chars: characters }) }];
   Object.assign(c, {
     fontSize: first.size,
     fontName: fontName(n.family, first.weight, first.italic),
@@ -861,6 +868,7 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
       strokeAlign: 'CENTER',
       strokeCap: s.cap,
       strokeJoin: s.join,
+      ...(s.dash?.length ? { dashPattern: s.dash } : {}),
       vectorData: { vectorNetworkBlob: enc.blob(networkBlob(s.subs, origin, filled, s.evenodd)), normalizedSize: size },
       fillGeometry: filled ? [{ windingRule: s.evenodd ? 'ODD' : 'NONZERO', commandsBlob: enc.blob(commandsBlob(s.subs, origin)), styleID: 0 }] : [],
     };
@@ -872,12 +880,42 @@ function node(enc: Encoder, n: TreeNode, parent: GUID, index: number, parentNode
   const guid = enc.guid();
   const [x, y] = parentNode ? [n.x, n.y] : [0, 0];
   if (n.t === 'frame') frame(enc, n, guid, parent, index, parentNode, x, y);
-  else if (n.t === 'text') text(enc, n, guid, parent, index, parentNode, x, y);
-  else svg(enc, n, guid, parent, index, parentNode, x, y);
+  else if (n.t === 'text') {
+    // Figma lays a pasted text out (and draws it) only when auto layout resizes it. A text with no
+    // auto-layout parent, or positioned absolutely, would paste invisible — so it travels inside a
+    // tight auto-layout wrapper at the same place (the Board's Figma import collapses it again).
+    if (!parentNode || parentNode.layout === 'NONE' || n.abs) {
+      const wrap: FrameNode = {
+        t: 'frame',
+        name: n.name,
+        x: n.x,
+        y: n.y,
+        w: n.w,
+        h: n.h,
+        abs: n.abs,
+        sizeH: 'FIXED',
+        sizeV: 'FIXED',
+        layout: 'H',
+        gap: 0,
+        pad: [0, 0, 0, 0],
+        main: n.align === 'CENTER' ? 'CENTER' : n.align === 'RIGHT' ? 'MAX' : 'MIN',
+        cross: 'MIN',
+        fills: [],
+        strokes: [],
+        strokeW: 0,
+        radius: [0, 0, 0, 0],
+        effects: [],
+        clip: false,
+        children: [{ ...n, x: 0, y: 0, abs: false, sizeH: n.sizeH === 'HUG' ? 'HUG' : 'FILL', sizeV: 'FILL', orig: { sizeH: n.sizeH, sizeV: n.sizeV } } as TextNode],
+      };
+      frame(enc, wrap, guid, parent, index, parentNode, x, y);
+    } else text(enc, n, guid, parent, index, parentNode, x, y);
+  } else svg(enc, n, guid, parent, index, parentNode, x, y);
 }
 
 /** Figma clipboard HTML for a payload: paste it on the canvas with ⌘V. */
-export async function figmaClipboardHtml(payload: FigmaPayload): Promise<string> {
+export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[]): Promise<string> {
+  const payloads = Array.isArray(payload) ? payload : [payload];
   const enc = new Encoder();
   const DOC = { sessionID: 0, localID: 0 };
   const PAGE = { sessionID: 0, localID: 1 };
@@ -885,16 +923,24 @@ export async function figmaClipboardHtml(payload: FigmaPayload): Promise<string>
     { guid: DOC, phase: 'CREATED', type: 'DOCUMENT', name: 'Document', visible: true, opacity: 1, transform: IDENTITY },
     { guid: PAGE, phase: 'CREATED', parentIndex: { guid: DOC, position: '!' }, type: 'CANVAS', name: 'Page 1', visible: true, opacity: 1, transform: IDENTITY, backgroundOpacity: 1, backgroundEnabled: true },
   );
-  const rootGuid = { sessionID: 1, localID: 2 };
-  await loadImages(enc, payload.root);
-  node(enc, { ...payload.root, name: payload.name }, PAGE, 0, null);
-  if (payload.root.t === 'frame' && payload.root.layout !== 'NONE') {
-    // root keeps its width; height hugs when the tree said so
-    const root = enc.changes[2];
-    const hz = payload.root.layout === 'H';
-    root[hz ? 'stackPrimarySizing' : 'stackCounterSizing'] = 'FIXED';
-    root[hz ? 'stackCounterSizing' : 'stackPrimarySizing'] = payload.root.sizeV === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED';
+  // several roots (a multi-selection) paste side by side at their own positions, like Figma's own copy
+  const rootGuids: GUID[] = [];
+  const hashes = new Set<string>();
+  for (const [i, pl] of payloads.entries()) {
+    await loadImages(enc, pl.root);
+    for (const im of images.values()) hashes.add(hex(im.hash));
+    const at = enc.changes.length;
+    node(enc, { ...pl.root, name: pl.name }, PAGE, i, null);
+    const root = enc.changes[at];
+    rootGuids.push(root.guid as GUID);
+    if (pl.root.t === 'frame' && pl.root.layout !== 'NONE') {
+      // root keeps its width; height hugs when the tree said so
+      const hz = pl.root.layout === 'H';
+      root[hz ? 'stackPrimarySizing' : 'stackCounterSizing'] = 'FIXED';
+      root[hz ? 'stackCounterSizing' : 'stackPrimarySizing'] = pl.root.sizeV === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED';
+    }
   }
+  const rootGuid = rootGuids[0];
   const pasteID = Math.floor(Math.random() * 2 ** 31);
   const fileKey = 'PlaybookDesignLocal000';
   const message = {
@@ -909,7 +955,7 @@ export async function figmaClipboardHtml(payload: FigmaPayload): Promise<string>
     isCut: false,
     pasteEditorType: 'DESIGN',
     publishedAssetGuids: [],
-    clipboardSelectionRegions: [{ parent: PAGE, nodes: [rootGuid], enclosingFrameOffset: { x: 0, y: 0 }, pasteIsPartiallyOutsideEnclosingFrame: false, focusType: 'NONE' }],
+    clipboardSelectionRegions: [{ parent: PAGE, nodes: rootGuids, enclosingFrameOffset: { x: 0, y: 0 }, pasteIsPartiallyOutsideEnclosingFrame: false, focusType: 'NONE' }],
     pasteAssetType: 'UNKNOWN',
     nodeChangeOrder: 'GUID',
     nodeChanges: enc.changes,
@@ -931,7 +977,7 @@ export async function figmaClipboardHtml(payload: FigmaPayload): Promise<string>
   buf.set(schemaBytes, h.length);
   buf.set(l, h.length + schemaBytes.length);
   buf.set(body, h.length + schemaBytes.length + l.length);
-  const meta = { fileKey, pasteID, dataType: 'scene', editorType: 'design', environment: 'www.figma.com', selectedNodeData: `${rootGuid.sessionID}:${rootGuid.localID}|4|0|0`, imageHashes: Object.fromEntries([...images.values()].map((i) => [hex(i.hash), hex(i.hash)])) };
+  const meta = { fileKey, pasteID, dataType: 'scene', editorType: 'design', environment: 'www.figma.com', selectedNodeData: `${rootGuid.sessionID}:${rootGuid.localID}|4|0|0`, imageHashes: Object.fromEntries([...hashes].map((h) => [h, h])) };
   return `<meta charset="utf-8"><span data-metadata="<!--(figmeta)${btoa(JSON.stringify(meta) + '\n')}(/figmeta)-->"></span><span data-buffer="<!--(figma)${b64.encode(buf)}(/figma)-->"></span>`;
 }
 

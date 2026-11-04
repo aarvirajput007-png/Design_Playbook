@@ -265,6 +265,22 @@ interface Ctx {
   styles: Styles;
 }
 
+/** The Board and Figma (as we encode it) draw text without tabular figures. Return the letter spacing, in %,
+ *  that makes the text as wide as the browser drew it with them, so widths and auto layout stay exact. */
+function tnumSpacing(text: string, cs: CSSStyleDeclaration, inkW: number): number | null {
+  if (!/tabular-nums/.test(cs.fontVariantNumeric) || !text) return null;
+  const probe = document.createElement('span');
+  probe.textContent = text;
+  probe.style.cssText = `position:fixed;left:-30000px;top:0;white-space:pre;font:${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing};text-transform:${cs.textTransform};font-variant-numeric:normal`;
+  document.body.appendChild(probe);
+  const plain = probe.getBoundingClientRect().width;
+  probe.remove();
+  const fs = parseFloat(cs.fontSize);
+  const base = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing);
+  const extra = (inkW - plain) / Math.max(1, [...text].length);
+  return Math.round(((base + extra) / fs) * 1000) / 10;
+}
+
 /** a text node cut at its rendered line breaks: one range per line box */
 function lineSegments(tn: Text): { text: string; range: Range; rect: DOMRect }[] {
   const src = tn.textContent ?? '';
@@ -334,7 +350,9 @@ function emitText(tn: Text, cs: CSSStyleDeclaration, into: BNode, ctx: Ctx, abs:
     t.y = Math.round(lb.y * 100) / 100;
     t.h = Math.max(1, Math.round(lb.h * 100) / 100);
     t.sizeH = 'HUG';
-    t.w = Math.round((rr.width + 2) * 100) / 100;
+    const tn = tnumSpacing(t.text ?? '', cs, rr.width);
+    if (tn != null) t.letterSpacing = tn;
+    t.w = Math.round(rr.width * 100) / 100;
     ctx.styles.add(t);
     ctx.nodes.push(t);
     into.children.push(t.id);
@@ -355,7 +373,22 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
   const cs = getComputedStyle(el);
   if (cs.display === 'none' || cs.visibility === 'hidden') return;
   const r = el.getBoundingClientRect();
-  if (r.width < 0.5 || r.height < 0.5) return;
+  if (r.width < 0.5 || r.height < 0.5) {
+    // a flex spacer (flex: 1, no content) is invisible but takes the free space: keep it as an empty frame
+    // any empty flex child still counts in the flex flow (gaps and space-between distribute around it)
+    const inFlex = !!el.parentElement && getComputedStyle(el.parentElement).display.includes('flex') && cs.position !== 'absolute' && cs.display !== 'none';
+    if (!inFlex || el.textContent?.trim() || el.children.length) return;
+    const grows = parseFloat(cs.flexGrow) > 0;
+    const sp = base('FRAME', parent.id, { x: r.left - ctx.origin.x - pbox.x, y: r.top - ctx.origin.y - pbox.y, w: Math.max(r.width, 0.01), h: Math.max(r.height, 0.01) }, 'Spacer');
+    sp.fills = [];
+    sp.clip = false;
+    const row = getComputedStyle(el.parentElement!).flexDirection.startsWith('row');
+    if (grows && row) sp.sizeH = 'FILL';
+    else if (grows) sp.sizeV = 'FILL';
+    ctx.nodes.push(sp);
+    parent.children.push(sp.id);
+    return;
+  }
   const abs = { x: r.left - ctx.origin.x, y: r.top - ctx.origin.y, w: r.width, h: r.height };
   const rel = { x: abs.x - pbox.x, y: abs.y - pbox.y, w: abs.w, h: abs.h };
 
@@ -445,12 +478,27 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     const lh = n.lineHeight ?? fs * 1.25;
     // …unless the design truncates it on purpose (ellipsis): then keep the measured width
     const truncated = cs.textOverflow === 'ellipsis' || cs.overflow === 'hidden' || (el.parentElement && getComputedStyle(el.parentElement).overflow === 'hidden' && el.scrollWidth > el.clientWidth);
-    if (r.height < lh * 1.6 && !truncated) n.sizeH = 'HUG';
+    // hug only when the CSS box hugs its text: a fixed-width or growing box keeps its width; and the Board
+    // can't draw tabular figures, so digit text with them keeps the browser's exact width too
+    const ink = (() => {
+      const rg = document.createRange();
+      rg.selectNodeContents(el);
+      return rg.getBoundingClientRect().width;
+    })();
+    const parentFlex = el.parentElement ? getComputedStyle(el.parentElement) : null;
+    const grows = !!parentFlex && parentFlex.display.includes('flex') && parentFlex.flexDirection.startsWith('row') && parseFloat(cs.flexGrow) > 0;
+    // single-line text never wraps in the Board when it hugs; a fixed width only when the CSS box is really wider
+    if (r.height < lh * 1.6 && !truncated) n.sizeH = grows ? 'FILL' : r.width - ink > 1.5 ? 'FIXED' : 'HUG';
+    // tabular figures (Inter's tnum also widens punctuation): match the browser's width with letter spacing
+    const tn = tnumSpacing(n.text ?? '', cs, ink);
+    if (tn != null && r.height < lh * 1.6) n.letterSpacing = tn;
     if (truncated) {
       n.clip = true;
       if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth) n.text = visibleText(el, cs, n.text ?? '');
     }
-    else n.w += 2;
+    // wrapping text keeps 2px of slack against a different line break; hugging text is re-measured by the
+    // Board and by Figma, so slack there would only shift its auto-layout siblings
+    else if (n.sizeH === 'FIXED' && r.height >= lh * 1.6) n.w += 2;
     ctx.styles.add(n);
     ctx.nodes.push(n);
     parent.children.push(n.id);
@@ -547,6 +595,13 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     }
   }
   if (n.layout !== 'NONE' && !layoutMatches(n, ctx)) n.layout = 'NONE';
+  // fill only means something inside auto layout: children of a fixed-position frame keep their measured size
+  if (n.layout === 'NONE')
+    for (const id of n.children) {
+      const k = ctx.nodes.find((x) => x.id === id);
+      if (k?.sizeH === 'FILL') k.sizeH = 'FIXED';
+      if (k?.sizeV === 'FILL') k.sizeV = 'FIXED';
+    }
   // one-sided borders, drawn under the content and outside the auto layout flow
   for (const e of raster ? [] : [...edges].reverse()) {
     const box = e.k === 'top' ? { x: 0, y: 0, w: abs.w, h: e.w } : e.k === 'bottom' ? { x: 0, y: abs.h - e.w, w: abs.w, h: e.w } : e.k === 'left' ? { x: 0, y: 0, w: e.w, h: abs.h } : { x: abs.w - e.w, y: 0, w: e.w, h: abs.h };
@@ -572,6 +627,11 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
  * did. Anything CSS does that auto layout doesn't model (stretch, margins, align-self, flex-grow)
  * would otherwise move layers when the Board relays the frame; those frames keep exact positions.
  */
+// dev: why a flex row lost auto layout (read by the test harness)
+function lmFail(n: BNode, k: BNode, axis: string, d: number) {
+  ((window as unknown as { __lm?: unknown[] }).__lm ??= []).push({ frame: n.name.slice(0, 40), child: `${k.type} ${k.name.slice(0, 24)}`, axis, d: Math.round(d * 100) / 100, layout: n.layout, align: `${n.mainAlign}/${n.crossAlign}` });
+  return false;
+}
 function layoutMatches(n: BNode, ctx: Ctx): boolean {
   const kids = n.children.map((id) => ctx.nodes.find((x) => x.id === id)!).filter((k) => k && !k.absolute);
   if (!kids.length) return true;
@@ -588,11 +648,11 @@ function layoutMatches(n: BNode, ctx: Ctx): boolean {
   let cur = (hz ? pl : pt) + (n.mainAlign === 'CENTER' ? free / 2 : n.mainAlign === 'MAX' ? free : 0);
   const step = n.mainAlign === 'SPACE_BETWEEN' && kids.length > 1 ? (free + n.gap * (kids.length - 1)) / (kids.length - 1) : n.gap;
   for (const k of kids) {
-    if (Math.abs(main(k) - cur) > 0.75) return false;
+    if (Math.abs(main(k) - cur) > 0.75) return lmFail(n, k, 'main', main(k) - cur);
     const cs0 = hz ? pt : pl;
     const cspace = ctotal - (hz ? pt + pb : pl + pr);
     const want = n.crossAlign === 'CENTER' ? cs0 + (cspace - csize(k)) / 2 : n.crossAlign === 'MAX' ? cs0 + cspace - csize(k) : cs0;
-    if (Math.abs(cross(k) - want) > 0.75) return false;
+    if (Math.abs(cross(k) - want) > 0.75) return lmFail(n, k, 'cross', cross(k) - want);
     cur += size(k) + step;
   }
   return true;
@@ -601,19 +661,44 @@ function layoutMatches(n: BNode, ctx: Ctx): boolean {
 /** Render one screen off-screen at 1:1 and convert it. */
 async function screenToNodes(C: FinalDesign['screens'][number]['C'], kit: (typeof KITS)[number], pageId: string, at: { x: number; y: number }, name: string, pinNames: Record<number, string>, styles: Styles) {
   const host = document.createElement('div');
-  host.style.cssText = `position:fixed;left:-20000px;top:0;width:${SCREEN_W}px;height:${SCREEN_H}px;pointer-events:none;`;
+  // designs render Inter's standard text cut, like the Board and Figma do (no automatic optical sizes)
+  host.style.cssText = `position:fixed;left:-20000px;top:0;width:${SCREEN_W}px;height:${SCREEN_H}px;pointer-events:none;font-optical-sizing:none;`;
   document.body.appendChild(host);
   const root = createRoot(host);
   flushSync(() => root.render(<C k={kit} />));
+  // React writes `Undo {label}` as two adjacent text nodes; merge them so a label stays one text layer
+  host.normalize();
   // the browser asks for a font face only once text using it is laid out, so fonts.ready alone can resolve
   // early and leave text measured in a fallback; load every face the screen uses before measuring
-  const faces = new Set<string>();
+  // load each face with the very characters it draws (fonts arrive in unicode-range subsets, and load()
+  // with no text only checks a space), then wait until every text's width stops changing
+  const faces = new Map<string, Set<string>>();
   host.querySelectorAll('*').forEach((e) => {
     const k = getComputedStyle(e);
-    faces.add(`${k.fontStyle} ${k.fontWeight} ${k.fontSize} ${k.fontFamily}`);
+    const f = `${k.fontStyle} ${k.fontWeight} ${k.fontSize} ${k.fontFamily}`;
+    const own = [...e.childNodes].filter((c) => c.nodeType === Node.TEXT_NODE).map((c) => c.textContent ?? '').join('');
+    const set = faces.get(f) ?? new Set<string>();
+    for (const ch of own) set.add(ch);
+    faces.set(f, set);
   });
-  await Promise.all([...faces].map((f) => document.fonts?.load(f).catch(() => null)));
-  await document.fonts?.ready;
+  await Promise.all([...faces].map(([f, chars]) => document.fonts?.load(f, [...chars].join('') || ' ').catch(() => null)));
+  const widths = () => {
+    let sum = 0;
+    const tw = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    const rg = document.createRange();
+    for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+      rg.selectNodeContents(t);
+      sum += rg.getBoundingClientRect().width;
+    }
+    return Math.round(sum * 100);
+  };
+  for (let i = 0, last = -1; i < 20; i++) {
+    await document.fonts?.ready;
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const now = widths();
+    if (now === last && document.fonts?.status === 'loaded') break;
+    last = now;
+  }
   await Promise.all([...host.querySelectorAll('img')].map((i) => (i.complete ? null : new Promise((ok) => ((i.onload = ok), (i.onerror = ok))))));
   await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   const top = host.firstElementChild as HTMLElement;

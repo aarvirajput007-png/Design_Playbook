@@ -42,7 +42,7 @@ function descendants(doc: BoardDoc, id: string): string[] {
 async function render(doc: BoardDoc, frame: string) {
   const f = doc.nodes[frame];
   const host = document.createElement('div');
-  host.style.cssText = `position:fixed;left:-30000px;top:0;width:${f.w}px;height:${f.h}px;overflow:hidden;`;
+  host.style.cssText = `position:fixed;left:-30000px;top:0;width:${f.w}px;height:${f.h}px;overflow:hidden;font-optical-sizing:none;`;
   document.body.appendChild(host);
   const root = createRoot(host);
   flushSync(() =>
@@ -368,7 +368,7 @@ export async function craftScreens(screens: { name: string; C: (p: { k: never })
   const out = [];
   for (const s of screens) {
     const host = document.createElement('div');
-    host.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:${h}px;`;
+    host.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:${h}px;font-optical-sizing:none;`;
     document.body.appendChild(host);
     const root = createRoot(host);
     const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
@@ -388,7 +388,7 @@ export async function lintScreens(screens: { name: string; C: (p: { k: never }) 
   const out = [];
   for (const s of screens) {
     const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:-30000px;top:0;width:1280px;height:800px;';
+    host.style.cssText = 'position:fixed;left:-30000px;top:0;width:1280px;height:800px;font-optical-sizing:none;';
     document.body.appendChild(host);
     const root = createRoot(host);
     const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
@@ -409,7 +409,7 @@ function mountVisible(node: React.ReactNode) {
   unmount();
   const host = document.createElement('div');
   host.id = 'fidelity-stage';
-  host.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:800px;overflow:hidden;z-index:2147483647;background:#fff;';
+  host.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:800px;overflow:hidden;z-index:2147483647;background:#fff;font-optical-sizing:none;';
   document.body.appendChild(host);
   const root = createRoot(host);
   flushSync(() => root.render(node));

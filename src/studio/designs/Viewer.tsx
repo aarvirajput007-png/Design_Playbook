@@ -71,7 +71,7 @@ function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignS
   const C = view === 'before' && s.before ? s.before : s.C;
   return (
     <div ref={box} className={`relative w-full overflow-hidden ${full ? '' : 'rounded-xl ring-1 ring-black/30'}`} style={{ aspectRatio: `${SCREEN_W} / ${SCREEN_H}` }}>
-      <div ref={root} style={{ position: 'absolute', left: 0, top: 0, width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
+      <div ref={root} style={{ position: 'absolute', left: 0, top: 0, width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, transformOrigin: '0 0', fontOpticalSizing: 'none' }}>
         <C k={kit} />
       </div>
       {r && <div className="pointer-events-none absolute rounded-md border-2 border-[#7fd14f] bg-[#9be26b]/10 transition-all duration-300" style={{ left: r.x * scale - 3, top: r.y * scale - 3, width: r.w * scale + 6, height: r.h * scale + 6 }} />}

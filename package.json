@@ -15,6 +15,7 @@
   "dependencies": {
     "express": "^5.3.0",
     "fast-xml-parser": "^5.11.2",
+    "fzstd": "^0.1.1",
     "kiwi-schema": "^0.5.0",
     "lucide": "^1.61.0",
     "lucide-react": "^1.61.0",
