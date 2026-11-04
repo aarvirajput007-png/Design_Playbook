@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { ancestors } from './doc';
-import type { BNode, BoardDoc, Easing, PAction, Reaction, Transition, TransitionType, TriggerType } from './types';
+import type { BNode, BoardDoc, Easing, PAction, Reaction, Spring, Transition, TransitionType, TriggerType } from './types';
 import type { VarValue } from './vars';
 import { isAlias, isColor } from './vars';
 
@@ -48,8 +48,8 @@ export const TRANSITIONS: { type: TransitionType; label: string; directional?: b
   { type: 'SLIDE_OUT', label: 'Slide out', directional: true },
 ];
 
-/** Figma's easing curves (its springs are approximated with overshooting curves). */
-export const EASINGS: { id: Easing; label: string; bezier: [number, number, number, number]; spring?: boolean }[] = [
+/** Figma's easing curves; the springs carry Figma's spring parameters (stiffness, damping, mass). */
+export const EASINGS: { id: Easing; label: string; bezier: [number, number, number, number]; spring?: Spring }[] = [
   { id: 'EASE_IN', label: 'Ease in', bezier: [0.42, 0, 1, 1] },
   { id: 'EASE_OUT', label: 'Ease out', bezier: [0, 0, 0.58, 1] },
   { id: 'EASE_IN_AND_OUT', label: 'Ease in and out', bezier: [0.42, 0, 0.58, 1] },
@@ -57,12 +57,41 @@ export const EASINGS: { id: Easing; label: string; bezier: [number, number, numb
   { id: 'EASE_IN_BACK', label: 'Ease in back', bezier: [0.3, 0, 0.7, -0.5] },
   { id: 'EASE_OUT_BACK', label: 'Ease out back', bezier: [0.3, 1.5, 0.7, 1] },
   { id: 'EASE_IN_AND_OUT_BACK', label: 'Ease in and out back', bezier: [0.7, -0.4, 0.4, 1.4] },
-  { id: 'GENTLE', label: 'Gentle (spring)', bezier: [0.25, 0.1, 0.25, 1], spring: true },
-  { id: 'QUICK', label: 'Quick (spring)', bezier: [0.2, 0.9, 0.3, 1], spring: true },
-  { id: 'BOUNCY', label: 'Bouncy (spring)', bezier: [0.34, 1.56, 0.64, 1], spring: true },
-  { id: 'SLOW', label: 'Slow (spring)', bezier: [0.4, 0, 0.2, 1], spring: true },
-  { id: 'CUSTOM_BEZIER', label: 'Custom', bezier: [0.42, 0, 0.58, 1] },
+  { id: 'GENTLE', label: 'Gentle', bezier: [0.25, 0.1, 0.25, 1], spring: { stiffness: 100, damping: 15, mass: 1 } },
+  { id: 'QUICK', label: 'Quick', bezier: [0.2, 0.9, 0.3, 1], spring: { stiffness: 300, damping: 20, mass: 1 } },
+  { id: 'BOUNCY', label: 'Bouncy', bezier: [0.34, 1.56, 0.64, 1], spring: { stiffness: 600, damping: 15, mass: 1 } },
+  { id: 'SLOW', label: 'Slow', bezier: [0.4, 0, 0.2, 1], spring: { stiffness: 80, damping: 20, mass: 1 } },
+  { id: 'CUSTOM_BEZIER', label: 'Custom bezier', bezier: [0.42, 0, 0.58, 1] },
+  { id: 'CUSTOM_SPRING', label: 'Custom spring', bezier: [0.25, 0.1, 0.25, 1], spring: { stiffness: 200, damping: 18, mass: 1 } },
 ];
+
+/** The spring a transition runs on, if any. */
+export function springOf(t: Transition): Spring | null {
+  if (t.easing === 'CUSTOM_SPRING') return t.spring ?? EASINGS.find((e) => e.id === 'CUSTOM_SPRING')!.spring!;
+  return EASINGS.find((e) => e.id === t.easing)?.spring ?? null;
+}
+
+/** Progress samples (0 → 1, overshooting allowed) of a damped spring from rest, 60 per second, until it
+ *  settles. Returns the samples and the settle time in ms. */
+export function springFrames(s: Spring): { frames: number[]; ms: number } {
+  const dt = 1 / 60;
+  const frames: number[] = [];
+  let x = 0; // 0 = start, 1 = target
+  let v = 0;
+  const k = Math.max(1, s.stiffness);
+  const c = Math.max(0, s.damping);
+  const m = Math.max(0.01, s.mass);
+  for (let i = 0; i < 60 * 5; i++) {
+    // semi-implicit Euler on a spring pulling x toward 1
+    const a = (-k * (x - 1) - c * v) / m;
+    v += a * dt;
+    x += v * dt;
+    frames.push(x);
+    if (i > 6 && Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break;
+  }
+  frames.push(1);
+  return { frames, ms: Math.round((frames.length / 60) * 1000) };
+}
 
 export const DIRECTIONS: { id: NonNullable<Transition['direction']>; label: string; glyph: string }[] = [
   { id: 'LEFT', label: 'Left', glyph: '←' },

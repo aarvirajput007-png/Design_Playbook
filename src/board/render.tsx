@@ -219,12 +219,67 @@ function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root }: Node
   return (
     <div data-node={id} style={style}>
       {svg && <SvgShape n={n} />}
-      {n.children.map((c) => (
-        <NodeView key={c} id={c} doc={doc} editing={editing} onTextChange={onTextChange} onTextDone={onTextDone} />
-      ))}
+      {maskedChildren(n, doc).map((grp) =>
+        grp.mask ? (
+          // Figma: a mask clips the siblings above it (up to the next mask); the mask layer itself is not drawn
+          <div key={`mask-${grp.mask.id}`} data-mask-group={grp.mask.id} style={{ position: 'absolute', left: 0, top: 0, width: n.w, height: n.h, ...maskStyle(grp.mask, n) }}>
+            {grp.ids.map((c) => (
+              <NodeView key={c} id={c} doc={doc} editing={editing} onTextChange={onTextChange} onTextDone={onTextDone} />
+            ))}
+          </div>
+        ) : (
+          grp.ids.map((c) => <NodeView key={c} id={c} doc={doc} editing={editing} onTextChange={onTextChange} onTextDone={onTextDone} />)
+        ),
+      )}
       {n.type === 'COMPONENT_SET' && <div style={{ position: 'absolute', inset: 0, border: '1px dashed #9747FF', borderRadius: radiusCss(n), pointerEvents: 'none' }} />}
     </div>
   );
+}
+
+/** Children in draw order, grouped: the layers above a mask (until the next mask) draw inside it. */
+function maskedChildren(n: BNode, doc: BoardDoc): { mask: BNode | null; ids: string[] }[] {
+  const out: { mask: BNode | null; ids: string[] }[] = [];
+  let cur: { mask: BNode | null; ids: string[] } = { mask: null, ids: [] };
+  for (const c of n.children) {
+    const k = doc.nodes[c];
+    if (k?.mask && k.visible) {
+      if (cur.ids.length || cur.mask) out.push(cur);
+      cur = { mask: k, ids: [] };
+      continue;
+    }
+    cur.ids.push(c);
+  }
+  out.push(cur);
+  return out;
+}
+
+const svgData = (s: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(s)}")`;
+
+/** CSS that clips a wrapper to a mask layer's shape: boxes and ellipses use clip-path (Figma's vector/outline
+ *  masks), images and vectors use mask-image (alpha or luminance). */
+function maskStyle(m: BNode, parent: BNode): CSSProperties {
+  const type = m.maskType ?? 'ALPHA';
+  const img = m.fills.filter((f) => f.visible && f.type === 'IMAGE' && f.src).slice(-1)[0];
+  const mode = type === 'LUMINANCE' ? 'luminance' : 'alpha';
+  if (m.svg || m.type === 'VECTOR' || m.type === 'POLYGON' || m.type === 'STAR') {
+    const f = m.fills.filter((p) => p.visible).slice(-1)[0];
+    let svg = m.svg;
+    if (!svg) {
+      const body = m.type === 'VECTOR' ? `<path d="${(m.path ?? '').replace(/"/g, '')}" fill="#000"/>` : `<polygon points="${polyPoints(m)}" fill="#000"/>`;
+      const [vw, vh] = m.viewBox ?? [m.w, m.h];
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw || 1} ${vh || 1}" preserveAspectRatio="none">${body}</svg>`;
+    } else if (type !== 'LUMINANCE') svg = svg.replace(/currentColor/g, f ? f.color : '#000');
+    return { maskImage: svgData(svg), WebkitMaskImage: svgData(svg), maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskPosition: `${m.x}px ${m.y}px`, WebkitMaskPosition: `${m.x}px ${m.y}px`, maskSize: `${m.w}px ${m.h}px`, WebkitMaskSize: `${m.w}px ${m.h}px`, maskMode: mode } as CSSProperties;
+  }
+  if (img && type !== 'VECTOR') {
+    const u = `url("${img.src}")`;
+    return { maskImage: u, WebkitMaskImage: u, maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskPosition: `${m.x}px ${m.y}px`, WebkitMaskPosition: `${m.x}px ${m.y}px`, maskSize: `${m.w}px ${m.h}px`, WebkitMaskSize: `${m.w}px ${m.h}px`, maskMode: mode } as CSSProperties;
+  }
+  if (m.type === 'ELLIPSE') return { clipPath: `ellipse(${m.w / 2}px ${m.h / 2}px at ${m.x + m.w / 2}px ${m.y + m.h / 2}px)` };
+  const right = parent.w - (m.x + m.w);
+  const bottom = parent.h - (m.y + m.h);
+  const r = radiusCss(m);
+  return { clipPath: `inset(${m.y}px ${right}px ${bottom}px ${m.x}px${r ? ` round ${r}` : ''})` };
 }
 
 function TextEditor({ n, style, onChange, onDone }: { n: BNode; style: CSSProperties; onChange: (t: string) => void; onDone: () => void }) {

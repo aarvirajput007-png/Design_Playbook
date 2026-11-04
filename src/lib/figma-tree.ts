@@ -36,6 +36,18 @@ interface Base {
   /** inside an instance: the main component's layer this one mirrors, and which props differ from it */
   mainRef?: string;
   overrides?: string[];
+  /** prototype: reactions, overlay / scroll settings, and a flow starting here (the Board's model, carried as-is) */
+  reactions?: import('../board/types').Reaction[];
+  overlay?: import('../board/types').OverlaySettings;
+  overflow?: 'NONE' | 'HORIZONTAL' | 'VERTICAL' | 'BOTH';
+  flow?: string;
+  /** this layer masks the siblings above it */
+  mask?: boolean;
+  maskType?: 'ALPHA' | 'VECTOR' | 'LUMINANCE';
+  /** component properties: definitions (on a main or set), bindings (on a layer inside a main), values (on an instance) */
+  props?: import('../board/types').ComponentProp[];
+  propRefs?: { visible?: string; text?: string; swap?: string };
+  propValues?: Record<string, boolean | string>;
 }
 export interface FrameNode extends Base {
   t: 'frame';

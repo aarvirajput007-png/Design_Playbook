@@ -53,16 +53,16 @@ import {
   RectangleHorizontal,
 } from 'lucide-react';
 import { ACTIONS, fitBox, keyLabel, runAction, type EditorCtx } from './actions';
-import { absBox, addAutoLayout, addVariantProperty, ancestors, childrenOf, inAutoLayout, makeNode, renameVariantProperty, setProperties, setProps, solid, uid, variantName, variantProps, type Draft } from './doc';
+import { absBox, addAutoLayout, addProp, addVariantProperty, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propOwnerOf, propsOf, removeProp, renameVariantProperty, setProperties, setProps, solid, uid, updateProp, variantName, variantProps, type Draft } from './doc';
 import { FRAME_PRESETS } from './presets';
 import { DATASETS, guessDataset } from './content';
 import { ToolsSection } from './Tools';
 import { EffectPicker, Popover, TextStylePicker } from './SystemPanel';
 import { BindNum, ModeTags, SelectionColors, StringVar, VarPill, VisibilityVar, bindVar, paintVarPicker } from './Bind';
 import { VariablePicker } from './VarPicker';
-import { ACTION_KINDS, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, summary } from './proto';
+import { ACTION_KINDS, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary } from './proto';
 import { screensOf } from './Player';
-import type { Flow, PAction, Reaction, Transition, TriggerType } from './types';
+import type { BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, type VarValue } from './vars';
 import { fits } from './vars';
 import { BARS, ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
@@ -331,6 +331,25 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
           <label className="flex items-center gap-2 text-[11px] text-[#e6e6e6]">
             <input type="checkbox" checked={n.clip} onChange={(e) => ap.set({ clip: e.target.checked })} /> Clip content
           </label>
+        )}
+        {nodes.length === 1 && !n.mainRef && n.type !== 'SECTION' && (
+          <div className="flex items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={!!n.mask} onChange={() => runAction(ctx, 'lay.mask')} /> Use as mask
+            </label>
+            {n.mask && (
+              <Select
+                value={n.maskType ?? 'ALPHA'}
+                options={[
+                  { value: 'ALPHA', label: 'Alpha' },
+                  { value: 'VECTOR', label: 'Vector' },
+                  { value: 'LUMINANCE', label: 'Luminance' },
+                ]}
+                onChange={(v) => ap.set({ maskType: v })}
+                width={110}
+              />
+            )}
+          </div>
         )}
       </Section>
 
@@ -1018,6 +1037,138 @@ function SwapInstance({ ctx, n, anchor, close }: { ctx: EditorCtx; n: BNode; anc
   );
 }
 
+const PROP_GLYPH: Record<ComponentProp['type'], string> = { BOOLEAN: 'B', TEXT: 'T', INSTANCE_SWAP: 'I' };
+
+/** Components an instance-swap property can offer: standalone mains, and sets (as their first variant). */
+function swapOptions(doc: BoardDoc): { value: string; label: string }[] {
+  const out: { value: string; label: string }[] = [];
+  for (const x of Object.values(doc.nodes)) {
+    if (x.type === 'COMPONENT' && doc.nodes[x.parent]?.type !== 'COMPONENT_SET') out.push({ value: x.id, label: x.name });
+    if (x.type === 'COMPONENT_SET' && x.children[0]) out.push({ value: x.children[0], label: x.name });
+  }
+  return out.sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** The value control of a property: switch / text / component picker. */
+function PropControl({ doc, p, value, onChange }: { doc: BoardDoc; p: ComponentProp; value: PropValue; onChange: (v: PropValue) => void }) {
+  if (p.type === 'BOOLEAN') {
+    const on = value === true;
+    return (
+      <div className="flex h-7 items-center justify-end">
+        <button role="switch" aria-checked={on} className="relative h-4 w-7 rounded-full transition-colors" style={{ background: on ? '#0D99FF' : '#5a5a5a' }} onClick={() => onChange(!on)}>
+          <span className="absolute top-0.5 size-3 rounded-full bg-white transition-all" style={{ left: on ? 14 : 2 }} />
+        </button>
+      </div>
+    );
+  }
+  if (p.type === 'TEXT') return <TextField value={typeof value === 'string' ? value : ''} onCommit={(v) => onChange(v)} />;
+  const opts = swapOptions(doc);
+  const cur = typeof value === 'string' ? value : '';
+  return <Select value={cur} options={[...(opts.some((o) => o.value === cur) ? [] : [{ value: cur, label: cur ? doc.nodes[cur]?.name ?? 'Missing' : 'Choose…' }]), ...opts]} onChange={(v) => onChange(v)} />;
+}
+
+/** Figma's Properties list on a main component or set: variant properties plus boolean / text / instance swap. */
+function PropsSection({ ctx, ownerId }: { ctx: EditorCtx; ownerId: string }) {
+  const st = ctx.store;
+  const doc = st.doc;
+  const owner = doc.nodes[ownerId];
+  const [menu, setMenu] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const props = owner?.props ?? [];
+  const isSet = owner?.type === 'COMPONENT_SET';
+  const variantProps_ = isSet ? Object.entries(setProperties(doc, ownerId)) : [];
+  return (
+    <div className="mt-2 flex flex-col gap-1">
+      <div className="relative flex items-center justify-between text-[11px] text-[#e6e6e6]">
+        <span>Properties</span>
+        <IconBtn title="Add property" onClick={() => setMenu((o) => !o)}>
+          <span className="text-[14px] leading-none">+</span>
+        </IconBtn>
+        {menu && (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />
+            <div role="menu" className="absolute right-0 top-7 z-50 w-[180px] rounded-lg bg-[#1E1E1E] py-1.5 text-[12px] font-normal shadow-2xl ring-1 ring-black/40">
+              {[
+                { label: 'Variant', run: () => (isSet ? st.edit((d) => addVariantProperty(d, ownerId)) : runAction(ctx, 'cmp.variants')) },
+                { label: 'Boolean', run: () => st.edit((d) => addProp(d, ownerId, 'BOOLEAN')) },
+                { label: 'Text', run: () => st.edit((d) => addProp(d, ownerId, 'TEXT')) },
+                { label: 'Instance swap', run: () => st.edit((d) => addProp(d, ownerId, 'INSTANCE_SWAP')) },
+              ].map((it) => (
+                <button key={it.label} role="menuitem" className="flex h-7 w-full items-center px-3 text-left text-white hover:bg-[#0D99FF]" onClick={() => (setMenu(false), it.run())}>
+                  {it.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      {variantProps_.map(([k, vals]) => (
+        <PropRow key={k} name={k} values={vals} onRename={(t) => st.edit((d) => renameVariantProperty(d, ownerId, k, t))} />
+      ))}
+      {props.map((p) => (
+        <div key={p.id} className="group grid grid-cols-[auto_1fr_1.1fr_auto] items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]" title={p.type === 'BOOLEAN' ? 'Boolean property' : p.type === 'TEXT' ? 'Text property' : 'Instance swap property'}>
+          <span className="grid size-4 place-items-center rounded-[3px] bg-[#2F3B4E] text-[9px] font-semibold text-[#9cc9f5]">{PROP_GLYPH[p.type]}</span>
+          {editing === p.id ? (
+            <input
+              autoFocus
+              defaultValue={p.name}
+              className="h-5 min-w-0 rounded border border-[#0D99FF] bg-[#2c2c2c] px-1 text-[11px] text-white outline-none"
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') e.currentTarget.blur();
+                if (e.key === 'Escape') setEditing(null);
+              }}
+              onBlur={(e) => {
+                const v = e.currentTarget.value.trim();
+                if (v && v !== p.name) st.edit((d) => updateProp(d, ownerId, p.id, { name: v }));
+                setEditing(null);
+              }}
+            />
+          ) : (
+            <button className="min-w-0 truncate text-left" title="Rename property" onClick={() => setEditing(p.id)}>
+              {p.name}
+            </button>
+          )}
+          <PropControl doc={doc} p={p} value={p.default} onChange={(v) => st.edit((d) => updateProp(d, ownerId, p.id, { default: v }))} />
+          <span className="opacity-0 group-hover:opacity-100">
+            <RemoveBtn title="Remove property" onClick={() => st.edit((d) => removeProp(d, ownerId, p.id))} />
+          </span>
+        </div>
+      ))}
+      {!props.length && !variantProps_.length && <div className="text-[11px] text-[#8c8c8c]">No properties yet. Add one with +.</div>}
+    </div>
+  );
+}
+
+/** Inside a main component: which property this layer's visibility / text / nested instance follows (Figma's ◇ buttons). */
+function PropBindings({ ctx, n, mainId }: { ctx: EditorCtx; n: BNode; mainId: string }) {
+  const st = ctx.store;
+  const doc = st.doc;
+  const props = propsOf(doc, mainId);
+  const fields: { field: 'visible' | 'text' | 'swap'; label: string; type: ComponentProp['type'] }[] = [
+    { field: 'visible', label: 'Visible', type: 'BOOLEAN' },
+    ...(n.type === 'TEXT' ? [{ field: 'text' as const, label: 'Text', type: 'TEXT' as const }] : []),
+    ...(n.type === 'INSTANCE' ? [{ field: 'swap' as const, label: 'Instance', type: 'INSTANCE_SWAP' as const }] : []),
+  ];
+  return (
+    <div className="mt-2 flex flex-col gap-1">
+      <div className="flex items-center gap-1.5 text-[11px] text-[#8c8c8c]">
+        <Diamond size={10} /> Component properties
+      </div>
+      {fields.map((f) => (
+        <div key={f.field} className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <span>{f.label}</span>
+          <Select
+            value={n.propRefs?.[f.field] ?? ''}
+            options={[{ value: '', label: '—' }, ...props.filter((p) => p.type === f.type).map((p) => ({ value: p.id, label: p.name })), { value: 'new', label: '+ Create property' }]}
+            onChange={(v) => st.edit((d) => bindProp(d, n.id, f.field, v === '' ? null : v))}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNode[] }) {
   const st = ctx.store;
   const doc = st.doc;
@@ -1033,7 +1184,6 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
   const [swap, setSwap] = useState<{ x: number; y: number } | null>(null);
   const [varPick, setVarPick] = useState<{ prop: string; x: number; y: number } | null>(null);
   const [editDesc, setEditDesc] = useState(false);
-  const [addProp, setAddProp] = useState(false);
   const title = instance ? (main ? (set ? set.name : main.name) : 'Missing component') : ownSet ? ownSet.name : compish ? n.name : TYPE_LABEL[n.type];
   const describable = n.type === 'COMPONENT' || n.type === 'COMPONENT_SET';
   const more: { label: string; keys?: string; disabled?: boolean; run: () => void }[] = instance
@@ -1099,35 +1249,7 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
           )}
         </div>
       )}
-      {n.type === 'COMPONENT' && !ownSet && (
-        <div className="mt-2">
-          <div className="relative flex items-center justify-between text-[11px] text-[#e6e6e6]">
-            <span>Properties</span>
-            <IconBtn title="Add property" onClick={() => setAddProp((o) => !o)}>
-              <span className="text-[14px] leading-none">+</span>
-            </IconBtn>
-            {addProp && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setAddProp(false)} />
-                <div role="menu" className="absolute right-0 top-7 z-50 w-[180px] rounded-lg bg-[#1E1E1E] py-1.5 text-[12px] font-normal shadow-2xl ring-1 ring-black/40">
-                  {[
-                    { label: 'Variant', run: () => runAction(ctx, 'cmp.variants') },
-                    { label: 'Boolean', disabled: true },
-                    { label: 'Instance swap', disabled: true },
-                    { label: 'Text', disabled: true },
-                  ].map((it) => (
-                    <button key={it.label} role="menuitem" disabled={it.disabled} className="flex h-7 w-full items-center px-3 text-left text-white hover:bg-[#0D99FF] disabled:text-[#7a7a7a] disabled:hover:bg-transparent" onClick={() => (setAddProp(false), it.run?.())}>
-                      {it.label}
-                      {it.disabled && <span className="ml-auto text-[10px] text-[#7a7a7a]">soon</span>}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-          <div className="text-[11px] text-[#8c8c8c]">No properties yet. Add a variant to make a set.</div>
-        </div>
-      )}
+      {n.type === 'COMPONENT' && !ownSet && <PropsSection ctx={ctx} ownerId={n.id} />}
       {ownSet && (
         <div className="mt-2 flex flex-col gap-1.5">
           <div className="text-[11px] text-[#8c8c8c]">Current variant</div>
@@ -1140,19 +1262,38 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
         </div>
       )}
       {n.type === 'COMPONENT_SET' && (
-        <div className="mt-2 flex flex-col gap-1">
-          <div className="flex items-center justify-between text-[11px] text-[#e6e6e6]">
-            <span>Properties</span>
-            <IconBtn title="Add variant property" onClick={() => st.edit((d) => addVariantProperty(d, n.id))}>
-              <span className="text-[14px] leading-none">+</span>
-            </IconBtn>
-          </div>
-          {Object.entries(setProperties(doc, n.id)).map(([k, vals]) => (
-            <PropRow key={k} name={k} values={vals} onRename={(t) => st.edit((d) => renameVariantProperty(d, n.id, k, t))} />
-          ))}
+        <>
+          <PropsSection ctx={ctx} ownerId={n.id} />
           <div className="mt-1">
             <SmallBtn onClick={() => runAction(ctx, 'cmp.addVariant')}>+ Add variant</SmallBtn>
           </div>
+        </>
+      )}
+      {!compish && !insideInst && mainOf(doc, n.id) && <PropBindings ctx={ctx} n={n} mainId={mainOf(doc, n.id)!} />}
+      {instance && main && propsOf(doc, main.id).length > 0 && (
+        <div className="mt-2 flex flex-col gap-1.5">
+          {propsOf(doc, main.id).map((p) => {
+            const value = instance.propValues?.[p.id] ?? p.default;
+            return (
+              <div key={p.id} className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="grid size-4 shrink-0 place-items-center rounded-[3px] bg-[#2F3B4E] text-[9px] font-semibold text-[#9cc9f5]">{PROP_GLYPH[p.type]}</span>
+                  <span className="truncate">{p.name}</span>
+                </span>
+                <PropControl
+                  doc={doc}
+                  p={p}
+                  value={value}
+                  onChange={(v) =>
+                    st.edit((d) => {
+                      const m = d.mut(instance.id);
+                      m.propValues = { ...(m.propValues ?? {}), [p.id]: v };
+                    })
+                  }
+                />
+              </div>
+            );
+          })}
         </div>
       )}
       {instance && (
@@ -1842,6 +1983,17 @@ function TransitionEditor({ t, onChange }: { t: Transition; onChange: (t: Transi
           <NumField value={Math.round(t.duration * 1000)} suffix="ms" decimals={0} step={10} min={0} max={10000} onChange={(v) => onChange({ ...t, duration: v / 1000 })} />
         </div>
       )}
+      {t.type !== 'INSTANT' && EASINGS.find((e) => e.id === t.easing)?.spring && (
+        // a spring runs until it settles: Figma shows its parameters instead of a duration
+        <div className="grid grid-cols-3 gap-1">
+          {(['stiffness', 'damping', 'mass'] as const).map((k) => {
+            const s = springOf(t)!;
+            const custom = t.easing === 'CUSTOM_SPRING';
+            return <NumField key={k} label={k[0].toUpperCase()} title={k} value={s[k]} decimals={k === 'mass' ? 2 : 0} step={k === 'mass' ? 0.1 : 5} min={k === 'mass' ? 0.1 : 1} max={k === 'stiffness' ? 2000 : k === 'damping' ? 200 : 20} disabled={!custom} onChange={(v) => custom && onChange({ ...t, spring: { ...s, [k]: v } })} />;
+          })}
+          <div className="col-span-3 text-[10.5px] text-[#8c8c8c]">Settles in ≈{Math.round(springFrames(springOf(t)!).ms)} ms{t.easing !== 'CUSTOM_SPRING' ? ' · pick Custom spring to edit' : ''}</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -2036,24 +2188,20 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
   const doc = st.doc;
   const [open, setOpen] = useState<string | null>(null);
   const n = st.selection.length === 1 ? doc.nodes[st.selection[0]] : null;
-  const page = doc.pages.find((p) => p.id === st.pageId);
-  const flows = page?.flows ?? [];
   const screens = screensOf(doc, st.pageId);
-  const setFlows = (next: Flow[]) =>
-    st.edit((d) => {
-      d.doc.pages = d.doc.pages.map((p) => (p.id === st.pageId ? { ...p, flows: next.length ? next : undefined } : p));
-    });
+  // a flow lives on its starting frame (so copying the frame, to Figma or back, carries it)
+  const flows = screens.filter((s) => doc.nodes[s].flow).map((s) => ({ start: s, name: doc.nodes[s].flow! }));
   const flowsSection = (
-    <Section title="Flows" onAdd={n && screens.includes(n.id) && !flows.some((f) => f.start === n.id) ? () => setFlows([...flows, { id: uid(), name: `Flow ${flows.length + 1}`, start: n.id }]) : undefined}>
+    <Section title="Flows" onAdd={n && screens.includes(n.id) && !n.flow ? () => st.edit((d) => setProps(d, n.id, { flow: `Flow ${flows.length + 1}` })) : undefined}>
       {flows.length === 0 && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">{n && screens.includes(n.id) ? 'Add a flow starting point to this frame with +.' : 'Select a top-level frame to make it a flow starting point. Press ▷ to play.'}</div>}
       {flows.map((f) => (
-        <div key={f.id} className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
+        <div key={f.start} className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
           <Play size={11} className="shrink-0 text-[#b3b3b3]" />
-          <TextField className="flex-1" value={f.name} onCommit={(v) => setFlows(flows.map((x) => (x.id === f.id ? { ...x, name: v || x.name } : x)))} />
+          <TextField className="flex-1" value={f.name} onCommit={(v) => st.edit((d) => setProps(d, f.start, { flow: v || f.name }))} />
           <button className="min-w-0 truncate text-[#8c8c8c] hover:text-white" title="Select the starting frame" onClick={() => st.setSelection([f.start])}>
             {doc.nodes[f.start]?.name ?? 'missing'}
           </button>
-          <RemoveBtn title="Remove flow" onClick={() => setFlows(flows.filter((x) => x.id !== f.id))} />
+          <RemoveBtn title="Remove flow" onClick={() => st.edit((d) => setProps(d, f.start, { flow: undefined }))} />
         </div>
       ))}
     </Section>

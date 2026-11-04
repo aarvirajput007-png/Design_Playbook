@@ -34,6 +34,7 @@ import {
   matchingLayers,
   resizeToFit,
   uid,
+  useAsMask,
   type Draft,
 } from './doc';
 import type { Camera, Store } from './store';
@@ -732,7 +733,7 @@ export const ACTIONS: Action[] = [
   { id: 'lay.hide', label: 'Show / hide selection', group: 'Layout', keys: ['mod+shift+KeyH'], run: (c) => editSel(c, (d, ids) => ids.forEach((i) => setProps(d, i, { visible: !d.get(i)!.visible }))), enabled: hasSel },
   { id: 'lay.lock', label: 'Lock / unlock selection', group: 'Layout', keys: ['mod+shift+KeyL'], run: (c) => editSel(c, (d, ids) => ids.forEach((i) => (d.mut(i).locked = !d.get(i)!.locked))), enabled: hasSel },
   { id: 'lay.rename', label: 'Rename', group: 'Layout', keys: ['mod+KeyR'], run: (c) => sel(c)[0] && c.ui.rename(sel(c)[0]), enabled: hasSel },
-  { id: 'lay.mask', label: 'Use as mask', group: 'Layout', keys: ['mod+ctrl+KeyM'], hidden: true, run: (c) => c.toast('Masks are not in Board yet — use a frame with Clip content') },
+  { id: 'lay.mask', label: 'Use as mask', group: 'Layout', keys: ['mod+ctrl+KeyM'], run: (c) => editSel(c, (d, ids) => useAsMask(d, ids)), enabled: hasSel },
 
   // components
   { id: 'cmp.create', label: 'Create component', group: 'Components', keys: ['mod+alt+KeyK'], run: (c) => editSel(c, (d, ids) => createComponent(d, ids)), enabled: hasSel },

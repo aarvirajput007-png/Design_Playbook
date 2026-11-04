@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { ChevronLeft, ChevronRight, Maximize2, RotateCcw, X } from 'lucide-react';
 import { Draft, absPos, ancestors, childrenOf, normalize } from './doc';
 import { NodeView } from './render';
-import { compareVar, easingCss, hotspots, instanceForChange, reactionsFor } from './proto';
+import { compareVar, easingCss, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
 import { isFrameish, type BNode, type BoardDoc, type PAction, type Reaction, type Transition, type TriggerType } from './types';
 import { isAlias, modeCtx, resolveVar, type VarValue } from './vars';
 
@@ -98,9 +98,9 @@ function namePaths(doc: BoardDoc, root: string): Map<string, string> {
 
 export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc: BoardDoc; pageId: string; startId?: string; close: () => void; windowed?: boolean; onFull?: () => void }) {
   const screens = useMemo(() => screensOf(doc, pageId), [doc, pageId]);
-  const page = doc.pages.find((p) => p.id === pageId);
-  const flows = page?.flows ?? [];
-  const start = startId && screens.includes(startId) ? startId : flows[0] && screens.includes(flows[0].start) ? flows[0].start : screens[0];
+  // flows live on their starting frames
+  const flows = useMemo(() => screens.filter((s) => doc.nodes[s]?.flow).map((s) => ({ id: s, start: s, name: doc.nodes[s].flow! })), [doc, screens]);
+  const start = startId && screens.includes(startId) ? startId : flows[0] ? flows[0].start : screens[0];
   const [rt, setRt] = useState<Runtime>({ cur: start, history: [], overlays: [], variants: {}, modes: {}, vars: {} });
   const rtRef = useRef(rt);
   rtRef.current = rt;
@@ -348,26 +348,35 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     const n = doc.nodes[rt.cur];
     const w = n?.w ?? 0;
     const h = n?.h ?? 0;
-    const ms = durationOf(t);
+    const spring = springOf(t);
+    const sf = spring ? springFrames(spring) : null;
+    const ms = sf ? sf.ms : durationOf(t);
     const easing = easingCss(t);
     const anims: Animation[] = [];
-    const opts = { duration: ms, easing, fill: 'both' as const };
+    // every animation is a function of progress p (0 → 1); a spring samples it along the physics curve
+    // (p overshoots past 1 and settles), a curve lets the browser ease between the two ends
+    const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
+    const run = (el: Element, at: (p: number) => Keyframe, scale = 1) => {
+      const frames = sf ? sf.frames.map((p, i) => ({ ...at(p), offset: i / (sf.frames.length - 1) })) : [at(0), at(1)];
+      anims.push(el.animate(frames, { duration: ms * scale, easing: sf ? 'linear' : easing, fill: 'both' }));
+    };
     const [ox, oy] = offset(t.direction, w, h);
-    if (t.type === 'DISSOLVE') anims.push(newEl.animate([{ opacity: 0 }, { opacity: 1 }], opts));
-    else if (t.type === 'MOVE_IN') anims.push(newEl.animate([{ transform: `translate(${ox}px, ${oy}px)` }, { transform: 'translate(0,0)' }], opts));
+    const move = (fx: number, fy: number, tx: number, ty: number) => (p: number) => ({ transform: `translate(${lerp(fx, tx, p)}px, ${lerp(fy, ty, p)}px)` });
+    if (t.type === 'DISSOLVE') run(newEl, (p) => ({ opacity: Math.max(0, Math.min(1, p)) }));
+    else if (t.type === 'MOVE_IN') run(newEl, move(ox, oy, 0, 0));
     else if (t.type === 'MOVE_OUT') {
       oldEl.style.zIndex = '2';
-      anims.push(oldEl.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-ox}px, ${-oy}px)` }], opts));
+      run(oldEl, move(0, 0, -ox, -oy));
     } else if (t.type === 'PUSH') {
-      anims.push(newEl.animate([{ transform: `translate(${ox}px, ${oy}px)` }, { transform: 'translate(0,0)' }], opts));
-      anims.push(oldEl.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-ox}px, ${-oy}px)` }], opts));
+      run(newEl, move(ox, oy, 0, 0));
+      run(oldEl, move(0, 0, -ox, -oy));
     } else if (t.type === 'SLIDE_IN') {
-      anims.push(newEl.animate([{ transform: `translate(${ox}px, ${oy}px)` }, { transform: 'translate(0,0)' }], opts));
-      anims.push(oldEl.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${-ox * 0.3}px, ${-oy * 0.3}px)`, opacity: 0.6 }], opts));
+      run(newEl, move(ox, oy, 0, 0));
+      run(oldEl, (p) => ({ ...move(0, 0, -ox * 0.3, -oy * 0.3)(p), opacity: lerp(1, 0.6, p) }));
     } else if (t.type === 'SLIDE_OUT') {
       oldEl.style.zIndex = '2';
-      anims.push(oldEl.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-ox}px, ${-oy}px)` }], opts));
-      anims.push(newEl.animate([{ transform: `translate(${ox * 0.3}px, ${oy * 0.3}px)`, opacity: 0.6 }, { transform: 'translate(0,0)', opacity: 1 }], opts));
+      run(oldEl, move(0, 0, -ox, -oy));
+      run(newEl, (p) => ({ ...move(ox * 0.3, oy * 0.3, 0, 0)(p), opacity: lerp(0.6, 1, p) }));
     }
     if (t.type === 'SMART_ANIMATE' || (t.matchLayers && t.type !== 'DISSOLVE')) {
       // Smart animate: layers with the same name (and place in the hierarchy) move, resize, rotate and fade
@@ -382,7 +391,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         const target = newEl.querySelector<HTMLElement>(`[data-node="${nid}"]`);
         if (!target) continue;
         if (!oid) {
-          if (t.type === 'SMART_ANIMATE') anims.push(target.animate([{ opacity: 0 }, { opacity: 1 }], opts));
+          if (t.type === 'SMART_ANIMATE') run(target, (p) => ({ opacity: Math.max(0, Math.min(1, p)) }));
           continue;
         }
         matched.add(oid);
@@ -398,15 +407,10 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         const same = Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 && Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001 && a.rotation === b.rotation && a.opacity === b.opacity;
         if (same) continue;
         target.style.transformOrigin = '0 0';
-        anims.push(
-          target.animate(
-            [
-              { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(${a.rotation - b.rotation}deg)`, opacity: a.opacity },
-              { transform: 'translate(0,0) scale(1,1) rotate(0deg)', opacity: b.opacity },
-            ],
-            opts,
-          ),
-        );
+        run(target, (p) => ({
+          transform: `translate(${lerp(dx, 0, p)}px, ${lerp(dy, 0, p)}px) scale(${lerp(sx, 1, p)}, ${lerp(sy, 1, p)}) rotate(${lerp(a.rotation - b.rotation, 0, p)}deg)`,
+          opacity: Math.max(0, Math.min(1, lerp(a.opacity, b.opacity, p))),
+        }));
       }
       if (t.type === 'SMART_ANIMATE') {
         // the old screen: matched layers vanish at once (their twins animate), the rest fade out
@@ -415,7 +419,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           if (el2) el2.style.opacity = '0';
         }
         oldEl.style.zIndex = '2';
-        anims.push(oldEl.animate([{ opacity: 1 }, { opacity: 0 }], { ...opts, duration: ms * 0.6 }));
+        run(oldEl, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
       }
     }
     let done = false;

@@ -122,12 +122,21 @@ export interface BNode {
   svg?: string;
   path?: string; // VECTOR: path d in a 0..w, 0..h box at creation; scaled by viewBox
   viewBox?: [number, number];
+  /** this layer masks the siblings above it (Figma: Use as mask); ALPHA uses its transparency, VECTOR its outline, LUMINANCE its brightness */
+  mask?: boolean;
+  maskType?: 'ALPHA' | 'VECTOR' | 'LUMINANCE';
   /* components */
   componentId?: string; // INSTANCE → its main COMPONENT
   mainRef?: string; // node inside an instance → the node it mirrors in the main component
   overrides?: string[]; // props set on an instance child that survive a sync
   /** INSTANCE: variant property → variable id (Figma's "Apply variable" on a property) */
   varProps?: Record<string, string>;
+  /** component properties (boolean / text / instance swap), defined on a main component or its set */
+  props?: ComponentProp[];
+  /** a layer inside a main component: which of its fields follow which property */
+  propRefs?: { visible?: string; text?: string; swap?: string };
+  /** INSTANCE: the values it gives those properties (absent = the property's default) */
+  propValues?: Record<string, PropValue>;
   description?: string;
   /* prototype: Figma's reactions (a trigger + actions); `link`/`linkMode` are the old one-click form, still read */
   link?: string; // target frame id for a click (legacy)
@@ -136,6 +145,21 @@ export interface BNode {
   overlay?: OverlaySettings;
   /** scrolling in the prototype player (Figma: Overflow) */
   overflow?: 'NONE' | 'HORIZONTAL' | 'VERTICAL' | 'BOTH';
+  /** a flow starts at this frame, under this name (Figma: Flow starting point) */
+  flow?: string;
+}
+
+/* ---------- component properties (Figma's boolean / text / instance-swap properties) ---------- */
+
+export type PropValue = boolean | string;
+export interface ComponentProp {
+  id: string;
+  name: string;
+  type: 'BOOLEAN' | 'TEXT' | 'INSTANCE_SWAP';
+  /** BOOLEAN: shown?; TEXT: the text; INSTANCE_SWAP: a component id */
+  default: PropValue;
+  /** INSTANCE_SWAP: component ids offered first */
+  preferred?: string[];
 }
 
 /* ---------- prototype model (mirrors Figma's Reaction / Action / Transition schemas) ---------- */
@@ -151,7 +175,13 @@ export interface Trigger {
   keys?: string[];
 }
 
-export type Easing = 'EASE_IN' | 'EASE_OUT' | 'EASE_IN_AND_OUT' | 'LINEAR' | 'EASE_IN_BACK' | 'EASE_OUT_BACK' | 'EASE_IN_AND_OUT_BACK' | 'GENTLE' | 'QUICK' | 'BOUNCY' | 'SLOW' | 'CUSTOM_BEZIER';
+export type Easing = 'EASE_IN' | 'EASE_OUT' | 'EASE_IN_AND_OUT' | 'LINEAR' | 'EASE_IN_BACK' | 'EASE_OUT_BACK' | 'EASE_IN_AND_OUT_BACK' | 'GENTLE' | 'QUICK' | 'BOUNCY' | 'SLOW' | 'CUSTOM_BEZIER' | 'CUSTOM_SPRING';
+/** a damped spring (Figma's spring curves): the animation runs until it settles, ignoring duration */
+export interface Spring {
+  stiffness: number;
+  damping: number;
+  mass: number;
+}
 export type TransitionType = 'INSTANT' | 'DISSOLVE' | 'SMART_ANIMATE' | 'MOVE_IN' | 'MOVE_OUT' | 'PUSH' | 'SLIDE_IN' | 'SLIDE_OUT';
 export type Direction = 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
 export interface Transition {
@@ -164,6 +194,8 @@ export interface Transition {
   duration: number;
   easing: Easing;
   bezier?: [number, number, number, number];
+  /** CUSTOM_SPRING */
+  spring?: Spring;
 }
 
 export type Navigation = 'NAVIGATE' | 'OVERLAY' | 'SWAP' | 'SCROLL_TO' | 'CHANGE_TO';

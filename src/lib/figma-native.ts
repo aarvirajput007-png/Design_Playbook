@@ -7,6 +7,7 @@
  */
 import { compileSchema, decodeBinarySchema } from 'kiwi-schema';
 import { FIGMA_SCHEMA, FIGMA_SCHEMA_VERSION } from './figma-schema';
+import type { Direction, Easing, PAction, Reaction, Transition, TriggerType } from '../board/types';
 import type { Effect, FigmaPayload, FrameNode, Paint, SvgNode, TextNode, TreeNode } from './figma-tree';
 import { shapeText, type Shaped } from './figma-text';
 
@@ -616,6 +617,13 @@ class Encoder {
   pre = new Map<string, GUID>();
   /** component (Board id) → its SYMBOL guid */
   symbols = new Map<string, GUID>();
+  /** component property (Board id) → its definition guid */
+  propGuids = new Map<string, GUID>();
+  propGuid(id: string): GUID {
+    let g = this.propGuids.get(id);
+    if (!g) this.propGuids.set(id, (g = this.guid()));
+    return g;
+  }
   private glyphIdx = new Map<string, number>();
   glyph(bytes: Uint8Array) {
     const k = String.fromCharCode(...bytes);
@@ -662,6 +670,120 @@ function maskVector(enc: Encoder, d: string, guid: GUID): void {
 
 /** Fractional-index positions that sort in child order. */
 const position = (i: number) => String.fromCharCode(33 + Math.floor(i / 90)) + String.fromCharCode(33 + (i % 90));
+
+/* ---------- prototype: the Board's reactions as Figma's prototypeInteractions ---------- */
+
+const KEY_CODES: Record<string, number> = { Space: 32, Enter: 13, Escape: 27, Tab: 9, Backspace: 8, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+function keyCodeOf(code: string): number | null {
+  if (code in KEY_CODES) return KEY_CODES[code];
+  const m = code.match(/^Key([A-Z])$/);
+  if (m) return m[1].charCodeAt(0);
+  const d = code.match(/^Digit(\d)$/);
+  if (d) return 48 + Number(d[1]);
+  return null;
+}
+export function codeOfKeyCode(k: number): string | null {
+  for (const [c, v] of Object.entries(KEY_CODES)) if (v === k) return c;
+  if (k >= 65 && k <= 90) return `Key${String.fromCharCode(k)}`;
+  if (k >= 48 && k <= 57) return `Digit${k - 48}`;
+  return null;
+}
+
+/** Move/push/slide: the Board names the direction the screen moves; Figma names where it comes from. */
+const FROM: Record<Direction, string> = { LEFT: 'RIGHT', RIGHT: 'LEFT', TOP: 'BOTTOM', BOTTOM: 'TOP' };
+export function transitionTypeOf(t: Transition | undefined): string {
+  if (!t || t.type === 'INSTANT') return 'INSTANT_TRANSITION';
+  const dir = t.direction ?? 'LEFT';
+  switch (t.type) {
+    case 'DISSOLVE':
+      return 'DISSOLVE';
+    case 'SMART_ANIMATE':
+      return 'SMART_ANIMATE';
+    case 'MOVE_IN':
+      return `MOVE_FROM_${FROM[dir]}`;
+    case 'MOVE_OUT':
+      return `MOVE_OUT_TO_${dir}`;
+    case 'PUSH':
+      return `PUSH_FROM_${FROM[dir]}`;
+    case 'SLIDE_IN':
+      return `SLIDE_FROM_${FROM[dir]}`;
+    case 'SLIDE_OUT':
+      return `SLIDE_OUT_TO_${dir}`;
+  }
+}
+const EASING_OUT: Record<Easing, string> = {
+  EASE_IN: 'IN_CUBIC',
+  EASE_OUT: 'OUT_CUBIC',
+  EASE_IN_AND_OUT: 'INOUT_CUBIC',
+  LINEAR: 'LINEAR',
+  EASE_IN_BACK: 'IN_BACK_CUBIC',
+  EASE_OUT_BACK: 'OUT_BACK_CUBIC',
+  EASE_IN_AND_OUT_BACK: 'INOUT_BACK_CUBIC',
+  CUSTOM_BEZIER: 'CUSTOM_CUBIC',
+  GENTLE: 'GENTLE_SPRING',
+  QUICK: 'SPRING_PRESET_ONE',
+  BOUNCY: 'SPRING_PRESET_TWO',
+  SLOW: 'SPRING_PRESET_THREE',
+  CUSTOM_SPRING: 'CUSTOM_SPRING',
+};
+function transitionFields(t: Transition | undefined): Change {
+  const out: Change = { transitionType: transitionTypeOf(t), transitionDuration: t?.duration ?? 0.3, easingType: t ? EASING_OUT[t.easing] : 'OUT_CUBIC' };
+  if (t?.easing === 'CUSTOM_BEZIER' && t.bezier) out.easingFunction = t.bezier;
+  if (t?.easing === 'CUSTOM_SPRING' && t.spring) out.easingFunction = [t.spring.mass, t.spring.stiffness, t.spring.damping, 0];
+  if (t?.matchLayers) out.transitionShouldSmartAnimate = true;
+  return out;
+}
+function actionOut(enc: Encoder, a: PAction): Change | null {
+  if (a.type === 'NODE') {
+    const dest = a.destination ? enc.pre.get(a.destination) : undefined;
+    if (!dest) return null; // the destination isn't in this copy
+    const nav = a.navigation === 'CHANGE_TO' ? 'SWAP_STATE' : a.navigation;
+    return { connectionType: 'INTERNAL_NODE', navigationType: nav, transitionNodeID: dest, transitionPreserveScroll: !!a.preserveScroll, ...transitionFields(a.transition) };
+  }
+  if (a.type === 'BACK') return { connectionType: 'BACK', ...transitionFields(a.transition) };
+  if (a.type === 'CLOSE') return { connectionType: 'CLOSE', ...transitionFields(a.transition) };
+  if (a.type === 'URL') return { connectionType: 'URL', connectionURL: a.url, openUrlInNewTab: true };
+  // variable actions point at Board variables, which Figma can't resolve: left out
+  return null;
+}
+const TRIGGER_OUT: Record<TriggerType, string> = { ON_CLICK: 'ON_CLICK', ON_DRAG: 'DRAG', ON_HOVER: 'ON_HOVER', ON_PRESS: 'ON_PRESS', MOUSE_ENTER: 'MOUSE_ENTER', MOUSE_LEAVE: 'MOUSE_LEAVE', MOUSE_DOWN: 'MOUSE_DOWN', MOUSE_UP: 'MOUSE_UP', AFTER_TIMEOUT: 'AFTER_TIMEOUT', ON_KEY_DOWN: 'ON_KEY_DOWN' };
+function interactionOut(enc: Encoder, r: Reaction): Change | null {
+  const actions = r.actions.map((a) => actionOut(enc, a)).filter((a): a is Change => !!a);
+  if (!actions.length) return null;
+  const t = r.trigger;
+  const event: Change = { interactionType: TRIGGER_OUT[t.type], interactionMaintained: t.type === 'ON_HOVER' || t.type === 'ON_PRESS', interactionDuration: t.delay ?? 0, transitionTimeout: t.timeout ?? 0 };
+  if (t.type === 'ON_KEY_DOWN') event.keyTrigger = { keyCodes: (t.keys ?? []).map(keyCodeOf).filter((k): k is number => k != null), triggerDevice: 'KEYBOARD' };
+  return { id: enc.guid(), event, actions, isDeleted: false, stateManagementVersion: 1 };
+}
+
+/** Prototype, mask and property-binding fields shared by every node type. */
+function extras(enc: Encoder, n: TreeNode, c: Change) {
+  if (n.reactions?.length) {
+    const list = n.reactions.map((r) => interactionOut(enc, r)).filter((r): r is Change => !!r);
+    if (list.length) c.prototypeInteractions = list;
+  }
+  if (n.overlay) {
+    c.overlayPositionType = n.overlay.position;
+    if (n.overlay.position === 'MANUAL') c.overlayRelativePosition = { x: n.overlay.x ?? 0, y: n.overlay.y ?? 0 };
+    c.overlayBackgroundInteraction = n.overlay.closeOutside === false ? 'NONE' : 'CLOSE_ON_CLICK_OUTSIDE';
+    const bg = n.overlay.background !== false;
+    const h = (n.overlay.bgColor ?? '#000000').replace('#', '').padEnd(6, '0');
+    c.overlayBackgroundAppearance = { backgroundType: bg ? 'SOLID_COLOR' : 'NONE', backgroundColor: { r: parseInt(h.slice(0, 2), 16) / 255, g: parseInt(h.slice(2, 4), 16) / 255, b: parseInt(h.slice(4, 6), 16) / 255, a: n.overlay.bgOpacity ?? 0.25 } };
+  }
+  if (n.overflow && n.overflow !== 'NONE') c.scrollDirection = n.overflow;
+  if (n.flow) c.prototypeStartingPoint = { name: n.flow, description: '', position: '!' };
+  if (n.mask) {
+    c.mask = true;
+    c.maskType = n.maskType === 'VECTOR' ? 'OUTLINE' : n.maskType === 'LUMINANCE' ? 'LUMINANCE' : 'ALPHA';
+  }
+  if (n.propRefs) {
+    const refs: Change[] = [];
+    if (n.propRefs.visible) refs.push({ defID: enc.propGuid(n.propRefs.visible), componentPropNodeField: 'VISIBLE', isDeleted: false });
+    if (n.propRefs.text) refs.push({ defID: enc.propGuid(n.propRefs.text), componentPropNodeField: 'TEXT_DATA', isDeleted: false });
+    if (n.propRefs.swap) refs.push({ defID: enc.propGuid(n.propRefs.swap), componentPropNodeField: 'OVERRIDDEN_SYMBOL_ID', isDeleted: false });
+    if (refs.length) c.componentPropRefs = refs;
+  }
+}
 
 function base(n: TreeNode, guid: GUID, parent: GUID, index: number, x: number, y: number, type: string): Change {
   return {
@@ -740,6 +862,23 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
   const c = base(n, guid, parent, index, x, y, n.kind === 'COMPONENT' ? 'SYMBOL' : linked ? 'INSTANCE' : 'FRAME');
   if (n.kind === 'COMPONENT_SET') c.isStateGroup = true;
   if (linked) c.symbolData = { symbolID: enc.symbols.get(n.ref!), symbolOverrides: symbolOverrides(enc, n), uniformScaleFactor: 1 };
+  extras(enc, n, c);
+  // component properties: definitions on the main / set, values on the instance
+  if (n.props?.length && (n.kind === 'COMPONENT' || n.kind === 'COMPONENT_SET')) {
+    c.componentPropDefs = n.props.map((p, i) => {
+      const def: Change = { id: enc.propGuid(p.id), name: p.name, type: p.type === 'BOOLEAN' ? 'BOOL' : p.type === 'TEXT' ? 'TEXT' : 'INSTANCE_SWAP', sortPosition: position(i), isDeleted: false };
+      if (p.type === 'BOOLEAN') def.initialValue = { boolValue: p.default === true };
+      else if (p.type === 'TEXT') def.initialValue = { textValue: { characters: String(p.default ?? '') } };
+      else if (typeof p.default === 'string' && enc.symbols.has(p.default)) def.initialValue = { guidValue: enc.symbols.get(p.default) };
+      return def;
+    });
+  }
+  if (linked && n.propValues) {
+    c.componentPropAssignments = Object.entries(n.propValues).map(([pid, v]) => ({
+      defID: enc.propGuid(pid),
+      value: typeof v === 'boolean' ? { boolValue: v } : enc.symbols.has(v) ? { guidValue: enc.symbols.get(v) } : { textValue: { characters: v } },
+    }));
+  }
   const [tl, tr, br, bl] = n.radius;
   Object.assign(c, {
     fillPaints: paints(n.fills),
@@ -796,6 +935,7 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
 
 function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
   const c = base(n, guid, parent, index, x, y, 'TEXT');
+  extras(enc, n, c);
   const first = n.runs[0];
   const characters = n.runs.map((r) => r.text).join('');
   const key = (r: TextNode['runs'][number]) => `${r.weight}|${r.italic}|${r.size}|${r.color.r},${r.color.g},${r.color.b},${r.color.a}|${r.underline}|${r.strike}`;
@@ -895,6 +1035,7 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
 
 function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, parentNode: FrameNode | null, x: number, y: number) {
   const c = base(n, guid, parent, index, x, y, 'FRAME');
+  extras(enc, n, c);
   // browsers clip SVG content to the viewport unless overflow is explicitly visible
   const rootTag = n.svg.match(/<svg[^>]*>/)?.[0] ?? '';
   const noClip = /overflow\s*[:=]\s*["']?\s*visible/.test(rootTag);
@@ -1003,9 +1144,15 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[])
   const texts: TextNode[] = [];
   const collect = (t: TreeNode) => (t.t === 'text' ? texts.push(t) : t.t === 'frame' ? t.children.forEach(collect) : 0);
   payloads.forEach((pl) => collect(pl.root));
-  const mains = payloads.flatMap((pl) => pl.mains ?? []);
+  // a main that is itself part of the copy (or sits inside one) must not also ride along hidden
+  const inCopy = new Set<string>();
+  const mark = (t: TreeNode) => (t.bid && inCopy.add(t.bid), t.t === 'frame' && t.children.forEach(mark));
+  payloads.forEach((pl) => mark(pl.root));
+  const mains: FrameNode[] = [];
+  for (const m of payloads.flatMap((pl) => pl.mains ?? [])) if (!(m.bid && inCopy.has(m.bid)) && !mains.some((x) => x.bid && x.bid === m.bid)) (mains.push(m), mark(m));
   mains.forEach(collect);
   // components get their guids now, so an instance can point at its component and at the component's layers
+  // (every layer with a Board id gets its guid now, so prototype destinations resolve wherever they are)
   const preassign = (t: TreeNode, inside: boolean) => {
     if (t.t === 'frame' && t.kind === 'COMPONENT' && t.ref) {
       const g = enc.guid();
@@ -1014,7 +1161,7 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[])
       t.children.forEach((k) => preassign(k, true));
       return;
     }
-    if (inside && t.bid) enc.pre.set(t.bid, enc.guid());
+    if (t.bid && !enc.pre.has(t.bid)) enc.pre.set(t.bid, enc.guid());
     if (t.t === 'frame') t.children.forEach((k) => preassign(k, inside));
   };
   payloads.forEach((pl) => preassign(pl.root, false));

@@ -11,7 +11,7 @@
  * blend, rotation, and component instances (expanded from their main, with overrides).
  */
 import { compileSchema, decodeBinarySchema } from 'kiwi-schema';
-import type { BNode, BoardDoc, Effect, Paint } from '../board/types';
+import type { BNode, BoardDoc, Direction, Easing, Effect, PAction, Paint, Reaction, Transition, TriggerType } from '../board/types';
 import { absPos, uid } from '../board/doc';
 
 /* ---------- decode ---------- */
@@ -98,6 +98,8 @@ interface Ctx {
   byKey: Map<string, Any>;
   kids: Map<string, Any[]>;
   blobs: Uint8Array[];
+  /** prototype interactions and instance-swap values to resolve once every layer has its Board id */
+  pending: { node: BNode; interactions?: Any[]; swapDefaults?: boolean; swapValues?: Record<string, Any> }[];
   out: BNode[];
   notes: Set<string>;
   /** Figma guid → Board id, for layers converted as themselves (not as part of an instance) */
@@ -294,7 +296,6 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
   }
   const type: string = nc.type;
   if (['CANVAS', 'DOCUMENT', 'STICKY', 'CONNECTOR', 'SHAPE_WITH_TEXT', 'WIDGET', 'STAMP', 'SLICE'].includes(type)) return null;
-  if (nc.isMask) ctx.notes.add('masks are imported as plain layers (the Board has no masks yet)');
 
   const w = nc.size?.x ?? 0;
   const h = nc.size?.y ?? 0;
@@ -442,6 +443,59 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     }
   }
 
+  // masks, prototype settings, flows and component properties (outside instances: an instance's copies follow its main)
+  if (nc.mask) {
+    n.mask = true;
+    n.maskType = nc.maskType === 'OUTLINE' ? 'VECTOR' : nc.maskType === 'LUMINANCE' ? 'LUMINANCE' : 'ALPHA';
+  }
+  if (nc.scrollDirection && nc.scrollDirection !== 'NONE') n.overflow = nc.scrollDirection;
+  if (nc.overlayPositionType) {
+    const bg = nc.overlayBackgroundAppearance;
+    n.overlay = {
+      position: nc.overlayPositionType,
+      ...(nc.overlayPositionType === 'MANUAL' ? { x: r2(nc.overlayRelativePosition?.x ?? 0), y: r2(nc.overlayRelativePosition?.y ?? 0) } : {}),
+      closeOutside: nc.overlayBackgroundInteraction !== 'NONE',
+      background: bg ? bg.backgroundType !== 'NONE' : true,
+      ...(bg?.backgroundColor ? { bgColor: hexOf(bg.backgroundColor), bgOpacity: r2(bg.backgroundColor.a ?? 0.25) } : {}),
+    };
+  }
+  if (nc.prototypeStartingPoint?.name && !inst) n.flow = nc.prototypeStartingPoint.name;
+  if (!inst) {
+    const inter = (nc.prototypeInteractions ?? []).filter((i: Any) => !i.isDeleted && i.event);
+    if (inter.length) ctx.pending.push({ node: n, interactions: inter });
+    const defs = (nc.componentPropDefs ?? []).filter((d: Any) => !d.isDeleted && ['BOOL', 'TEXT', 'INSTANCE_SWAP'].includes(d.type));
+    if (defs.length && (btype === 'COMPONENT' || btype === 'COMPONENT_SET')) {
+      n.props = defs.map((d: Any) => ({
+        id: key(d.id),
+        name: d.name ?? 'Property',
+        type: d.type === 'BOOL' ? 'BOOLEAN' : d.type === 'TEXT' ? 'TEXT' : 'INSTANCE_SWAP',
+        default: d.type === 'BOOL' ? d.initialValue?.boolValue !== false : d.type === 'TEXT' ? d.initialValue?.textValue?.characters ?? '' : key(d.initialValue?.guidValue),
+      }));
+      if (n.props!.some((p) => p.type === 'INSTANCE_SWAP')) ctx.pending.push({ node: n, swapDefaults: true });
+    }
+    const refs = (nc.componentPropRefs ?? []).filter((r: Any) => !r.isDeleted && r.defID);
+    if (refs.length) {
+      const pr: NonNullable<BNode['propRefs']> = {};
+      for (const r of refs) {
+        if (r.componentPropNodeField === 'VISIBLE') pr.visible = key(r.defID);
+        else if (r.componentPropNodeField === 'TEXT_DATA') pr.text = key(r.defID);
+        else if (r.componentPropNodeField === 'OVERRIDDEN_SYMBOL_ID') pr.swap = key(r.defID);
+      }
+      if (Object.keys(pr).length) n.propRefs = pr;
+    }
+    if (type === 'INSTANCE' && nc.componentPropAssignments?.length) {
+      const vals: Record<string, boolean | string> = {};
+      const swaps: Record<string, Any> = {};
+      for (const a of nc.componentPropAssignments) {
+        const v = a.value ?? {};
+        if (v.boolValue != null) vals[key(a.defID)] = !!v.boolValue;
+        else if (v.textValue) vals[key(a.defID)] = v.textValue.characters ?? '';
+        else if (v.guidValue) swaps[key(a.defID)] = v.guidValue;
+      }
+      if (Object.keys(vals).length) n.propValues = vals;
+      if (Object.keys(swaps).length) ctx.pending.push({ node: n, swapValues: swaps });
+    }
+  }
   ctx.out.push(n);
   if (!inst) ctx.ids.set(key(nc.guid), n.id);
   else if (inst.from) inst.from.set(n.id, key(nc.guid)); // which main layer this instance layer mirrors
@@ -478,6 +532,62 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
   return n.id;
 }
 
+/* ---------- Figma's prototypeInteractions → the Board's reactions ---------- */
+
+const TRIGGER_IN: Record<string, TriggerType> = { ON_CLICK: 'ON_CLICK', DRAG: 'ON_DRAG', ON_HOVER: 'ON_HOVER', ON_PRESS: 'ON_PRESS', MOUSE_ENTER: 'MOUSE_ENTER', MOUSE_IN: 'MOUSE_ENTER', MOUSE_LEAVE: 'MOUSE_LEAVE', MOUSE_OUT: 'MOUSE_LEAVE', MOUSE_DOWN: 'MOUSE_DOWN', MOUSE_UP: 'MOUSE_UP', AFTER_TIMEOUT: 'AFTER_TIMEOUT', ON_KEY_DOWN: 'ON_KEY_DOWN' };
+const EASING_IN: Record<string, Easing> = { IN_CUBIC: 'EASE_IN', OUT_CUBIC: 'EASE_OUT', INOUT_CUBIC: 'EASE_IN_AND_OUT', LINEAR: 'LINEAR', IN_BACK_CUBIC: 'EASE_IN_BACK', OUT_BACK_CUBIC: 'EASE_OUT_BACK', INOUT_BACK_CUBIC: 'EASE_IN_AND_OUT_BACK', CUSTOM_CUBIC: 'CUSTOM_BEZIER', GENTLE_SPRING: 'GENTLE', SPRING: 'GENTLE', SPRING_PRESET_ONE: 'QUICK', SPRING_PRESET_TWO: 'BOUNCY', SPRING_PRESET_THREE: 'SLOW', CUSTOM_SPRING: 'CUSTOM_SPRING', EASE_IN: 'EASE_IN' };
+const KEYS_IN: Record<number, string> = { 32: 'Space', 13: 'Enter', 27: 'Escape', 9: 'Tab', 8: 'Backspace', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' };
+const codeOf = (k: number) => KEYS_IN[k] ?? (k >= 65 && k <= 90 ? `Key${String.fromCharCode(k)}` : k >= 48 && k <= 57 ? `Digit${k - 48}` : null);
+
+/** Figma names where a screen comes from; the Board names the direction it moves. */
+function transitionIn(a: Any): Transition {
+  const type: string = a.transitionType ?? 'INSTANT_TRANSITION';
+  const easing = EASING_IN[a.easingType] ?? 'EASE_OUT';
+  const t: Transition = { type: 'INSTANT', duration: r2(a.transitionDuration ?? 0.3), easing };
+  const opposite: Record<string, Direction> = { LEFT: 'RIGHT', RIGHT: 'LEFT', TOP: 'BOTTOM', BOTTOM: 'TOP' };
+  let m: RegExpMatchArray | null;
+  if (type === 'DISSOLVE' || type === 'FADE') t.type = 'DISSOLVE';
+  else if (type === 'SMART_ANIMATE' || type === 'MAGIC_MOVE') t.type = 'SMART_ANIMATE';
+  else if ((m = type.match(/^MOVE_FROM_(\w+)$/))) (t.type = 'MOVE_IN'), (t.direction = opposite[m[1]]);
+  else if ((m = type.match(/^MOVE_OUT_TO_(\w+)$/))) (t.type = 'MOVE_OUT'), (t.direction = m[1] as Direction);
+  else if ((m = type.match(/^PUSH_FROM_(\w+)$/))) (t.type = 'PUSH'), (t.direction = opposite[m[1]]);
+  else if ((m = type.match(/^SLIDE_FROM_(\w+)$/))) (t.type = 'SLIDE_IN'), (t.direction = opposite[m[1]]);
+  else if ((m = type.match(/^SLIDE_OUT_TO_(\w+)$/))) (t.type = 'SLIDE_OUT'), (t.direction = m[1] as Direction);
+  if (a.transitionShouldSmartAnimate) t.matchLayers = true;
+  const f: number[] | undefined = a.easingFunction;
+  const r3 = (v: number) => Math.round(v * 1000) / 1000; // float32 → the numbers that were typed
+  if (easing === 'CUSTOM_BEZIER' && f?.length === 4) t.bezier = [r3(f[0]), r3(f[1]), r3(f[2]), r3(f[3])];
+  if (easing === 'CUSTOM_SPRING' && f && f.length >= 3) t.spring = { mass: r3(f[0]), stiffness: r3(f[1]), damping: r3(f[2]) };
+  return t;
+}
+
+function actionIn(a: Any, idOf: (g: Any) => string | null): PAction | null {
+  const ct: string = a.connectionType ?? 'NONE';
+  if (ct === 'INTERNAL_NODE') {
+    const nav: string = a.navigationType ?? 'NAVIGATE';
+    const navigation = nav === 'SWAP_STATE' ? 'CHANGE_TO' : nav === 'OVERLAY' || nav === 'SWAP' || nav === 'SCROLL_TO' ? nav : 'NAVIGATE';
+    const destination = idOf(a.transitionNodeID);
+    if (!destination) return null;
+    return { type: 'NODE', navigation, destination, transition: transitionIn(a), ...(a.transitionPreserveScroll ? { preserveScroll: true } : {}) };
+  }
+  if (ct === 'BACK') return { type: 'BACK', transition: transitionIn(a) };
+  if (ct === 'CLOSE') return { type: 'CLOSE', transition: transitionIn(a) };
+  if (ct === 'URL') return { type: 'URL', url: a.connectionURL ?? '' };
+  return null; // variables and conditions are Figma-side; nothing to point them at here
+}
+
+function interactionIn(i: Any, idOf: (g: Any) => string | null): Reaction | null {
+  const type = TRIGGER_IN[i.event?.interactionType];
+  if (!type) return null;
+  const actions = (i.actions ?? []).map((a: Any) => actionIn(a, idOf)).filter((a: PAction | null): a is PAction => !!a);
+  if (!actions.length) return null;
+  const trigger: Reaction['trigger'] = { type };
+  if (type === 'AFTER_TIMEOUT') trigger.timeout = r2(i.event.transitionTimeout ?? 0);
+  if (['MOUSE_ENTER', 'MOUSE_LEAVE', 'MOUSE_DOWN', 'MOUSE_UP'].includes(type) && i.event.interactionDuration) trigger.delay = r2(i.event.interactionDuration);
+  if (type === 'ON_KEY_DOWN') trigger.keys = ((i.event.keyTrigger?.keyCodes ?? []) as number[]).map(codeOf).filter((c): c is string => !!c);
+  return { id: key(i.id) || uid(), trigger, actions };
+}
+
 /** A Board clip (the Board's own paste format) built from a Figma clipboard. */
 export async function figmaHtmlToClip(html: string, pageId: string, existing?: BoardDoc): Promise<{ clip: { kind: 'board-clip'; roots: { nodes: BNode[]; abs: { x: number; y: number }; parent: string }[] }; notes: string[] }> {
   const msg = await decodeFigmaHtml(html);
@@ -493,7 +603,7 @@ export async function figmaHtmlToClip(html: string, pageId: string, existing?: B
     kids.set(p, [...(kids.get(p) ?? []), nc]);
   }
   for (const list of kids.values()) list.sort((a, b) => ((a.parentIndex?.position ?? '') < (b.parentIndex?.position ?? '') ? -1 : 1));
-  const ctx: Ctx = { byKey, kids, blobs: (msg.blobs ?? []).map((b) => b.bytes), out: [], notes: new Set(), ids: new Map(), links: [] };
+  const ctx: Ctx = { byKey, kids, blobs: (msg.blobs ?? []).map((b) => b.bytes), out: [], notes: new Set(), ids: new Map(), links: [], pending: [] };
 
   // what was selected in Figma: the selection regions, else every top-level layer on a visible page
   let roots: Any[] = (msg.clipboardSelectionRegions ?? []).flatMap((r) => (r.nodes ?? []).map((g: Any) => byKey.get(key(g)))).filter(Boolean);
@@ -516,6 +626,11 @@ export async function figmaHtmlToClip(html: string, pageId: string, existing?: B
   // component of the same name and size the Board already has, else bring the component in beside the paste
   const hidden = [...byKey.values()].filter((nc) => byKey.get(key(nc.parentIndex?.guid))?.internalOnly && (nc.type === 'SYMBOL' || (nc.type === 'FRAME' && nc.isStateGroup)));
   const needed = new Set(ctx.links.map((L) => L.symbol));
+  // components named by instance-swap properties (a value on an instance, a default on a main) are needed too
+  for (const nc of byKey.values()) {
+    for (const a of nc.componentPropAssignments ?? []) if (a.value?.guidValue) needed.add(key(a.value.guidValue));
+    for (const d of nc.componentPropDefs ?? []) if (d.initialValue?.guidValue) needed.add(key(d.initialValue.guidValue));
+  }
   const usesIt = (nc: Any): boolean => needed.has(key(nc.guid)) || (ctx.kids.get(key(nc.guid)) ?? []).some(usesIt);
   let right = Math.max(...out.map((r) => r.abs.x + r.nodes[0].w), -Infinity);
   let top = Math.min(...out.map((r) => r.abs.y));
@@ -542,8 +657,8 @@ export async function figmaHtmlToClip(html: string, pageId: string, existing?: B
   // (Figma does the same when the main isn't in the file). Props that differ from the main become overrides.
   const all = new Map(out.flatMap((r) => r.nodes).map((n) => [n.id, n]));
   if (existing) for (const n of Object.values(existing.nodes)) if (!all.has(n.id)) all.set(n.id, n);
-  const ROOT_KEEP = new Set(['id', 'type', 'parent', 'children', 'x', 'y', 'componentId', 'overrides', 'mainRef', 'name', 'locked', 'absolute', 'link']);
-  const CHILD_KEEP = new Set(['id', 'parent', 'children', 'mainRef', 'overrides', 'x', 'y']);
+  const ROOT_KEEP = new Set(['id', 'type', 'parent', 'children', 'x', 'y', 'componentId', 'overrides', 'mainRef', 'name', 'locked', 'absolute', 'link', 'reactions', 'props', 'propRefs', 'propValues', 'varProps', 'flow']);
+  const CHILD_KEEP = new Set(['id', 'parent', 'children', 'mainRef', 'overrides', 'x', 'y', 'reactions', 'props', 'propRefs', 'propValues', 'varProps']);
   const strip = (v: unknown) => (Array.isArray(v) ? v.map((x) => (x && typeof x === 'object' ? { ...(x as object), id: undefined } : x)) : v);
   const same = (a: unknown, b: unknown) => JSON.stringify(strip(a) ?? null) === JSON.stringify(strip(b) ?? null);
   const LAYOUT = new Set(['gap', 'pad', 'mainAlign', 'crossAlign', 'wrap', 'rowGap']);
@@ -575,8 +690,14 @@ export async function figmaHtmlToClip(html: string, pageId: string, existing?: B
       const ref = L.from.get(id);
       const mainChild = ref ? ctx.ids.get(ref) : undefined;
       if (mainChild && all.get(mainChild)) {
+        const m = all.get(mainChild)!;
         c.mainRef = mainChild;
-        c.overrides = diff(c, all.get(mainChild)!, CHILD_KEEP);
+        // a field that follows a component property is the property's doing, not an override
+        const bound = new Set<string>();
+        if (m.propRefs?.visible) bound.add('visible');
+        if (m.propRefs?.text) bound.add('text');
+        if (m.propRefs?.swap) bound.add('componentId');
+        c.overrides = diff(c, m, CHILD_KEEP).filter((k) => !bound.has(k));
       }
       c.children.forEach(walk);
     };
@@ -584,6 +705,26 @@ export async function figmaHtmlToClip(html: string, pageId: string, existing?: B
     linked++;
   }
   if (linked) ctx.notes.add(`${linked} instance${linked > 1 ? 's' : ''} linked to ${linked > 1 ? 'their' : 'its'} component`);
+  // prototype interactions and instance-swap targets: Figma guids → Board ids, now that every layer has one
+  const idOf = (g: Any | undefined) => (g ? ctx.ids.get(key(g)) ?? null : null);
+  let dropped = 0;
+  for (const p of ctx.pending) {
+    if (p.interactions) {
+      const list = p.interactions.map((i: Any) => interactionIn(i, idOf)).filter((r): r is Reaction => !!r);
+      dropped += p.interactions.length - list.length;
+      if (list.length) p.node.reactions = list;
+    }
+    if (p.swapDefaults && p.node.props) p.node.props = p.node.props.map((pr) => (pr.type === 'INSTANCE_SWAP' ? { ...pr, default: ctx.ids.get(String(pr.default)) ?? '' } : pr));
+    if (p.swapValues) {
+      const vals = { ...(p.node.propValues ?? {}) };
+      for (const [pid, g] of Object.entries(p.swapValues)) {
+        const id = idOf(g);
+        if (id) vals[pid] = id;
+      }
+      if (Object.keys(vals).length) p.node.propValues = vals;
+    }
+  }
+  if (dropped) ctx.notes.add(`${dropped} interaction${dropped > 1 ? 's' : ''} pointed at frames that weren't copied`);
   // images: ask Figma's image service for the hashes the clipboard named
   const holes = out.flatMap((r) => r.nodes.flatMap((n) => [...n.fills, ...n.strokes])).filter((f) => (f as Paint & { figmaHash?: string }).figmaHash) as (Paint & { figmaHash?: string })[];
   if (holes.length) {

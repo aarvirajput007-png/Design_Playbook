@@ -1,4 +1,5 @@
 import type { FigmaPayload, FrameNode, Paint as FPaint, TreeNode, Effect as FEffect } from '../lib/figma-tree';
+import { reactionsOf } from './proto';
 import type { BNode, BoardDoc, Paint } from './types';
 
 /** Board layers → the Playbook Figma payload, so ⌘V in Figma gives the same auto layout, not a flattened picture. */
@@ -77,6 +78,16 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     bid: n.id,
     mainRef: n.mainRef,
     overrides: n.overrides?.length ? n.overrides : undefined,
+    // prototype, masks and component properties travel as the Board stores them
+    reactions: reactionsOf(n).length ? reactionsOf(n) : undefined,
+    overlay: n.overlay,
+    overflow: n.overflow && n.overflow !== 'NONE' ? n.overflow : undefined,
+    flow: n.flow,
+    mask: n.mask || undefined,
+    maskType: n.mask ? n.maskType ?? 'ALPHA' : undefined,
+    props: n.props?.length ? n.props : undefined,
+    propRefs: n.propRefs && Object.keys(n.propRefs).length ? n.propRefs : undefined,
+    propValues: n.propValues && Object.keys(n.propValues).length ? n.propValues : undefined,
   };
   if (n.type === 'TEXT') {
     const f = n.fills.filter((p) => p.visible).slice(-1)[0];

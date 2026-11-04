@@ -1,7 +1,7 @@
 import { measureText, textBaseline } from './measure';
 import { applySystem, unbindFor } from './system';
 import { applyVariables, applyVarProps, unbindVars } from './vars';
-import { isContainer, isFrameish, type BNode, type BoardDoc, type BPage, type Box, type NodeType, type Paint } from './types';
+import { isContainer, isFrameish, type BNode, type BoardDoc, type BPage, type Box, type ComponentProp, type NodeType, type PAction, type Paint, type PropValue } from './types';
 
 /* ---------- ids & defaults ---------- */
 
@@ -700,8 +700,20 @@ export function cloneSubtree(doc: BoardDoc, id: string, parent: string, keepMain
     for (const n of out) {
       if (n.componentId && ids.has(n.componentId)) n.componentId = ids.get(n.componentId);
       if (n.mainRef && ids.has(n.mainRef)) n.mainRef = ids.get(n.mainRef);
+      // prototype destinations and instance-swap targets follow the copies too
+      if (n.reactions) n.reactions = n.reactions.map((r) => ({ ...r, actions: remapActions(r.actions, ids) }));
+      if (n.props) n.props = n.props.map((p) => (p.type === 'INSTANCE_SWAP' && typeof p.default === 'string' && ids.has(p.default) ? { ...p, default: ids.get(p.default)! } : p));
+      if (n.propValues) n.propValues = Object.fromEntries(Object.entries(n.propValues).map(([k, v]) => [k, typeof v === 'string' && ids.has(v) ? ids.get(v)! : v]));
     }
   return out;
+}
+
+function remapActions(actions: PAction[], ids: Map<string, string>): PAction[] {
+  return actions.map((a) => {
+    if (a.type === 'NODE' && a.destination && ids.has(a.destination)) return { ...a, destination: ids.get(a.destination)! };
+    if (a.type === 'CONDITIONAL') return { ...a, then: remapActions(a.then, ids), else: remapActions(a.else, ids) };
+    return a;
+  });
 }
 
 export function insertClones(d: Draft, nodes: BNode[], index?: number) {
@@ -1038,7 +1050,7 @@ export function createInstance(d: Draft, componentId: string, parent: string, x:
   return inst.id;
 }
 
-const ROOT_KEEP = ['id', 'type', 'parent', 'children', 'x', 'y', 'componentId', 'overrides', 'mainRef', 'name', 'locked', 'absolute', 'link'];
+const ROOT_KEEP = ['id', 'type', 'parent', 'children', 'x', 'y', 'componentId', 'overrides', 'mainRef', 'name', 'locked', 'absolute', 'link', 'reactions', 'varProps', 'propValues', 'props', 'propRefs'];
 const CHILD_KEEP = ['id', 'parent', 'children', 'mainRef', 'overrides'];
 
 function namePath(doc: BoardDoc, root: string, id: string): string {
@@ -1056,6 +1068,7 @@ function syncInstance(d: Draft, instId: string) {
   if (!inst?.componentId) return;
   const main = d.get(inst.componentId);
   if (!main || main.type !== 'COMPONENT') return;
+  const defs = new Map(propsOf(d.doc, main.id).map((p) => [p.id, p]));
   // existing mirrors, by main id and by layer path (so a variant swap keeps text overrides)
   const byRef = new Map<string, BNode>();
   const byPath = new Map<string, BNode>();
@@ -1087,6 +1100,16 @@ function syncInstance(d: Draft, instId: string) {
     next.overrides = old?.overrides ?? [];
     for (const k of next.overrides) (next as unknown as Record<string, unknown>)[k] = (old as unknown as Record<string, unknown>)[k];
     if (next.type === 'INSTANCE' && old?.type === 'INSTANCE' && next.overrides.includes('componentId')) next.componentId = old.componentId;
+    // component properties: the instance's value (else the property's default) drives the bound field
+    if (m.propRefs) {
+      const val = (pid: string | undefined) => (pid ? (inst.propValues?.[pid] ?? defs.get(pid)?.default) : undefined);
+      const v = val(m.propRefs.visible);
+      if (typeof v === 'boolean') next.visible = v;
+      const tx = val(m.propRefs.text);
+      if (typeof tx === 'string' && next.type === 'TEXT') next.text = tx;
+      const sw = val(m.propRefs.swap);
+      if (typeof sw === 'string' && next.type === 'INSTANCE' && d.get(sw)?.type === 'COMPONENT') next.componentId = sw;
+    }
     next.children = m.children.map((c) => build(c, id));
     // keep object identity when nothing changed
     const prev = d.doc.nodes[id];
@@ -1145,7 +1168,130 @@ export function resetInstance(d: Draft, ids: string[]) {
       const tn = d.get(t)!;
       if (tn.overrides?.length) d.mut(t).overrides = [];
     }
+    // property values are overrides too (Figma's Reset all changes clears them)
+    if (n.type === 'INSTANCE' && n.propValues) d.mut(id).propValues = undefined;
   }
+}
+
+/* ---------- component properties (boolean / text / instance swap) ---------- */
+
+/** Where a main component's properties are defined: its set when it is a variant, else itself. */
+export function propOwnerOf(doc: BoardDoc, mainId: string): string | null {
+  const m = doc.nodes[mainId];
+  if (!m) return null;
+  if (m.type === 'COMPONENT_SET') return m.id;
+  if (m.type !== 'COMPONENT') return null;
+  return doc.nodes[m.parent]?.type === 'COMPONENT_SET' ? m.parent : m.id;
+}
+export function propsOf(doc: BoardDoc, mainId: string): ComponentProp[] {
+  const owner = propOwnerOf(doc, mainId);
+  return owner ? (doc.nodes[owner]?.props ?? []) : [];
+}
+/** The main component a layer belongs to (the layer is inside a main, not inside an instance). */
+export function mainOf(doc: BoardDoc, id: string): string | null {
+  const self = doc.nodes[id];
+  if (!self || self.mainRef) return null; // a mirrored layer belongs to an instance, not a main
+  for (const a of ancestors(doc, id)) {
+    const n = doc.nodes[a];
+    if (!n) break;
+    if (n.type === 'INSTANCE' || n.mainRef) return null;
+    if (n.type === 'COMPONENT') return a;
+  }
+  return null;
+}
+
+export function addProp(d: Draft, ownerId: string, type: ComponentProp['type'], name?: string, def?: PropValue): ComponentProp | null {
+  const owner = propOwnerOf(d.doc, ownerId);
+  if (!owner) return null;
+  const list = d.get(owner)?.props ?? [];
+  const base = name ?? (type === 'BOOLEAN' ? 'Show' : type === 'TEXT' ? 'Text' : 'Instance');
+  let nm = base;
+  for (let i = 2; list.some((p) => p.name === nm); i++) nm = `${base} ${i}`;
+  const p: ComponentProp = { id: uid(), name: nm, type, default: def ?? (type === 'BOOLEAN' ? true : '') };
+  d.mut(owner).props = [...list, p];
+  return p;
+}
+
+export function updateProp(d: Draft, ownerId: string, propId: string, patch: Partial<ComponentProp>) {
+  const owner = propOwnerOf(d.doc, ownerId);
+  if (!owner) return;
+  const list = d.get(owner)?.props ?? [];
+  d.mut(owner).props = list.map((p) => (p.id === propId ? { ...p, ...patch, id: p.id } : p));
+}
+
+export function removeProp(d: Draft, ownerId: string, propId: string) {
+  const owner = propOwnerOf(d.doc, ownerId);
+  if (!owner) return;
+  const list = (d.get(owner)?.props ?? []).filter((p) => p.id !== propId);
+  d.mut(owner).props = list.length ? list : undefined;
+  // bindings and values that pointed at it go
+  for (const n of Object.values(d.doc.nodes)) {
+    if (n.propRefs && Object.values(n.propRefs).includes(propId)) {
+      const m = d.mut(n.id);
+      const refs = { ...m.propRefs };
+      for (const k of Object.keys(refs) as (keyof typeof refs)[]) if (refs[k] === propId) delete refs[k];
+      m.propRefs = Object.keys(refs).length ? refs : undefined;
+    }
+    if (n.propValues && propId in n.propValues) {
+      const m = d.mut(n.id);
+      const vals = { ...m.propValues };
+      delete vals[propId];
+      m.propValues = Object.keys(vals).length ? vals : undefined;
+    }
+  }
+}
+
+/** Bind a layer's field (visible / text / swap) inside a main component to a property; a new property
+ *  takes the layer's current value as its default. */
+export function bindProp(d: Draft, layerId: string, field: 'visible' | 'text' | 'swap', propId: string | null): string | null {
+  const n = d.get(layerId);
+  const main = n ? mainOf(d.doc, layerId) : null;
+  if (!n || !main) return null;
+  if (propId === null) {
+    const m = d.mut(layerId);
+    const refs = { ...(m.propRefs ?? {}) };
+    delete refs[field];
+    m.propRefs = Object.keys(refs).length ? refs : undefined;
+    return null;
+  }
+  let id = propId;
+  if (propId === 'new') {
+    const type = field === 'visible' ? 'BOOLEAN' : field === 'text' ? 'TEXT' : 'INSTANCE_SWAP';
+    const def = field === 'visible' ? n.visible : field === 'text' ? (n.text ?? '') : (n.componentId ?? '');
+    const p = addProp(d, main, type, field === 'visible' ? `Show ${n.name}` : field === 'text' ? n.name : n.name, def);
+    if (!p) return null;
+    id = p.id;
+  }
+  const m = d.mut(layerId);
+  m.propRefs = { ...(m.propRefs ?? {}), [field]: id };
+  return id;
+}
+
+/* ---------- masks ---------- */
+
+/** Figma's Use as mask: one layer masks the siblings above it; several layers get grouped with the
+ *  bottom one as the mask. Toggles off when the selection is already a mask. */
+export function useAsMask(d: Draft, ids: string[]): string[] {
+  const list = topmost(d.doc, ids).filter((i) => d.get(i) && !insideInstance(d.doc, i));
+  if (!list.length) return [];
+  if (list.length === 1) {
+    const m = d.mut(list[0]);
+    m.mask = !m.mask;
+    if (!m.mask) m.maskType = undefined;
+    else if (!m.maskType) m.maskType = 'ALPHA';
+    return list;
+  }
+  const g = wrap(d, list, 'FRAME');
+  if (!g) return list;
+  const gm = d.mut(g);
+  gm.name = 'Mask group';
+  gm.fills = [];
+  gm.clip = false;
+  const bottom = gm.children[0];
+  const bm = d.mut(bottom);
+  bm.mask = true;
+  bm.maskType = 'ALPHA';
+  return [g];
 }
 
 export function variantProps(name: string): Record<string, string> {
