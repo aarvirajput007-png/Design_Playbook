@@ -401,7 +401,7 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     // a text Figma sizes to its content hugs; a stretch on it is only the layout trick that makes Figma draw it
     if (nc.textAutoResize === 'WIDTH_AND_HEIGHT') (n.sizeH = 'HUG'), (n.sizeV = 'HUG');
     else if (nc.textAutoResize === 'HEIGHT') n.sizeV = n.sizeV === 'FILL' ? 'FILL' : 'HUG';
-    if (nc.textTruncation === 'ENDING') n.clip = true;
+    if (nc.textTruncation === 'ENDING') (n.clip = true), (n.truncate = true);
     // a text that came from Form carries its true box; use it while the text is unchanged
     const box = (nc.pluginData ?? []).find((p: Any) => p.pluginID === 'form' && p.key === 'box');
     if (box) {

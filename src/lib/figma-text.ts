@@ -110,6 +110,9 @@ export interface Shaped {
   fonts: { key: { family: string; style: string; postscript: string }; fontLineHeight: number; fontDigest: Uint8Array; fontStyle: 'NORMAL' | 'ITALIC'; fontWeight: number }[];
   decorations: { rects: { x: number; y: number; w: number; h: number }[]; styleID: number }[];
   size: { x: number; y: number };
+  /** Truncate: glyphs from this index on are hidden (an ellipsis glyph sits just before it) */
+  truncationStartIndex: number;
+  truncatedHeight: number;
 }
 
 /** Lay a text out exactly as the Board draws it and shape it. null when a font or a glyph is missing. */
@@ -148,7 +151,7 @@ export async function shapeText(n: TextNode): Promise<Shaped | null> {
 
   // the Board's own layout of this text (line breaks, kerning, spacing), measured character by character
   const box = document.createElement('div');
-  const wrap = n.sizeH !== 'HUG';
+  const wrap = n.sizeH !== 'HUG' && !n.truncate; // a truncated text is laid out whole on one line, then cut
   box.style.cssText = `position:fixed;left:-40000px;top:0;width:${wrap ? `${n.w}px` : 'max-content'};white-space:${wrap ? 'pre-wrap' : 'pre'};overflow-wrap:break-word;font-family:${JSON.stringify(n.family)},ui-sans-serif,system-ui,sans-serif;line-height:${n.line ? `${n.line}px` : 'normal'};letter-spacing:${n.tracking || 0}px;text-align:${n.align.toLowerCase()};text-transform:${n.upper ? 'uppercase' : 'none'};font-variant-ligatures:none;font-optical-sizing:none;font-kerning:normal;font-size:${n.runs[0].size}px;font-weight:${n.runs[0].weight};font-style:${n.runs[0].italic ? 'italic' : 'normal'}`; // the line's strut uses the text's own size, as the Board's text element does
   // a zero-size marker on the baseline: where the browser really puts it (no font-metric guessing)
   const probe = document.createElement('span');
@@ -200,6 +203,7 @@ export async function shapeText(n: TextNode): Promise<Shaped | null> {
       return { asc: m.fontBoundingBoxAscent, desc: m.fontBoundingBoxDescent };
     };
     const glyphs: ShapedGlyph[] = [];
+    const widths: number[] = [];
     const usedFallback = new Set<NonNullable<Awaited<ReturnType<typeof loadFont>>>>();
     const offsets = new Array(chars.length).fill(0);
     const baselines: Shaped['baselines'] = [];
@@ -229,6 +233,7 @@ export async function shapeText(n: TextNode): Promise<Shaped | null> {
         const gl = face.font.charToGlyph(shown);
         const blob = glyphBlob(c.ch === ' ' ? [] : gl.getPath(0, 0, r.size).commands, r.size);
         glyphs.push({ blob, x: c.x, y: baseY, fontSize: r.size, firstCharacter: c.i, advance: gl.advanceWidth / face.font.unitsPerEm, styleID: styleOf(c.run) });
+        widths.push(c.w);
         offsets[c.i] = c.x - startX;
         if (r.underline || r.strike) {
           const list = deco.get(styleOf(c.run)) ?? [];
@@ -240,6 +245,27 @@ export async function shapeText(n: TextNode): Promise<Shaped | null> {
       const first = line[0].i;
       const last = line[line.length - 1].i;
       baselines.push({ firstCharacter: first, endCharacter: last + 1, position: { x: startX, y: baseY }, width: n.w, lineY: lineTop, lineHeight: lineH, lineAscent: baseY - lineTop });
+    }
+    // Truncate (Figma's way): the whole line is laid out, an ellipsis glyph goes where it is cut, and
+    // Figma hides every glyph from truncationStartIndex on
+    let truncationStartIndex = -1;
+    let truncatedHeight = -1;
+    if (n.truncate && lines.length === 1 && glyphs.length) {
+      const right = Math.max(...glyphs.map((g, k) => g.x + widths[k]));
+      const r0 = n.runs[0];
+      const f0 = faces[0]!.font;
+      const ell = f0.charToGlyph('…');
+      if (right > n.w + 0.5 && ell.index !== 0) {
+        const ellW = (ell.advanceWidth / f0.unitsPerEm) * r0.size + (n.tracking || 0);
+        let cut = glyphs.findIndex((g, k) => g.x + widths[k] > n.w - ellW);
+        if (cut < 0) cut = glyphs.length;
+        // no trailing space before the ellipsis
+        while (cut > 0 && chars[glyphs[cut - 1].firstCharacter] === ' ') cut--;
+        const ellX = cut > 0 ? glyphs[cut - 1].x + widths[cut - 1] : 0;
+        glyphs.splice(cut, 0, { blob: glyphBlob(ell.getPath(0, 0, r0.size).commands, r0.size), x: ellX, y: glyphs[0].y, fontSize: r0.size, firstCharacter: glyphs[Math.min(cut, glyphs.length - 1)].firstCharacter, advance: ell.advanceWidth / f0.unitsPerEm, styleID: glyphs[0].styleID });
+        truncationStartIndex = cut + 1;
+        truncatedHeight = baselines[0]?.lineHeight ?? n.h;
+      }
     }
     const seen = new Set<string>();
     const fontsMeta: Shaped['fonts'] = [];
@@ -253,7 +279,7 @@ export async function shapeText(n: TextNode): Promise<Shaped | null> {
       const fam = (f as typeof f & { family?: string }).family ?? n.family;
       fontsMeta.push({ key: { family: fam, style: styleName(f.weight, false), postscript: '' }, fontLineHeight: 1.2, fontDigest: f.digest, fontStyle: 'NORMAL', fontWeight: f.weight });
     }
-    return { glyphs, baselines, offsets, fonts: fontsMeta, decorations: [...deco].map(([styleID, rects]) => ({ styleID, rects })), size: { x: n.w, y: n.h } };
+    return { truncationStartIndex, truncatedHeight, glyphs, baselines, offsets, fonts: fontsMeta, decorations: [...deco].map(([styleID, rects]) => ({ styleID, rects })), size: { x: n.w, y: n.h } };
   } finally {
     box.remove();
   }

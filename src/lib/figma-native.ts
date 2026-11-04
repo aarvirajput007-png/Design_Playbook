@@ -819,8 +819,8 @@ function text(enc: Encoder, n: TextNode, guid: GUID, parent: GUID, index: number
       fontMetaData: shaped.fonts,
       logicalIndexToCharacterOffsetMap: shaped.offsets,
       derivedLines: [{ directionality: 'LTR' }],
-      truncationStartIndex: -1,
-      truncatedHeight: -1,
+      truncationStartIndex: shaped.truncationStartIndex,
+      truncatedHeight: shaped.truncatedHeight,
     };
     enc.changes.push(c);
     return;

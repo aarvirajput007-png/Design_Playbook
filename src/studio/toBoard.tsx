@@ -546,7 +546,9 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     if (tn != null && r.height < lh * 1.6) n.letterSpacing = tn;
     if (truncated) {
       n.clip = true;
-      if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth) n.text = visibleText(el, cs, n.text ?? '');
+      // CSS ellipsis on one line is Figma's Truncate: keep the full text, let the Board and Figma cut it
+      if (cs.textOverflow === 'ellipsis' && /nowrap|pre(?!-)/.test(cs.whiteSpace)) n.truncate = true;
+      else if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth) n.text = visibleText(el, cs, n.text ?? '');
     }
     // wrapping text keeps 2px of slack against a different line break; hugging text is re-measured by the
     // Board and by Figma, so slack there would only shift its auto-layout siblings
