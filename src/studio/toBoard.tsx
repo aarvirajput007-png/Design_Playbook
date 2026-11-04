@@ -911,7 +911,7 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
       s.pins.forEach((pin, i) => {
         const b = pinBoxes[pin.n];
         if (!b) return;
-        comments.push({ id: `sc-${vi}-${si}-${i}`, page: pageId, x: Math.round(b.x), y: Math.round(b.y), author: who(v.d.by), at: now, text: `${i + 1} · ${techName(pin.tech)}\n\nWhat you see: ${pin.what}\nWhy: ${pin.why}\nWatch out: ${pin.against}` });
+        comments.push({ id: `sc-${vi}-${si}-${i}`, page: pageId, x: Math.round(b.x), y: Math.round(b.y), node: frame.id, nx: Math.round(b.x - frame.x), ny: Math.round(b.y - frame.y), author: who(v.d.by), at: now, text: `${i + 1} · ${techName(pin.tech)}\n\nWhat you see: ${pin.what}\nWhy: ${pin.why}\nWatch out: ${pin.against}` });
       });
     }
     pages.push(page);
@@ -929,7 +929,7 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
     pages.push({ id: pageId, name: 'Studio · Original + critique', children: [fr.id], bg: '#1e1e1e' });
     (p.critique?.issues ?? []).forEach((x, i) => {
       if (!x.box) return;
-      comments.push({ id: `sc-crit-${i}`, page: pageId, x: Math.round((x.box.x / 100) * w), y: Math.round((x.box.y / 100) * h), author: who(x.by), at: now, text: `${x.keep ? 'Keep' : x.severity} · ${x.area}\n\n${x.issue}\n\nBetter: ${x.fix}` });
+      comments.push({ id: `sc-crit-${i}`, page: pageId, x: Math.round((x.box.x / 100) * w), y: Math.round((x.box.y / 100) * h), node: fr.id, nx: Math.round((x.box.x / 100) * w), ny: Math.round((x.box.y / 100) * h), author: who(x.by), at: now, text: `${x.keep ? 'Keep' : x.severity} · ${x.area}\n\n${x.issue}\n\nBetter: ${x.fix}` });
     });
   }
 
@@ -942,7 +942,7 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
         const frameId = v1Page.children[c.screen - 1];
         const f = frameId && nodes[frameId];
         if (!f || !c.box) continue;
-        comments.push({ id: `sc-rv-${c.id}`, page: v1Page.id, x: Math.round(f.x + (c.box.x / 100) * f.w), y: Math.round(f.y + (c.box.y / 100) * f.h), author: who(r.by), at: now, resolved: c.status === 'resolved' || c.status === 'declined_accepted', text: `${c.severity} · ${c.element}\n\n${c.issue}\n\nChange: ${c.change}${c.status ? `\n\nRound 2: ${c.status.replace('_', ' ')}` : ''}` });
+        comments.push({ id: `sc-rv-${c.id}`, page: v1Page.id, x: Math.round(f.x + (c.box.x / 100) * f.w), y: Math.round(f.y + (c.box.y / 100) * f.h), node: f.id, nx: Math.round((c.box.x / 100) * f.w), ny: Math.round((c.box.y / 100) * f.h), author: who(r.by), at: now, resolved: c.status === 'resolved' || c.status === 'declined_accepted', text: `${c.severity} · ${c.element}\n\n${c.issue}\n\nChange: ${c.change}${c.status ? `\n\nRound 2: ${c.status.replace('_', ' ')}` : ''}` });
       }
 
   // keep everything the owner made in this Board; replace only Studio pages and Studio comments
