@@ -124,8 +124,10 @@ function paintsOf(list: Any[] | undefined, ctx: Ctx): Paint[] {
       const blob = p.image?.dataBlob != null ? ctx.blobs[p.image.dataBlob] : undefined;
       if (blob) out.push({ id: uid(), type: 'IMAGE', color: '#000000', opacity: op, visible, src: imageUrl(blob), fit: p.imageScaleMode === 'FIT' ? 'FIT' : 'FILL' });
       else {
-        ctx.notes.add("images Figma didn't put on the clipboard show as grey placeholders (Figma keeps image bytes on its servers)");
-        out.push({ id: uid(), type: 'SOLID', color: '#D9D9D9', opacity: 1, visible });
+        // Figma keeps image bytes on its servers: a placeholder now, filled from Figma after decoding
+        const hash = p.image?.hash ? [...(p.image.hash as Uint8Array)].map((b) => b.toString(16).padStart(2, '0')).join('') : '';
+        const ph: Paint & { figmaHash?: string } = { id: uid(), type: 'SOLID', color: '#D9D9D9', opacity: 1, visible, ...(hash ? { figmaHash: hash, fit: p.imageScaleMode === 'FIT' ? 'FIT' : 'FILL' } : {}) };
+        out.push(ph);
       }
     }
   }
@@ -496,6 +498,29 @@ export async function figmaHtmlToClip(html: string, pageId: string): Promise<{ c
     out.push({ nodes: ctx.out, abs: { x: root.x, y: root.y }, parent: pageId });
   }
   if (!out.length) throw new Error('Nothing on the Figma clipboard that the Board can show');
+  // images: ask Figma's image service for the hashes the clipboard named
+  const holes = out.flatMap((r) => r.nodes.flatMap((n) => [...n.fills, ...n.strokes])).filter((f) => (f as Paint & { figmaHash?: string }).figmaHash) as (Paint & { figmaHash?: string })[];
+  if (holes.length) {
+    let fileKey = '';
+    try {
+      fileKey = JSON.parse(atob(html.match(/\(figmeta\)([\s\S]*?)\(\/figmeta\)/)?.[1] ?? '')).fileKey ?? '';
+    } catch {
+      /* no metadata */
+    }
+    const got: Record<string, string> = fileKey
+      ? await fetch('/api/board-figma-images', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fileKey, hashes: holes.map((h) => h.figmaHash) }) })
+          .then((r) => r.json())
+          .catch(() => ({}))
+      : {};
+    let missing = 0;
+    for (const f of holes) {
+      const url = got[f.figmaHash!];
+      if (url) Object.assign(f, { type: 'IMAGE', src: url, color: '#000000' });
+      else missing++;
+      delete f.figmaHash;
+    }
+    if (missing) ctx.notes.add(`${missing} image${missing > 1 ? 's' : ''} couldn't be fetched from Figma and show as grey placeholders`);
+  }
   return { clip: { kind: 'board-clip', roots: out }, notes: [...ctx.notes] };
 }
 
