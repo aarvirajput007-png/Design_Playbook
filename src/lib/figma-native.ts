@@ -688,6 +688,8 @@ function maskVector(enc: Encoder, d: string, guid: GUID): void {
 }
 
 /** Fractional-index positions that sort in child order. */
+/** A flow position Figma's own short keys ('"', '#', …) never collide with: 'P' then five chars from the paste id. */
+const flowPosition = (i: number) => 'P' + [...Array(5)].map((_, k) => String.fromCharCode(35 + ((Math.floor(Math.random() * 1e9) + i + k * 7) % 88))).join('');
 const position = (i: number) => String.fromCharCode(33 + Math.floor(i / 90)) + String.fromCharCode(33 + (i % 90));
 
 /* ---------- prototype: the Board's reactions as Figma's prototypeInteractions ---------- */
@@ -790,9 +792,9 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
     c.overlayBackgroundAppearance = { backgroundType: bg ? 'SOLID_COLOR' : 'NONE', backgroundColor: { r: parseInt(h.slice(0, 2), 16) / 255, g: parseInt(h.slice(2, 4), 16) / 255, b: parseInt(h.slice(4, 6), 16) / 255, a: n.overlay.bgOpacity ?? 0.25 } };
   }
   if (n.overflow && n.overflow !== 'NONE') c.scrollDirection = n.overflow;
-  // a flow's position orders it in the page's flow list; Figma's own copies start at '"' ('!' is the open lower
-  // bound of its fractional index and a start placed there is dropped on paste)
-  if (n.flow) c.prototypeStartingPoint = { name: n.flow, description: '', position: String.fromCharCode(34 + enc.flows++) };
+  // a flow's position orders it in the page's flow list (a fractional index between '!' and '~'); a position the
+  // page already uses for another flow drops the pasted one, so each start gets a fresh one past Figma's short keys
+  if (n.flow) c.prototypeStartingPoint = { name: n.flow, description: '', position: flowPosition(enc.flows++) };
   if (n.mask) {
     c.mask = true;
     c.maskType = n.maskType === 'VECTOR' ? 'OUTLINE' : n.maskType === 'LUMINANCE' ? 'LUMINANCE' : 'ALPHA';
