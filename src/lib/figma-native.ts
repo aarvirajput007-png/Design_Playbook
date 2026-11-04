@@ -1105,7 +1105,8 @@ function svg(enc: Encoder, n: SvgNode, guid: GUID, parent: GUID, index: number, 
 
 function node(enc: Encoder, n: TreeNode, parent: GUID, index: number, parentNode: FrameNode | null) {
   const guid = (n.bid ? enc.pre.get(n.bid) : undefined) ?? enc.guid();
-  const [x, y] = parentNode ? [n.x, n.y] : [0, 0];
+  // a root keeps its offset from the copy's top-left, so several copied layers paste in the same arrangement
+  const [x, y] = parentNode ? [n.x, n.y] : [n.x || 0, n.y || 0];
   if (n.t === 'frame') frame(enc, n, guid, parent, index, parentNode, x, y);
   else if (n.t === 'text') {
     // Figma lays a pasted text out (and draws it) only when auto layout resizes it. A text with no
