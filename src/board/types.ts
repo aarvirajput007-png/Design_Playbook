@@ -126,9 +126,79 @@ export interface BNode {
   componentId?: string; // INSTANCE → its main COMPONENT
   mainRef?: string; // node inside an instance → the node it mirrors in the main component
   overrides?: string[]; // props set on an instance child that survive a sync
+  /** INSTANCE: variant property → variable id (Figma's "Apply variable" on a property) */
+  varProps?: Record<string, string>;
   description?: string;
-  /* prototype (light) */
-  link?: string; // target frame id for a click
+  /* prototype: Figma's reactions (a trigger + actions); `link`/`linkMode` are the old one-click form, still read */
+  link?: string; // target frame id for a click (legacy)
+  reactions?: Reaction[];
+  /** when this frame opens as an overlay (set on the destination frame, as in Figma) */
+  overlay?: OverlaySettings;
+  /** scrolling in the prototype player (Figma: Overflow) */
+  overflow?: 'NONE' | 'HORIZONTAL' | 'VERTICAL' | 'BOTH';
+}
+
+/* ---------- prototype model (mirrors Figma's Reaction / Action / Transition schemas) ---------- */
+
+export type TriggerType = 'ON_CLICK' | 'ON_DRAG' | 'ON_HOVER' | 'ON_PRESS' | 'MOUSE_ENTER' | 'MOUSE_LEAVE' | 'MOUSE_DOWN' | 'MOUSE_UP' | 'AFTER_TIMEOUT' | 'ON_KEY_DOWN';
+export interface Trigger {
+  type: TriggerType;
+  /** seconds: AFTER_TIMEOUT waits this long after the frame appears */
+  timeout?: number;
+  /** seconds: MOUSE_ENTER / MOUSE_LEAVE / MOUSE_DOWN / MOUSE_UP fire after this delay */
+  delay?: number;
+  /** ON_KEY_DOWN: KeyboardEvent.code values; empty = any key */
+  keys?: string[];
+}
+
+export type Easing = 'EASE_IN' | 'EASE_OUT' | 'EASE_IN_AND_OUT' | 'LINEAR' | 'EASE_IN_BACK' | 'EASE_OUT_BACK' | 'EASE_IN_AND_OUT_BACK' | 'GENTLE' | 'QUICK' | 'BOUNCY' | 'SLOW' | 'CUSTOM_BEZIER';
+export type TransitionType = 'INSTANT' | 'DISSOLVE' | 'SMART_ANIMATE' | 'MOVE_IN' | 'MOVE_OUT' | 'PUSH' | 'SLIDE_IN' | 'SLIDE_OUT';
+export type Direction = 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM';
+export interface Transition {
+  type: TransitionType;
+  /** MOVE / PUSH / SLIDE: where the new frame comes from */
+  direction?: Direction;
+  /** MOVE / PUSH / SLIDE: layers with the same name also smart-animate */
+  matchLayers?: boolean;
+  /** seconds */
+  duration: number;
+  easing: Easing;
+  bezier?: [number, number, number, number];
+}
+
+export type Navigation = 'NAVIGATE' | 'OVERLAY' | 'SWAP' | 'SCROLL_TO' | 'CHANGE_TO';
+export type PAction =
+  | { type: 'NODE'; navigation: Navigation; destination: string | null; transition?: Transition; preserveScroll?: boolean }
+  | { type: 'BACK'; transition?: Transition }
+  | { type: 'CLOSE'; transition?: Transition }
+  | { type: 'URL'; url: string }
+  | { type: 'SET_VARIABLE'; variable: string; value: import('./vars').VarValue }
+  | { type: 'SET_VARIABLE_MODE'; collection: string; mode: string }
+  | { type: 'CONDITIONAL'; variable: string; op: '==' | '!=' | '>' | '<' | '>=' | '<='; value: import('./vars').VarValue; then: PAction[]; else: PAction[] };
+
+export interface Reaction {
+  id: string;
+  trigger: Trigger;
+  actions: PAction[];
+}
+
+export interface OverlaySettings {
+  position: 'CENTER' | 'TOP_LEFT' | 'TOP_CENTER' | 'TOP_RIGHT' | 'BOTTOM_LEFT' | 'BOTTOM_CENTER' | 'BOTTOM_RIGHT' | 'MANUAL';
+  x?: number;
+  y?: number;
+  /** close when the backdrop is clicked */
+  closeOutside?: boolean;
+  /** dim the screen behind */
+  background?: boolean;
+  bgColor?: string;
+  bgOpacity?: number;
+}
+
+/** A flow: a named starting point for the player (Figma: Flow starting point) */
+export interface Flow {
+  id: string;
+  name: string;
+  start: string;
 }
 
 export interface LayoutGuide {
@@ -168,6 +238,8 @@ export interface BPage {
   modes?: Record<string, string>;
   /** ruler guides dragged out of the rulers: a vertical line at x, or a horizontal line at y */
   guides?: { id: string; axis: 'x' | 'y'; v: number }[];
+  /** prototype flows: named starting frames */
+  flows?: Flow[];
 }
 
 export interface BoardDoc {

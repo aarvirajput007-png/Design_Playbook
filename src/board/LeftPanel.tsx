@@ -37,7 +37,7 @@ import { keyLabel, runAction, type EditorCtx } from './actions';
 import { PlaybookPanel } from './PlaybookPanel';
 import { modeTags } from './VarPicker';
 import { HistoryPanel } from './History';
-import { absPos, ancestors, createInstance, docOrder, insideInstance, isAncestor, reparent, setProps, uid } from './doc';
+import { absPos, ancestors, createInstance, displayName, docOrder, insideInstance, isAncestor, renameNode, reparent, setProps, uid } from './doc';
 import { Thumb } from './render';
 import { C } from './ui';
 import { isContainer, isFrameish, type BNode } from './types';
@@ -553,7 +553,7 @@ function Layers({ ctx, renaming, setRenaming }: { ctx: EditorCtx; renaming: stri
             {renaming === n.id ? (
               <input
                 autoFocus
-                defaultValue={n.name}
+                defaultValue={displayName(doc, n)}
                 className="h-6 min-w-0 flex-1 rounded-[4px] border border-[#0D99FF] bg-[#2c2c2c] px-1 text-[11.5px] text-white outline-none"
                 onFocus={(e) => e.currentTarget.select()}
                 onClick={(e) => e.stopPropagation()}
@@ -572,13 +572,13 @@ function Layers({ ctx, renaming, setRenaming }: { ctx: EditorCtx; renaming: stri
                 }}
                 onBlur={(e) => {
                   const v = e.currentTarget.value.trim();
-                  if (v && v !== n.name) st.edit((d) => setProps(d, n.id, { name: v }));
+                  if (v && v !== displayName(doc, n)) st.edit((d) => renameNode(d, n.id, v));
                   setRenaming(null);
                 }}
               />
             ) : (
               <>
-                <span className={`min-w-0 truncate ${isFrameish(n) && depth === 0 ? 'font-medium' : ''}`}>{n.name}</span>
+                <span className={`min-w-0 truncate ${isFrameish(n) && depth === 0 ? 'font-medium' : ''}`}>{displayName(doc, n)}</span>
                 {/* variable modes set on this layer, like Figma's mode tag */}
                 {modeTags(doc.variables, n).length > 0 && (
                   <span className="ml-1.5 shrink-0 truncate rounded bg-[#2F3B4E] px-1 text-[9.5px] text-[#9cc9f5]" title={modeTags(doc.variables, n).join(', ')}>
@@ -651,7 +651,7 @@ function Assets({ ctx }: { ctx: EditorCtx }) {
       <div className="p-2">
         <label className="flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-2">
           <Search size={12} className="text-[#8c8c8c]" />
-          <input className="w-full bg-transparent text-[11px] text-white outline-none placeholder:text-[#8c8c8c]" placeholder="Search assets" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+          <input data-assets-search className="w-full bg-transparent text-[11px] text-white outline-none placeholder:text-[#8c8c8c]" placeholder="Search components" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
         </label>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-6">

@@ -736,20 +736,39 @@ export const ACTIONS: Action[] = [
 
   // components
   { id: 'cmp.create', label: 'Create component', group: 'Components', keys: ['mod+alt+KeyK'], run: (c) => editSel(c, (d, ids) => createComponent(d, ids)), enabled: hasSel },
+  { id: 'cmp.createMany', label: 'Create multiple components', group: 'Components', run: (c) => editSel(c, (d, ids) => createComponent(d, ids, true)), enabled: (c) => sel(c).length > 1 },
   {
     id: 'cmp.set',
     label: 'Create component set',
     group: 'Components',
     run: (c) =>
       editSel(c, (d, ids) => {
-        const comps = createComponent(d, ids);
-        const set = comps.length > 1 ? combineAsVariants(d, comps) : null;
+        const comps = createComponent(d, ids, true);
+        const set = comps.length ? combineAsVariants(d, comps) : null; // Figma: one layer makes a set with one variant
         return set ? [set] : comps;
       }),
-    enabled: (c) => sel(c).length > 1 && sel(c).every((i) => node(c, i).type === 'FRAME' || node(c, i).type === 'COMPONENT'),
+    enabled: (c) => sel(c).length > 0 && sel(c).every((i) => node(c, i).type === 'FRAME' || node(c, i).type === 'COMPONENT'),
   },
   { id: 'cmp.detach', label: 'Detach instance', group: 'Components', keys: ['mod+alt+KeyB'], run: (c) => editSel(c, (d, ids) => detachInstance(d, ids)), enabled: (c) => sel(c).some((i) => node(c, i).type === 'INSTANCE') },
   { id: 'cmp.reset', label: 'Reset all changes', group: 'Components', run: (c) => editSel(c, (d, ids) => resetInstance(d, ids)), enabled: (c) => sel(c).some((i) => !!node(c, i).overrides?.length || node(c, i).type === 'INSTANCE') },
+  {
+    id: 'cmp.resetName',
+    label: 'Reset name',
+    group: 'Components',
+    run: (c) =>
+      editSel(c, (d, ids) => {
+        // an instance is named after its set (or main) again
+        for (const id of ids) {
+          const n = d.get(id);
+          const main = n?.type === 'INSTANCE' && n.componentId ? d.get(n.componentId) : null;
+          if (!n || !main) continue;
+          const set = d.get(main.parent)?.type === 'COMPONENT_SET' ? d.get(main.parent) : null;
+          d.mut(id).name = set ? set.name : main.name;
+        }
+        return ids;
+      }),
+    enabled: (c) => sel(c).some((i) => node(c, i).type === 'INSTANCE'),
+  },
   {
     id: 'cmp.main',
     label: 'Go to main component',
@@ -813,7 +832,24 @@ export const ACTIONS: Action[] = [
   { id: 'view.guides', label: 'Layout guides', group: 'View', keys: ['shift+KeyG', 'ctrl+KeyG'], run: toggleView('guides', 'Layout guides') },
   { id: 'view.comments', label: 'Show comments', group: 'View', keys: ['shift+KeyC'], run: toggleView('comments', 'Comments') },
   { id: 'view.layers', label: 'Show layers', group: 'View', keys: ['alt+Digit1'], run: (c) => c.store.setView({ leftTab: 'layers' }) },
-  { id: 'view.assets', label: 'Show assets', group: 'View', keys: ['alt+Digit2', 'alt+KeyI'], run: (c) => c.store.setView({ leftTab: 'assets' }) },
+  {
+    id: 'view.assets',
+    label: 'Show assets',
+    group: 'View',
+    keys: ['alt+Digit2', 'alt+KeyI'],
+    run: (c) => c.store.setView({ leftTab: 'assets' }),
+  },
+  {
+    // Figma's ⇧I: search the components in this file
+    id: 'view.insertComponent',
+    label: 'Find components',
+    group: 'View',
+    keys: ['shift+KeyI'],
+    run: (c) => {
+      c.store.setView({ leftTab: 'assets' });
+      setTimeout(() => document.querySelector<HTMLInputElement>('[data-assets-search]')?.focus(), 30);
+    },
+  },
   { id: 'view.playbook', label: 'Show Playbook', group: 'View', keys: ['alt+Digit3'], run: (c) => c.store.setView({ leftTab: 'playbook' }) },
   { id: 'view.history', label: 'Show history & snapshots', group: 'View', keys: ['alt+Digit4'], run: (c) => c.store.setView({ leftTab: 'history' }) },
   { id: 'view.system', label: 'Open variables', group: 'View', keys: ['alt+Digit5'], run: () => void window.dispatchEvent(new CustomEvent('board:variables')) },

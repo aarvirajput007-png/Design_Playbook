@@ -7,6 +7,7 @@ import {
   absPos,
   ancestors,
   createInstance,
+  dupForDrag,
   duplicate,
   hitTest,
   inAutoLayout,
@@ -28,6 +29,7 @@ import {
   type Draft,
 } from './doc';
 import { NodeView } from './render';
+import { destinationsOf, hotspots, reactionsOf, useProtoMode } from './proto';
 import { evalNumber, isTextEntry } from './ui';
 import { systemDefaults } from './system';
 import { gridOf, neighbourGaps, onGrid, roundTo, sizeStats, spacingSnap, spacingStats, type GapMark, type SizeStat } from './spacing';
@@ -42,7 +44,7 @@ type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 type Drag =
   | { kind: 'pan'; sx: number; sy: number; cam: { x: number; y: number; zoom: number } }
   | { kind: 'marquee'; px: number; py: number; parent: string; additive: string[] }
-  | { kind: 'move'; sx: number; sy: number; px: number; py: number; ids: string[]; started: boolean; alt: boolean }
+  | { kind: 'move'; sx: number; sy: number; px: number; py: number; ids: string[]; started: boolean; alt: boolean; /** ⌥-drag copies that are instances of a main: copy → main */ altFrom?: Record<string, string> }
   | { kind: 'create'; tool: Tool; px: number; py: number; parent: string; id: string | null; build?: (d: Draft, id: string) => void }
   | { kind: 'resize'; handle: Handle; px: number; py: number; ids: string[] }
   | { kind: 'line-end'; end: 0 | 1; id: string }
@@ -90,7 +92,9 @@ export function resolveTarget(doc: BoardDoc, chain: string[], selection: string[
   return chain[i];
 }
 
-function containerAt(doc: BoardDoc, pageId: string, px: number, py: number, exclude: Set<string>, sectionsOnly = false): string {
+/** The frame a point lands in. A component set only takes main components (they become variants, like Figma);
+ *  for anything else the point falls through the set to the page, never into a variant. */
+function containerAt(doc: BoardDoc, pageId: string, px: number, py: number, exclude: Set<string>, sectionsOnly = false, allowSet = false): string {
   const page = doc.pages.find((p) => p.id === pageId)!;
   let found = pageId;
   const visit = (ids: string[]) => {
@@ -102,7 +106,11 @@ function containerAt(doc: BoardDoc, pageId: string, px: number, py: number, excl
       if (!(ok || okSet) || n.locked) continue;
       const l = toLocal(doc, n.id, px, py);
       if (l.x >= 0 && l.y >= 0 && l.x <= n.w && l.y <= n.h) {
-        if (!okSet) found = n.id;
+        if (okSet) {
+          if (allowSet) found = n.id;
+          return;
+        }
+        found = n.id;
         visit(n.children);
         return;
       }
@@ -110,6 +118,16 @@ function containerAt(doc: BoardDoc, pageId: string, px: number, py: number, excl
   };
   visit(page.children);
   return found;
+}
+
+/** Where a drag of these layers can land: a variant never leaves its set (the set grows instead), a main
+ *  component may be dropped into a set, everything else goes to the frame under the pointer. */
+function dropContainerAt(doc: BoardDoc, pageId: string, px: number, py: number, ids: string[], altFrom?: Record<string, string>): string {
+  const first = doc.nodes[ids[0]];
+  if (first && doc.nodes[first.parent]?.type === 'COMPONENT_SET') return first.parent;
+  // mains may land in a set; so may the ⌥-drag copy of a variant (it becomes a variant again)
+  const intoSet = ids.every((i) => doc.nodes[i]?.type === 'COMPONENT' || (altFrom && altFrom[i] && doc.nodes[doc.nodes[altFrom[i]]?.parent]?.type === 'COMPONENT_SET'));
+  return containerAt(doc, pageId, px, py, new Set(ids), false, intoSet);
 }
 
 function corners(doc: BoardDoc, id: string): [number, number][] {
@@ -152,6 +170,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const [guides, setGuides] = useState<{ x?: number[]; y?: number[]; lines: [number, number, number, number][] }>({ lines: [] });
   const [insertLine, setInsertLine] = useState<[number, number, number, number] | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const proto = useProtoMode();
   const [space, setSpace] = useState(false);
   const [alt, setAlt] = useState(false);
   const [panning, setPanning] = useState(false);
@@ -371,8 +390,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     const selBox = sel.length > 1 ? unionBox(sel.map((i) => absBox(d, i))) : null;
     const inSelBox = selBox && p.x >= selBox.x && p.x <= selBox.x + selBox.w && p.y >= selBox.y && p.y <= selBox.y + selBox.h;
     let t = target;
-    // an unselected top-level frame's background starts a marquee, like Figma
-    if (t && chain[chain.length - 1] === t && isFrameish(d.nodes[t]) && isTopish(d, d.nodes[t]) && d.nodes[t].children.length && !sel.includes(t) && !e.shiftKey) {
+    // an unselected top-level frame's background starts a marquee, like Figma (a component set's padding selects the set)
+    if (t && chain[chain.length - 1] === t && isFrameish(d.nodes[t]) && d.nodes[t].type !== 'COMPONENT_SET' && isTopish(d, d.nodes[t]) && d.nodes[t].children.length && !sel.includes(t) && !e.shiftKey) {
       if (inSelBox) t = sel[0];
       else {
         st.setSelection([]);
@@ -400,7 +419,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       st.setSelection(next);
       if (!next.includes(t)) return;
     } else if (!sel.includes(t)) {
-      next = inSelBox ? sel : [t];
+      // clicking a layer that isn't selected selects it, even inside the current selection's box (Figma: a selected frame is open, its children are clickable)
+      next = [t];
       st.setSelection(next);
     }
     const movable = topmost(d, next).filter((i) => !d.nodes[i].locked);
@@ -525,8 +545,9 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         if (Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy) < 3) return;
         dr.started = true;
         if (dr.alt) {
-          const copies = st.edit((d) => duplicate(d, dr.ids, { x: 0, y: 0 }));
+          const { copies, from } = st.edit((d) => dupForDrag(d, dr.ids));
           dr.ids = copies;
+          dr.altFrom = from;
           st.setSelection(copies);
         }
         remember();
@@ -537,8 +558,9 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       if (e.altKey && !dr.alt) {
         // ⌥ pressed after the drag began: leave the original where it was and carry a copy, like Figma
         st.end(false);
-        const copies = st.edit((d) => duplicate(d, dr.ids, { x: 0, y: 0 }));
+        const { copies, from } = st.edit((d) => dupForDrag(d, dr.ids));
         dr.ids = copies;
+        dr.altFrom = from;
         dr.alt = true;
         st.setSelection(copies);
         st.begin();
@@ -619,7 +641,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     st.live((d) => {
       const first = d.get(dr.ids[0]);
       if (!first) return;
-      const over = containerAt(d.doc, st.pageRef.current, p.x, p.y, new Set([...dr.ids.flatMap((i) => [i])]));
+      const over = dropContainerAt(d.doc, st.pageRef.current, p.x, p.y, dr.ids, dr.altFrom);
       const parent = first.parent;
       const parentNode = d.get(parent);
       const alParent = parentNode && isFrameish(parentNode) && parentNode.layout !== 'NONE' && !first.absolute;
@@ -982,7 +1004,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       const exclude = new Set(dr.ids);
       const first = d.get(dr.ids[0]);
       if (!first) return;
-      const over = containerAt(d.doc, st.pageRef.current, p.x, p.y, exclude);
+      const over = dropContainerAt(d.doc, st.pageRef.current, p.x, p.y, dr.ids, dr.altFrom);
       const parent = first.parent;
       const parentNode = d.get(parent);
       const alParent = parentNode && isFrameish(parentNode) && parentNode.layout !== 'NONE' && !first.absolute;
@@ -1005,6 +1027,26 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       }
       const target = isOverSelf(d.doc, over, dr.ids) ? parent : over;
       const tNode = d.get(target);
+      // an ⌥-dragged variant dropped back inside its own set becomes a new variant, not an instance (Figma)
+      if (tNode?.type === 'COMPONENT_SET' && dr.altFrom) {
+        for (const id of [...dr.ids]) {
+          const main = dr.altFrom[id];
+          const inst = d.get(id);
+          if (!main || !inst || d.get(main)?.parent !== target) continue;
+          const abs = absPos(d.doc, id);
+          const sp = absPos(d.doc, target);
+          const [copy] = duplicate(d, [main], { x: 0, y: 0 });
+          d.remove(id);
+          if (copy) {
+            const cm = d.mut(copy);
+            cm.x = Math.round(abs.x - sp.x);
+            cm.y = Math.round(abs.y - sp.y);
+            dr.ids = dr.ids.map((i) => (i === id ? copy : i));
+          }
+        }
+        st.setSelection(dr.ids);
+        return;
+      }
       for (const id of dr.ids) {
         const n = d.get(id)!;
         if (insideInstance(d.doc, id)) continue;
@@ -1353,6 +1395,32 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       {/* outlines, guides, marquee */}
       <svg className="pointer-events-none absolute inset-0" width={size.w} height={size.h} style={{ overflow: 'visible' }}>
         {dropTarget && doc.nodes[dropTarget] && <polygon points={poly(dropTarget)} fill="none" stroke={BLUE} strokeWidth={2} />}
+        {/* prototype connections: hotspot → destination, drawn while the Prototype tab is open (Figma's noodles) */}
+        {proto &&
+          hotspots(doc, page.id).flatMap((h) =>
+            reactionsOf(h).flatMap((r) =>
+              destinationsOf(r)
+                .filter((dst) => doc.nodes[dst] && pageOfNode(doc, dst) === page.id)
+                .map((dst, i) => {
+                  const a = absBox(doc, h.id);
+                  const bb = absBox(doc, dst);
+                  const rightward = bb.x >= a.x + a.w / 2;
+                  const x1 = sx(rightward ? a.x + a.w : a.x);
+                  const y1 = sy(a.y + a.h / 2);
+                  const x2 = sx(rightward ? bb.x : bb.x + bb.w);
+                  const y2 = sy(bb.y + bb.h / 2);
+                  const c = Math.max(40, Math.abs(x2 - x1) / 2) * (rightward ? 1 : -1);
+                  const tip = rightward ? -9 : 9;
+                  return (
+                    <g key={`${h.id}-${dst}-${i}`} data-proto-link>
+                      <path d={`M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`} fill="none" stroke={BLUE} strokeWidth={2} />
+                      <circle cx={x1} cy={y1} r={4} fill={BLUE} />
+                      <polygon points={`${x2},${y2} ${x2 + tip},${y2 - 5} ${x2 + tip},${y2 + 5}`} fill={BLUE} />
+                    </g>
+                  );
+                }),
+            ),
+          )}
         {hover && doc.nodes[hover] && !selection.includes(hover) && !drag.current && <polygon points={poly(hover)} fill="none" stroke={tint(doc.nodes[hover])} strokeWidth={2} />}
         {st.layerHover && st.layerHover !== hover && doc.nodes[st.layerHover] && pageOfNode(doc, st.layerHover) === page.id && <polygon points={poly(st.layerHover)} fill="none" stroke={tint(doc.nodes[st.layerHover])} strokeWidth={2} />}
         {selNodes.map((n) => (

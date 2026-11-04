@@ -267,6 +267,37 @@ export function applyVariables(d: Draft) {
   for (const p of d.doc.pages) for (const c of p.children) visit(c, p.modes ?? {});
 }
 
+/** Instances whose variant property follows a variable (Figma's "Apply variable" on a property): a boolean
+ *  picks the On/Off-like value, a string picks the value by name. Runs before instances sync, so the switch
+ *  shows the right variant in the same edit. */
+export function applyVarProps(d: Draft) {
+  const store = d.doc.variables;
+  if (!store || !store.vars.length) return;
+  const parse = (name: string) => Object.fromEntries(name.split(',').map((p) => p.split('=').map((s) => s.trim())).filter((p) => p.length === 2 && p[0])) as Record<string, string>;
+  const truthy = (x: string) => /^(on|true|yes|enabled|active|checked)$/i.test(x);
+  const falsy = (x: string) => /^(off|false|no|disabled|inactive|unchecked)$/i.test(x);
+  for (const n of Object.values(d.doc.nodes)) {
+    if (n.type !== 'INSTANCE' || !n.varProps || !n.componentId) continue;
+    const main = d.get(n.componentId);
+    const set = main && d.get(main.parent)?.type === 'COMPONENT_SET' ? d.get(main.parent)! : null;
+    if (!main || !set) continue;
+    const ctx = modeCtx(d.doc, n.id);
+    const want = parse(main.name);
+    for (const [prop, vid] of Object.entries(n.varProps)) {
+      const v = resolveVar(store, vid, ctx);
+      if (v === undefined || isColor(v)) continue;
+      const values = [...new Set(set.children.map((c) => parse(d.get(c)?.name ?? '')[prop]).filter(Boolean))];
+      const pick = typeof v === 'boolean' ? values.find((x) => (v ? truthy(x) : falsy(x))) : values.find((x) => x.toLowerCase() === String(v).toLowerCase());
+      if (pick) want[prop] = pick;
+    }
+    const match = set.children.find((c) => {
+      const p = parse(d.get(c)?.name ?? '');
+      return Object.entries(want).every(([k, v]) => p[k] === v);
+    });
+    if (match && match !== n.componentId) d.mut(n.id).componentId = match;
+  }
+}
+
 /** Which binding a hand edit breaks: changing a bound value yourself detaches it, like Figma. */
 export function unbindVars(n: BNode, patch: Partial<BNode>): Partial<BNode> {
   const extra: Partial<BNode> = {};

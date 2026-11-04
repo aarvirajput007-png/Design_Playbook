@@ -1,6 +1,6 @@
 import { measureText, textBaseline } from './measure';
 import { applySystem, unbindFor } from './system';
-import { applyVariables, unbindVars } from './vars';
+import { applyVariables, applyVarProps, unbindVars } from './vars';
 import { isContainer, isFrameish, type BNode, type BoardDoc, type BPage, type Box, type NodeType, type Paint } from './types';
 
 /* ---------- ids & defaults ---------- */
@@ -121,6 +121,10 @@ export class Draft {
   constructor(base: BoardDoc) {
     this.base = base;
     this.doc = { ...base, nodes: { ...base.nodes }, pages: base.pages.map((p) => ({ ...p, children: [...p.children] })) };
+  }
+  /** Every layer this edit copied so far (added, mutated or removed). */
+  touchedIds(): string[] {
+    return [...this.touched];
   }
   /** The top-level layers whose layout this edit can affect. A layer that only moved (x/y) inside a page
    *  or a frame without auto layout affects nothing: moving a frame never re-lays out its children. */
@@ -587,13 +591,59 @@ export function normalize(d: Draft, opts: { incremental?: boolean } = {}) {
     const n = d.get(id);
     if (n?.type === 'GROUP' && n.children.length === 0) d.remove(id);
   }
+  applyVarProps(d); // a variable-driven variant property switches the instance before it syncs
   syncInstances(d);
   applySystem(d);
   applyVariables(d);
   // an edit re-lays out only the top-level layers it can affect; everything else re-lays out the board
   if (opts.incremental) for (const id of d.layoutRoots()) layoutNode(d, id);
   else for (const p of d.doc.pages) for (const id of [...p.children]) layoutNode(d, id);
+  // a component set always contains its variants (Figma: the set grows when a variant is moved or resized past its edge)
+  const sets = new Set<string>();
+  if (opts.incremental) {
+    for (const id of d.touchedIds()) {
+      const n = d.get(id);
+      if (!n) continue;
+      if (n.type === 'COMPONENT_SET') sets.add(id);
+      else if (d.get(n.parent)?.type === 'COMPONENT_SET') sets.add(n.parent);
+    }
+  } else for (const n of Object.values(d.doc.nodes)) if (n.type === 'COMPONENT_SET') sets.add(n.id);
+  for (const id of sets) fitSet(d, id);
   d.settle();
+}
+
+/** Figma keeps a component set's frame around its variants: it grows (never shrinks) to contain them, with the
+ *  padding the set already had. Moving a variant past the top/left edge moves the set's origin instead. */
+export function fitSet(d: Draft, setId: string, pad = 20) {
+  const s = d.get(setId);
+  if (s?.type !== 'COMPONENT_SET' || !s.children.length) return;
+  const kids = s.children.map((c) => d.get(c)).filter((k): k is BNode => !!k);
+  const minX = Math.min(...kids.map((k) => k.x));
+  const minY = Math.min(...kids.map((k) => k.y));
+  const maxX = Math.max(...kids.map((k) => k.x + k.w));
+  const maxY = Math.max(...kids.map((k) => k.y + k.h));
+  const shiftX = minX < pad ? pad - minX : 0;
+  const shiftY = minY < pad ? pad - minY : 0;
+  if (shiftX || shiftY) {
+    const m = d.mut(setId);
+    m.x -= shiftX;
+    m.y -= shiftY;
+    m.w += shiftX;
+    m.h += shiftY;
+    for (const k of kids) {
+      const km = d.mut(k.id);
+      km.x += shiftX;
+      km.y += shiftY;
+    }
+  }
+  const needW = maxX + shiftX + pad;
+  const needH = maxY + shiftY + pad;
+  const cur = d.get(setId)!;
+  if (cur.w < needW || cur.h < needH) {
+    const m = d.mut(setId);
+    m.w = Math.max(m.w, needW);
+    m.h = Math.max(m.h, needH);
+  }
 }
 
 /* ---------- structural edits ---------- */
@@ -617,6 +667,15 @@ export function reparent(d: Draft, id: string, parent: string, index?: number) {
   m.y = before.y - pp.y;
   if (m.sizeH === 'FILL' && !(d.get(parent) && d.get(parent)!.layout !== 'NONE')) m.sizeH = m.type === 'TEXT' ? 'FIXED' : 'FIXED';
   if (m.sizeV === 'FILL' && !(d.get(parent) && d.get(parent)!.layout !== 'NONE')) m.sizeV = 'FIXED';
+  // a component dropped into a set becomes one of its variants (Figma names it "Property 1=VariantN")
+  if (m.type === 'COMPONENT' && d.get(parent)?.type === 'COMPONENT_SET' && !m.name.includes('=')) {
+    const sibs = k.filter((c) => c !== id).map((c) => d.get(c)?.name ?? '');
+    const first = Object.keys(variantProps(sibs[0] ?? ''))[0] ?? 'Property 1';
+    const taken = new Set(sibs.map((s) => variantProps(s)[first]));
+    let i = k.length;
+    while (taken.has(`Variant${i}`)) i++;
+    m.name = `${first}=Variant${i}`;
+  }
 }
 
 export function cloneSubtree(doc: BoardDoc, id: string, parent: string, keepMainRef = true, ids?: Map<string, string>): BNode[] {
@@ -651,11 +710,39 @@ export function insertClones(d: Draft, nodes: BNode[], index?: number) {
   for (const n of rest) d.doc.nodes[n.id] = n;
 }
 
+/** ⌥-drag: the copy that travels. A main component (or a variant) travels as an instance, like Figma, so a
+ *  set keeps one main per variant; dropped back inside its set, the player turns it into a variant again. */
+export function dupForDrag(d: Draft, ids: string[]): { copies: string[]; from: Record<string, string> } {
+  const copies: string[] = [];
+  const from: Record<string, string> = {};
+  const rest: string[] = [];
+  for (const id of docOrder(d.doc, topmost(d.doc, ids))) {
+    const n = d.get(id)!;
+    if (n.type === 'COMPONENT' && !insideInstance(d.doc, id)) {
+      const setId = d.get(n.parent)?.type === 'COMPONENT_SET' ? n.parent : null;
+      const parent = setId ? d.get(setId)!.parent : n.parent;
+      const abs = absPos(d.doc, id);
+      const pp = d.get(parent) ? absPos(d.doc, parent) : { x: 0, y: 0 };
+      const inst = createInstance(d, id, parent, abs.x - pp.x, abs.y - pp.y);
+      copies.push(inst);
+      from[inst] = id;
+    } else rest.push(id);
+  }
+  return { copies: [...copies, ...duplicate(d, rest, { x: 0, y: 0 })], from };
+}
+
 export function duplicate(d: Draft, ids: string[], offset: { x: number; y: number } | null = null): string[] {
   const out: string[] = [];
   for (const id of docOrder(d.doc, topmost(d.doc, ids))) {
     const n = d.get(id)!;
     if (insideInstance(d.doc, id)) continue;
+    // Figma: duplicating a main component makes an instance of it (a variant inside its set makes another variant)
+    if (n.type === 'COMPONENT' && d.get(n.parent)?.type !== 'COMPONENT_SET') {
+      const isTop = isPageId(d.doc, n.parent);
+      const inst = createInstance(d, id, n.parent, n.x + (offset ? offset.x : isTop ? n.w + 40 : 0), n.y + (offset ? offset.y : 0));
+      out.push(inst);
+      continue;
+    }
     const clones = cloneSubtree(d.doc, id, n.parent);
     const root = clones[0];
     // "Frame 2" duplicates as "Frame 3"; names you typed yourself stay as they are
@@ -893,16 +980,25 @@ export function setProps(d: Draft, id: string, patch: Partial<BNode>) {
   }
 }
 
-export function createComponent(d: Draft, ids: string[]): string[] {
+/** Figma's "Create component" makes one component around the selection; "Create multiple components" (each)
+ *  makes one per selected layer. */
+export function createComponent(d: Draft, ids: string[], each = false): string[] {
   const list = topmost(d.doc, ids).filter((i) => !insideInstance(d.doc, i));
   if (!list.length) return [];
+  if (each && list.length > 1) return list.flatMap((i) => createComponent(d, [i]));
   if (list.length === 1) {
     const n = d.get(list[0])!;
     if (n.type === 'FRAME') {
       d.mut(n.id).type = 'COMPONENT';
       return [n.id];
     }
-    if (n.type === 'COMPONENT' || n.type === 'INSTANCE' || n.type === 'SECTION') return [];
+    if (n.type === 'COMPONENT' || n.type === 'SECTION') return [];
+    if (n.type === 'INSTANCE') {
+      // Figma wraps an instance in a new component
+      const c = wrap(d, [n.id], 'COMPONENT')!;
+      d.mut(c).name = nextName(d.doc, 'Component');
+      return [c];
+    }
     if (n.type === 'GROUP') {
       const kids = [...n.children];
       const c = wrap(d, [n.id], 'COMPONENT')!;
@@ -915,11 +1011,7 @@ export function createComponent(d: Draft, ids: string[]): string[] {
     d.mut(c).name = n.name;
     return [c];
   }
-  // several selected frames → one component each; otherwise one component around them
-  if (list.every((i) => d.get(i)!.type === 'FRAME')) {
-    for (const i of list) d.mut(i).type = 'COMPONENT';
-    return list;
-  }
+  // several layers → one component around them
   const c = wrap(d, list, 'COMPONENT');
   return c ? [c] : [];
 }
@@ -1065,6 +1157,82 @@ export function variantProps(name: string): Record<string, string> {
   return out;
 }
 
+/** "Property 1=On, Size=Large" ← {Property 1: On, Size: Large} */
+export const variantName = (props: Record<string, string>) =>
+  Object.entries(props)
+    .map(([k, v]) => `${k}=${v}`)
+    .join(', ');
+
+/** What the Layers panel shows: a variant by its values ("Frame 18", "On, Large"), anything else by name. */
+export function displayName(doc: BoardDoc, n: BNode): string {
+  if (n.type === 'COMPONENT' && doc.nodes[n.parent]?.type === 'COMPONENT_SET') {
+    const vals = Object.values(variantProps(n.name));
+    if (vals.length) return vals.join(', ');
+  }
+  return n.name;
+}
+
+/** Rename from the UI. Typing "On" on a variant sets its first property's value (Figma keeps the
+ *  "Property=Value" form); "Property 1=On, Size=Large" sets them all. */
+export function renameNode(d: Draft, id: string, name: string) {
+  const n = d.get(id);
+  if (!n) return;
+  let v = name.trim();
+  if (!v) return;
+  if (n.type === 'COMPONENT' && d.get(n.parent)?.type === 'COMPONENT_SET') {
+    const props = variantProps(n.name);
+    const keys = Object.keys(props);
+    if (!v.includes('=')) {
+      const parts = v.split(',').map((s) => s.trim());
+      keys.forEach((k, i) => (props[k] = parts[i] ?? props[k]));
+      if (!keys.length) props['Property 1'] = v;
+      v = variantName(props);
+    }
+  }
+  d.mut(id).name = v;
+}
+
+/** The properties of a set and their values, in order: {Property 1: [On, Off]} */
+export function setProperties(doc: BoardDoc, setId: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const c of doc.nodes[setId]?.children ?? []) {
+    for (const [k, v] of Object.entries(variantProps(doc.nodes[c]?.name ?? ''))) {
+      (out[k] ??= []).includes(v) || out[k].push(v);
+    }
+  }
+  return out;
+}
+
+export function renameVariantProperty(d: Draft, setId: string, from: string, to: string) {
+  const t = to.trim();
+  if (!t || t === from) return;
+  for (const c of d.get(setId)?.children ?? []) {
+    const n = d.get(c);
+    if (!n) continue;
+    const props = variantProps(n.name);
+    if (!(from in props)) continue;
+    const next: Record<string, string> = {};
+    for (const [k, v] of Object.entries(props)) next[k === from ? t : k] = v;
+    d.mut(c).name = variantName(next);
+  }
+}
+
+/** Figma's "+ Add property" (variant): every variant gets the new property with a default value. */
+export function addVariantProperty(d: Draft, setId: string): string | null {
+  const s = d.get(setId);
+  if (s?.type !== 'COMPONENT_SET') return null;
+  const existing = Object.keys(setProperties(d.doc, setId));
+  let i = existing.length + 1;
+  while (existing.includes(`Property ${i}`)) i++;
+  const name = `Property ${i}`;
+  for (const c of s.children) {
+    const n = d.get(c);
+    if (!n) continue;
+    d.mut(c).name = variantName({ ...variantProps(n.name), [name]: 'Default' });
+  }
+  return name;
+}
+
 export function combineAsVariants(d: Draft, ids: string[]): string | null {
   // variants are named in reading order: the top-left one is the default
   const comps = topmost(d.doc, ids)
@@ -1078,16 +1246,28 @@ export function combineAsVariants(d: Draft, ids: string[]): string | null {
   const set = wrap(d, comps, 'FRAME');
   if (!set) return null;
   const s = d.mut(set);
-  const base = d.get(comps[0])!.name.split(/[/=]/)[0].trim() || 'Component';
+  // Figma: "Button/Primary" + "Button/Secondary" → set "Button" with values Primary, Secondary;
+  // plain names ("Frame 17", "Frame 18") become the values and the set is "Component N"
+  const names = comps.map((c) => d.get(c)!.name);
+  const slash = names.every((n) => n.includes('/')) ? names[0].slice(0, names[0].indexOf('/')).trim() : '';
+  const shared = slash && names.every((n) => n.startsWith(slash + '/')) ? slash : '';
+  const base = shared || (names.every((n) => n.includes('=')) ? names[0].split('=')[0].trim() : '') || nextName(d.doc, 'Component');
   Object.assign(s, makeNode('COMPONENT_SET', s.parent), { id: s.id, parent: s.parent, children: s.children, x: s.x - 20, y: s.y - 20, w: s.w + 40, h: s.h + 40, name: base });
   for (const c of s.children) {
     const cm = d.mut(c);
     cm.x += 20;
     cm.y += 20;
   }
-  comps.forEach((c, i) => {
+  const used = new Set<string>();
+  comps.forEach((c) => {
     const cm = d.mut(c);
-    if (!cm.name.includes('=')) cm.name = `Property 1=${i === 0 ? 'Default' : `Variant${i + 1}`}`;
+    if (cm.name.includes('=')) return;
+    let value = shared ? cm.name.slice(shared.length + 1).trim() : cm.name.trim();
+    if (!value) value = 'Default';
+    let v = value;
+    for (let k = 2; used.has(v); k++) v = `${value} ${k}`;
+    used.add(v);
+    cm.name = `Property 1=${v}`;
   });
   return set;
 }
@@ -1100,11 +1280,10 @@ export function addVariant(d: Draft, setId: string): string | null {
   const m = d.mut(id);
   const props = variantProps(last.name);
   const first = Object.keys(props)[0] ?? 'Property 1';
-  m.name = Object.entries({ ...props, [first]: `Variant${s.children.length + 1}` })
-    .map(([k, v]) => `${k}=${v}`)
-    .join(', ');
-  const sm = d.mut(setId);
-  if (sm.layout === 'NONE') sm.h = Math.max(sm.h, m.y + m.h + 20);
+  const taken = new Set(setProperties(d.doc, setId)[first] ?? []);
+  let i = s.children.length;
+  while (taken.has(`Variant${i}`)) i++;
+  m.name = variantName({ ...props, [first]: `Variant${i}` });
   return id;
 }
 

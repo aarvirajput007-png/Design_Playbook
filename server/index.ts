@@ -275,7 +275,13 @@ app.patch('/api/boards/:id', express.json({ limit: '30mb' }), async (req, res) =
   // is corruption (or a stale client), never an edit — refuse it and keep the evidence
   const gone = Object.entries(patch.nodes ?? {}).filter(([, n]) => n === null).map(([k]) => k);
   const goneSet = new Set(gone);
-  const orphaning = gone.filter((k) => (doc.nodes[k]?.children as string[] | undefined)?.some((c) => doc.nodes[c] && !goneSet.has(c)));
+  // a child counts as orphaned only if, after this patch, it still exists and still points at the deleted layer
+  // (an undo of "create component set" deletes the set and moves its variant back to the page in one patch)
+  const parentAfter = (c: string) => {
+    const p = patch.nodes?.[c];
+    return p === null ? undefined : p ? (p.parent as string | undefined) : (doc.nodes[c]?.parent as string | undefined);
+  };
+  const orphaning = gone.filter((k) => (doc.nodes[k]?.children as string[] | undefined)?.some((c) => doc.nodes[c] && !goneSet.has(c) && parentAfter(c) === k));
   const added = Object.values(patch.nodes ?? {}).filter((n) => n !== null).length;
   await mkdir(BOARDS_DIR, { recursive: true });
   await appendFile(path.join(BOARDS_DIR, `${id}.patch.log`), `${new Date().toISOString()} ua=${JSON.stringify(req.headers['user-agent'] ?? '').slice(0, 40)} +${added} -${gone.length}${orphaning.length ? ` ORPHANING ${orphaning.length}: ${orphaning.slice(0, 5).join(',')}` : ''}${patch.pages ? ' pages' : ''}${patch.meta ? ' meta:' + Object.keys(patch.meta).join('/') : ''}\n`);
