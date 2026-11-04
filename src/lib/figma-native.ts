@@ -810,11 +810,19 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
   for (const k of ['minW', 'maxW', 'minH', 'maxH', 'alignSelf', 'shrink', 'keepWords', 'margin', 'anchorX', 'pct', 'baselineShift'] as const) if (n[k] != null && n[k] !== false) lay[k] = n[k];
   if (Object.keys(lay).length) c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'layout', value: JSON.stringify(lay) }];
   if (n.propRefs) {
+    // a layer bound to a property: Figma reads the binding from its parameter-consumption map (a property
+    // reference per field) and keeps the older componentPropRefs beside it
     const refs: Change[] = [];
-    if (n.propRefs.visible) refs.push({ defID: enc.refGuid(n.propRefs.visible), componentPropNodeField: 'VISIBLE' });
-    if (n.propRefs.text) refs.push({ defID: enc.refGuid(n.propRefs.text), componentPropNodeField: 'TEXT_DATA' });
-    if (n.propRefs.swap) refs.push({ defID: enc.refGuid(n.propRefs.swap), componentPropNodeField: 'OVERRIDDEN_SYMBOL_ID' });
-    if (refs.length) c.componentPropRefs = refs;
+    const entries: Change[] = [];
+    const bind = (id: string, field: string, resolved: string) => {
+      const defID = enc.refGuid(id);
+      refs.push({ defID, componentPropNodeField: field });
+      entries.push({ variableData: { value: { propRefValue: { defId: defID } }, dataType: 'PROP_REF', resolvedDataType: resolved }, variableField: field });
+    };
+    if (n.propRefs.visible) bind(n.propRefs.visible, 'VISIBLE', 'BOOLEAN');
+    if (n.propRefs.text) bind(n.propRefs.text, 'TEXT_DATA', 'TEXT_DATA');
+    if (n.propRefs.swap) bind(n.propRefs.swap, 'OVERRIDDEN_SYMBOL_ID', 'SYMBOL_ID');
+    if (refs.length) (c.componentPropRefs = refs), (c.parameterConsumptionMap = { entries });
   }
 }
 

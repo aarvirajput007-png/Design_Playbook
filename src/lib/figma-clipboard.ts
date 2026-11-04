@@ -274,12 +274,23 @@ function withOverrides(nc: Any, path: string, ov: Overrides, props: Map<string, 
     out = { ...out, ...rest };
   }
   // component properties: text and visibility bound to a property of the instance
-  for (const ref of out.componentPropRefs ?? []) {
+  for (const ref of bindingsOf(out)) {
     const v = props.get(key(ref.defID));
     if (!v) continue;
-    if (ref.componentPropNodeField === 'TEXT_DATA' && v.textValue) out = { ...out, textData: v.textValue };
-    if (ref.componentPropNodeField === 'VISIBLE' && v.boolValue != null) out = { ...out, visible: v.boolValue };
+    if (ref.field === 'TEXT_DATA' && v.textValue) out = { ...out, textData: v.textValue };
+    if (ref.field === 'VISIBLE' && v.boolValue != null) out = { ...out, visible: v.boolValue };
   }
+  return out;
+}
+
+/** A layer's property bindings: Figma writes them to its parameter-consumption map now and kept the older componentPropRefs for a while. */
+function bindingsOf(nc: Any): { defID: Any; field: string }[] {
+  const out: { defID: Any; field: string }[] = [];
+  for (const e of nc.parameterConsumptionMap?.entries ?? []) {
+    const d = e.variableData?.value?.propRefValue?.defId;
+    if (d && e.variableField) out.push({ defID: d, field: e.variableField });
+  }
+  for (const r of nc.componentPropRefs ?? []) if (!r.isDeleted && r.defID && r.componentPropNodeField && !out.some((o) => o.field === r.componentPropNodeField)) out.push({ defID: r.defID, field: r.componentPropNodeField });
   return out;
 }
 
@@ -506,13 +517,13 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     }
     // a variant's layers and an instance of it name the variant's child definitions; the Board keys by the set's
     const def = (g: Any) => ctx.parentDef.get(key(g)) ?? key(g);
-    const refs = (nc.componentPropRefs ?? []).filter((r: Any) => !r.isDeleted && r.defID);
+    const refs = bindingsOf(nc);
     if (refs.length) {
       const pr: NonNullable<BNode['propRefs']> = {};
       for (const r of refs) {
-        if (r.componentPropNodeField === 'VISIBLE') pr.visible = def(r.defID);
-        else if (r.componentPropNodeField === 'TEXT_DATA') pr.text = def(r.defID);
-        else if (r.componentPropNodeField === 'OVERRIDDEN_SYMBOL_ID') pr.swap = def(r.defID);
+        if (r.field === 'VISIBLE') pr.visible = def(r.defID);
+        else if (r.field === 'TEXT_DATA') pr.text = def(r.defID);
+        else if (r.field === 'OVERRIDDEN_SYMBOL_ID') pr.swap = def(r.defID);
       }
       if (Object.keys(pr).length) n.propRefs = pr;
     }
