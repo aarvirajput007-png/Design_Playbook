@@ -36,6 +36,12 @@ body,
   height: 100%;
 }
 
+/* a two-finger swipe sideways pans the Board canvas; it must never become the browser's back/forward gesture */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
