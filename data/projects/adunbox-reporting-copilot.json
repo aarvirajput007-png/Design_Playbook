@@ -116,7 +116,74 @@
     }
   ],
   "define": {
-    "findings": [],
+    "findings": [
+      {
+        "id": "f1",
+        "kind": "evidence",
+        "text": "Ad platforms attach AI recommendations to the data and let the user apply them. Google Ads lists each recommendation with its score uplift and 'View recommendation', 'Apply', 'Apply all' and dismiss. Meta's API gives each recommendation a target, an expected lift and an expiry. Stale ones fail on apply, and 'if it was not successfully applied, your ad objects will remain unchanged.' A co-pilot suggestion for Adunbox should carry the same parts: target entities, expected effect, data-as-of, Apply/Dismiss, and a safe failure.",
+        "source": "https://support.google.com/google-ads/answer/9061547 ; https://developers.facebook.com/documentation/ads-commerce/marketing-api/overview/performance-recommendations"
+      },
+      {
+        "id": "f2",
+        "kind": "evidence",
+        "text": "Meta's Opportunity Score measures how many recommendations were adopted, not performance. It is account-wide ('not specific to a single campaign, ad set, or ad'), 'a high score doesn't mean that your campaign is performing optimally', and there is no log of what was applied. Agencies also distrust Google auto-apply because of spend risk. Rank co-pilot findings by money at stake and keep an applied/dismissed log, not a gamified score.",
+        "source": "https://www.jonloomer.com/opportunity-score/"
+      },
+      {
+        "id": "f3",
+        "kind": "evidence",
+        "text": "Shopify Sidekick reads freely but writes only with confirmation. 'Merchants stay in control of what gets updated.' Sidekick 'doesn't make changes to the merchant's store from a launched prompt on its own', and extensions may not 'bypass the merchant's confirmation'. For Adunbox, pause, budget and bid changes go through a confirm card that shows before → after values and the exact entities.",
+        "source": "https://shopify.dev/docs/apps/build/sidekick"
+      },
+      {
+        "id": "f4",
+        "kind": "evidence",
+        "text": "Datadog Bits uses admin guardrails per action and scope. 'Ask' requires approval from named teams, roles or people. 'Deny' means Bits 'can recommend an action but cannot take it'. After acting, 'Verify Resolution' checks the outcome. Adunbox should default spend actions to Ask, support role-based approval (e.g. a Team Lead for budget increases), and show a Verify/partial-failure state after Apply.",
+        "source": "https://docs.datadoghq.com/bits_ai/bits_remediation/?lang_pref=en"
+      },
+      {
+        "id": "f5",
+        "kind": "evidence",
+        "text": "Amplitude's Global Agent shows the context pattern to copy and the write pattern to avoid. It understands 'any page you're viewing… chart, dashboard, or experiment', but edits to dashboards 'apply immediately to the saved content', with no confirm step. The Adunbox co-pilot should know the level, filters, date range and selected rows, but never silently change a shared saved view.",
+        "source": "https://amplitude.com/docs/amplitude-ai/global-agent-overview"
+      },
+      {
+        "id": "f6",
+        "kind": "evidence",
+        "text": "Stripe Sigma's assistant shows its work. Each prompt has 'View SQL', there are Generate (replace) vs Edit (modify) modes, and it answers only about the Stripe schema. Linear's agent SDK keeps 'the user… the primary assignee' and has agents show status and reasoning steps. Co-pilot answers should show 'How I got this' (filters, date, formula), land in the table as a filter or view, and show the steps taken, including failures.",
+        "source": "https://docs.stripe.com/stripe-data/write-queries ; https://linear.app/changelog/2025-07-30-agent-interaction-guidelines-and-sdk"
+      },
+      {
+        "id": "f7",
+        "kind": "evidence",
+        "text": "Wide-table practice: pin the identity column and group columns in a chooser (AG Grid). Make views save filters, sorts and field visibility, with Collaborative/Personal/Locked scope (Airtable). Paginate from 20 rows and cut or scroll extra columns (Primer). Adunbox currently has four separate 'saved' concepts (starred reports, filter presets, column templates, date presets) with names truncated to 6–8 characters ('Paus…'). They should merge into one Views model.",
+        "source": "https://www.ag-grid.com/react-data-grid/column-groups/ ; https://zapier.com/blog/airtable-views/ ; https://primer.style/product/components/data-table/guidelines"
+      },
+      {
+        "id": "f8",
+        "kind": "evidence",
+        "text": "Measured on before-1..7: ROI and Profit scroll off-screen at 1440px. Status is a 3px red/green glyph plus red/green text, so colour alone carries meaning. Money mixes $ with lakh grouping ('$1,96,843.39') and writes negatives as '$-2,045.29'. Compare periods is hidden in the '…' menu. There are visible data anomalies the co-pilot should flag as possible tracking errors: Aditya Rawat EPC $7,350 vs $1–6 for peers, CR 3,000, and three teams at −100% ROI with $0 revenue.",
+        "source": "public/studio/adunbox-reporting/before-1..7.png (Kai, measured)"
+      },
+      {
+        "id": "f9",
+        "kind": "evidence",
+        "text": "Form's own system covers the parts. Iris common-region: bulk actions in a bar tied to the selection. Iris alignment: right-aligned numbers. Iris status-colour: colour alone fails for 1 in 12 men. Library date-picker-web-3 has a range with presets plus a Compare toggle and day count. chip-web-1 has filter chips with a live count. ai-tool-call-web-2 keeps failures visible. drawer-web-1 is a 320–480px right panel. The trend talk's rule also applies: brand lives in the numbers and red/green, not in glass or AI chrome.",
+        "source": "src/iris/studies.tsx ; src/iris/taxonomy.ts ; data/library.json ; data/trend-talks.json (tt-liquid-glass)"
+      },
+      {
+        "id": "f10",
+        "kind": "assumption",
+        "text": "Meta's own Ads Manager agent is reported (blogs only, no official Meta source) to analyse and recommend but not to change live budgets or bids. If Adunbox can pause or re-budget with confirmation, that would go further than Meta documents. This assumes Adunbox's backend can write to Meta for the co-pilot (Spend Alert and Rule Engine suggest yes, unconfirmed).",
+        "source": "https://www.digitalapplied.com/blog/meta-ai-ads-manus-ads-manager-chat-targeting-2026 (search result) ; Kai"
+      },
+      {
+        "id": "f11",
+        "kind": "assumption",
+        "text": "Users are assumed to be media buyers and team leads checking the report several times a day (hour-level presets 'Last 1/2/5 Hours' and a 'Mid Day' preset suggest this). No user research is on file. It is also assumed that a ~380px right-docked co-pilot leaves Name, Spend, Revenue, ROI and Profit visible at 1440px. This must be measured in the mockups.",
+        "source": "Kai, inferred from before-4 presets; to verify"
+      }
+    ],
     "journey": [],
     "screens": []
   },
@@ -156,5 +223,5 @@
     }
   ],
   "createdAt": "2026-11-05T21:09:45.012Z",
-  "updatedAt": "2026-11-05T21:11:53.187Z"
+  "updatedAt": "2026-11-05T21:13:48.556Z"
 }
