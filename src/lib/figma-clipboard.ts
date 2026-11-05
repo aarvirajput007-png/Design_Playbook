@@ -13,6 +13,7 @@
 import { compileSchema, decodeBinarySchema } from 'kiwi-schema';
 import type { BNode, BoardDoc, Direction, Easing, Effect, PAction, Paint, Reaction, Transition, TriggerType } from '../board/types';
 import { absPos, uid } from '../board/doc';
+import { handlesFromTransform } from '../board/paintgeo';
 
 /* ---------- decode ---------- */
 
@@ -118,12 +119,39 @@ function imageUrl(bytes: Uint8Array): string {
   return `data:${png ? 'image/png' : gif ? 'image/gif' : 'image/jpeg'};base64,${btoa(bin)}`;
 }
 
+/** A paint's own blend mode (Figma's per-paint blend). */
+const paintBlend = (p: Any): Partial<Paint> => (BLEND[p.blendMode] ? { blend: BLEND[p.blendMode] } : {});
+
+/** Figma's image paint settings: scale mode (STRETCH = Crop, with the image's place from its transform), tile
+ *  scale, the image's own rotation and its adjustments (Figma keeps Saturation as vibrance). */
+function imageFields(p: Any): Partial<Paint> {
+  const mode = p.imageScaleMode;
+  const out: Partial<Paint> = { fit: mode === 'FIT' ? 'FIT' : mode === 'TILE' ? 'TILE' : mode === 'STRETCH' ? 'CROP' : 'FILL', ...paintBlend(p) };
+  if (mode === 'TILE') out.scale = r2(p.scale ?? 1);
+  if (mode === 'STRETCH' && p.transform) {
+    const t = p.transform;
+    const det = t.m00 * t.m11 - t.m01 * t.m10 || 1;
+    const inv = (sx: number, sy: number) => [(t.m11 * (sx - t.m02) - t.m01 * (sy - t.m12)) / det, (-t.m10 * (sx - t.m02) + t.m00 * (sy - t.m12)) / det];
+    const [x0, y0] = inv(0, 0);
+    const [x1, y1] = inv(1, 1);
+    out.crop = { x: r2(Math.min(x0, x1)), y: r2(Math.min(y0, y1)), w: r2(Math.abs(x1 - x0)), h: r2(Math.abs(y1 - y0)) };
+  }
+  if (p.rotation) out.rotation = ((Math.round(p.rotation / 90) * 90) % 360 + 360) % 360;
+  if (p.originalImageWidth && p.originalImageHeight) out.imageSize = { w: p.originalImageWidth, h: p.originalImageHeight };
+  const f = p.paintFilter;
+  if (f) {
+    const adj = { exposure: f.exposure ?? 0, contrast: f.contrast ?? 0, saturation: f.vibrance ?? f.saturation ?? 0, temperature: f.temperature ?? 0, tint: f.tint ?? 0, highlights: f.highlights ?? 0, shadows: f.shadows ?? 0 };
+    if (Object.values(adj).some((v) => Math.abs(v) > 0.0001)) out.adjust = adj;
+  }
+  return out;
+}
+
 function paintsOf(list: Any[] | undefined, ctx: Ctx): Paint[] {
   const out: Paint[] = [];
   for (const p of list ?? []) {
     const visible = p.visible !== false;
     const op = p.opacity ?? 1;
-    if (p.type === 'SOLID') out.push({ id: uid(), type: 'SOLID', color: hexOf(p.color), opacity: r2((p.color?.a ?? 1) * op), visible });
+    if (p.type === 'SOLID') out.push({ id: uid(), type: 'SOLID', color: hexOf(p.color), opacity: r2((p.color?.a ?? 1) * op), visible, ...paintBlend(p) });
     else if (p.type?.startsWith('GRADIENT')) {
       // Figma's gradient as itself: its kind, every stop, and the angle / centre / radii read off its transform
       const stops = (p.stops ?? []).map((st: Any) => ({ pos: r2(st.position ?? 0), color: hexOf(st.color), opacity: r2(st.color?.a ?? 1) }));
@@ -146,14 +174,17 @@ function paintsOf(list: Any[] | undefined, ctx: Ctx): Paint[] {
         opacity: r2(op), // Figma's paint opacity, separate from each stop's alpha
         visible,
         ...(kind === 'LINEAR' ? { angle } : { center: { x: r2(cx), y: r2(cy) }, radius: { x: r2(Math.hypot(bx - cx, by - cy)), y: r2(Math.hypot(ex - cx, ey - cy)) }, ...(kind === 'ANGULAR' ? { angle: Math.round(((Math.atan2(by - cy, bx - cx) * 180) / Math.PI) * 10) / 10 } : {}) }),
+        // Figma's exact handles, so a gradient placed on the canvas (turned, off-centre) comes back as it was
+        ...(p.transform ? { handles: handlesFromTransform(t, kind !== 'LINEAR') } : {}),
+        ...paintBlend(p),
       });
     } else if (p.type === 'IMAGE') {
       const blob = p.image?.dataBlob != null ? ctx.blobs[p.image.dataBlob] : undefined;
-      if (blob) out.push({ id: uid(), type: 'IMAGE', color: '#000000', opacity: op, visible, src: imageUrl(blob), fit: p.imageScaleMode === 'FIT' ? 'FIT' : 'FILL' });
+      if (blob) out.push({ id: uid(), type: 'IMAGE', color: '#000000', opacity: op, visible, src: imageUrl(blob), ...imageFields(p) });
       else {
         // Figma keeps image bytes on its servers: a placeholder now, filled from Figma after decoding
         const hash = p.image?.hash ? [...(p.image.hash as Uint8Array)].map((b) => b.toString(16).padStart(2, '0')).join('') : '';
-        const ph: Paint & { figmaHash?: string } = { id: uid(), type: 'SOLID', color: '#D9D9D9', opacity: 1, visible, ...(hash ? { figmaHash: hash, fit: p.imageScaleMode === 'FIT' ? 'FIT' : 'FILL' } : {}) };
+        const ph: Paint & { figmaHash?: string } = { id: uid(), type: 'SOLID', color: '#D9D9D9', opacity: 1, visible, ...(hash ? { figmaHash: hash, ...imageFields(p) } : {}) };
         out.push(ph);
       }
     }
@@ -568,6 +599,16 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
       }));
       if (n.props!.some((p) => p.type === 'INSTANCE_SWAP')) ctx.pending.push({ node: n, swapDefaults: true });
     }
+    // Form's slot properties ride along as Form plugin data (no clipboard field for them)
+    const slots = (nc.pluginData ?? []).find((p: Any) => p.pluginID === 'form' && p.key === 'slots');
+    if (slots && (btype === 'COMPONENT' || btype === 'COMPONENT_SET')) {
+      try {
+        const list = JSON.parse(slots.value);
+        if (Array.isArray(list) && list.length) n.props = [...(n.props ?? []), ...list.filter((p: Any) => p && p.type === 'SLOT' && typeof p.id === 'string')];
+      } catch {
+        /* not ours */
+      }
+    }
     // a variant's layers and an instance of it name the variant's child definitions; the Board keys by the set's
     const def = (g: Any) => ctx.parentDef.get(key(g)) ?? key(g);
     const refs = bindingsOf(nc);
@@ -580,6 +621,8 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
       }
       if (Object.keys(pr).length) n.propRefs = pr;
     }
+    const slotRef = (nc.pluginData ?? []).find((p: Any) => p.pluginID === 'form' && p.key === 'slotRef');
+    if (slotRef?.value) n.propRefs = { ...(n.propRefs ?? {}), slot: String(slotRef.value) };
     if (type === 'INSTANCE' && nc.componentPropAssignments?.length) {
       const vals: Record<string, boolean | string> = {};
       const swaps: Record<string, Any> = {};

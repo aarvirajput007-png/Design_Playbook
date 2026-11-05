@@ -1,6 +1,7 @@
-import { useEffect, useRef, type CSSProperties, memo } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, memo } from 'react';
 import { textCss } from './measure';
 import { stopsOf, type BNode, type BoardDoc, type Paint } from './types';
+import { adjustFilter, gradientTurned, hasAdjust, imagePlacement, isRadialKind, linearFromHandles, patternTiles, radialFrame } from './paintgeo';
 
 export function hexA(hex: string, a = 1): string {
   const h = hex.replace('#', '');
@@ -11,15 +12,24 @@ export function hexA(hex: string, a = 1): string {
   return `rgba(${r},${g},${b},${a})`;
 }
 
-/** A gradient paint as CSS: linear at its angle, radial and diamond from their centre, angular as a conic sweep. */
-export function gradientCss(p: Paint): string {
+/** A gradient paint as CSS: linear at its angle, radial and diamond from their centre, angular as a conic sweep.
+ *  Given the box size, a gradient with handles (moved on the canvas) is drawn from them exactly. */
+export function gradientCss(p: Paint, w = 0, h = 0): string {
   // a gradient with its own stops also has a whole-paint opacity (Figma's row opacity) on top of each stop's alpha
   const k = p.stops?.length ? p.opacity : 1;
-  const list = stopsOf(p)
+  const sorted = stopsOf(p)
     .slice()
-    .sort((a, b) => a.pos - b.pos)
-    .map((s) => `${hexA(s.color, s.opacity * k)} ${Math.round(s.pos * 1000) / 10}%`)
-    .join(', ');
+    .sort((a, b) => a.pos - b.pos);
+  const list = sorted.map((s) => `${hexA(s.color, s.opacity * k)} ${Math.round(s.pos * 1000) / 10}%`).join(', ');
+  if (p.handles?.length === 3 && w > 0 && h > 0) {
+    if (!isRadialKind(p)) return linearFromHandles(p, w, h, sorted.map((s) => ({ pos: s.pos, css: hexA(s.color, s.opacity * k) })));
+    const f = radialFrame(p, w, h);
+    const side = Math.abs(((f.rot % 180) + 180) % 180 - 90) < 1;
+    const [rx, ry] = side ? [f.ra, f.rb] : [f.rb, f.ra];
+    const at = `${Math.round(f.C.x * 100) / 100}px ${Math.round(f.C.y * 100) / 100}px`;
+    if (p.gradient === 'RADIAL') return `radial-gradient(${Math.max(0.01, Math.round(rx * 100) / 100)}px ${Math.max(0.01, Math.round(ry * 100) / 100)}px at ${at}, ${list})`;
+    if (p.gradient === 'ANGULAR') return `conic-gradient(from ${Math.round((f.rot + 180) * 100) / 100}deg at ${at}, ${list})`;
+  }
   const cx = Math.round((p.center?.x ?? 0.5) * 1000) / 10;
   const cy = Math.round((p.center?.y ?? 0.5) * 1000) / 10;
   const rx = Math.round((p.radius?.x ?? 0.5) * 1000) / 10;
@@ -48,18 +58,30 @@ function diamondCss(p: Paint): string {
 }
 
 /** Fills are stored bottom → top, like Figma's list read from the bottom. */
-function paintLayer(p: Paint): string {
+function paintLayer(p: Paint, w = 0, h = 0): string {
   if (p.type === 'IMAGE' && p.src) return `url("${p.src}")`;
-  if (p.type === 'LINEAR') return gradientCss(p);
+  if (p.type === 'LINEAR') return gradientCss(p, w, h);
+  if (p.type === 'PATTERN' || p.type === 'IMAGE') return 'none';
   const c = hexA(p.color, p.opacity);
   return `linear-gradient(${c}, ${c})`;
 }
 
-function backgrounds(fills: Paint[]): CSSProperties {
+/** A paint CSS backgrounds can't draw: a pattern, an image cropped / tiled / turned / adjusted, a turned radial
+ *  gradient, or any paint with its own blend mode. A layer with one draws its fills as stacked layers instead. */
+export function complexPaint(p: Paint, w: number, h: number): boolean {
+  if (!p.visible) return false;
+  if (p.blend && p.blend !== 'normal') return true;
+  if (p.type === 'PATTERN') return true;
+  if (p.type === 'IMAGE') return !!p.src && (p.fit === 'CROP' || p.fit === 'TILE' || !!(p.rotation && p.rotation % 360) || hasAdjust(p) || p.opacity < 1);
+  if (p.type === 'LINEAR') return gradientTurned(p, w, h) || (p.gradient === 'DIAMOND' && !!p.handles);
+  return false;
+}
+
+function backgrounds(fills: Paint[], w = 0, h = 0): CSSProperties {
   const vis = fills.filter((f) => f.visible).reverse();
   if (!vis.length) return {};
   return {
-    backgroundImage: vis.map(paintLayer).join(', '),
+    backgroundImage: vis.map((f) => paintLayer(f, w, h)).join(', '),
     backgroundSize: vis.map((f) => (f.type === 'IMAGE' ? (f.fit === 'FIT' ? 'contain' : 'cover') : f.type === 'LINEAR' && f.gradient === 'DIAMOND' ? '100% 100%' : 'auto')).join(', '),
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
@@ -178,8 +200,9 @@ function SvgShape({ n }: { n: BNode }) {
             const a = (((fill.angle ?? 180) - 90) * Math.PI) / 180;
             const dx = Math.cos(a) / 2;
             const dy = Math.sin(a) / 2;
+            const hd = fill.handles?.length === 3 ? fill.handles : null;
             return (
-              <linearGradient id={gid} x1={0.5 - dx} y1={0.5 - dy} x2={0.5 + dx} y2={0.5 + dy}>
+              <linearGradient id={gid} x1={hd ? hd[0].x : 0.5 - dx} y1={hd ? hd[0].y : 0.5 - dy} x2={hd ? hd[1].x : 0.5 + dx} y2={hd ? hd[1].y : 0.5 + dy}>
                 {stopsOf(fill).map((s, i) => (
                   <stop key={i} offset={s.pos} stopColor={hexA(s.color, s.opacity)} />
                 ))}
@@ -257,7 +280,7 @@ export function nodeStyle(n: BNode, root = false, pass?: 'sharp' | 'blur'): CSSP
     boxSizing: 'border-box',
   };
   if (!svgShape && n.type !== 'TEXT') {
-    Object.assign(s, backgrounds(n.fills));
+    if (!n.fills.some((f) => complexPaint(f, n.w, n.h))) Object.assign(s, backgrounds(n.fills, n.w, n.h));
     const sh = shadows(n);
     if (sh.length) s.boxShadow = sh.join(', ');
   }
@@ -303,11 +326,163 @@ function fitSvg(svg: string): string {
 
 type NodeViewProps = { id: string; doc: BoardDoc; editing?: string | null; onTextChange?: (id: string, text: string) => void; onTextDone?: () => void; root?: boolean };
 /** Same layer and same layers beneath it (by reference: an edit copies only what it changes). */
-function sameSubtree(a: BoardDoc, b: BoardDoc, id: string): boolean {
+function sameSubtree(a: BoardDoc, b: BoardDoc, id: string, depth = 0): boolean {
   const x = a.nodes[id];
   if (x !== b.nodes[id]) return false;
-  if (x) for (const c of x.children) if (!sameSubtree(a, b, c)) return false;
+  if (x) for (const c of x.children) if (!sameSubtree(a, b, c, depth)) return false;
+  // a pattern paint draws its source layer: a change to the source redraws the pattern (live, as in Figma)
+  if (x && depth < 3) for (const f of x.fills) if (f.type === 'PATTERN' && f.source && f.source !== id && !sameSubtree(a, b, f.source, depth + 1)) return false;
   return true;
+}
+
+/** Inside a pattern's tiles: copies of the source draw without `data-node`, so the canvas, tests and lookups
+ *  only ever find the real layer. The number is how deep in patterns we are (a pattern of a pattern stops). */
+const Ghost = createContext(0);
+
+const imgSizes = new Map<string, { w: number; h: number }>();
+/** An image's own pixel size: the paint's, else measured once per source. */
+function useImageSize(p: Paint): { w: number; h: number } | null {
+  const src = p.type === 'IMAGE' ? p.src : undefined;
+  const known = p.imageSize ?? (src ? imgSizes.get(src) : undefined);
+  const [, bump] = useState(0);
+  useEffect(() => {
+    if (known || !src) return;
+    let gone = false;
+    const im = new Image();
+    im.onload = () => {
+      imgSizes.set(src, { w: im.naturalWidth || 1, h: im.naturalHeight || 1 });
+      if (!gone) bump((v) => v + 1);
+    };
+    im.src = src;
+    return () => void (gone = true);
+  }, [src, known]);
+  return known ?? null;
+}
+
+/** One fill drawn as its own layer (see `complexPaint`). */
+function PaintLayer({ p, n, doc, uidKey }: { p: Paint; n: BNode; doc: BoardDoc; uidKey: string }) {
+  const depth = useContext(Ghost);
+  const size = useImageSize(p);
+  const base: CSSProperties = { position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 'inherit', mixBlendMode: p.blend && p.blend !== 'normal' ? ((p.blend === 'plus-darker' ? 'multiply' : p.blend) as CSSProperties['mixBlendMode']) : undefined };
+  const w = n.w;
+  const h = n.h;
+  if (p.type === 'SOLID') return <div data-paint-layer="solid" style={{ ...base, background: hexA(p.color, p.opacity) }} />;
+  if (p.type === 'LINEAR') {
+    if (!gradientTurned(p, w, h) && !(p.gradient === 'DIAMOND' && p.handles)) return <div data-paint-layer="gradient" style={{ ...base, backgroundImage: gradientCss(p, w, h), backgroundSize: p.gradient === 'DIAMOND' ? '100% 100%' : undefined }} />;
+    // a turned radial / angular / diamond: drawn upright in a large square that is turned about the centre
+    const f = radialFrame(p, w, h);
+    const S = 2 * (Math.hypot(w, h) + Math.hypot(f.C.x - w / 2, f.C.y - h / 2)) + 2;
+    const k = p.stops?.length ? p.opacity : 1;
+    const st = stopsOf(p).slice().sort((a, b) => a.pos - b.pos);
+    const list = st.map((s) => `${hexA(s.color, s.opacity * k)} ${Math.round(s.pos * 1000) / 10}%`).join(', ');
+    const inner: CSSProperties = { position: 'absolute', left: f.C.x - S / 2, top: f.C.y - S / 2, width: S, height: S, transform: `rotate(${f.rot}deg)` };
+    if (p.gradient === 'DIAMOND') {
+      const last = st[st.length - 1];
+      return (
+        <div data-paint-layer="gradient" style={base}>
+          <div style={{ ...inner, background: last ? hexA(last.color, last.opacity * k) : undefined }}>
+            <div style={{ position: 'absolute', left: S / 2 - f.rb, top: S / 2 - f.ra, width: 2 * f.rb, height: 2 * f.ra, backgroundImage: gradientCss({ ...p, handles: undefined, center: { x: 0.5, y: 0.5 } }), backgroundSize: '100% 100%', opacity: k }} />
+          </div>
+        </div>
+      );
+    }
+    const bg = p.gradient === 'ANGULAR' ? `conic-gradient(from 180deg at 50% 50%, ${list})` : `radial-gradient(${Math.max(0.01, f.rb)}px ${Math.max(0.01, f.ra)}px at 50% 50%, ${list})`;
+    return (
+      <div data-paint-layer="gradient" style={base}>
+        <div style={{ ...inner, backgroundImage: bg }} />
+      </div>
+    );
+  }
+  if (p.type === 'IMAGE') {
+    if (!p.src) return null;
+    const fid = `pf-${uidKey}`;
+    const adj = hasAdjust(p) ? adjustFilter(p.adjust!) : null;
+    const filter = adj ? (
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+        <filter id={fid} colorInterpolationFilters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues={adj.r} />
+            <feFuncG type="table" tableValues={adj.g} />
+            <feFuncB type="table" tableValues={adj.b} />
+          </feComponentTransfer>
+          <feColorMatrix type="saturate" values={String(adj.sat)} />
+        </filter>
+      </svg>
+    ) : null;
+    const fstyle: CSSProperties = { opacity: p.opacity < 1 ? p.opacity : undefined, filter: adj ? `url(#${fid})` : undefined };
+    if (p.fit === 'TILE') {
+      const iw = (size?.w ?? 100) * (p.scale ?? 1);
+      const ih = (size?.h ?? 100) * (p.scale ?? 1);
+      const rot = (((p.rotation ?? 0) % 360) + 360) % 360;
+      const S = rot ? 2 * Math.hypot(w, h) : 0;
+      return (
+        <div data-paint-layer="image" style={{ ...base, ...fstyle }}>
+          {filter}
+          <div style={rot ? { position: 'absolute', left: w / 2 - S / 2, top: h / 2 - S / 2, width: S, height: S, transform: `rotate(${rot}deg)`, backgroundImage: `url("${p.src}")`, backgroundSize: `${iw}px ${ih}px`, backgroundRepeat: 'repeat', backgroundPosition: `${S / 2 - w / 2}px ${S / 2 - h / 2}px` } : { position: 'absolute', inset: 0, backgroundImage: `url("${p.src}")`, backgroundSize: `${iw}px ${ih}px`, backgroundRepeat: 'repeat' }} />
+        </div>
+      );
+    }
+    if (!size) return <div data-paint-layer="image" style={{ ...base, ...fstyle, backgroundImage: `url("${p.src}")`, backgroundSize: p.fit === 'FIT' ? 'contain' : 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}>{filter}</div>;
+    const pl = imagePlacement(p, w, h, size.w, size.h);
+    return (
+      <div data-paint-layer="image" style={{ ...base, ...fstyle }}>
+        {filter}
+        <div style={{ position: 'absolute', left: pl.left, top: pl.top, width: pl.ew, height: pl.eh, transform: pl.rot ? `rotate(${pl.rot}deg)` : undefined, backgroundImage: `url("${p.src}")`, backgroundSize: '100% 100%' }} />
+      </div>
+    );
+  }
+  if (p.type === 'PATTERN') {
+    const src = p.source ? doc.nodes[p.source] : undefined;
+    // no source yet, a deleted one, or one that contains this layer: nothing to repeat
+    if (!src || depth > 1 || p.source === n.id || isAncestorOf(doc, p.source!, n.id)) return null;
+    const k = p.scale ?? 1;
+    const tw = src.w * k;
+    const th = src.h * k;
+    const tiles = patternTiles(p, w, h, tw, th);
+    return (
+      <div data-paint-layer="pattern" style={{ ...base, opacity: p.opacity < 1 ? p.opacity : undefined }}>
+        <Ghost.Provider value={depth + 1}>
+          {tiles.map((t, i) => (
+            <div key={i} style={{ position: 'absolute', left: t.x, top: t.y, width: src.w, height: src.h, transform: `scale(${k})`, transformOrigin: '0 0' }}>
+              <NodeView id={src.id} doc={doc} root />
+            </div>
+          ))}
+        </Ghost.Provider>
+      </div>
+    );
+  }
+  return null;
+}
+
+/** A layer drawn as a copy (a preview): no `data-node`, so it is never mistaken for the layer itself. */
+export function NodeCopy({ id, doc }: { id: string; doc: BoardDoc }) {
+  return (
+    <Ghost.Provider value={1}>
+      <NodeView id={id} doc={doc} root />
+    </Ghost.Provider>
+  );
+}
+
+function isAncestorOf(doc: BoardDoc, anc: string, id: string): boolean {
+  let cur = doc.nodes[id]?.parent;
+  for (let i = 0; cur && i < 200; i++) {
+    if (cur === anc) return true;
+    cur = doc.nodes[cur]?.parent;
+  }
+  return false;
+}
+
+/** A layer's fills as stacked layers (bottom first), isolated so a paint's blend mode mixes only with the
+ *  paints under it, as Figma's per-paint blend does. */
+function PaintLayers({ n, doc }: { n: BNode; doc: BoardDoc }) {
+  const vis = n.fills.filter((f) => f.visible);
+  return (
+    <div data-paint-layers style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', overflow: 'hidden', isolation: 'isolate', pointerEvents: 'none' }}>
+      {vis.map((p, i) => (
+        <PaintLayer key={p.id + i} p={p} n={n} doc={doc} uidKey={`${n.id}-${p.id}-${i}`.replace(/[^\w-]/g, '')} />
+      ))}
+    </div>
+  );
 }
 /** A layer re-renders only when it, or something inside it, changed: moving one frame redraws that frame,
  *  not the other few thousand layers on the page. */
@@ -315,7 +490,10 @@ export const NodeView = memo(NodeViewImpl, (p: NodeViewProps, q: NodeViewProps) 
 
 const TRUNCATE: CSSProperties = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 
-function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root, pass }: NodeViewProps & { pass?: 'sharp' | 'blur' }) {
+function NodeViewImpl({ id: id0, doc, editing, onTextChange, onTextDone, root, pass }: NodeViewProps & { pass?: 'sharp' | 'blur' }) {
+  const ghost = useContext(Ghost) > 0;
+  const id = id0;
+  const dn = ghost ? undefined : id;
   const n = doc.nodes[id];
   if (!n) return null;
   // Figma's progressive layer blur: the layer at its start radius, and over it the layer at its end radius,
@@ -338,18 +516,19 @@ function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root, pass }
   if (n.type === 'TEXT') {
     if (editing === id) return <TextEditor n={n} style={style} onChange={(t) => onTextChange?.(id, t)} onDone={() => onTextDone?.()} />;
     return (
-      <div data-node={id} style={style}>
+      <div data-node={dn} style={style}>
         <span style={n.truncate ? TRUNCATE : undefined}>{n.text || '​'}</span>
       </div>
     );
   }
   if (n.svg) {
     const f = firstVisible(n.fills);
-    return <div data-node={id} style={{ ...style, color: f ? hexA(f.color, f.opacity) : undefined, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: fitSvg(n.svg) }} />;
+    return <div data-node={dn} style={{ ...style, color: f ? hexA(f.color, f.opacity) : undefined, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: fitSvg(n.svg) }} />;
   }
   const svg = ['POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type);
   return (
-    <div data-node={id} style={style}>
+    <div data-node={dn} style={style}>
+      {!svg && n.fills.some((f) => complexPaint(f, n.w, n.h)) && <PaintLayers n={n} doc={doc} />}
       {svg && <SvgShape n={n} />}
       {maskedChildren(n, doc).map((grp) =>
         grp.mask ? (

@@ -3,8 +3,11 @@
 // gradient bar with draggable stops, flip and rotate; the colour area, hue and opacity sliders, eyedropper;
 // the colour model (Hex, RGB, HSL, HSB) with its fields; and the colours used on this page.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeftRight, Image as ImageIcon, Pipette, RotateCw, Square, X } from 'lucide-react';
-import type { Paint } from './types';
+import { ArrowDown, ArrowLeftRight, ArrowRight, Ban, Check, CircleCheck, Contrast, Droplet, Grid2x2, Image as ImageIcon, Minus, Pipette, Plus, RotateCw, SlidersHorizontal, Square, Target, X } from 'lucide-react';
+import type { BoardDoc, Paint } from './types';
+import { NodeCopy } from './render';
+import { paintUI, usePaintUI, type PaintEdit } from './paintui';
+import { ADJUSTMENTS, adjustFilter, cropFromFill, hasAdjust, type AdjustKey } from './paintgeo';
 
 /* ---------- colour maths ---------- */
 export type HSV = { h: number; s: number; v: number };
@@ -61,11 +64,12 @@ function useDrag(onMove: (x: number, y: number, box: DOMRect) => void, onEnd?: (
 }
 
 /** Saturation × brightness for the current hue, with a round handle (Figma's colour area). */
-function ColorArea({ hsv, onChange, onEnd }: { hsv: HSV; onChange: (v: HSV) => void; onEnd: () => void }) {
+function ColorArea({ hsv, onChange, onEnd, overlay }: { hsv: HSV; onChange: (v: HSV) => void; onEnd: () => void; overlay?: ReactNode }) {
   const down = useDrag((x, y) => onChange({ h: hsv.h, s: x, v: 1 - y }), onEnd);
   const [r, g, b] = hsvToRgb(hsv);
   return (
     <div data-color-area className="relative h-[208px] cursor-crosshair rounded-[6px]" style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hsv.h} 100% 50%))` }} onPointerDown={down}>
+      {overlay}
       <div className="pointer-events-none absolute size-[14px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_1px_rgba(0,0,0,.25),0_1px_3px_rgba(0,0,0,.4)]" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: `rgb(${r},${g},${b})` }} />
     </div>
   );
@@ -80,12 +84,13 @@ function Slider({ value, background, onChange, onEnd, color, label }: { value: n
   );
 }
 
-function Field({ value, onCommit, width, suffix, label }: { value: string | number; onCommit: (v: string) => void; width?: number; suffix?: string; label?: string }) {
+function Field({ value, onCommit, width, suffix, label, prefix }: { value: string | number; onCommit: (v: string) => void; width?: number; suffix?: string; label?: string; prefix?: string }) {
   const [v, setV] = useState(String(value));
   const cancelled = useRef(false);
   useEffect(() => setV(String(value)), [value]);
   return (
     <label className="flex h-6 min-w-0 items-center rounded-[5px] bg-[#383838] px-1.5 text-[11px] text-white" style={{ width }}>
+      {prefix && <span className="w-4 shrink-0 text-[#8c8c8c]">{prefix}</span>}
       <input
         aria-label={label}
         className="w-full min-w-0 bg-transparent outline-none"
@@ -113,7 +118,7 @@ function Field({ value, onCommit, width, suffix, label }: { value: string | numb
 type Model = 'HEX' | 'RGB' | 'HSL' | 'HSB';
 
 /** The colour picker body: area, sliders, eyedropper, model fields. Edits one hex colour and its opacity. */
-export function ColorEditor({ color, opacity, onChange, onEnd }: { color: string; opacity: number; onChange: (hex: string, opacity: number) => void; onEnd: () => void }) {
+export function ColorEditor({ color, opacity, onChange, onEnd, areaOverlay }: { color: string; opacity: number; onChange: (hex: string, opacity: number) => void; onEnd: () => void; /** drawn over the colour area (the contrast checker's boundary) */ areaOverlay?: (hsv: HSV) => ReactNode }) {
   // keep the hue while the colour is grey (Figma does: dragging into white doesn't lose the hue)
   const [hsv, setHsv] = useState<HSV>(() => rgbToHsv(...hexToRgb(color)));
   const last = useRef(color);
@@ -178,7 +183,7 @@ export function ColorEditor({ color, opacity, onChange, onEnd }: { color: string
   };
   return (
     <div data-color-editor className="flex flex-col gap-3">
-      <ColorArea hsv={hsv} onChange={setFromHsv} onEnd={onEnd} />
+      <ColorArea hsv={hsv} onChange={setFromHsv} onEnd={onEnd} overlay={areaOverlay?.(hsv)} />
       <div className="grid grid-cols-[24px_1fr] items-center gap-x-3 gap-y-2.5">
         <button type="button" title="Pick a colour from the screen" aria-label="Eyedropper" className="row-span-2 grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={eyedrop}>
           <Pipette size={15} />
@@ -259,7 +264,7 @@ function GradientBar({ stops, selected, onSelect, onChange, onEnd }: { stops: St
 }
 
 /* ---------- the popover ---------- */
-export type PaintKind = 'SOLID' | 'GRADIENT' | 'IMAGE';
+export type PaintKind = 'SOLID' | 'GRADIENT' | 'PATTERN' | 'IMAGE';
 const GRAD_KINDS: { id: NonNullable<Paint['gradient']>; label: string }[] = [
   { id: 'LINEAR', label: 'Linear' },
   { id: 'RADIAL', label: 'Radial' },
@@ -278,6 +283,175 @@ export interface LibraryColor {
   kind: 'style' | 'variable';
 }
 
+/** Figma's per-paint blend menu: its 18 modes in its groups (Plus darker / lighter are Figma's linear burn / dodge). */
+export const PAINT_BLENDS: { value: string; label: string }[][] = [
+  [{ value: 'normal', label: 'Normal' }],
+  [
+    { value: 'darken', label: 'Darken' },
+    { value: 'multiply', label: 'Multiply' },
+    { value: 'plus-darker', label: 'Plus darker' },
+    { value: 'color-burn', label: 'Color burn' },
+  ],
+  [
+    { value: 'lighten', label: 'Lighten' },
+    { value: 'screen', label: 'Screen' },
+    { value: 'plus-lighter', label: 'Plus lighter' },
+    { value: 'color-dodge', label: 'Color dodge' },
+  ],
+  [
+    { value: 'overlay', label: 'Overlay' },
+    { value: 'soft-light', label: 'Soft light' },
+    { value: 'hard-light', label: 'Hard light' },
+  ],
+  [
+    { value: 'difference', label: 'Difference' },
+    { value: 'exclusion', label: 'Exclusion' },
+  ],
+  [
+    { value: 'hue', label: 'Hue' },
+    { value: 'saturation', label: 'Saturation' },
+    { value: 'color', label: 'Color' },
+    { value: 'luminosity', label: 'Luminosity' },
+  ],
+];
+
+/* ---------- contrast (WCAG 2) ---------- */
+const lin = (c: number) => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+};
+const lumOf = (r: number, g: number, b: number) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+export const luminance = (hex: string) => lumOf(...hexToRgb(hex));
+export const contrastRatio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+/** a colour at some opacity over a background, as one colour */
+const over = (hex: string, a: number, bg: string): [number, number, number] => {
+  const f = hexToRgb(hex);
+  const k = hexToRgb(bg);
+  return [f[0] * a + k[0] * (1 - a), f[1] * a + k[1] * (1 - a), f[2] * a + k[2] * (1 - a)];
+};
+export type ContrastCategory = 'AUTO' | 'LARGE' | 'NORMAL' | 'GRAPHICS';
+export interface ContrastInfo {
+  /** the colour behind the layer */
+  background: string;
+  /** a text layer: its size and weight (Figma's Auto picks large or normal text from them) */
+  text?: { size: number; weight: number };
+}
+const thresholds = (cat: Exclude<ContrastCategory, 'AUTO'>) => (cat === 'NORMAL' ? { AA: 4.5, AAA: 7 } : cat === 'LARGE' ? { AA: 3, AAA: 4.5 } : { AA: 3, AAA: null as number | null });
+
+/** v (brightness) at hue h, saturation s where the composited luminance reaches L, or null */
+function vAt(h: number, s: number, a: number, bg: string, L: number): number | null {
+  const lum = (v: number) => lumOf(...over(rgbToHex(...hsvToRgb({ h, s, v })), a, bg));
+  const l0 = lum(0);
+  const l1 = lum(1);
+  if (L < Math.min(l0, l1) || L > Math.max(l0, l1)) return null;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 22; i++) {
+    const m = (lo + hi) / 2;
+    if (lum(m) < L) lo = m;
+    else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+
+function ContrastBoundary({ hsv, opacity, bg, need }: { hsv: HSV; opacity: number; bg: string; need: number }) {
+  const Lb = luminance(bg);
+  const Ldark = (Lb + 0.05) / need - 0.05; // darker colours pass below this
+  const Llight = need * (Lb + 0.05) - 0.05; // lighter colours pass above this
+  const N = 48;
+  const lo: [number, number][] = [];
+  const hi: [number, number][] = [];
+  const dark: [number, number][] = [];
+  const light: [number, number][] = [];
+  for (let i = 0; i <= N; i++) {
+    const s = i / N;
+    const vd = Ldark >= 0 ? vAt(hsv.h, s, opacity, bg, Ldark) : null;
+    const vl = Llight <= 1 ? vAt(hsv.h, s, opacity, bg, Llight) : null;
+    const lum0 = lumOf(...over(rgbToHex(...hsvToRgb({ h: hsv.h, s, v: 0 })), opacity, bg));
+    const lum1 = lumOf(...over(rgbToHex(...hsvToRgb({ h: hsv.h, s, v: 1 })), opacity, bg));
+    const vLo = vd ?? (lum0 > Ldark ? 0 : 1);
+    const vHi = vl ?? (lum1 < Llight ? 1 : 0);
+    if (vd !== null) dark.push([s * 100, (1 - vd) * 100]);
+    if (vl !== null) light.push([s * 100, (1 - vl) * 100]);
+    lo.push([s * 100, (1 - Math.min(vLo, vHi)) * 100]);
+    hi.push([s * 100, (1 - Math.max(vLo, vHi)) * 100]);
+  }
+  const poly = [...hi, ...lo.reverse()].map((p) => p.join(',')).join(' ');
+  const line = (pts: [number, number][]) => pts.map((p) => p.join(',')).join(' ');
+  return (
+    <svg data-contrast-boundary className="pointer-events-none absolute inset-0 size-full overflow-hidden rounded-[6px]" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <pattern id="contrast-dots" width="2.4" height="2.4" patternUnits="userSpaceOnUse">
+          <circle cx="1.2" cy="1.2" r="0.35" fill="rgba(255,255,255,0.55)" />
+        </pattern>
+      </defs>
+      <polygon points={poly} fill="url(#contrast-dots)" />
+      {dark.length > 1 && <polyline points={line(dark)} fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />}
+      {light.length > 1 && <polyline points={line(light)} fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />}
+    </svg>
+  );
+}
+
+/** the nearest colour (same hue and saturation) that meets the ratio, or null */
+function correctColor(color: string, opacity: number, bg: string, need: number): string | null {
+  const hsv = rgbToHsv(...hexToRgb(color));
+  const Lb = luminance(bg);
+  const passes = (hex: string) => contrastRatio(lumOf(...over(hex, opacity, bg)), Lb) >= need;
+  const cands: string[] = [];
+  for (const s of [hsv.s, 0]) {
+    const vd = vAt(hsv.h, s, opacity, bg, (Lb + 0.05) / need - 0.05);
+    const vl = vAt(hsv.h, s, opacity, bg, need * (Lb + 0.05) - 0.05);
+    for (const [v, step] of [
+      [vd, -1],
+      [vl, 1],
+    ] as [number | null, number][]) {
+      if (v === null) continue;
+      let vv = v;
+      let hex = rgbToHex(...hsvToRgb({ h: hsv.h, s, v: vv }));
+      for (let i = 0; i < 40 && !passes(hex); i++) {
+        vv = clamp(vv + step * 0.002);
+        hex = rgbToHex(...hsvToRgb({ h: hsv.h, s, v: vv }));
+      }
+      if (passes(hex)) cands.push(hex);
+    }
+    if (cands.length) break;
+  }
+  if (!cands.length) return null;
+  const dist = (hex: string) => Math.abs(rgbToHsv(...hexToRgb(hex)).v - hsv.v);
+  return cands.sort((a, b) => dist(a) - dist(b))[0];
+}
+
+/** A small dark menu (Figma's), anchored under a button. */
+function Menu({ at, onClose, children }: { at: DOMRect; onClose: () => void; children: ReactNode }) {
+  return (
+    <>
+      <div className="fixed inset-0 z-[90]" data-menu-scrim onPointerDown={(e) => (e.stopPropagation(), onClose())} />
+      <div data-paint-menu className="fixed z-[91] min-w-[180px] rounded-[13px] bg-[#1e1e1e] py-2 text-[11.5px] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left: Math.min(at.left, window.innerWidth - 200), top: Math.min(at.bottom + 4, window.innerHeight - 420) }} onPointerDown={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </>
+  );
+}
+function MenuItem({ on, disabled, onClick, children }: { on?: boolean; disabled?: boolean; onClick?: () => void; children: ReactNode }) {
+  return (
+    <button type="button" role="menuitemradio" aria-checked={!!on} disabled={disabled} className={`flex h-6 w-full items-center gap-1.5 px-2 text-left ${disabled ? 'text-[#6b6b6b]' : 'hover:bg-[#0d99ff]'}`} onClick={onClick}>
+      <span className="grid w-4 place-items-center">{on && <Check size={12} />}</span>
+      {children}
+    </button>
+  );
+}
+
+const ADJ_LABEL: Record<AdjustKey, string> = { exposure: 'Exposure', contrast: 'Contrast', saturation: 'Saturation', temperature: 'Temperature', tint: 'Tint', highlights: 'Highlights', shadows: 'Shadows' };
+
+/** The pattern / gradient / image parts need the board: its document (for a pattern's source and the image size)
+ *  and the layer being painted. */
+export interface PaintBoard {
+  doc: BoardDoc;
+  node: string;
+  /** select and zoom to a layer (Go to source) */
+  goTo: (id: string) => void;
+}
+
 /** The popover itself, anchored beside the swatch that opened it (left of the panel, as Figma places it). */
 export function PaintPopover({
   paint,
@@ -291,6 +465,10 @@ export function PaintPopover({
   onPickImage,
   allowTypes = true,
   title,
+  target,
+  board,
+  contrast,
+  initialTab = 'custom',
 }: {
   paint: Paint;
   anchor: { x: number; y: number };
@@ -301,57 +479,135 @@ export function PaintPopover({
   library?: LibraryColor[];
   onLibrary?: (c: LibraryColor) => void;
   onPickImage?: () => void;
-  /** Solid / Gradient / Image (fills and strokes); off for a plain colour such as a shadow */
+  /** Solid / Gradient / Pattern / Image (fills and strokes); off for a plain colour such as a shadow */
   allowTypes?: boolean;
   title?: string;
+  /** the paint being edited, so the canvas shows its handles (gradient) and crop mode (image) */
+  target?: PaintEdit;
+  board?: PaintBoard;
+  /** the contrast checker's reference (Figma's contrast button); absent = no checker */
+  contrast?: ContrastInfo;
+  initialTab?: 'custom' | 'libraries';
 }) {
-  const [tab, setTab] = useState<'custom' | 'libraries'>('custom');
-  const [sel, setSel] = useState(0);
+  const [tab, setTab] = useState<'custom' | 'libraries'>(initialTab);
+  const ui = usePaintUI();
+  const sel = target && ui.edit?.node === target.node && ui.edit.kind === target.kind && ui.edit.index === target.index ? ui.stop : 0;
+  const [selLocal, setSelLocal] = useState(0);
+  const selIdx = target ? sel : selLocal;
+  const setSel = (i: number) => (target ? paintUI.setStop(i) : setSelLocal(i));
+  // the canvas draws this paint's handles while the popover is open
+  useEffect(() => {
+    if (!target) return;
+    paintUI.setEdit(target);
+    return () => {
+      const e = paintUI.get().edit;
+      if (e && e.node === target.node && e.kind === target.kind && e.index === target.index) paintUI.setEdit(null);
+    };
+  }, [target?.node, target?.kind, target?.index]); // eslint-disable-line react-hooks/exhaustive-deps
   const W = 240;
   const ref = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(anchor.y - 12);
+  const [nested, setNested] = useState<number | null>(null); // the stop whose own colour picker is open
+  const [picking, setPicking] = useState(false); // pattern: choosing the source on the canvas
+  const [menu, setMenu] = useState<{ which: 'blend' | 'contrast'; at: DOMRect } | null>(null);
+  const [checker, setChecker] = useState(false);
+  const [cat, setCat] = useState<ContrastCategory>('AUTO');
+  const [level, setLevel] = useState<'AA' | 'AAA'>('AA');
+  const [details, setDetails] = useState(false);
+  const layers = useRef({ nested, picking, menu, details });
+  layers.current = { nested, picking, menu, details };
   useEffect(() => {
-    // keep the whole card on screen
-    const h = ref.current?.offsetHeight ?? 560;
-    setTop(Math.max(8, Math.min(anchor.y - 12, window.innerHeight - h - 8)));
-  }, [anchor.y, tab, paint.type, paint.gradient]);
+    // keep the whole card on screen, also as it grows (a pattern's source, more stops, the contrast row)
+    const el = ref.current;
+    const fit = () => setTop(Math.max(8, Math.min(anchor.y - 12, window.innerHeight - (el?.offsetHeight ?? 560) - 8)));
+    fit();
+    if (!el) return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [anchor.y, tab]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         // an unfinished edit in one of the picker's fields: Escape cancels that edit (the field reverts) and
-        // the picker stays open, as in Figma; with nothing pending, Escape closes the picker
+        // the picker stays open, as in Figma; then the innermost surface closes first — a menu, the stop's own
+        // picker, source picking — and with nothing else open, Escape closes the picker
         const t = e.target as HTMLElement | null;
-        if (t instanceof HTMLInputElement && ref.current?.contains(t) && t.dataset.dirty === '1') return;
+        if (t instanceof HTMLInputElement && t.closest('[data-paint-popover], [data-stop-picker]') && t.dataset.dirty === '1') return;
+        // image crop mode on the canvas takes Escape first (it ends crop mode, the picker stays)
+        if (paintUI.get().crop) return;
         e.stopImmediatePropagation();
+        const L = layers.current;
+        if (L.menu) return setMenu(null);
+        if (L.details) return setDetails(false);
+        if (L.nested !== null) return (onEnd(), setNested(null));
+        if (L.picking) return setPicking(false);
         onEnd();
         close();
       }
-      // Delete / Backspace removes the selected gradient stop (not the layer), as in Figma
+      // Delete / Backspace removes the selected gradient stop (not the layer), as in Figma; the last stop stays
       if ((e.key === 'Delete' || e.key === 'Backspace') && paint.type === 'LINEAR' && !(e.target instanceof HTMLInputElement)) {
         const st = stopsOfPaint(paint);
+        e.preventDefault();
+        e.stopImmediatePropagation();
         if (st.length > 1) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          const next = st.filter((_, j) => j !== sel);
+          const next = st.filter((_, j) => j !== selIdx);
           onChange({ stops: next, color: next[0].color, to: next[next.length - 1].color }, false);
           setSel(0);
+          setNested(null);
         }
       }
     };
     window.addEventListener('keydown', k, true);
     return () => window.removeEventListener('keydown', k, true);
-  }, [close, onEnd, onChange, paint, sel]);
-  const type: PaintKind = paint.type === 'LINEAR' ? 'GRADIENT' : paint.type === 'IMAGE' ? 'IMAGE' : 'SOLID';
+  }); // re-bound each render: it reads the latest paint and selection
+  // pattern source picking: the next click on a layer on the canvas becomes the source
+  useEffect(() => {
+    if (!picking || !board) return;
+    const down = (e: PointerEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('[data-paint-popover]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const hit = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x instanceof HTMLElement && x.dataset.node && board.doc.nodes[x.dataset.node]) as HTMLElement | undefined;
+      if (!hit) return;
+      // Figma picks the top-level layer under the pointer (never the painted layer or anything holding it)
+      const chain: string[] = [];
+      for (let id: string | undefined = hit.dataset.node; id && board.doc.nodes[id]; id = board.doc.nodes[id].parent) chain.unshift(id);
+      const pick = chain.find((id) => id !== board.node && !isAncestorIn(board.doc, id, board.node));
+      if (!pick) return;
+      const src = board.doc.nodes[pick];
+      const solid = src.fills.filter((f) => f.visible && f.type === 'SOLID').slice(-1)[0];
+      onChange({ source: pick, ...(solid ? { color: solid.color } : {}) }, false);
+      onEnd();
+      setPicking(false);
+    };
+    const prevCursor = document.body.style.cursor;
+    document.body.style.cursor = 'crosshair';
+    window.addEventListener('pointerdown', down, true);
+    return () => {
+      window.removeEventListener('pointerdown', down, true);
+      document.body.style.cursor = prevCursor;
+    };
+  }, [picking, board, onChange, onEnd]);
+  const type: PaintKind = paint.type === 'LINEAR' ? 'GRADIENT' : paint.type === 'IMAGE' ? 'IMAGE' : paint.type === 'PATTERN' ? 'PATTERN' : 'SOLID';
   const stops = stopsOfPaint(paint);
-  const cur = stops[Math.min(sel, stops.length - 1)];
+  const cur = stops[Math.min(selIdx, stops.length - 1)];
   // stops keep their own alpha; the paint's opacity (the row's %) is left as it is
   const setStops = (next: Stop[], live: boolean) => onChange({ stops: next, color: [...next].sort((a, b) => a.pos - b.pos)[0].color, to: [...next].sort((a, b) => a.pos - b.pos)[next.length - 1].color }, live);
+  const setStop = (i: number, patch: Partial<Stop>, live: boolean) => setStops(stops.map((s, j) => (j === i ? { ...s, ...patch } : s)), live);
   const setType = (t: PaintKind) => {
     if (t === type) return;
-    if (t === 'IMAGE') return onPickImage?.();
-    if (t === 'SOLID') onChange({ type: 'SOLID', color: cur?.color ?? paint.color, opacity: cur?.opacity ?? paint.opacity }, false);
-    else onChange({ type: 'LINEAR', gradient: 'LINEAR', angle: 180, stops: [{ pos: 0, color: paint.color, opacity: 1 }, { pos: 1, color: shade(paint.color, 0.6), opacity: 1 }], opacity: paint.opacity }, false);
+    setNested(null);
+    setPicking(false);
+    const keep = { blend: paint.blend };
+    if (t === 'IMAGE') onChange({ type: 'IMAGE', ...keep, fit: paint.fit ?? 'FILL', opacity: 1 }, false);
+    else if (t === 'PATTERN') onChange({ type: 'PATTERN', ...keep, tile: paint.tile ?? 'RECTANGULAR', scale: paint.scale ?? 1, spacing: paint.spacing ?? { x: 0, y: 0 }, align: paint.align ?? { h: 'START', v: 'START' } }, false);
+    else if (t === 'SOLID') onChange({ type: 'SOLID', color: type === 'GRADIENT' ? (cur?.color ?? paint.color) : paint.color, opacity: type === 'GRADIENT' ? (cur?.opacity ?? paint.opacity) : 1 }, false);
+    // Figma's default gradient: the colour to a mid grey, both opaque (white → #999999 on a white fill)
+    else onChange({ type: 'LINEAR', gradient: 'LINEAR', angle: 180, handles: undefined, stops: [{ pos: 0, color: paint.color, opacity: 1 }, { pos: 1, color: shade(paint.color, 0.6), opacity: 1 }], opacity: 1 }, false);
     setSel(0);
+    onEnd();
   };
   const box: CSSProperties = { left: Math.max(8, anchor.x - W - 16), top, width: W };
   const TypeBtn = ({ t, label, children }: { t: PaintKind; label: string; children: ReactNode }) => (
@@ -359,14 +615,31 @@ export function PaintPopover({
       {children}
     </button>
   );
+  const IconB = ({ label, onClick, on, children, ...rest }: { label: string; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; on?: boolean; children: ReactNode; [k: `data-${string}`]: string | undefined }) => (
+    <button type="button" title={label} aria-label={label} aria-pressed={on} className={`grid size-6 shrink-0 place-items-center rounded-[5px] ${on ? 'bg-[#4a4a4a] text-white' : 'text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white'}`} onClick={onClick} {...rest}>
+      {children}
+    </button>
+  );
+  // contrast: the effective category and threshold
+  const effCat: Exclude<ContrastCategory, 'AUTO'> = cat !== 'AUTO' ? cat : contrast?.text ? (contrast.text.size >= 24 || (contrast.text.size >= 18.66 && contrast.text.weight >= 700) ? 'LARGE' : 'NORMAL') : 'GRAPHICS';
+  const th = thresholds(effCat);
+  const lvl = level === 'AAA' && th.AAA ? 'AAA' : 'AA';
+  const need = lvl === 'AAA' ? th.AAA! : th.AA;
+  const ratio = contrast ? contrastRatio(lumOf(...over(paint.color, paint.opacity, contrast.background)), luminance(contrast.background)) : 0;
+  const pass = ratio >= need;
+  const fixed = contrast && !pass ? correctColor(paint.color, paint.opacity, contrast.background, need) : null;
+  const imgFilterId = `pp-img-${paint.id.replace(/[^\w-]/g, '')}`;
+  const adj = paint.type === 'IMAGE' && hasAdjust(paint) ? adjustFilter(paint.adjust!) : null;
+  const doc = board?.doc;
+  const src = paint.type === 'PATTERN' && paint.source && doc ? doc.nodes[paint.source] : undefined;
   return (
     <>
-      <div className="fixed inset-0 z-[80]" onPointerDown={() => (onEnd(), close())} />
-      <div ref={ref} data-paint-popover className="fixed z-[81] flex flex-col rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={box} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="fixed inset-0 z-[80]" style={{ pointerEvents: picking ? 'none' : undefined }} onPointerDown={() => (onEnd(), close())} />
+      <div ref={ref} data-paint-popover className="fixed z-[81] flex max-h-[calc(100vh-16px)] flex-col overflow-y-auto rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={box} onPointerDown={(e) => e.stopPropagation()}>
         {/* header: Custom / Libraries, close */}
-        <div className="flex h-11 items-center gap-1 border-b border-[#3a3a3a] px-2">
+        <div className="flex h-11 shrink-0 items-center gap-1 border-b border-[#3a3a3a] px-2">
           {(['custom', 'libraries'] as const).map((t) => (
-            <button key={t} type="button" className={`h-7 rounded-[6px] px-2 text-[11.5px] font-medium ${tab === t ? 'bg-[#3a3a3a] text-white' : 'text-[#9a9a9a] hover:text-white'}`} onClick={() => setTab(t)}>
+            <button key={t} type="button" className={`h-6 rounded-[5px] px-2 text-[11.5px] font-medium ${tab === t ? 'bg-[#3a3a3a] text-white' : 'text-[#9a9a9a] hover:text-white'}`} onClick={() => setTab(t)}>
               {t === 'custom' ? 'Custom' : 'Libraries'}
             </button>
           ))}
@@ -376,100 +649,576 @@ export function PaintPopover({
           </button>
         </div>
         {tab === 'libraries' ? (
-          <div data-paint-library className="max-h-[360px] overflow-y-auto p-2">
-            {!library?.length && <div className="px-1 py-3 text-[11px] leading-relaxed text-[#8c8c8c]">This file has no colour styles or colour variables yet.</div>}
-            {library?.map((c) => (
-              <button key={c.id} type="button" className="flex h-6 w-full items-center gap-2 rounded-[5px] px-1.5 text-left text-[11.5px] hover:bg-[#3a3a3a]" onClick={() => (onLibrary?.(c), close())}>
-                <span className="size-4 shrink-0 rounded-[4px] ring-1 ring-white/15" style={{ background: c.color }} />
-                <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                <span className="text-[10px] text-[#8c8c8c]">{c.kind === 'style' ? 'Style' : 'Variable'}</span>
-              </button>
-            ))}
-          </div>
+          <LibraryList library={library} onPick={(c) => (onLibrary?.(c), close())} />
         ) : (
           <>
             {allowTypes && (
-              <div className="flex items-center gap-1 border-b border-[#3a3a3a] px-2 py-1.5">
+              <div className="flex shrink-0 items-center gap-1 border-b border-[#3a3a3a] px-2 py-1.5">
                 <TypeBtn t="SOLID" label="Solid">
                   <Square size={14} fill="currentColor" />
                 </TypeBtn>
                 <TypeBtn t="GRADIENT" label="Gradient">
                   <span className="size-[14px] rounded-[3px]" style={{ background: 'linear-gradient(135deg, currentColor, transparent)', border: '1.5px solid currentColor' }} />
                 </TypeBtn>
+                {board && (
+                  <TypeBtn t="PATTERN" label="Pattern">
+                    <Grid2x2 size={14} />
+                  </TypeBtn>
+                )}
                 {onPickImage && (
                   <TypeBtn t="IMAGE" label="Image">
                     <ImageIcon size={15} />
                   </TypeBtn>
                 )}
+                <span className="flex-1" />
+                {/* per-paint blend: fills (the Board draws stroke paints as one flat colour) */}
+                {board && <IconB label="Blend mode" data-paint-blend={paint.blend ?? 'normal'} on={!!paint.blend && paint.blend !== 'normal'} onClick={(e) => setMenu({ which: 'blend', at: e.currentTarget.getBoundingClientRect() })}>
+                  <Droplet size={14} />
+                </IconB>}
+                {contrast && type === 'SOLID' && (
+                  <IconB label="Contrast" data-contrast-toggle="" on={checker} onClick={() => setChecker(!checker)}>
+                    <Contrast size={14} />
+                  </IconB>
+                )}
               </div>
             )}
             <div className="flex flex-col gap-3 p-4">
+              {type === 'SOLID' && checker && contrast && (
+                <div data-contrast className="relative flex h-6 items-center gap-1 text-[11px]">
+                  <button type="button" data-contrast-ratio className="flex h-6 items-center gap-1.5 rounded-[5px] px-1 hover:bg-[#3a3a3a]" title="Show details" onClick={() => setDetails(!details)}>
+                    <span className="size-3 rounded-full ring-1 ring-white/30" style={{ background: `linear-gradient(90deg, ${paint.color} 50%, ${contrast.background} 50%)` }} />
+                    <span className="tabular-nums">{(Math.floor(ratio * 100) / 100).toFixed(2)} : 1</span>
+                  </button>
+                  <span className="flex-1" />
+                  <button
+                    type="button"
+                    data-contrast-level={pass ? 'pass' : 'fail'}
+                    disabled={pass || !fixed}
+                    title={pass ? `Passes ${lvl}` : `Fix to meet ${lvl}`}
+                    className={`flex h-6 items-center gap-1 rounded-[5px] px-1 ${pass ? 'text-white' : 'text-white hover:bg-[#3a3a3a]'}`}
+                    onClick={() => {
+                      if (!fixed) return;
+                      onChange({ color: fixed, var: undefined }, false);
+                      onEnd();
+                    }}
+                  >
+                    {pass ? <CircleCheck size={12} /> : <Ban size={12} />}
+                    {lvl}
+                  </button>
+                  <IconB label="Contrast settings" data-contrast-settings="" on={menu?.which === 'contrast'} onClick={(e) => setMenu({ which: 'contrast', at: e.currentTarget.getBoundingClientRect() })}>
+                    <SlidersHorizontal size={13} />
+                  </IconB>
+                  {details && (
+                    <div data-contrast-details className="absolute left-0 top-7 z-10 w-[208px] rounded-[8px] bg-[#1e1e1e] p-2 text-[11px] shadow-lg ring-1 ring-black/40">
+                      <div className="flex items-center justify-between py-0.5">
+                        <span className="text-[#9a9a9a]">Foreground</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="size-3 rounded-[3px] ring-1 ring-white/20" style={{ background: paint.color }} />
+                          {paint.color.replace('#', '')}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between py-0.5">
+                        <span className="text-[#9a9a9a]">Background</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="size-3 rounded-[3px] ring-1 ring-white/20" style={{ background: contrast.background }} />
+                          {contrast.background.replace('#', '').toUpperCase()}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               {type === 'GRADIENT' && (
                 <>
                   <div className="flex items-center gap-1">
-                    <select data-gradient-kind aria-label="Gradient type" className="h-6 flex-1 cursor-pointer rounded-[5px] border border-transparent bg-[#383838] px-1.5 text-[11.5px] text-white outline-none hover:border-[#4a4a4a]" value={paint.gradient ?? 'LINEAR'} onChange={(e) => onChange({ gradient: e.target.value as Paint['gradient'], ...(e.target.value !== 'LINEAR' && !paint.center ? { center: { x: 0.5, y: 0.5 }, radius: { x: 0.5, y: 0.5 } } : {}) }, false)} onKeyDown={(e) => e.stopPropagation()}>
+                    <select data-gradient-kind aria-label="Gradient type" className="h-6 w-[96px] cursor-pointer rounded-[5px] border border-transparent bg-[#383838] px-1.5 text-[11.5px] text-white outline-none hover:border-[#4a4a4a]" value={paint.gradient ?? 'LINEAR'} onChange={(e) => onChange({ gradient: e.target.value as Paint['gradient'], handles: undefined, ...(e.target.value !== 'LINEAR' && !paint.center ? { center: { x: 0.5, y: 0.5 }, radius: { x: 0.5, y: 0.5 } } : {}) }, false)} onKeyDown={(e) => e.stopPropagation()}>
                       {GRAD_KINDS.map((k) => (
                         <option key={k.id} value={k.id}>
                           {k.label}
                         </option>
                       ))}
                     </select>
-                    <button type="button" title="Flip" aria-label="Flip gradient" className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => setStops(stops.map((s) => ({ ...s, pos: Math.round((1 - s.pos) * 100) / 100 })), false)}>
+                    <span className="flex-1" />
+                    <IconB label="Flip gradient" onClick={() => setStops(stops.map((s) => ({ ...s, pos: Math.round((1 - s.pos) * 10000) / 10000 })), false)}>
                       <ArrowLeftRight size={14} />
-                    </button>
-                    <button type="button" title="Rotate 90°" aria-label="Rotate gradient" className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => onChange({ angle: (((paint.angle ?? (paint.gradient === 'LINEAR' || !paint.gradient ? 180 : 0)) + 90) % 360) }, false)}>
+                    </IconB>
+                    <IconB
+                      label="Rotate gradient"
+                      onClick={() => {
+                        // a quarter turn of the handles about the box centre (or the angle, for a gradient never moved on the canvas)
+                        if (paint.handles?.length === 3) onChange({ handles: paint.handles.map((h) => ({ x: Math.round((1 - h.y) * 10000) / 10000, y: Math.round(h.x * 10000) / 10000 })) }, false);
+                        else onChange({ angle: ((paint.angle ?? (paint.gradient === 'LINEAR' || !paint.gradient ? 180 : 0)) + 90) % 360 }, false);
+                      }}
+                    >
                       <RotateCw size={14} />
-                    </button>
+                    </IconB>
                   </div>
-                  <GradientBar stops={stops} selected={Math.min(sel, stops.length - 1)} onSelect={setSel} onChange={(s) => setStops(s, true)} onEnd={onEnd} />
+                  <GradientBar stops={stops} selected={Math.min(selIdx, stops.length - 1)} onSelect={setSel} onChange={(s) => setStops(s, true)} onEnd={onEnd} />
+                  <div data-stops className="-mx-4 flex flex-col">
+                    <div className="flex h-8 items-center px-4 text-[11px] font-medium">
+                      <span className="flex-1">Stops</span>
+                      <IconB
+                        label="Add gradient stop"
+                        onClick={() => {
+                          // Figma adds the new stop halfway between the selected stop and the next one
+                          const order = [...stops].map((s, i) => ({ ...s, i })).sort((a, b) => a.pos - b.pos);
+                          const k = order.findIndex((s) => s.i === Math.min(selIdx, stops.length - 1));
+                          const a = order[k];
+                          const b = order[k + 1] ?? order[k - 1] ?? a;
+                          const t = 0.5;
+                          const [ar, ag, ab] = hexToRgb(a.color);
+                          const [br, bg, bb] = hexToRgb(b.color);
+                          const next = [...stops, { pos: Math.round(((a.pos + b.pos) / 2) * 10000) / 10000, color: rgbToHex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t), opacity: Math.round((a.opacity + (b.opacity - a.opacity) * t) * 100) / 100 }];
+                          setStops(next, false);
+                          setSel(next.length - 1);
+                          onEnd();
+                        }}
+                      >
+                        <Plus size={14} />
+                      </IconB>
+                    </div>
+                    {[...stops]
+                      .map((s, i) => ({ s, i }))
+                      .sort((a, b) => a.s.pos - b.s.pos)
+                      .map(({ s, i }) => (
+                        <div key={i} data-stop-row={i} aria-selected={i === selIdx} className={`flex h-8 items-center gap-1 px-4 ${i === selIdx ? 'bg-[#0d99ff]/20' : ''}`} onPointerDown={() => setSel(i)}>
+                          <Field label="Gradient stop position" width={48} value={`${Math.round(s.pos * 10000) / 100}%`} onCommit={(v) => { const n = parseFloat(v); if (!isNaN(n)) (setStop(i, { pos: clamp(Math.round(n * 100) / 10000) }, false), onEnd()); }} />
+                          <label className="flex h-6 min-w-0 flex-1 items-center gap-1.5 rounded-[5px] bg-[#383838] pl-1 pr-1.5 text-[11px]">
+                            <button type="button" data-stop-swatch={i} aria-label="Gradient stop colour" className="relative size-4 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-white/15" style={{ background: CHECKER }} onClick={() => (setSel(i), setNested(nested === i ? null : i))}>
+                              <span className="absolute inset-0" style={{ background: rgba(s.color, s.opacity) }} />
+                            </button>
+                            <StopHex color={s.color} onCommit={(hex) => (setStop(i, { color: hex }, false), onEnd())} />
+                            <StopPct value={s.opacity} onCommit={(o) => (setStop(i, { opacity: o }, false), onEnd())} />
+                          </label>
+                          <IconB label="Delete gradient stop" onClick={() => { if (stops.length <= 1) return; const next = stops.filter((_, j) => j !== i); setStops(next, false); setSel(0); setNested(null); onEnd(); }}>
+                            <Minus size={14} />
+                          </IconB>
+                        </div>
+                      ))}
+                  </div>
                 </>
               )}
-              {type === 'IMAGE' ? (
-                <div className="flex flex-col gap-2">
-                  <div className="h-[140px] rounded-[6px] bg-cover bg-center ring-1 ring-black/30" style={{ background: paint.src ? `center / cover no-repeat url("${paint.src}")` : CHECKER }} />
-                  <div className="flex items-center gap-1.5">
-                    <select aria-label="Image fit" className="h-6 flex-1 cursor-pointer rounded-[5px] bg-[#383838] px-1.5 text-[11.5px] text-white outline-none" value={paint.fit ?? 'FILL'} onChange={(e) => onChange({ fit: e.target.value as Paint['fit'] }, false)} onKeyDown={(e) => e.stopPropagation()}>
-                      <option value="FILL">Fill</option>
-                      <option value="FIT">Fit</option>
-                    </select>
-                    <button type="button" className="h-6 rounded-[5px] bg-[#383838] px-2.5 text-[11.5px] hover:bg-[#444]" onClick={onPickImage}>
-                      Choose image…
+              {type === 'PATTERN' && (
+                <>
+                  <div className="group relative grid h-[208px] place-items-center overflow-hidden rounded-[6px] bg-[#7a7a7a] ring-1 ring-black/30" data-pattern-preview>
+                    {src && doc && <SourcePreview doc={doc} id={src.id} />}
+                    <button type="button" data-pattern-select aria-pressed={picking} className={`absolute flex h-6 items-center gap-1.5 rounded-[5px] px-2 text-[11.5px] ${picking ? 'bg-[#0d99ff] text-white' : 'bg-white text-[#1e1e1e]'} ${src && !picking ? 'opacity-0 group-hover:opacity-100' : ''}`} onClick={() => setPicking(!picking)}>
+                      <Target size={13} />
+                      {picking ? 'Click a layer…' : 'Select source…'}
                     </button>
                   </div>
-                </div>
-              ) : (
+                  {paint.source && (
+                    <div className="flex h-6 items-center gap-1.5 text-[11px]" data-pattern-source={paint.source}>
+                      <Square size={11} className="text-[#9a9a9a]" />
+                      <span className="min-w-0 flex-1 truncate">{src ? src.name : 'Source deleted'}</span>
+                      {src && board && (
+                        <IconB label="Go to source" onClick={() => board.goTo(src.id)}>
+                          <Target size={14} />
+                        </IconB>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+              {type === 'IMAGE' && (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <select data-image-fit aria-label="Image fit" className="h-6 w-[96px] cursor-pointer rounded-[5px] bg-[#383838] px-1.5 text-[11.5px] text-white outline-none" value={paint.fit ?? 'FILL'} onChange={(e) => {
+                      const fit = e.target.value as Paint['fit'];
+                      const iw = paint.imageSize?.w;
+                      const ih = paint.imageSize?.h;
+                      const n = board?.doc.nodes[board.node];
+                      onChange({ fit, ...(fit === 'CROP' && !paint.crop && iw && ih && n ? { crop: cropFromFill(paint, n.w, n.h, iw, ih) } : {}), ...(fit === 'TILE' && !paint.scale ? { scale: 1 } : {}) }, false);
+                      onEnd();
+                      // Crop shows the image's boundary on the canvas to drag (Figma's crop mode)
+                      if (fit === 'CROP' && target) paintUI.setCrop({ node: target.node, index: target.index });
+                    }} onKeyDown={(e) => e.stopPropagation()}>
+                      <option value="FILL">Fill</option>
+                      <option value="FIT">Fit</option>
+                      <option value="CROP">Crop</option>
+                      <option value="TILE">Tile</option>
+                    </select>
+                    {paint.fit === 'TILE' && <Field label="Tile scale" width={64} value={`${Math.round((paint.scale ?? 1) * 100)}%`} onCommit={(v) => { const n = parseFloat(v); if (!isNaN(n) && n > 0) (onChange({ scale: Math.round(n * 100) / 10000 }, false), onEnd()); }} />}
+                    <span className="flex-1" />
+                    <IconB label="Rotate 90°" onClick={() => (onChange({ rotation: ((paint.rotation ?? 0) + 90) % 360 }, false), onEnd())}>
+                      <RotateCw size={14} />
+                    </IconB>
+                  </div>
+                  <div className="group relative h-[208px] overflow-hidden rounded-[6px] ring-1 ring-black/30" data-image-preview style={{ background: CHECKER }}>
+                    {adj && (
+                      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+                        <filter id={imgFilterId} colorInterpolationFilters="sRGB">
+                          <feComponentTransfer>
+                            <feFuncR type="table" tableValues={adj.r} />
+                            <feFuncG type="table" tableValues={adj.g} />
+                            <feFuncB type="table" tableValues={adj.b} />
+                          </feComponentTransfer>
+                          <feColorMatrix type="saturate" values={String(adj.sat)} />
+                        </filter>
+                      </svg>
+                    )}
+                    {paint.src && <div data-image-preview-img className="absolute inset-0" style={{ background: `center / contain no-repeat url("${paint.src}")`, transform: paint.rotation ? `rotate(${paint.rotation}deg)` : undefined, filter: adj ? `url(#${imgFilterId})` : undefined }} />}
+                    <div className={`absolute inset-0 grid place-items-center bg-black/30 ${paint.src ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`}>
+                      <button type="button" data-image-upload className="h-6 rounded-[5px] bg-[#0d99ff] px-2.5 text-[11.5px] text-white hover:bg-[#0b85e0]" onClick={onPickImage}>
+                        Upload from computer
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1.5" data-image-adjust>
+                    {ADJUSTMENTS.map((k) => (
+                      <label key={k} className="flex h-6 items-center text-[11px]">
+                        <span className="w-[88px] text-[#b3b3b3]">{ADJ_LABEL[k]}</span>
+                        <input
+                          type="range"
+                          aria-label={ADJ_LABEL[k]}
+                          data-adjust={k}
+                          min={-1}
+                          max={1}
+                          step={0.01}
+                          value={paint.adjust?.[k] ?? 0}
+                          className="paint-adjust h-4 min-w-0 flex-1 cursor-pointer accent-white"
+                          onChange={(e) => onChange({ adjust: { ...paint.adjust, [k]: Math.round(parseFloat(e.target.value) * 100) / 100 } }, true)}
+                          onPointerUp={onEnd}
+                          onKeyUp={onEnd}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          onDoubleClick={() => (onChange({ adjust: { ...paint.adjust, [k]: 0 } }, false), onEnd())}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+              {type === 'SOLID' && (
                 <ColorEditor
-                  color={type === 'GRADIENT' ? cur.color : paint.color}
-                  opacity={type === 'GRADIENT' ? cur.opacity : paint.opacity}
-                  onChange={(hex, op) => (type === 'GRADIENT' ? setStops(stops.map((s, j) => (j === Math.min(sel, stops.length - 1) ? { ...s, color: hex, opacity: op } : s)), true) : onChange({ color: hex, opacity: op, var: undefined }, true))}
+                  color={paint.color}
+                  opacity={paint.opacity}
+                  onChange={(hex, op) => onChange({ color: hex, opacity: op, var: undefined }, true)}
                   onEnd={onEnd}
+                  areaOverlay={checker && contrast ? (hsv) => <ContrastBoundary hsv={hsv} opacity={paint.opacity} bg={contrast.background} need={need} /> : undefined}
                 />
               )}
             </div>
-            {swatches.length > 0 && type !== 'IMAGE' && (
-              <div className="border-t border-[#3a3a3a] p-4">
-                <div className="mb-2 text-[11px] text-[#9a9a9a]">On this page</div>
-                <div data-swatches className="grid grid-cols-8 gap-1.5">
-                  {swatches.slice(0, 32).map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      title={c}
-                      className="aspect-square rounded-[4px] ring-1 ring-white/10 hover:ring-2 hover:ring-[#0D99FF]"
-                      style={{ background: c }}
-                      onClick={() => {
-                        if (type === 'GRADIENT') setStops(stops.map((s, j) => (j === Math.min(sel, stops.length - 1) ? { ...s, color: c } : s)), false);
-                        else onChange({ color: c, var: undefined }, false);
-                        onEnd();
-                      }}
-                    />
-                  ))}
+            {type === 'PATTERN' && (
+              <div data-pattern-controls className="grid grid-cols-[72px_1fr] items-center gap-x-2 gap-y-2 border-t border-[#3a3a3a] p-4 text-[11px]">
+                <span className="text-[#b3b3b3]">Tile type</span>
+                <div className="flex h-6 rounded-[5px] bg-[#383838] p-px">
+                  {(['RECTANGULAR', 'HEX'] as const).map((t) => {
+                    const on = t === 'RECTANGULAR' ? (paint.tile ?? 'RECTANGULAR') === 'RECTANGULAR' : paint.tile !== undefined && paint.tile !== 'RECTANGULAR';
+                    return (
+                      <button key={t} type="button" data-tile={t} aria-pressed={on} title={t === 'RECTANGULAR' ? 'Rectangular grid' : 'Hexagonal'} className={`grid flex-1 place-items-center rounded-[4px] ${on ? 'bg-[#2c2c2c] ring-1 ring-[#4a4a4a]' : 'text-[#9a9a9a]'}`} onClick={() => (onChange({ tile: t === 'RECTANGULAR' ? 'RECTANGULAR' : paint.tile === 'VERTICAL_HEXAGONAL' ? 'VERTICAL_HEXAGONAL' : 'HORIZONTAL_HEXAGONAL' }, false), onEnd())}>
+                        <span className="grid grid-cols-3 gap-[2px]">
+                          {Array.from({ length: 9 }, (_, j) => (
+                            <span key={j} className="size-[2px] rounded-full bg-current" style={t === 'HEX' && Math.floor(j / 3) === 1 ? { transform: 'translateX(2px)' } : undefined} />
+                          ))}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {paint.tile && paint.tile !== 'RECTANGULAR' && (
+                  <>
+                    <span className="text-[#b3b3b3]">Direction</span>
+                    <div className="flex h-6 rounded-[5px] bg-[#383838] p-px">
+                      {(['HORIZONTAL_HEXAGONAL', 'VERTICAL_HEXAGONAL'] as const).map((t) => (
+                        <button key={t} type="button" data-hex-dir={t === 'HORIZONTAL_HEXAGONAL' ? 'H' : 'V'} aria-pressed={paint.tile === t} title={t === 'HORIZONTAL_HEXAGONAL' ? 'Horizontal' : 'Vertical'} className={`grid flex-1 place-items-center rounded-[4px] ${paint.tile === t ? 'bg-[#2c2c2c] ring-1 ring-[#4a4a4a]' : 'text-[#9a9a9a]'}`} onClick={() => (onChange({ tile: t }, false), onEnd())}>
+                          {t === 'HORIZONTAL_HEXAGONAL' ? <ArrowRight size={13} /> : <ArrowDown size={13} />}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <span className="text-[#b3b3b3]">Scale</span>
+                <Field label="Pattern scale" value={`${Math.round((paint.scale ?? 1) * 10000) / 100}%`} onCommit={(v) => { const n = parseFloat(v); if (!isNaN(n) && n > 0) (onChange({ scale: Math.round(n * 100) / 10000 }, false), onEnd()); }} />
+                <span className="self-start pt-1 text-[#b3b3b3]">Spacing</span>
+                <div className="flex flex-col gap-2">
+                  <Field label="Pattern spacing X" prefix="X" value={`${Math.round((paint.spacing?.x ?? 0) * 10000) / 100}%`} onCommit={(v) => { const n = parseFloat(v); if (!isNaN(n)) (onChange({ spacing: { x: Math.round(n * 100) / 10000, y: paint.spacing?.y ?? 0 } }, false), onEnd()); }} />
+                  <Field label="Pattern spacing Y" prefix="Y" value={`${Math.round((paint.spacing?.y ?? 0) * 10000) / 100}%`} onCommit={(v) => { const n = parseFloat(v); if (!isNaN(n)) (onChange({ spacing: { x: paint.spacing?.x ?? 0, y: Math.round(n * 100) / 10000 } }, false), onEnd()); }} />
+                </div>
+                <span className="self-start pt-1 text-[#b3b3b3]">Alignment</span>
+                <div className="grid h-[64px] grid-cols-3 grid-rows-3 rounded-[5px] bg-[#383838] p-1" data-pattern-align>
+                  {(['START', 'CENTER', 'END'] as const).flatMap((v) =>
+                    (['START', 'CENTER', 'END'] as const).map((h) => {
+                      const on = (paint.align?.h ?? 'START') === h && (paint.align?.v ?? 'START') === v;
+                      const name = `Align ${v === 'START' ? 'top' : v === 'END' ? 'bottom' : ''}${v !== 'CENTER' && h !== 'CENTER' ? ' ' : ''}${h === 'START' ? 'left' : h === 'END' ? 'right' : v === 'CENTER' ? 'center' : 'center'}`.replace('  ', ' ');
+                      return (
+                        <button key={h + v} type="button" title={name} aria-label={name} aria-pressed={on} data-align={`${h}-${v}`} className="grid place-items-center" onClick={() => (onChange({ align: { h, v } }, false), onEnd())}>
+                          <span className={on ? 'size-[9px] rounded-[2px] bg-[#0d99ff]' : 'size-[3px] rounded-full bg-[#8c8c8c]'} />
+                        </button>
+                      );
+                    }),
+                  )}
                 </div>
               </div>
+            )}
+            {swatches.length > 0 && type === 'SOLID' && (
+              <SwatchGrid swatches={swatches} onPick={(c) => (onChange({ color: c, var: undefined }, false), onEnd())} />
             )}
           </>
         )}
       </div>
+      {/* a gradient stop's own colour picker, beside the main one (Figma opens a second picker, without paint types) */}
+      {nested !== null && stops[nested] && type === 'GRADIENT' && (
+        <NestedPicker
+          left={Math.max(8, (box.left as number) - W - 8)}
+          top={top + 42}
+          stop={stops[nested]}
+          swatches={swatches}
+          library={library}
+          close={() => (onEnd(), setNested(null))}
+          onChange={(hex, op, live) => setStop(nested, { color: hex, opacity: op }, live)}
+          onEnd={onEnd}
+        />
+      )}
+      {menu?.which === 'blend' && (
+        <Menu at={menu.at} onClose={() => setMenu(null)}>
+          <div data-blend-menu>
+            {PAINT_BLENDS.map((g, gi) => (
+              <div key={gi} className={gi ? 'mt-1 border-t border-[#383838] pt-1' : ''}>
+                {g.map((m) => (
+                  <MenuItem key={m.value} on={(paint.blend ?? 'normal') === m.value} onClick={() => (onChange({ blend: m.value === 'normal' ? undefined : m.value }, false), onEnd(), setMenu(null))}>
+                    {m.label}
+                  </MenuItem>
+                ))}
+              </div>
+            ))}
+          </div>
+        </Menu>
+      )}
+      {menu?.which === 'contrast' && (
+        <Menu at={menu.at} onClose={() => setMenu(null)}>
+          <div data-contrast-menu>
+            <div className="px-2 pb-1 pt-0.5 text-[11px] text-[#8c8c8c]">Category</div>
+            {(['AUTO', 'LARGE', 'NORMAL', 'GRAPHICS'] as const).map((c) => (
+              <MenuItem key={c} on={cat === c} onClick={() => (setCat(c), setMenu(null))}>
+                {c === 'AUTO' ? `Auto (${effCatLabel(cat === 'AUTO' ? effCat : contrast?.text ? 'NORMAL' : 'GRAPHICS')})` : effCatLabel(c)}
+              </MenuItem>
+            ))}
+            <div className="mt-1 border-t border-[#383838] px-2 pb-1 pt-2 text-[11px] text-[#8c8c8c]">Level</div>
+            <MenuItem on={lvl === 'AA'} onClick={() => (setLevel('AA'), setMenu(null))}>
+              AA · {effCat === 'GRAPHICS' ? 'Essential' : 'Minimum'} ({th.AA} : 1)
+            </MenuItem>
+            <MenuItem on={lvl === 'AAA'} disabled={!th.AAA} onClick={() => (setLevel('AAA'), setMenu(null))}>
+              {th.AAA ? `AAA · Enhanced (${th.AAA} : 1)` : 'AAA · Only for text'}
+            </MenuItem>
+          </div>
+        </Menu>
+      )}
+    </>
+  );
+}
+const effCatLabel = (c: Exclude<ContrastCategory, 'AUTO'>) => (c === 'LARGE' ? 'Large text' : c === 'NORMAL' ? 'Normal text' : 'Graphics');
+
+function isAncestorIn(doc: BoardDoc, anc: string, id: string): boolean {
+  for (let cur = doc.nodes[id]?.parent, i = 0; cur && i < 200; cur = doc.nodes[cur]?.parent, i++) if (cur === anc) return true;
+  return false;
+}
+
+/** The pattern's source, scaled to fit the preview. */
+function SourcePreview({ doc, id }: { doc: BoardDoc; id: string }) {
+  const n = doc.nodes[id];
+  if (!n) return null;
+  const k = Math.min(184 / Math.max(1, n.w), 184 / Math.max(1, n.h));
+  return (
+    <div className="pointer-events-none absolute inset-0 grid place-items-center bg-white">
+      <div style={{ width: n.w * k, height: n.h * k, position: 'relative' }}>
+        <div style={{ position: 'absolute', left: 0, top: 0, width: n.w, height: n.h, transform: `scale(${k})`, transformOrigin: '0 0' }}>
+          <NodeCopy id={id} doc={doc} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LibraryList({ library, onPick }: { library?: LibraryColor[]; onPick: (c: LibraryColor) => void }) {
+  return (
+    <div data-paint-library className="max-h-[360px] overflow-y-auto p-2">
+      {!library?.length && <div className="px-1 py-3 text-[11px] leading-relaxed text-[#8c8c8c]">This file has no colour styles or colour variables yet.</div>}
+      {library?.map((c) => (
+        <button key={c.id} type="button" className="flex h-6 w-full items-center gap-2 rounded-[5px] px-1.5 text-left text-[11.5px] hover:bg-[#3a3a3a]" onClick={() => onPick(c)}>
+          <span className="size-4 shrink-0 rounded-[4px] ring-1 ring-white/15" style={{ background: c.color }} />
+          <span className="min-w-0 flex-1 truncate">{c.name}</span>
+          <span className="text-[10px] text-[#8c8c8c]">{c.kind === 'style' ? 'Style' : 'Variable'}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SwatchGrid({ swatches, onPick }: { swatches: string[]; onPick: (c: string) => void }) {
+  return (
+    <div className="border-t border-[#3a3a3a] p-4">
+      <div className="mb-2 text-[11px] text-[#9a9a9a]">On this page</div>
+      <div data-swatches className="grid grid-cols-8 gap-1.5">
+        {swatches.slice(0, 32).map((c) => (
+          <button key={c} type="button" title={c} className="aspect-square rounded-[4px] ring-1 ring-white/10 hover:ring-2 hover:ring-[#0D99FF]" style={{ background: c }} onClick={() => onPick(c)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A stop's hex, edited in its row (Enter commits, Escape reverts). */
+function StopHex({ color, onCommit }: { color: string; onCommit: (hex: string) => void }) {
+  const [t, setT] = useState(color.replace('#', '').toUpperCase());
+  useEffect(() => setT(color.replace('#', '').toUpperCase()), [color]);
+  const commit = () => {
+    let h = t.replace('#', '').trim();
+    if (/^[0-9a-f]{3}$/i.test(h)) h = h.split('').map((c) => c + c).join('');
+    if (/^[0-9a-f]{6}$/i.test(h) && `#${h.toUpperCase()}` !== color.toUpperCase()) onCommit(`#${h.toUpperCase()}`);
+    else setT(color.replace('#', '').toUpperCase());
+  };
+  return (
+    <input
+      aria-label="Gradient stop colour hex"
+      className="w-full min-w-0 bg-transparent uppercase outline-none"
+      value={t}
+      data-dirty={t !== color.replace('#', '').toUpperCase() ? '1' : undefined}
+      onChange={(e) => setT(e.target.value)}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') e.currentTarget.blur();
+        if (e.key === 'Escape') setT(color.replace('#', '').toUpperCase());
+      }}
+    />
+  );
+}
+function StopPct({ value, onCommit }: { value: number; onCommit: (o: number) => void }) {
+  const show = String(Math.round(value * 100));
+  const [t, setT] = useState(show);
+  useEffect(() => setT(show), [show]);
+  return (
+    <span className="flex w-[40px] shrink-0 items-center">
+      <input
+        aria-label="Gradient stop opacity"
+        className="w-full min-w-0 bg-transparent text-right outline-none"
+        value={t}
+        data-dirty={t !== show ? '1' : undefined}
+        onChange={(e) => setT(e.target.value)}
+        onFocus={(e) => e.currentTarget.select()}
+        onBlur={() => {
+          const n = parseFloat(t);
+          if (!isNaN(n) && Math.round(n) !== Math.round(value * 100)) onCommit(clamp(n / 100));
+          else setT(show);
+        }}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') setT(show);
+        }}
+      />
+      <span className="pl-0.5 text-[#8c8c8c]">%</span>
+    </span>
+  );
+}
+
+/** The stop's own picker: Custom / Libraries, the colour editor and the page's colours; no paint types. */
+function NestedPicker({ left, top, stop, swatches, library, close, onChange, onEnd }: { left: number; top: number; stop: Stop; swatches: string[]; library?: LibraryColor[]; close: () => void; onChange: (hex: string, op: number, live: boolean) => void; onEnd: () => void }) {
+  const [tab, setTab] = useState<'custom' | 'libraries'>('custom');
+  const ref = useRef<HTMLDivElement>(null);
+  const [y, setY] = useState(top);
+  useEffect(() => setY(Math.max(8, Math.min(top, window.innerHeight - (ref.current?.offsetHeight ?? 440) - 8))), [top, tab]);
+  return (
+    <div ref={ref} data-stop-picker className="fixed z-[82] flex w-[240px] flex-col rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left, top: y }} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex h-11 items-center gap-1 border-b border-[#3a3a3a] px-2">
+        {(['custom', 'libraries'] as const).map((t) => (
+          <button key={t} type="button" className={`h-6 rounded-[5px] px-2 text-[11.5px] font-medium ${tab === t ? 'bg-[#3a3a3a] text-white' : 'text-[#9a9a9a] hover:text-white'}`} onClick={() => setTab(t)}>
+            {t === 'custom' ? 'Custom' : 'Libraries'}
+          </button>
+        ))}
+        <button type="button" aria-label="Close" className="ml-auto grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={close}>
+          <X size={14} />
+        </button>
+      </div>
+      {tab === 'libraries' ? (
+        <LibraryList library={library} onPick={(c) => (onChange(c.color, stop.opacity, false), onEnd(), close())} />
+      ) : (
+        <>
+          <div className="p-4">
+            <ColorEditor color={stop.color} opacity={stop.opacity} onChange={(hex, op) => onChange(hex, op, true)} onEnd={onEnd} />
+          </div>
+          {swatches.length > 0 && <SwatchGrid swatches={swatches} onPick={(c) => (onChange(c, stop.opacity, false), onEnd())} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Figma's hex field in a fill row: typing edits the colour; while it is focused a list offers the typed colour,
+ *  the file's colour styles that match, and "See more" (the picker on Libraries). */
+export function HexCombo({ color, onChange, library, onLibrary, onSeeMore }: { color: string; onChange: (hex: string) => void; library: LibraryColor[]; onLibrary: (c: LibraryColor) => void; onSeeMore: () => void }) {
+  const [t, setT] = useState(color.replace('#', '').toUpperCase());
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => setT(color.replace('#', '').toUpperCase()), [color]);
+  const norm = (v: string) => {
+    let h = v.replace('#', '').trim();
+    if (/^[0-9a-f]{3}$/i.test(h)) h = h.split('').map((c) => c + c).join('');
+    if (/^[0-9a-f]{1,2}$/i.test(h)) h = h.padStart(2, '0').repeat(3);
+    return /^[0-9a-f]{6}$/i.test(h) ? `#${h.toUpperCase()}` : null;
+  };
+  const typed = norm(t);
+  const q = t.replace('#', '').trim().toLowerCase();
+  const matches = library.filter((c) => c.kind === 'style' && (!q || q === color.replace('#', '').toLowerCase() || c.name.toLowerCase().includes(q) || c.color.replace('#', '').toLowerCase().startsWith(q))).slice(0, 6);
+  const items: ({ k: 'hex'; hex: string } | { k: 'lib'; c: LibraryColor } | { k: 'more' })[] = [...(typed ? [{ k: 'hex' as const, hex: typed }] : []), ...matches.map((c) => ({ k: 'lib' as const, c })), { k: 'more' as const }];
+  const choose = (it: (typeof items)[number]) => {
+    setOpen(false);
+    if (it.k === 'hex') (it.hex !== color.toUpperCase() ? onChange(it.hex) : undefined, setT(it.hex.slice(1)));
+    else if (it.k === 'lib') onLibrary(it.c);
+    else onSeeMore();
+    ref.current?.blur();
+  };
+  const r = ref.current?.closest('[data-paint-row]')?.getBoundingClientRect() ?? ref.current?.getBoundingClientRect();
+  return (
+    <>
+      <input
+        ref={ref}
+        data-hex-combo
+        role="combobox"
+        aria-expanded={open}
+        aria-label="Colour hex"
+        className="w-full min-w-0 bg-transparent text-[11px] uppercase text-white outline-none"
+        value={t}
+        onChange={(e) => (setT(e.target.value), setOpen(true), setHi(0))}
+        onFocus={(e) => (e.currentTarget.select(), setOpen(true), setHi(0))}
+        onBlur={() => {
+          // a click in the list commits through it (it keeps focus with preventDefault)
+          setOpen(false);
+          if (typed && typed !== color.toUpperCase()) onChange(typed);
+          else setT(color.replace('#', '').toUpperCase());
+        }}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'ArrowDown') (e.preventDefault(), setHi((hi + 1) % items.length));
+          if (e.key === 'ArrowUp') (e.preventDefault(), setHi((hi - 1 + items.length) % items.length));
+          if (e.key === 'Enter') {
+            if (open && items[hi]) choose(items[hi]);
+            else e.currentTarget.blur();
+          }
+          if (e.key === 'Escape') {
+            // first Escape reverts the typing and closes the list; the field keeps focus
+            setT(color.replace('#', '').toUpperCase());
+            setOpen(false);
+          }
+        }}
+      />
+      {open && r && (
+        <div data-hex-suggest className="fixed z-[85] w-[224px] rounded-[13px] bg-white py-1.5 text-[11.5px] text-[#1e1e1e] shadow-[0_6px_24px_rgba(0,0,0,0.25)] ring-1 ring-black/10" style={{ left: r.left - 8, top: r.bottom + 6 }} onPointerDown={(e) => e.preventDefault()}>
+          {items.map((it, i) => (
+            <div key={i}>
+              {it.k === 'lib' && (i === 0 || items[i - 1].k === 'hex') && <div className="my-1.5 border-t border-[#e6e6e6]" />}
+              <button type="button" data-suggest={it.k} className={`mx-1.5 flex h-7 w-[calc(100%-12px)] items-center gap-2 rounded-[6px] px-1.5 text-left ${hi === i ? 'bg-[#f0f0f0]' : ''}`} onPointerEnter={() => setHi(i)} onClick={() => choose(it)}>
+                {it.k === 'hex' && <span className="size-3.5 rounded-[3px] ring-1 ring-black/15" style={{ background: it.hex }} />}
+                {it.k === 'lib' && <span className="size-3.5 rounded-full ring-1 ring-black/15" style={{ background: it.c.color }} />}
+                {it.k === 'more' && <span className="text-[#8c8c8c]">☰</span>}
+                <span className={it.k === 'more' ? 'text-[#8c8c8c]' : ''}>{it.k === 'hex' ? it.hex : it.k === 'lib' ? it.c.name : 'See more'}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

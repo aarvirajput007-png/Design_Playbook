@@ -22,7 +22,7 @@ export type Align = 'MIN' | 'CENTER' | 'MAX' | 'SPACE_BETWEEN';
 
 export interface Paint {
   id: string;
-  type: 'SOLID' | 'IMAGE' | 'LINEAR';
+  type: 'SOLID' | 'IMAGE' | 'LINEAR' | 'PATTERN';
   color: string; // #rrggbb
   opacity: number; // 0..1
   visible: boolean;
@@ -31,7 +31,29 @@ export interface Paint {
   /** IMAGE fills: url; LINEAR: second colour */
   src?: string;
   to?: string;
-  fit?: 'FILL' | 'FIT';
+  /** IMAGE: Figma's scale modes (CROP is Figma's STRETCH with an image transform) */
+  fit?: 'FILL' | 'FIT' | 'CROP' | 'TILE';
+  /** Figma's per-paint blend mode, as a CSS blend name ('normal' or absent = normal; 'plus-darker' / 'plus-lighter' for Plus darker / lighter) */
+  blend?: string;
+  /** IMAGE: the image turned in 90° steps, independent of the layer (Figma's Rotate 90°) */
+  rotation?: number;
+  /** IMAGE TILE: size against the image's own pixels (1 = 100%); PATTERN: tile size against the source (1 = 100%) */
+  scale?: number;
+  /** IMAGE CROP: where the whole image sits, as fractions of the layer box (x, y may be negative, w, h ≥ the visible part) */
+  crop?: { x: number; y: number; w: number; h: number };
+  /** IMAGE: the image's own pixel size, kept when it is chosen (tile and crop need it) */
+  imageSize?: { w: number; h: number };
+  /** IMAGE: Figma's seven adjustments, each -1 … 1 (0 = untouched) */
+  adjust?: { exposure?: number; contrast?: number; saturation?: number; temperature?: number; tint?: number; highlights?: number; shadows?: number };
+  /** PATTERN (Figma's pattern paint): the layer repeated, how it tiles, its scale, spacing (fractions of a tile) and alignment */
+  source?: string;
+  tile?: 'RECTANGULAR' | 'HORIZONTAL_HEXAGONAL' | 'VERTICAL_HEXAGONAL';
+  spacing?: { x: number; y: number };
+  align?: { h: 'START' | 'CENTER' | 'END'; v: 'START' | 'CENTER' | 'END' };
+  /** a gradient's three handles as Figma keeps them (gradientHandlePositions), fractions of the box: linear —
+   *  start, end, width; radial / angular / diamond — centre, first radius end, second radius end. Absent = derived
+   *  from `angle` / `center` / `radius` (older boards). */
+  handles?: { x: number; y: number }[];
   /** a gradient (type LINEAR): Figma's kind, its stops, its angle (CSS degrees, 180 = top → bottom), and for the
    *  radial kinds the centre and radii as fractions of the box. Without stops it is `color` → `to`. */
   gradient?: 'LINEAR' | 'RADIAL' | 'ANGULAR' | 'DIAMOND';
@@ -197,7 +219,7 @@ export interface BNode {
   /** component properties (boolean / text / instance swap), defined on a main component or its set */
   props?: ComponentProp[];
   /** a layer inside a main component: which of its fields follow which property */
-  propRefs?: { visible?: string; text?: string; swap?: string };
+  propRefs?: { visible?: string; text?: string; swap?: string; slot?: string };
   /** INSTANCE: the values it gives those properties (absent = the property's default) */
   propValues?: Record<string, PropValue>;
   description?: string;
@@ -210,6 +232,8 @@ export interface BNode {
   overflow?: 'NONE' | 'HORIZONTAL' | 'VERTICAL' | 'BOTH';
   /** a flow starts at this frame, under this name (Figma: Flow starting point) */
   flow?: string;
+  /** the flow's description (Figma: Edit flow description), shown in the player's flow list */
+  flowDescription?: string;
 }
 
 /* ---------- component properties (Figma's boolean / text / instance-swap properties) ---------- */
@@ -218,16 +242,26 @@ export type PropValue = boolean | string;
 export interface ComponentProp {
   id: string;
   name: string;
-  type: 'BOOLEAN' | 'TEXT' | 'INSTANCE_SWAP';
-  /** BOOLEAN: shown?; TEXT: the text; INSTANCE_SWAP: a component id */
+  /** SLOT: a frame inside the main whose content each instance fills itself (Figma's slot property) */
+  type: 'BOOLEAN' | 'TEXT' | 'INSTANCE_SWAP' | 'SLOT';
+  /** BOOLEAN: shown?; TEXT: the text; INSTANCE_SWAP: a component id; SLOT: unused ('') */
   default: PropValue;
-  /** INSTANCE_SWAP: component ids offered first */
+  /** INSTANCE_SWAP / SLOT: Figma's "Preferred instances" (component ids, a set by its first variant) */
   preferred?: string[];
+  /** SLOT: "How to use this slot" */
+  description?: string;
+  /** SLOT: Minimum / Maximum layers (absent = None) */
+  min?: number;
+  max?: number;
+  /** SLOT: Only allow preferred instances */
+  preferredOnly?: boolean;
+  /** SLOT: By default, display empty slot (instances start empty instead of showing the main's content) */
+  defaultEmpty?: boolean;
 }
 
 /* ---------- prototype model (mirrors Figma's Reaction / Action / Transition schemas) ---------- */
 
-export type TriggerType = 'ON_CLICK' | 'ON_DRAG' | 'ON_HOVER' | 'ON_PRESS' | 'MOUSE_ENTER' | 'MOUSE_LEAVE' | 'MOUSE_DOWN' | 'MOUSE_UP' | 'AFTER_TIMEOUT' | 'ON_KEY_DOWN';
+export type TriggerType = 'NONE' | 'ON_CLICK' | 'ON_DRAG' | 'ON_HOVER' | 'ON_PRESS' | 'MOUSE_ENTER' | 'MOUSE_LEAVE' | 'MOUSE_DOWN' | 'MOUSE_UP' | 'AFTER_TIMEOUT' | 'ON_KEY_DOWN';
 export interface Trigger {
   type: TriggerType;
   /** seconds: AFTER_TIMEOUT waits this long after the frame appears */
@@ -263,13 +297,36 @@ export interface Transition {
 
 export type Navigation = 'NAVIGATE' | 'OVERLAY' | 'SWAP' | 'SCROLL_TO' | 'CHANGE_TO';
 export type PAction =
-  | { type: 'NODE'; navigation: Navigation; destination: string | null; transition?: Transition; preserveScroll?: boolean; /** Figma's State options on a navigation: put interactive components back to their first variant, scroll back to the top */ resetComponents?: boolean; resetScroll?: boolean }
+  | {
+      type: 'NODE';
+      navigation: Navigation;
+      destination: string | null;
+      transition?: Transition;
+      /** legacy (Figma's old "Preserve scroll position"): the destination opens at the source's scroll offset */
+      preserveScroll?: boolean;
+      /** Figma's State options on a navigation: put interactive components back to their first variant, scroll back to the top */
+      resetComponents?: boolean;
+      resetScroll?: boolean;
+      /** OVERLAY / SWAP with a Manual position: where this source opens the overlay, relative to the hotspot (Figma's overlayRelativePosition) */
+      overlayRelativePosition?: { x: number; y: number };
+    }
+  /** Figma's Play/Pause animation and Set playhead (UPDATE_MEDIA_RUNTIME): videos and animations inside the target layer */
+  | { type: 'MEDIA'; destination: string | null; mediaAction: 'PLAY' | 'PAUSE' | 'TOGGLE_PLAY_PAUSE' | 'SKIP_TO'; /** SKIP_TO: seconds */ newTimestamp?: number }
   | { type: 'BACK'; transition?: Transition }
   | { type: 'CLOSE'; transition?: Transition }
   | { type: 'URL'; url: string }
-  | { type: 'SET_VARIABLE'; variable: string; value: import('./vars').VarValue }
+  | { type: 'SET_VARIABLE'; variable: string; value: import('./vars').VarValue; /** Figma's expression builder: an expression kept as written, variables as {id} (evaluated when it runs) */ expr?: string }
   | { type: 'SET_VARIABLE_MODE'; collection: string; mode: string }
-  | { type: 'CONDITIONAL'; variable: string; op: '==' | '!=' | '>' | '<' | '>=' | '<='; value: import('./vars').VarValue; then: PAction[]; else: PAction[] };
+  | {
+      type: 'CONDITIONAL';
+      variable: string;
+      op: '==' | '!=' | '>' | '<' | '>=' | '<=';
+      value: import('./vars').VarValue;
+      /** a full condition, as Figma's expression builder writes it ({id} <= 1 && {id}); when set it replaces variable/op/value */
+      expr?: string;
+      then: PAction[];
+      else: PAction[];
+    };
 
 export interface Reaction {
   id: string;
@@ -344,7 +401,17 @@ export interface BPage {
   /** prototype flows: named starting frames */
   flows?: Flow[];
   /** Figma's prototype settings: the device the player shows screens in, and the colour behind them */
-  proto?: { device?: string; bg?: string };
+  proto?: {
+    /** a DEVICES id, 'custom' (Custom size) or 'presentation' */
+    device?: string;
+    /** the device's model / finish (Figma: Black Titanium…) */
+    model?: string;
+    landscape?: boolean;
+    /** Custom size */
+    w?: number;
+    h?: number;
+    bg?: string;
+  };
   /** made by the Studio team: whose faces show beside the page, and when */
   madeBy?: MadeBy;
 }

@@ -1307,7 +1307,17 @@ function syncInstance(d: Draft, instId: string) {
   // existing mirrors, by main id and by layer path (so a variant swap keeps text overrides)
   const byRef = new Map<string, BNode>();
   const byPath = new Map<string, BNode>();
+  // slot content the instance placed itself (no mirror of the main): kept as it is, with everything inside it
+  const ownSlot = new Set<string>();
   for (const id of descendants(d.doc, instId)) {
+    const c = d.get(id)!;
+    if (!c.mainRef && c.parent !== instId && d.get(c.parent)?.mainRef && d.get(d.get(c.parent)!.mainRef!)?.propRefs?.slot) {
+      ownSlot.add(id);
+      for (const k of descendants(d.doc, id)) ownSlot.add(k);
+    }
+  }
+  for (const id of descendants(d.doc, instId)) {
+    if (ownSlot.has(id)) continue;
     const c = d.get(id)!;
     if (c.mainRef) byRef.set(c.mainRef, c);
     byPath.set(namePath(d.doc, instId, id), c);
@@ -1345,7 +1355,14 @@ function syncInstance(d: Draft, instId: string) {
       const sw = val(m.propRefs.swap);
       if (typeof sw === 'string' && next.type === 'INSTANCE' && d.get(sw)?.type === 'COMPONENT') next.componentId = sw;
     }
-    next.children = m.children.map((c) => build(c, id));
+    // a slot: the instance's own content when it has some; else the main's content, unless the slot starts empty
+    const slotProp = m.propRefs?.slot ? defs.get(m.propRefs.slot) : undefined;
+    const own = slotProp ? (d.doc.nodes[id]?.children ?? []).filter((c) => ownSlot.has(c)) : [];
+    if (slotProp && own.length) {
+      for (const c of own) used.add(c), descendants(d.doc, c).forEach((k) => used.add(k));
+      next.children = own;
+    } else if (slotProp?.defaultEmpty) next.children = [];
+    else next.children = m.children.map((c) => build(c, id));
     // keep object identity when nothing changed
     const prev = d.doc.nodes[id];
     if (prev && JSON.stringify(prev) === JSON.stringify(next)) return id;
@@ -1381,6 +1398,9 @@ export function detachInstance(d: Draft, ids: string[]): string[] {
     delete m.componentId;
     delete m.overrides;
     delete m.mainRef;
+    // its property values only meant something to the component
+    delete m.propValues;
+    delete m.varProps;
     for (const c of descendants(d.doc, id)) {
       if (d.get(c)?.type === 'INSTANCE' && ancestors(d.doc, c).includes(id)) {
         /* nested instances stay instances */
@@ -1435,16 +1455,107 @@ export function mainOf(doc: BoardDoc, id: string): string | null {
   return null;
 }
 
-export function addProp(d: Draft, ownerId: string, type: ComponentProp['type'], name?: string, def?: PropValue): ComponentProp | null {
+/** Figma's default name for a new property of each type (the create dialog starts with it). */
+export const PROP_DEFAULT_NAME: Record<ComponentProp['type'], string> = { BOOLEAN: 'Boolean', TEXT: 'Text', INSTANCE_SWAP: 'Instance', SLOT: 'Slot' };
+
+/** A property name that isn't taken yet on this owner: "Boolean", "Boolean 2"… */
+export function freePropName(doc: BoardDoc, ownerId: string, base: string): string {
+  const owner = propOwnerOf(doc, ownerId);
+  const list = owner ? (doc.nodes[owner]?.props ?? []) : [];
+  const taken = new Set([...list.map((p) => p.name), ...(owner && doc.nodes[owner]?.type === 'COMPONENT_SET' ? Object.keys(setProperties(doc, owner)) : [])]);
+  let nm = base;
+  for (let i = 2; taken.has(nm); i++) nm = `${base} ${i}`;
+  return nm;
+}
+
+export function addProp(d: Draft, ownerId: string, type: ComponentProp['type'], name?: string, def?: PropValue, extra?: Partial<ComponentProp>, slotLayer = true): ComponentProp | null {
   const owner = propOwnerOf(d.doc, ownerId);
   if (!owner) return null;
   const list = d.get(owner)?.props ?? [];
-  const base = name ?? (type === 'BOOLEAN' ? 'Show' : type === 'TEXT' ? 'Text' : 'Instance');
-  let nm = base;
-  for (let i = 2; list.some((p) => p.name === nm); i++) nm = `${base} ${i}`;
-  const p: ComponentProp = { id: uid(), name: nm, type, default: def ?? (type === 'BOOLEAN' ? true : '') };
+  const nm = name && !list.some((p) => p.name === name) ? name : freePropName(d.doc, owner, name ?? PROP_DEFAULT_NAME[type]);
+  const p: ComponentProp = { ...(extra ?? {}), id: uid(), name: nm, type, default: def ?? (type === 'BOOLEAN' ? true : '') };
   d.mut(owner).props = [...list, p];
+  // a slot is a place in the component: Figma adds the slot layer with the property
+  if (type === 'SLOT' && slotLayer) {
+    const hosts = d.get(owner)!.type === 'COMPONENT_SET' ? d.get(owner)!.children : [owner];
+    for (const h of hosts) addSlotLayer(d, h, p);
+  }
   return p;
+}
+
+/** The slot layer of a new slot property: an empty auto-layout frame at the bottom of the component, bound to it. */
+function addSlotLayer(d: Draft, compId: string, p: ComponentProp): string | null {
+  const c = d.get(compId);
+  if (!c || c.type !== 'COMPONENT') return null;
+  const inFlow = c.layout === 'H' || c.layout === 'V';
+  const kids = c.children.map((k) => d.get(k)).filter((k): k is BNode => !!k);
+  const bottom = kids.reduce((m, k) => Math.max(m, k.y + k.h), 0);
+  // in a row it takes a square of the row's height; in a column or a free component, the full width
+  const inner = { w: c.w - (inFlow ? c.pad[1] + c.pad[3] : 0), h: c.h - (inFlow ? c.pad[0] + c.pad[2] : 0) };
+  const w = c.layout === 'H' ? Math.max(24, inner.h) : Math.max(40, inner.w);
+  const slot = makeNode('FRAME', compId, { x: 0, y: inFlow ? 0 : bottom, w, h: c.layout === 'H' ? Math.max(24, inner.h) : 40 }, { name: p.name });
+  slot.fills = [];
+  slot.layout = 'V';
+  slot.sizeV = 'HUG';
+  slot.propRefs = { slot: p.id };
+  d.add(slot);
+  if (!inFlow && bottom + 40 > c.h) d.mut(compId).h = bottom + 40;
+  return slot.id;
+}
+
+/** Which properties of a main / set some layer actually follows (Figma flags the rest "Not used within component"). */
+export function usedProps(doc: BoardDoc, ownerId: string): Set<string> {
+  const used = new Set<string>();
+  const stack = [ownerId];
+  while (stack.length) {
+    const n = doc.nodes[stack.pop()!];
+    if (!n) continue;
+    if (n.id !== ownerId && n.type === 'INSTANCE') {
+      // a nested instance's own layers belong to its component, but its swap binding counts
+      for (const r of Object.values(n.propRefs ?? {})) if (r) used.add(r);
+      continue;
+    }
+    for (const r of Object.values(n.propRefs ?? {})) if (r) used.add(r);
+    stack.push(...n.children);
+  }
+  return used;
+}
+
+/** The layer of an instance that mirrors a slot, and the property it follows. */
+export function slotsOfInstance(doc: BoardDoc, instId: string): { layer: string; prop: ComponentProp }[] {
+  const inst = doc.nodes[instId];
+  if (inst?.type !== 'INSTANCE' || !inst.componentId) return [];
+  const defs = new Map(propsOf(doc, inst.componentId).map((p) => [p.id, p]));
+  const out: { layer: string; prop: ComponentProp }[] = [];
+  const walk = (ids: string[]) => {
+    for (const id of ids) {
+      const n = doc.nodes[id];
+      if (!n || !n.mainRef) continue;
+      const pid = doc.nodes[n.mainRef]?.propRefs?.slot;
+      const p = pid ? defs.get(pid) : undefined;
+      if (p) out.push({ layer: id, prop: p });
+      else if (n.type !== 'INSTANCE') walk(n.children);
+    }
+  };
+  walk(inst.children);
+  return out;
+}
+
+/** Slot content an instance placed itself: the slot layer's children that don't mirror the main. */
+export function ownSlotContent(doc: BoardDoc, slotLayer: string): string[] {
+  return (doc.nodes[slotLayer]?.children ?? []).filter((c) => doc.nodes[c] && !doc.nodes[c].mainRef);
+}
+
+/** Put an instance of a component into an instance's slot (Figma: + on a slot property). */
+export function addToSlot(d: Draft, slotLayer: string, componentId: string): string | null {
+  const s = d.get(slotLayer);
+  if (!s) return null;
+  // the first own item replaces the main's default content
+  const own = ownSlotContent(d.doc, slotLayer);
+  const kids = own.map((k) => d.get(k)!).filter(Boolean);
+  const y = s.layout === 'NONE' ? kids.reduce((m, k) => Math.max(m, k.y + k.h), 0) : 0;
+  // (the next instance sync drops the main's default content once the slot holds its own)
+  return createInstance(d, componentId, slotLayer, 0, y);
 }
 
 export function updateProp(d: Draft, ownerId: string, propId: string, patch: Partial<ComponentProp>) {
@@ -1478,7 +1589,7 @@ export function removeProp(d: Draft, ownerId: string, propId: string) {
 
 /** Bind a layer's field (visible / text / swap) inside a main component to a property; a new property
  *  takes the layer's current value as its default. */
-export function bindProp(d: Draft, layerId: string, field: 'visible' | 'text' | 'swap', propId: string | null): string | null {
+export function bindProp(d: Draft, layerId: string, field: 'visible' | 'text' | 'swap' | 'slot', propId: string | null): string | null {
   const n = d.get(layerId);
   const main = n ? mainOf(d.doc, layerId) : null;
   if (!n || !main) return null;
@@ -1491,9 +1602,9 @@ export function bindProp(d: Draft, layerId: string, field: 'visible' | 'text' | 
   }
   let id = propId;
   if (propId === 'new') {
-    const type = field === 'visible' ? 'BOOLEAN' : field === 'text' ? 'TEXT' : 'INSTANCE_SWAP';
-    const def = field === 'visible' ? n.visible : field === 'text' ? (n.text ?? '') : (n.componentId ?? '');
-    const p = addProp(d, main, type, field === 'visible' ? `Show ${n.name}` : field === 'text' ? n.name : n.name, def);
+    const type = field === 'visible' ? 'BOOLEAN' : field === 'text' ? 'TEXT' : field === 'slot' ? 'SLOT' : 'INSTANCE_SWAP';
+    const def = field === 'visible' ? n.visible : field === 'text' ? (n.text ?? '') : field === 'slot' ? '' : (n.componentId ?? '');
+    const p = addProp(d, main, type, field === 'visible' ? `Show ${n.name}` : n.name, def, undefined, false);
     if (!p) return null;
     id = p.id;
   }
@@ -1686,15 +1797,30 @@ export function addVariant(d: Draft, setId: string): string | null {
   const s = d.get(setId);
   if (s?.type !== 'COMPONENT_SET' || !s.children.length) return null;
   const last = d.get(s.children[s.children.length - 1])!;
+  const count = s.children.length;
   const [id] = duplicate(d, [last.id], { x: 0, y: last.h + 20 });
   const m = d.mut(id);
   const props = variantProps(last.name);
   const first = Object.keys(props)[0] ?? 'Property 1';
   const taken = new Set(setProperties(d.doc, setId)[first] ?? []);
-  let i = s.children.length;
+  // Figma counts the new one: the second variant is "Variant2"
+  let i = count + 1;
   while (taken.has(`Variant${i}`)) i++;
   m.name = variantName({ ...props, [first]: `Variant${i}` });
   return id;
+}
+
+/** Figma's Add variant on a standalone main component: it becomes a set under the component's own name,
+ *  holding "Default" (the original) and a new "Variant2" below it. Returns the new variant. */
+export function addFirstVariant(d: Draft, compId: string): string | null {
+  const c = d.get(compId);
+  if (c?.type !== 'COMPONENT' || d.get(c.parent)?.type === 'COMPONENT_SET' || insideInstance(d.doc, compId)) return null;
+  const name = c.name;
+  const set = combineAsVariants(d, [compId]);
+  if (!set) return null;
+  d.mut(set).name = name;
+  d.mut(compId).name = variantName({ 'Property 1': 'Default' });
+  return addVariant(d, set);
 }
 
 /* ---------- scale tool ---------- */

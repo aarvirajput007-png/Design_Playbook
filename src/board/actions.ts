@@ -2,6 +2,7 @@ import {
   absBox,
   addAutoLayout,
   addVariant,
+  addFirstVariant,
   align,
   ancestors,
   childrenOf,
@@ -41,6 +42,7 @@ import type { Camera, Store } from './store';
 import { protoMode, protoUI, reactionsOf } from './proto';
 import { lint, suggestName, uniqueAmong } from './spacing';
 import { isContainer, isFrameish, type BNode, type BoardDoc, type Box, type Reaction, type Tool } from './types';
+import { enterCrop } from './PaintHandles';
 
 /* ---------- key bindings ---------- */
 
@@ -626,6 +628,8 @@ export const ACTIONS: Action[] = [
         c.store.setEditingText(ids[0]);
         return;
       }
+      // an image layer with nothing inside: Enter crops its image (Figma's image edit mode)
+      if (ids.length === 1 && !node(c, ids[0])?.children.length && enterCrop(c.store, ids[0])) return;
       const kids = ids.flatMap((i) => node(c, i)?.children ?? []);
       if (kids.length) c.store.setSelection(kids);
     },
@@ -868,7 +872,28 @@ export const ACTIONS: Action[] = [
     enabled: (c) => sel(c).length === 1 && (node(c, sel(c)[0]).type === 'INSTANCE' || !!node(c, sel(c)[0]).mainRef),
   },
   { id: 'cmp.variants', label: 'Combine as variants', group: 'Components', run: (c) => editSel(c, (d, ids) => [combineAsVariants(d, ids)].filter(Boolean) as string[]), enabled: (c) => sel(c).length > 0 && sel(c).every((i) => node(c, i).type === 'COMPONENT') },
-  { id: 'cmp.addVariant', label: 'Add variant', group: 'Components', run: (c) => editSel(c, (d, ids) => [addVariant(d, ids[0])].filter(Boolean) as string[]), enabled: (c) => node(c, sel(c)[0])?.type === 'COMPONENT_SET' },
+  {
+    id: 'cmp.addVariant',
+    label: 'Add variant',
+    group: 'Components',
+    // Figma: on a set or one of its variants a new variant joins the set; on a standalone main the main becomes a set
+    // (its own name, Default + Variant2); the new variant is selected with its value ready to type
+    run: (c) => {
+      editSel(c, (d, ids) => {
+        const n = d.get(ids[0]);
+        if (!n) return;
+        if (n.type === 'COMPONENT_SET') return [addVariant(d, n.id)].filter(Boolean) as string[];
+        if (n.type === 'COMPONENT' && d.get(n.parent)?.type === 'COMPONENT_SET') return [addVariant(d, n.parent)].filter(Boolean) as string[];
+        if (n.type === 'COMPONENT') return [addFirstVariant(d, n.id)].filter(Boolean) as string[];
+      });
+      setTimeout(() => {
+        const el = document.querySelector<HTMLInputElement>('[data-variant-value]');
+        el?.focus();
+        el?.select();
+      }, 80);
+    },
+    enabled: (c) => ['COMPONENT_SET', 'COMPONENT'].includes(node(c, sel(c)[0])?.type ?? '') && !node(c, sel(c)[0])?.mainRef,
+  },
   {
     id: 'cmp.instance',
     label: 'Create instance',

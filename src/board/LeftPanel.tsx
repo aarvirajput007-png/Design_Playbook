@@ -40,6 +40,7 @@ import { modeTags } from './VarPicker';
 import { HistoryPanel } from './History';
 import { absPos, ancestors, createInstance, displayName, docOrder, insideInstance, isAncestor, renameNode, reparent, setProps, uid } from './doc';
 import { Thumb } from './render';
+import { ViewSettings, componentEntries, useView, type CompEntry } from './ComponentProps';
 import { C } from './ui';
 import { isContainer, isFrameish, type BNode } from './types';
 
@@ -628,13 +629,12 @@ function Assets({ ctx }: { ctx: EditorCtx }) {
   const st = ctx.store;
   const doc = st.doc;
   const [q, setQ] = useState('');
-  const comps = Object.values(doc.nodes).filter((n) => n.type === 'COMPONENT' && !n.mainRef && n.name.toLowerCase().includes(q.toLowerCase()));
-  const byPage = doc.pages.map((p) => ({ p, list: comps.filter((c) => pageOfSafe(c.id) === p.id) })).filter((x) => x.list.length);
-  function pageOfSafe(id: string) {
-    let cur: BNode | undefined = doc.nodes[id];
-    while (cur && doc.nodes[cur.parent]) cur = doc.nodes[cur.parent];
-    return cur?.parent;
-  }
+  const v = useView('assets');
+  // Figma: a component set is one asset ("Includes 2 variants"), found by its name or a variant's values
+  const needle = q.trim().toLowerCase();
+  const assets = componentEntries(doc).filter((e) => !needle || e.name.toLowerCase().includes(needle) || (e.variants > 0 && (doc.nodes[e.key]?.children ?? []).some((c) => (doc.nodes[c]?.name ?? '').toLowerCase().includes(needle))));
+  const pages = doc.pages.map((p) => ({ p, list: assets.filter((e) => e.page === p.id) })).filter((x) => x.list.length);
+  const folders = v.folders && pages.length > 1;
   const insert = (id: string) => {
     const cam = st.camRef.current;
     const vp = ctx.viewport();
@@ -642,7 +642,7 @@ function Assets({ ctx }: { ctx: EditorCtx }) {
     const cx = (vp.w / 2 - cam.x) / cam.zoom;
     const cy = (vp.h / 2 - cam.y) / cam.zoom;
     // into the selected frame when there is one
-    const selFrame = st.selRef.current.map((s) => doc.nodes[s]).find((n) => n && isFrameish(n) && n.type !== 'INSTANCE' && n.id !== id && !ancestors(doc, n.id).includes(id));
+    const selFrame = st.selRef.current.map((s) => doc.nodes[s]).find((n) => n && isFrameish(n) && n.type !== 'INSTANCE' && n.id !== id && !ancestors(doc, n.id).includes(id) && n.id !== c.parent);
     const parent = selFrame?.id ?? st.pageRef.current;
     const pa = selFrame ? absPos(doc, selFrame.id) : { x: 0, y: 0 };
     const x = selFrame ? Math.max(0, (selFrame.w - c.w) / 2) : cx - c.w / 2 - pa.x;
@@ -650,41 +650,49 @@ function Assets({ ctx }: { ctx: EditorCtx }) {
     const nid = st.edit((d) => createInstance(d, id, parent, x, y));
     st.setSelection([nid]);
   };
+  const tile = (e: CompEntry) => {
+    const info = e.variants ? `Includes ${e.variants} variants` : '';
+    return (
+      <button
+        key={e.key}
+        draggable
+        onDragStart={(ev) => {
+          ev.dataTransfer.setData('application/x-board-component', e.target);
+          ev.dataTransfer.effectAllowed = 'copy';
+        }}
+        onClick={() => insert(e.target)}
+        className={v.grid ? 'flex min-w-0 flex-col gap-1 rounded-md p-1 text-left hover:bg-[#383838] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#0D99FF]' : 'flex h-12 min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left hover:bg-[#383838] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#0D99FF]'}
+        title={`${e.name}${info ? `\n${info}` : ''}\nClick or press Enter to insert, or drag onto the canvas`}
+        aria-label={info ? `${e.name}, ${info.toLowerCase()}` : e.name}
+        data-asset={e.name}
+      >
+        <div className="shrink-0 overflow-hidden rounded-[5px] bg-[#1e1e1e]">
+          <Thumb doc={doc} ids={[e.target]} width={v.grid ? 104 : 40} height={v.grid ? 72 : 40} />
+        </div>
+        <span className="min-w-0 truncate text-[10.5px] text-[#e6e6e6]">{e.name}</span>
+      </button>
+    );
+  };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="p-2">
-        <label className="flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-2">
+      <div className="flex items-center gap-1 p-2">
+        <label className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-[5px] bg-[#383838] px-2">
           <Search size={12} className="text-[#8c8c8c]" />
           <input data-assets-search className="w-full bg-transparent text-[11px] text-white outline-none placeholder:text-[#8c8c8c]" placeholder="Search components" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
         </label>
+        <ViewSettings kind="assets" />
       </div>
+      <div className="px-4 pb-1 text-[11px] font-semibold text-[#e6e6e6]">Created in this file</div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-6">
-        {byPage.length === 0 && <div className="px-2 py-2 text-[11px] leading-relaxed text-[#8c8c8c]">No components yet. Select a frame and press ⌥⌘K to make one — it appears here to drag onto the canvas.</div>}
-        {byPage.map(({ p, list }) => (
-          <div key={p.id} className="mb-3">
-            <div className="px-2 py-1.5 text-[11px] font-semibold text-[#b3b3b3]">{p.name}</div>
-            <div className="grid grid-cols-2 gap-2">
-              {list.map((c) => (
-                <button
-                  key={c.id}
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData('application/x-board-component', c.id);
-                    e.dataTransfer.effectAllowed = 'copy';
-                  }}
-                  onClick={() => insert(c.id)}
-                  className="flex flex-col gap-1 rounded-md p-1 text-left hover:bg-[#383838]"
-                  title={`${c.name} — click to insert, or drag onto the canvas`}
-                >
-                  <div className="overflow-hidden rounded-[5px] bg-[#1e1e1e]">
-                    <Thumb doc={doc} ids={[c.id]} width={104} height={72} />
-                  </div>
-                  <span className="truncate text-[10.5px] text-[#e6e6e6]">{doc.nodes[c.parent]?.type === 'COMPONENT_SET' ? `${doc.nodes[c.parent].name} / ${c.name}` : c.name}</span>
-                </button>
-              ))}
+        {pages.length === 0 && (needle ? <div className="px-2 py-6 text-center text-[11px] text-[#b3b3b3]">No results for &apos;{q.trim()}&apos;</div> : <div className="px-2 py-2 text-[11px] leading-relaxed text-[#8c8c8c]">No components yet. Select a frame and press ⌥⌘K to make one — it appears here to drag onto the canvas.</div>)}
+        {(folders ? pages : [{ p: null, list: assets }]).map(({ p, list }) =>
+          list.length ? (
+            <div key={p?.id ?? 'all'} className="mb-3">
+              {p && <div className="px-2 py-1.5 text-[11px] font-semibold text-[#b3b3b3]">{p.name}</div>}
+              <div className={v.grid ? 'grid grid-cols-2 gap-2' : 'flex flex-col'}>{list.map(tile)}</div>
             </div>
-          </div>
-        ))}
+          ) : null,
+        )}
       </div>
     </div>
   );

@@ -6,11 +6,15 @@
  */
 
 type RGBA = { r: number; g: number; b: number; a: number };
-export type Paint =
+/** Figma's paint transform (layer-normalised → paint space) */
+export type PaintMatrix = { m00: number; m01: number; m02: number; m10: number; m11: number; m12: number };
+export type Paint = (
   | { type: 'SOLID'; color: RGBA }
-  | { type: 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL' | 'GRADIENT_ANGULAR' | 'GRADIENT_DIAMOND'; angle: number; stops: { pos: number; color: RGBA }[]; cx?: number; cy?: number; rx?: number; ry?: number; paintOpacity?: number }
-  /** a raster image (data: or same-origin URL); embedded into the Figma paste */
-  | { type: 'IMAGE'; src: string; fit: 'FILL' | 'FIT'; opacity?: number };
+  | { type: 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL' | 'GRADIENT_ANGULAR' | 'GRADIENT_DIAMOND'; angle: number; stops: { pos: number; color: RGBA }[]; cx?: number; cy?: number; rx?: number; ry?: number; paintOpacity?: number; /** exact handles, when the gradient was placed on the canvas */ transform?: PaintMatrix }
+  /** a raster image (data: or same-origin URL); embedded into the Figma paste. CROP is Figma's STRETCH with `transform`;
+   *  TILE uses `scale`; `rotation` is the image's own 90° turns; `filters` Figma's image adjustments (-1…1) */
+  | { type: 'IMAGE'; src: string; fit: 'FILL' | 'FIT' | 'CROP' | 'TILE'; opacity?: number; transform?: PaintMatrix; scale?: number; rotation?: number; filters?: Record<string, number> }
+) & { /** per-paint blend mode, CSS name */ blend?: string };
 export interface Effect {
   type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'BACKGROUND_BLUR' | 'LAYER_BLUR' | 'NOISE' | 'GLASS';
   color?: RGBA;
@@ -75,7 +79,7 @@ interface Base {
   maskType?: 'ALPHA' | 'VECTOR' | 'LUMINANCE';
   /** component properties: definitions (on a main or set), bindings (on a layer inside a main), values (on an instance) */
   props?: import('../board/types').ComponentProp[];
-  propRefs?: { visible?: string; text?: string; swap?: string };
+  propRefs?: { visible?: string; text?: string; swap?: string; slot?: string };
   propValues?: Record<string, boolean | string>;
 }
 export interface FrameNode extends Base {

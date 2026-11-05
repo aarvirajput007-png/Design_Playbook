@@ -3,12 +3,13 @@
  * and modes, timers, transitions) lives here, separate from the saved design: testing never edits the canvas.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, RotateCcw, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ChevronRight as Caret, Maximize, Maximize2, Minimize, PanelLeft, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { Draft, absPos, ancestors, childrenOf, normalize } from './doc';
 import { NodeView } from './render';
-import { DEVICES, compareVar, easingCss, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
+import { conditionHolds, deviceOf, easingCss, evalExpr, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
+import { FlowDescription, overlayOf } from './ProtoControls';
 import { isFrameish, type BNode, type BoardDoc, type PAction, type Reaction, type Transition, type TriggerType } from './types';
-import { isAlias, modeCtx, resolveVar, type VarValue } from './vars';
+import { isColor, modeCtx, resolveVar, type VarValue } from './vars';
 
 interface Runtime {
   cur: string;
@@ -146,10 +147,29 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   /** the transition each overlay opened with (played when it mounts) */
   const overlayFx = useRef(new Map<string, Transition>());
   const prevOverlays = useRef<string[]>([]);
+  /** a Manual overlay's top-left on the stage, worked out from its source hotspot when it opened */
+  const overlayAt = useRef(new Map<string, { x: number; y: number }>());
+  /** each screen's scroll offset when it was left: Back and later visits come back to it (Figma), unless the
+   *  navigation says Reset scroll position */
+  const scrollMem = useRef(new Map<string, { top: number; left: number }>());
+  const pendingScroll = useRef<{ dest: string; to: 'reset' | 'restore' | { top: number; left: number } } | null>(null);
   /** a Change to in flight: the instance's layers measured before the variant switched, to animate from */
   const pendingFlip = useRef<{ inst: string; rects: Map<string, DOMRect>; t: Transition } | null>(null);
   const kRef = useRef(1);
+  const restartRef = useRef<() => void>(() => {});
+  const shortcutsRef = useRef(true);
   const [hint, setHint] = useState(false);
+  // Figma's player Options: scaling, Advanced settings (shortcuts, hints) and Hide UI — remembered per viewer
+  const [opts, setOptsState] = useState<PlayerOpts>(loadOpts);
+  const setOpts = (p: Partial<PlayerOpts>) => setOptsState((o) => saveOpts({ ...o, ...p }));
+  const [flowsOpen, setFlowsOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [isFull, setIsFull] = useState(false);
+  useEffect(() => {
+    const on = () => setIsFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
   const [pw, setPw] = useState(() => {
     const f = start ? doc.nodes[start] : null;
     return f && f.w > f.h ? Math.min(760, Math.round(window.innerWidth * 0.45)) : 420;
@@ -179,9 +199,13 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   );
 
   const go = useCallback(
-    (dest: string, t: Transition | undefined, push: boolean) => {
+    (dest: string, t: Transition | undefined, push: boolean, scroll: 'reset' | 'restore' | 'preserve' = 'restore') => {
       const from = rtRef.current.cur;
       if (dest === from && !rtRef.current.overlays.length) return;
+      const sc = stageRef.current?.querySelector<HTMLElement>('[data-screen="cur"]');
+      const here = sc ? { top: sc.scrollTop, left: sc.scrollLeft } : { top: 0, left: 0 };
+      if (sc) scrollMem.current.set(from, here);
+      pendingScroll.current = { dest, to: scroll === 'preserve' ? here : scroll };
       update((r) => ({ ...r, cur: dest, history: push ? [...r.history, from] : r.history, overlays: [] }));
       if (t && t.type !== 'INSTANT' && dest !== from) setStage((s) => ({ prev: from, transition: t, key: s.key + 1 }));
       else setStage((s) => ({ prev: null, transition: null, key: s.key + 1 }));
@@ -197,7 +221,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     const o = id ? doc.nodes[id!] : null;
     const at = overlayEntrance(t, o?.w ?? 0, o?.h ?? 0);
     const anim = animateWith(box, t, (p) => at(1 - p));
-    const bd = el.querySelector<HTMLElement>('[data-backdrop]');
+    const bd = el.querySelector<HTMLElement>('[data-backdrop]:not([data-backdrop-clear])');
     if (bd) animateWith(bd, t, (p) => ({ opacity: clamp01(1 - p) * (parseFloat(bd.style.opacity || '0.25') || 0.25) }));
     let done = false;
     const finish = () => {
@@ -208,6 +232,20 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     anim.finished.then(finish).catch(finish);
     window.setTimeout(finish, (springOf(t) ? springFrames(springOf(t)!).ms : durationOf(t)) + 60);
   }, [doc]);
+
+  /** A Manual overlay opens at the action's offset from its hotspot (Figma's overlayRelativePosition), or at the frame's own x/y. */
+  const placeOverlay = useCallback(
+    (dest: string, a: Extract<PAction, { type: 'NODE' }>, at: string) => {
+      const s = overlayOf(doc.nodes[dest]?.overlay);
+      if (s.position !== 'MANUAL') return void overlayAt.current.delete(dest);
+      if (!a.overlayRelativePosition) return void overlayAt.current.set(dest, { x: s.x, y: s.y });
+      const root = [at, ...ancestors(doc, at)].find((x) => screens.includes(x)) ?? at;
+      const h = absPos(doc, at);
+      const r = absPos(doc, root);
+      overlayAt.current.set(dest, { x: h.x - r.x + a.overlayRelativePosition.x, y: h.y - r.y + a.overlayRelativePosition.y });
+    },
+    [doc, screens],
+  );
 
   const run = useCallback(
     (actions: PAction[], at: string) => {
@@ -235,15 +273,17 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
             update((r) => ({ ...r, variants: { ...r.variants, [inst]: dest } }));
           } else if (a.navigation === 'NAVIGATE') {
             if (a.resetComponents) update((r) => ({ ...r, variants: {} })); // Figma's "Reset component state"
-            if (dest && screens.includes(dest)) go(dest, a.transition, true);
+            if (dest && screens.includes(dest)) go(dest, a.transition, true, a.resetScroll ? 'reset' : a.preserveScroll ? 'preserve' : 'restore');
           } else if (a.navigation === 'OVERLAY') {
             if (dest && doc.nodes[dest]) {
               if (a.transition) overlayFx.current.set(dest, a.transition);
+              placeOverlay(dest, a, at);
               update((r) => ({ ...r, overlays: [...r.overlays.filter((o) => o !== dest), dest] }));
             }
           } else if (a.navigation === 'SWAP') {
             if (dest && doc.nodes[dest]) {
               if (a.transition) overlayFx.current.set(dest, a.transition);
+              placeOverlay(dest, a, at);
               const top = rtRef.current.overlays[rtRef.current.overlays.length - 1];
               closeOverlay(top, a.transition, () => update((r) => ({ ...r, overlays: [...r.overlays.filter((o) => o !== top && o !== dest), dest] })));
             }
@@ -271,16 +311,44 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         } else if (a.type === 'URL') {
           if (a.url) window.open(/^https?:/.test(a.url) ? a.url : `https://${a.url}`, '_blank', 'noopener');
         } else if (a.type === 'SET_VARIABLE') {
-          if (a.variable) update((r) => ({ ...r, vars: { ...r.vars, [a.variable]: a.value } }));
+          if (!a.variable) continue;
+          // an expression is worked out now, from the variables' current values; its result takes the target's type
+          let v: VarValue | undefined = a.value;
+          if (a.expr?.trim()) {
+            const r = evalExpr(a.expr, (id) => varValue(id, at));
+            const ty = doc.variables?.vars.find((x) => x.id === a.variable)?.type;
+            v = r === undefined ? undefined : ty === 'FLOAT' ? Number(r) : ty === 'BOOLEAN' ? r === true || r === 'true' || (typeof r === 'number' && r !== 0) : ty === 'STRING' ? (isColor(r) ? r.c : String(r)) : r;
+            if (typeof v === 'number' && !isFinite(v)) v = undefined;
+          }
+          if (v !== undefined) update((r) => ({ ...r, vars: { ...r.vars, [a.variable]: v! } }));
+        } else if (a.type === 'MEDIA') {
+          // Play/Pause animation, Set playhead: the videos and running animations inside the target layer
+          const root = a.destination ? stageRef.current?.querySelector<HTMLElement>(`[data-screen="cur"] [data-node="${a.destination}"], [data-screen="overlay"] [data-node="${a.destination}"]`) : null;
+          if (!root) continue;
+          const vids = [...(root instanceof HTMLVideoElement ? [root] : []), ...root.querySelectorAll('video')];
+          const playing = root.dataset.media !== 'paused';
+          const play = a.mediaAction === 'PLAY' || (a.mediaAction === 'TOGGLE_PLAY_PAUSE' && !playing);
+          for (const v of vids) {
+            if (a.mediaAction === 'SKIP_TO') v.currentTime = a.newTimestamp ?? 0;
+            else if (play) void v.play().catch(() => {});
+            else v.pause();
+          }
+          for (const an of root.getAnimations({ subtree: true })) {
+            if (a.mediaAction === 'SKIP_TO') an.currentTime = (a.newTimestamp ?? 0) * 1000;
+            else if (play) an.play();
+            else an.pause();
+          }
+          if (a.mediaAction === 'SKIP_TO') root.dataset.mediaTime = String(a.newTimestamp ?? 0);
+          else root.dataset.media = play ? 'playing' : 'paused';
         } else if (a.type === 'SET_VARIABLE_MODE') {
           if (a.collection && a.mode) update((r) => ({ ...r, modes: { ...r.modes, [a.collection]: a.mode } }));
         } else if (a.type === 'CONDITIONAL') {
-          const v = varValue(a.variable, at);
-          run(compareVar(isAlias(v) ? undefined : v, a.op, a.value) ? a.then : a.else, at);
+          // the condition (simple, or Figma's compound expression with and / or / not) picks Then or Else
+          run(conditionHolds(a, (id) => varValue(id, at)) ? a.then : a.else, at);
         }
       }
     },
-    [doc, go, screens, shown, update, varValue, closeOverlay],
+    [doc, go, screens, shown, update, varValue, closeOverlay, placeOverlay],
   );
 
   /** The innermost layer under the event with a reaction on this trigger (Figma: the top hotspot wins). */
@@ -329,7 +397,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
 
   const onClick = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('[data-backdrop]')) return;
-    if (!fire(hit(e.target, 'ON_CLICK'))) {
+    if (!fire(hit(e.target, 'ON_CLICK')) && opts.hints) {
       setHint(true);
       window.setTimeout(() => setHint(false), 700);
     }
@@ -411,8 +479,15 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       }
       if (e.key === 'Escape') {
         if (rtRef.current.overlays.length) return update((r) => ({ ...r, overlays: r.overlays.slice(0, -1) }));
+        if (document.fullscreenElement) return void document.exitFullscreen().catch(() => {});
         return close();
       }
+      // Figma's player shortcuts (Options › Advanced settings › Enable Figma shortcuts)
+      if (!windowed && shortcutsRef.current && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        if (e.code === 'KeyR') return restartRef.current();
+        if (e.code === 'KeyZ') return setOptsState((o) => saveOpts({ ...o, scaling: o.scaling === 'fit' ? 'actual' : 'fit' }));
+      }
+      if (!windowed && shortcutsRef.current && (e.metaKey || e.ctrlKey) && e.code === 'Backslash') return setOptsState((o) => saveOpts({ ...o, hideUI: !o.hideUI }));
       const i = screens.indexOf(cur);
       if (e.key === 'ArrowRight' || e.key === ' ') go(screens[Math.min(screens.length - 1, i + 1)], undefined, true);
       if (e.key === 'ArrowLeft') go(screens[Math.max(0, i - 1)], undefined, true);
@@ -424,6 +499,22 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       window.removeEventListener('keydown', key, true);
     };
   }, [screens, close, windowed, go, run, shown, update]);
+
+  /* ---------- scroll: each screen comes back where it was left, unless the navigation resets it ---------- */
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const old = el.querySelector<HTMLElement>('[data-screen="old"]');
+    const was = stage.prev ? scrollMem.current.get(stage.prev) : undefined;
+    if (old && was) (old.scrollTop = was.top), (old.scrollLeft = was.left);
+    const ps = pendingScroll.current;
+    const cur = el.querySelector<HTMLElement>('[data-screen="cur"]');
+    if (!ps || ps.dest !== rt.cur || !cur) return;
+    pendingScroll.current = null;
+    const to = ps.to === 'reset' ? { top: 0, left: 0 } : ps.to === 'restore' ? (scrollMem.current.get(rt.cur) ?? { top: 0, left: 0 }) : ps.to;
+    cur.scrollTop = to.top;
+    cur.scrollLeft = to.left;
+  }, [rt.cur, stage.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- transitions ---------- */
   useLayoutEffect(() => {
@@ -441,6 +532,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     const ms = sf ? sf.ms : durationOf(t);
     const easing = easingCss(t);
     const anims: Animation[] = [];
+    const cleanups: (() => void)[] = [];
     // every animation is a function of progress p (0 → 1); a spring samples it along the physics curve
     // (p overshoots past 1 and settles), a curve lets the browser ease between the two ends
     const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
@@ -519,8 +611,14 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         }));
       }
       if (t.type === 'SMART_ANIMATE') {
-        // the old screen: matched layers vanish at once (their twins animate), the rest fade out — including
-        // old-only layers inside a matched one, so visibility (which children can override), not opacity
+        // the old screen sits on top but paints only its old-only layers, each fading out; the old frame itself and
+        // its matched layers vanish at once (their twins animate on the new screen), so a layer that didn't change
+        // shows exactly as on the static screens all the way through. Visibility, which children can override.
+        oldEl.style.background = 'transparent';
+        oldEl.style.zIndex = '2';
+        oldEl.style.pointerEvents = 'none';
+        const oldRoot = oldEl.querySelector<HTMLElement>(`[data-node="${stage.prev}"]`);
+        if (oldRoot) oldRoot.style.visibility = 'hidden';
         for (const oid of matched) {
           const el2 = oldEl.querySelector<HTMLElement>(`[data-node="${oid}"]`);
           if (el2) el2.style.visibility = 'hidden';
@@ -528,16 +626,30 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         for (const [, oid] of before) {
           if (matched.has(oid)) continue;
           const el2 = oldEl.querySelector<HTMLElement>(`[data-node="${oid}"]`);
-          if (el2) el2.style.visibility = 'visible';
+          if (!el2) continue;
+          el2.style.visibility = 'visible';
+          // fade only the outermost old-only layer (a nested one rides on its parent's fade)
+          const par = doc.nodes[oid]?.parent;
+          if (!par || par === stage.prev || matched.has(par)) run(el2, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
         }
-        oldEl.style.zIndex = '2';
-        run(oldEl, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
+        // the frames' own fills: when they differ, the old one cross-fades out under the new screen's layers
+        const newRoot = newEl.querySelector<HTMLElement>(`[data-node="${rt.cur}"]`);
+        if (oldRoot && newRoot && JSON.stringify(doc.nodes[stage.prev]?.fills) !== JSON.stringify(doc.nodes[rt.cur]?.fills)) {
+          const cs = getComputedStyle(oldRoot);
+          const fade = document.createElement('div');
+          fade.setAttribute('data-smart-fill', '');
+          Object.assign(fade.style, { position: 'absolute', inset: '0', pointerEvents: 'none', backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage, backgroundSize: cs.backgroundSize, backgroundPosition: cs.backgroundPosition, backgroundRepeat: cs.backgroundRepeat, borderRadius: cs.borderRadius });
+          newRoot.insertBefore(fade, newRoot.firstChild);
+          run(fade, (p) => ({ opacity: Math.max(0, 1 - p) }));
+          cleanups.push(() => fade.remove());
+        }
       }
     }
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
+      cleanups.forEach((f) => f());
       setStage((s) => (s.prev ? { ...s, prev: null, transition: null } : s));
     };
     Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(finish);
@@ -545,6 +657,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     return () => {
       window.clearTimeout(guard);
       anims.forEach((a) => a.cancel());
+      cleanups.forEach((f) => f());
     };
   }, [stage.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -597,7 +710,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       if (!t || t.type === 'INSTANT' || !el || !box) continue;
       const o = doc.nodes[id];
       anims.push(animateWith(box, t, overlayEntrance(t, o?.w ?? 0, o?.h ?? 0)));
-      const bd = el.querySelector<HTMLElement>('[data-backdrop]');
+      const bd = el.querySelector<HTMLElement>('[data-backdrop]:not([data-backdrop-clear])');
       if (bd) anims.push(animateWith(bd, t, (p) => ({ opacity: clamp01(p) * (parseFloat(bd.style.opacity || '0.25') || 0.25) })));
     }
     return () => anims.forEach((a) => a.cancel());
@@ -648,13 +761,14 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   };
   const overlayBox = (id: string): CSSProperties => {
     const o = shown.nodes[id];
-    const s = o.overlay ?? { position: 'CENTER' };
+    const s = overlayOf(o.overlay);
     const W = n?.w ?? 0;
     const H = n?.h ?? 0;
     const pos = s.position;
-    const x = pos === 'MANUAL' ? (s.x ?? 0) : /LEFT/.test(pos) ? 0 : /RIGHT/.test(pos) ? W - o.w : (W - o.w) / 2;
-    const y = pos === 'MANUAL' ? (s.y ?? 0) : /TOP/.test(pos) ? 0 : /BOTTOM/.test(pos) ? H - o.h : (H - o.h) / 2;
-    return { position: 'absolute', left: x, top: y, width: o.w, height: o.h, zIndex: 5 };
+    const m = overlayAt.current.get(id) ?? { x: s.x, y: s.y };
+    const x = pos === 'MANUAL' ? m.x : /LEFT/.test(pos) ? 0 : /RIGHT/.test(pos) ? W - o.w : (W - o.w) / 2;
+    const y = pos === 'MANUAL' ? m.y : /TOP/.test(pos) ? 0 : /BOTTOM/.test(pos) ? H - o.h : (H - o.h) / 2;
+    return { position: 'absolute', left: x, top: y, width: o.w, height: o.h, zIndex: 5, pointerEvents: 'auto' };
   };
   const stageBody = (k: number) => {
     kRef.current = k;
@@ -675,16 +789,18 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           {rt.overlays.map((id) => {
             const o = shown.nodes[id];
             if (!o) return null;
-            const s = o.overlay ?? { position: 'CENTER' as const };
+            const s = overlayOf(o.overlay);
+            // no background and no close-outside: the screen underneath stays clickable (Figma)
             return (
-              <div key={id} data-screen="overlay" data-overlay={id} style={{ position: 'absolute', inset: 0, zIndex: 4 }}>
-                {s.background !== false && (
+              <div key={id} data-screen="overlay" data-overlay={id} style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
+                {(s.background || s.closeOutside) && (
                   <div
                     data-backdrop
-                    style={{ position: 'absolute', inset: 0, background: s.bgColor ?? '#000', opacity: s.bgOpacity ?? 0.25 }}
+                    data-backdrop-clear={s.background ? undefined : ''}
+                    style={{ position: 'absolute', inset: 0, background: s.background ? s.bgColor : 'transparent', opacity: s.background ? s.bgOpacity : 1, pointerEvents: 'auto' }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (s.closeOutside !== false) closeOverlay(id, overlayFx.current.get(id), () => update((r) => ({ ...r, overlays: r.overlays.filter((x) => x !== id) })));
+                      if (s.closeOutside) closeOverlay(id, overlayFx.current.get(id), () => update((r) => ({ ...r, overlays: r.overlays.filter((x) => x !== id) })));
                     }}
                   />
                 )}
@@ -702,11 +818,22 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
 
   const restart = () => {
     reverts.current.clear();
+    scrollMem.current.clear();
+    pendingScroll.current = { dest: start, to: 'reset' };
     update(() => ({ cur: start, history: [], overlays: [], variants: {}, modes: {}, vars: {} }));
     setStage((s) => ({ prev: null, transition: null, key: s.key + 1 }));
   };
+  restartRef.current = restart;
+  shortcutsRef.current = opts.shortcuts;
+  const playFlow = (startAt: string) => {
+    reverts.current.clear();
+    scrollMem.current.clear();
+    pendingScroll.current = { dest: startAt, to: 'reset' };
+    update(() => ({ cur: startAt, history: [], overlays: [], variants: {}, modes: {}, vars: {} }));
+    setStage((s) => ({ prev: null, transition: null, key: s.key + 1 }));
+  };
   const flowPicker = flows.length > 1 && (
-    <select className="h-7 rounded bg-[#2c2c2c] px-2 text-[12px] text-white" value={flows.find((f) => f.start === rt.cur)?.id ?? ''} onChange={(e) => (reverts.current.clear(), update(() => ({ cur: flows.find((f) => f.id === e.target.value)!.start, history: [], overlays: [], variants: {}, modes: {}, vars: {} })))}>
+    <select className="h-7 rounded bg-[#2c2c2c] px-2 text-[12px] text-white" value={flows.find((f) => f.start === rt.cur)?.id ?? ''} onChange={(e) => playFlow(flows.find((f) => f.id === e.target.value)!.start)}>
       {!flows.some((f) => f.start === rt.cur) && <option value="">Flow</option>}
       {flows.map((f) => (
         <option key={f.id} value={f.id}>
@@ -762,45 +889,226 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   }
   // Figma's prototype settings: screens play inside the chosen device, on the chosen background
   const settings = doc.pages.find((p) => p.id === pageId)?.proto ?? {};
-  const device = DEVICES.find((x) => x.id === settings.device && x.w > 0) ?? null;
-  const kDevice = device ? Math.min((size.w - 80) / (device.w + 24), (size.h - 120) / (device.h + 24), 1.5) : 1;
-  const k = n ? (device ? Math.min(kDevice, (device.w / n.w) * kDevice) : Math.min((size.w - 80) / n.w, (size.h - 120) / n.h, 1.5)) : 1;
+  const device = deviceOf(settings);
+  const bg = settings.bg ?? '#1E1E1E';
+  const side = flowsOpen && !opts.hideUI ? 240 : 0;
+  const AW = size.w - side;
+  const AH = size.h - (opts.hideUI ? 0 : 48);
+  const padW = opts.hideUI ? 0 : 80;
+  const padH = opts.hideUI ? 0 : 100;
+  const bezel = device?.bezel ? 12 : 0;
+  const vw = device ? device.w + bezel * 2 : (n?.w ?? 1);
+  const vh = device ? device.h + bezel * 2 : (n?.h ?? 1);
+  // Figma's scaling options; Responsive has no layout engine here, so it fits the width like Fit width
+  const kView =
+    opts.scaling === 'actual' ? 1 : opts.scaling === 'fit' ? Math.min((AW - padW) / vw, (AH - padH) / vh) : opts.scaling === 'fill' ? Math.max(AW / vw, AH / vh) : (AW - padW) / vw;
+  const k = n ? (device ? kView * Math.min(1, device.w / n.w) : kView) : 1;
+  const curFlow = flows.find((f) => f.start === rt.cur) ?? flows.find((f) => f.start === start);
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    else void rootRef.current?.requestFullscreen?.().catch(() => {});
+  };
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col text-white" style={{ background: settings.bg ?? '#1E1E1E' }}>
-      <div className="flex h-12 shrink-0 items-center gap-3 px-4 text-[12px]">
-        <span className="font-medium">{n?.name ?? 'No frames on this page'}</span>
-        <span className="text-[#8c8c8c]">{screens.length ? `${i + 1} / ${screens.length}` : ''}</span>
-        {flowPicker}
-        <div className="ml-auto flex items-center gap-1">
-          <button className="grid size-8 place-items-center rounded-md hover:bg-[#383838] disabled:opacity-35" disabled={!rt.history.length} onClick={() => run([{ type: 'BACK' }], rt.cur)} aria-label="Back">
-            <ChevronLeft size={16} />
-          </button>
-          <button className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" onClick={restart} aria-label="Restart" title="Restart">
-            <RotateCcw size={15} />
-          </button>
-          <button className="grid size-8 place-items-center rounded-md hover:bg-[#383838] disabled:opacity-35" disabled={i >= screens.length - 1} onClick={() => go(screens[Math.min(screens.length - 1, i + 1)], undefined, true)} aria-label="Next">
-            <ChevronRight size={16} />
-          </button>
-          <button className="ml-2 h-8 rounded-md bg-[#383838] px-3 hover:bg-[#444]" onClick={close}>
-            Close (Esc)
-          </button>
-        </div>
-      </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        {device ? (
-          <div
-            data-player-device={device.id}
-            className="grid place-items-center overflow-hidden bg-[#111] shadow-[0_20px_60px_rgba(0,0,0,.5)] ring-1 ring-white/10"
-            style={{ width: (device.w + 24) * kDevice, height: (device.h + 24) * kDevice, borderRadius: (device.radius + 12) * kDevice, padding: 12 * kDevice }}
-          >
-            <div className="overflow-hidden bg-black" style={{ width: device.w * kDevice, height: device.h * kDevice, borderRadius: device.radius * kDevice }}>
-              {stageBody(k)}
-            </div>
+    <div ref={rootRef} data-player className="fixed inset-0 z-[100] flex text-white" style={{ background: bg }}>
+      {side > 0 && (
+        <aside data-player-flows className="flex w-[240px] shrink-0 flex-col border-r border-[#383838] bg-[#2c2c2c] text-[12px]">
+          <div className="flex h-12 items-center px-4 font-semibold">Flows</div>
+          <div className="flex flex-col gap-0.5 px-2">
+            {!flows.length && <div className="px-2 py-1 text-[#8c8c8c]">No flows on this page</div>}
+            {flows.map((f) => (
+              <button key={f.id} type="button" data-player-flow={f.start} className={`flex flex-col items-start gap-1 rounded-[6px] px-2 py-2 text-left hover:bg-[#383838] ${curFlow?.id === f.id ? 'bg-[#383838]' : ''}`} onClick={() => playFlow(f.start)}>
+                <span className="font-medium">{f.name}</span>
+                {doc.nodes[f.start]?.flowDescription && (
+                  <span className="text-[11px] leading-snug text-[#b3b3b3]">
+                    <FlowDescription text={doc.nodes[f.start].flowDescription!} />
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
-        ) : (
-          stageBody(k)
+        </aside>
+      )}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {!opts.hideUI && (
+          <header data-player-bar className="relative flex h-12 shrink-0 items-center gap-1 border-b border-[#383838] bg-[#2c2c2c] px-2 text-[12px]">
+            <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" style={flowsOpen ? { background: '#383838' } : undefined} aria-label="Flows" title="Flows" onClick={() => setFlowsOpen((o) => !o)}>
+              <PanelLeft size={15} />
+            </button>
+            <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
+              <span className="font-medium">{curFlow?.name ?? n?.name ?? 'No frames on this page'}</span>
+              {flowPicker && <FlowMenu flows={flows} cur={curFlow?.id} onPick={(st) => playFlow(st)} />}
+            </div>
+            <div className="ml-auto flex items-center gap-1">
+              <OptionsMenu opts={opts} setOpts={setOpts} />
+              <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" aria-label={isFull ? 'Exit full screen' : 'Full screen'} title={isFull ? 'Exit full screen' : 'Full screen'} onClick={toggleFull}>
+                {isFull ? <Minimize size={14} /> : <Maximize size={14} />}
+              </button>
+              <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" aria-label="Close" title="Close (Esc)" onClick={close}>
+                <X size={15} />
+              </button>
+            </div>
+          </header>
+        )}
+        <div data-player-viewport className={`flex min-h-0 flex-1 ${opts.scaling === 'fitWidth' || opts.scaling === 'responsive' || opts.scaling === 'actual' ? 'overflow-auto' : 'overflow-hidden'}`}>
+          <div className="m-auto grid shrink-0 place-items-center" style={{ padding: opts.hideUI || opts.scaling === 'fill' ? 0 : 24 }}>
+            {device ? (
+              <div
+                data-player-device={device.id}
+                className="grid place-items-center overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,.5)]"
+                style={{ width: vw * kView, height: vh * kView, borderRadius: device.bezel ? (device.radius + bezel) * kView : 0, padding: bezel * kView, background: device.bezel ?? 'transparent' }}
+              >
+                <div className="flex items-start justify-center overflow-hidden bg-black" style={{ width: device.w * kView, height: device.h * kView, borderRadius: device.radius * kView }}>
+                  {stageBody(k)}
+                </div>
+              </div>
+            ) : (
+              stageBody(k)
+            )}
+          </div>
+        </div>
+        {!opts.hideUI && (
+          <>
+            <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
+              <div className="pointer-events-auto flex h-10 items-center rounded-[10px] bg-[#2c2c2c] px-1 shadow-[0_4px_16px_rgba(0,0,0,.4)]">
+                <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838] disabled:opacity-35" disabled={!rt.history.length} onClick={() => run([{ type: 'BACK' }], rt.cur)} aria-label="Back" title="Back">
+                  <ChevronLeft size={16} />
+                </button>
+                <span className="mx-0.5 h-5 w-px bg-[#444]" />
+                <span className="sr-only" data-player-count>{screens.length ? `${i + 1} / ${screens.length}` : ''}</span>
+                <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838] disabled:opacity-35" disabled={i >= screens.length - 1} onClick={() => go(screens[Math.min(screens.length - 1, i + 1)], undefined, true)} aria-label="Next" title="Next">
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+            <button type="button" className="absolute bottom-4 right-4 flex h-8 items-center gap-1.5 rounded-[8px] bg-[#2c2c2c] px-2.5 text-[12px] shadow-[0_4px_16px_rgba(0,0,0,.4)] hover:bg-[#383838]" onClick={restart} aria-label="Restart" title="Restart (R)">
+              <RotateCcw size={13} /> Restart <span className="text-[#8c8c8c]">R</span>
+            </button>
+          </>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ---------- player chrome: Options (scaling, advanced settings, Hide UI) and the flow menu ---------- */
+
+type Scaling = 'actual' | 'fit' | 'fitWidth' | 'responsive' | 'fill';
+interface PlayerOpts {
+  scaling: Scaling;
+  shortcuts: boolean;
+  hints: boolean;
+  hideUI: boolean;
+}
+const OPTS_KEY = 'board.player.options';
+function loadOpts(): PlayerOpts {
+  const base: PlayerOpts = { scaling: 'fit', shortcuts: true, hints: true, hideUI: false };
+  try {
+    const raw = localStorage.getItem(OPTS_KEY);
+    return raw ? { ...base, ...JSON.parse(raw), hideUI: false } : base;
+  } catch {
+    return base;
+  }
+}
+function saveOpts(o: PlayerOpts): PlayerOpts {
+  try {
+    localStorage.setItem(OPTS_KEY, JSON.stringify(o));
+  } catch {
+    /* storage unavailable: the choice lasts this session */
+  }
+  return o;
+}
+
+const SCALING: { id: Scaling; label: string; keys?: string }[][] = [
+  [
+    { id: 'actual', label: 'Actual size (100%)' },
+    { id: 'fit', label: 'Fit width and height', keys: 'Z' },
+  ],
+  [
+    { id: 'fitWidth', label: 'Fit width' },
+    { id: 'responsive', label: 'Responsive' },
+    { id: 'fill', label: 'Fill screen' },
+  ],
+];
+
+function OptionsMenu({ opts, setOpts }: { opts: PlayerOpts; setOpts: (p: Partial<PlayerOpts>) => void }) {
+  const [open, setOpen] = useState(false);
+  const [adv, setAdv] = useState(false);
+  const item = 'flex h-6 w-full items-center gap-2 rounded-[5px] pl-1.5 pr-2 text-left hover:bg-[#0d99ff]';
+  return (
+    <div className="relative">
+      <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" style={open ? { background: '#383838' } : undefined} aria-label="Options" title="Options" onClick={() => (setOpen((o) => !o), setAdv(false))}>
+        <SlidersHorizontal size={15} />
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-[110]" onPointerDown={() => setOpen(false)} />
+          <div data-player-options className="absolute right-0 top-10 z-[111] w-[204px] rounded-[12px] bg-[#1e1e1e] p-2 text-[12px] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10">
+            {SCALING.map((g, gi) => (
+              <div key={gi} className={gi ? 'mt-1.5 border-t border-white/10 pt-1.5' : ''}>
+                <div className="flex h-6 items-center pl-6 text-[11px] text-[#8c8c8c]">{gi ? 'Other scaling options' : 'Recommended'}</div>
+                {g.map((sc) => (
+                  <button key={sc.id} type="button" role="menuitemradio" aria-checked={opts.scaling === sc.id} className={item} onClick={() => (setOpts({ scaling: sc.id }), setOpen(false))}>
+                    <span className="grid w-3.5 place-items-center">{opts.scaling === sc.id && <Check size={11} />}</span>
+                    <span className="flex-1">{sc.label}</span>
+                    {sc.keys && <span className="text-[11px] opacity-60">{sc.keys}</span>}
+                  </button>
+                ))}
+              </div>
+            ))}
+            <div className="relative mt-1.5 border-t border-white/10 pt-1.5">
+              <button type="button" className={item} style={adv ? { background: '#0d99ff' } : undefined} onClick={() => setAdv((a) => !a)} onPointerEnter={() => setAdv(true)}>
+                <span className="w-3.5" />
+                <span className="flex-1">Advanced settings</span>
+                <Caret size={11} />
+              </button>
+              {adv && (
+                <div data-player-advanced className="absolute right-[calc(100%+6px)] top-1 w-[190px] rounded-[12px] bg-[#1e1e1e] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10">
+                  {(
+                    [
+                      ['shortcuts', 'Enable Figma shortcuts'],
+                      ['hints', 'Show hints on click'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button key={key} type="button" role="menuitemcheckbox" aria-checked={opts[key]} className={item} onClick={() => setOpts({ [key]: !opts[key] })}>
+                      <span className="grid w-3.5 place-items-center">{opts[key] && <Check size={11} />}</span>
+                      <span className="flex-1">{label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button type="button" className={item} onPointerEnter={() => setAdv(false)} onClick={() => (setOpts({ hideUI: true }), setOpen(false))}>
+                <span className="w-3.5" />
+                <span className="flex-1">Hide UI</span>
+                <span className="text-[11px] opacity-60">{'⌘\\'}</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function FlowMenu({ flows, cur, onPick }: { flows: { id: string; start: string; name: string }[]; cur?: string; onPick: (start: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button type="button" className="grid size-6 place-items-center rounded-md text-[#b3b3b3] hover:bg-[#383838]" aria-label="Choose flow" title="Flows" onClick={() => setOpen((o) => !o)}>
+        <ChevronRight size={12} className="rotate-90" />
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-[110]" onPointerDown={() => setOpen(false)} />
+          <div data-player-flow-menu className="absolute left-1/2 top-8 z-[111] w-[200px] -translate-x-1/2 rounded-[12px] bg-[#1e1e1e] p-2 text-[12px] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10">
+            {flows.map((f) => (
+              <button key={f.id} type="button" role="menuitemradio" aria-checked={f.id === cur} className="flex h-6 w-full items-center gap-2 rounded-[5px] pl-1.5 pr-2 text-left hover:bg-[#0d99ff]" onClick={() => (setOpen(false), onPick(f.start))}>
+                <span className="grid w-3.5 place-items-center">{f.id === cur && <Check size={11} />}</span>
+                <span className="flex-1 truncate">{f.name}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

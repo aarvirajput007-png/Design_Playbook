@@ -94,18 +94,27 @@ async function loadImages(enc: Encoder, root: TreeNode) {
 
 function paints(list: Paint[]): Change[] {
   return list.flatMap((p): Change[] => {
-    if (p.type !== 'IMAGE') return [paintOf(p)];
+    // the paint's own blend mode (Figma's per-paint blend), when it has one
+    const blend = p.blend && BLEND_OUT[p.blend] ? { blendMode: BLEND_OUT[p.blend] } : {};
+    if (p.type !== 'IMAGE') return [{ ...paintOf(p), ...blend }];
     const img = images.get(p.src);
     if (!img) return [];
+    // the Board's adjustment names → Figma's paint filter (Figma keeps Saturation as vibrance)
+    const f = p.filters ?? {};
+    const filter = Object.values(f).some((v) => v) ? { paintFilter: { exposure: f.exposure ?? 0, contrast: f.contrast ?? 0, vibrance: f.saturation ?? 0, temperature: f.temperature ?? 0, tint: f.tint ?? 0, highlights: f.highlights ?? 0, shadows: f.shadows ?? 0 } } : {};
     return [
       {
         type: 'IMAGE',
         opacity: p.opacity ?? 1,
         visible: true,
         blendMode: 'NORMAL',
-        transform: IDENTITY,
+        ...blend,
+        transform: p.fit === 'CROP' && p.transform ? p.transform : IDENTITY,
         image: { hash: img.hash, name: 'image', dataBlob: img.blob },
-        imageScaleMode: p.fit === 'FIT' ? 'FIT' : 'FILL',
+        imageScaleMode: p.fit === 'FIT' ? 'FIT' : p.fit === 'CROP' ? 'STRETCH' : p.fit === 'TILE' ? 'TILE' : 'FILL',
+        ...(p.fit === 'TILE' ? { scale: p.scale ?? 1 } : {}),
+        ...(p.rotation ? { rotation: p.rotation } : {}),
+        ...filter,
         imageShouldColorManage: false,
         originalImageWidth: img.w,
         originalImageHeight: img.h,
@@ -123,7 +132,7 @@ function paintOf(p: Exclude<Paint, { type: 'IMAGE' }>): Change {
           opacity: p.paintOpacity ?? 1,
           visible: true,
           blendMode: 'NORMAL',
-          transform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : radialTransform(p.cx ?? 0.5, p.cy ?? 0.5, p.rx ?? 0.5, p.ry ?? 0.5), // radial, angular and diamond all centre on (cx, cy)
+          transform: p.transform ?? (p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : radialTransform(p.cx ?? 0.5, p.cy ?? 0.5, p.rx ?? 0.5, p.ry ?? 0.5)), // radial, angular and diamond all centre on (cx, cy)
           stops: p.stops.map((s) => ({ color: color(s.color), position: Math.min(1, Math.max(0, s.pos)) })),
         }
   );
@@ -781,8 +790,9 @@ function actionOut(enc: Encoder, a: PAction): Change | null {
   // variable actions point at Board variables, which Figma can't resolve: left out
   return null;
 }
-const TRIGGER_OUT: Record<TriggerType, string> = { ON_CLICK: 'ON_CLICK', ON_DRAG: 'DRAG', ON_HOVER: 'ON_HOVER', ON_PRESS: 'ON_PRESS', MOUSE_ENTER: 'MOUSE_ENTER', MOUSE_LEAVE: 'MOUSE_LEAVE', MOUSE_DOWN: 'MOUSE_DOWN', MOUSE_UP: 'MOUSE_UP', AFTER_TIMEOUT: 'AFTER_TIMEOUT', ON_KEY_DOWN: 'ON_KEY_DOWN' };
+const TRIGGER_OUT: Record<TriggerType, string> = { NONE: 'NONE', ON_CLICK: 'ON_CLICK', ON_DRAG: 'DRAG', ON_HOVER: 'ON_HOVER', ON_PRESS: 'ON_PRESS', MOUSE_ENTER: 'MOUSE_ENTER', MOUSE_LEAVE: 'MOUSE_LEAVE', MOUSE_DOWN: 'MOUSE_DOWN', MOUSE_UP: 'MOUSE_UP', AFTER_TIMEOUT: 'AFTER_TIMEOUT', ON_KEY_DOWN: 'ON_KEY_DOWN' };
 function interactionOut(enc: Encoder, r: Reaction): Change | null {
+  if (r.trigger.type === 'NONE') return null; // a trigger-less interaction does nothing; left out of the copy
   const actions = r.actions.map((a) => actionOut(enc, a)).filter((a): a is Change => !!a);
   if (!actions.length) return null;
   const t = r.trigger;
@@ -837,6 +847,7 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
     if (n.propRefs.text) bind(n.propRefs.text, 'TEXT_DATA', 'TEXT_DATA');
     if (n.propRefs.swap) bind(n.propRefs.swap, 'OVERRIDDEN_SYMBOL_ID', 'SYMBOL_ID');
     if (entries.length) c.parameterConsumptionMap = { entries };
+    if (n.propRefs.slot) c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'slotRef', value: n.propRefs.slot }];
   }
 }
 
@@ -943,15 +954,19 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
     const g = typeof v === 'string' ? enc.symbols.get(v) : undefined;
     return g ? { value: { guidValue: g }, varValue: { value: { symbolIdValue: { guid: g } }, dataType: 'SYMBOL_ID', resolvedDataType: 'SYMBOL_ID' } } : null;
   };
-  if (n.props?.length && (n.kind === 'COMPONENT' || n.kind === 'COMPONENT_SET')) {
-    c.componentPropDefs = n.props.map((p, i) => {
+  // slot properties have no field in the clipboard schema Form writes: they travel as Form's own plugin data
+  const slotProps = (n.props ?? []).filter((p) => p.type === 'SLOT');
+  if (slotProps.length && (n.kind === 'COMPONENT' || n.kind === 'COMPONENT_SET')) c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'slots', value: JSON.stringify(slotProps) }];
+  const figmaProps = (n.props ?? []).filter((p) => p.type !== 'SLOT');
+  if (figmaProps.length && (n.kind === 'COMPONENT' || n.kind === 'COMPONENT_SET')) {
+    c.componentPropDefs = figmaProps.map((p, i) => {
       const def: Change = { id: enc.propGuid(p.id), name: p.name, type: p.type === 'BOOLEAN' ? 'BOOL' : p.type === 'TEXT' ? 'TEXT' : 'INSTANCE_SWAP', sortPosition: position(i), preferredValues: {} };
-      const v = propValue(p.type, p.default);
+      const v = propValue(p.type as 'BOOLEAN' | 'TEXT' | 'INSTANCE_SWAP', p.default);
       if (v) (def.initialValue = v.value), (def.varValue = v.varValue);
       return def;
     });
   }
-  const setProps = n.kind === 'COMPONENT' && parentNode?.kind === 'COMPONENT_SET' ? parentNode.props : undefined;
+  const setProps = n.kind === 'COMPONENT' && parentNode?.kind === 'COMPONENT_SET' ? parentNode.props?.filter((p) => p.type !== 'SLOT') : undefined;
   if (setProps?.length && n.ref) {
     const ref = n.ref;
     c.componentPropDefs = setProps.map((p) => ({ id: enc.childPropGuid(ref, p.id), parentPropDefId: enc.propGuid(p.id) }));
@@ -1254,7 +1269,7 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[],
   // components get their guids now, so an instance can point at its component and at the component's layers
   // (every layer with a Board id gets its guid now, so prototype destinations resolve wherever they are)
   const preassign = (t: TreeNode, inside: boolean) => {
-    if (t.t === 'frame' && t.props) for (const p of t.props) enc.propTypes.set(p.id, p.type);
+    if (t.t === 'frame' && t.props) for (const p of t.props) if (p.type !== 'SLOT') enc.propTypes.set(p.id, p.type);
     if (t.t === 'frame' && t.kind === 'COMPONENT_SET' && t.props?.length) for (const k of t.children) if (k.t === 'frame' && k.kind === 'COMPONENT' && k.ref) enc.variants.add(k.ref);
     if (t.t === 'frame' && t.kind === 'COMPONENT' && t.ref) {
       const g = enc.guid();

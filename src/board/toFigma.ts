@@ -2,6 +2,7 @@ import type { FigmaPayload, FrameNode, Paint as FPaint, TreeNode, Effect as FEff
 import { reactionsOf } from './proto';
 import { measureText } from './measure';
 import { smoothShadowLayers } from './render';
+import { figmaGradientTransform } from './paintgeo';
 import { stopsOf, type BNode, type BoardDoc, type Paint } from './types';
 
 /** Board layers → the Playbook Figma payload, so ⌘V in Figma gives the same auto layout, not a flattened picture. */
@@ -11,12 +12,25 @@ const rgba = (hex: string, a: number) => {
   return { r: parseInt(h.slice(0, 2), 16) / 255, g: parseInt(h.slice(2, 4), 16) / 255, b: parseInt(h.slice(4, 6), 16) / 255, a };
 };
 
-function paints(ps: Paint[]): FPaint[] {
+function paints(ps: Paint[], w = 0, h = 0): FPaint[] {
   return ps
-    .filter((p) => p.visible && (p.type !== 'IMAGE' || p.src))
-    .map((p): FPaint =>
-      p.type === 'IMAGE'
-        ? { type: 'IMAGE', src: p.src!, fit: p.fit === 'FIT' ? 'FIT' : 'FILL', opacity: p.opacity }
+    // a pattern's source is a layer that may not be in the copy: Figma gets the rest of the paints
+    .filter((p) => p.visible && p.type !== 'PATTERN' && (p.type !== 'IMAGE' || p.src))
+    .map((p): FPaint => ({ ...paintOut(p, w, h), ...(p.blend && p.blend !== 'normal' ? { blend: p.blend } : {}) }) as FPaint);
+}
+
+function paintOut(p: Paint, w: number, h: number): FPaint {
+  return p.type === 'IMAGE'
+        ? {
+            type: 'IMAGE',
+            src: p.src!,
+            fit: p.fit ?? 'FILL',
+            opacity: p.opacity,
+            ...(p.fit === 'CROP' && p.crop ? { transform: { m00: 1 / p.crop.w, m01: 0, m02: -p.crop.x / p.crop.w, m10: 0, m11: 1 / p.crop.h, m12: -p.crop.y / p.crop.h } } : {}),
+            ...(p.fit === 'TILE' ? { scale: p.scale ?? 1 } : {}),
+            ...(p.rotation ? { rotation: p.rotation } : {}),
+            ...(p.adjust && Object.values(p.adjust).some((v) => v) ? { filters: { ...p.adjust } as Record<string, number> } : {}),
+          }
         : p.type === 'LINEAR'
         ? {
             type: (p.gradient === 'RADIAL' ? 'GRADIENT_RADIAL' : p.gradient === 'ANGULAR' ? 'GRADIENT_ANGULAR' : p.gradient === 'DIAMOND' ? 'GRADIENT_DIAMOND' : 'GRADIENT_LINEAR') as 'GRADIENT_LINEAR',
@@ -27,9 +41,9 @@ function paints(ps: Paint[]): FPaint[] {
             cy: p.center?.y,
             rx: p.radius?.x,
             ry: p.radius?.y,
+            ...(p.handles?.length === 3 && w && h ? { transform: figmaGradientTransform(p, w, h) } : {}),
           }
-        : { type: 'SOLID' as const, color: rgba(p.color, p.opacity) },
-    );
+        : { type: 'SOLID' as const, color: rgba(p.color, p.opacity) };
 }
 
 function effects(n: BNode): FEffect[] {
@@ -161,8 +175,8 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     pad: n.pad,
     main: n.mainAlign,
     cross: n.crossAlign,
-    fills: n.type === 'GROUP' ? [] : paints(n.fills),
-    strokes: paints(st),
+    fills: n.type === 'GROUP' ? [] : paints(n.fills, n.w, n.h),
+    strokes: paints(st, n.w, n.h),
     strokeW: st.length ? n.strokeWeight : 0,
     radius: r,
     effects: effects(n),

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Search, Unlink, X } from 'lucide-react';
 import type { EditorCtx } from './actions';
 import { setProps, uid } from './doc';
@@ -41,19 +41,40 @@ export function applyTextStyle(ctx: EditorCtx, t: TextStyle | null) {
 
 /* ---------- popover shell ---------- */
 
-export function Popover({ title, close, children, anchor, actions, width = 300 }: { title: string; close: () => void; children: ReactNode | ((q: string) => ReactNode); anchor: { x: number; y: number }; actions?: ReactNode; width?: number }) {
-  const [q, setQ] = useState('');
+/* Escape closes the topmost floating panel only (a picker opened from a dialog closes before the dialog), and
+   it is taken before anything else sees it: not the focused search field, not the canvas (which would otherwise
+   also clear the selection) */
+const escStack: { current: () => void }[] = [];
+export function useEscape(close: () => void) {
+  const ref = useRef(close);
+  ref.current = close;
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [close]);
+    const me = { current: () => ref.current() };
+    escStack.push(me);
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || escStack[escStack.length - 1] !== me) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      me.current();
+    };
+    window.addEventListener('keydown', k, true);
+    return () => {
+      window.removeEventListener('keydown', k, true);
+      const i = escStack.indexOf(me);
+      if (i >= 0) escStack.splice(i, 1);
+    };
+  }, []);
+}
+
+export function Popover({ title, close, children, anchor, actions, width = 300, placeholder = 'Search', toolbar, height }: { title: string; close: () => void; children: ReactNode | ((q: string) => ReactNode); anchor: { x: number; y: number }; actions?: ReactNode; width?: number; placeholder?: string; /** a row under the search (Figma: source selector + settings) */ toolbar?: ReactNode; height?: number }) {
+  const [q, setQ] = useState('');
+  useEscape(close);
   const left = Math.max(8, Math.min(anchor.x - width, window.innerWidth - width - 20));
-  const top = Math.max(8, Math.min(anchor.y - 40, window.innerHeight - 500));
+  const top = Math.max(8, Math.min(anchor.y - 40, window.innerHeight - (height ?? 500)));
   return (
     <>
       <div className="fixed inset-0 z-[70]" onPointerDown={close} />
-      <div data-board-popover className="fixed z-[71] flex max-h-[480px] flex-col overflow-hidden rounded-xl bg-[#2C2C2C] text-white shadow-2xl ring-1 ring-black/50" style={{ left, top, width }} onPointerDown={(e) => e.stopPropagation()}>
+      <div data-board-popover role="dialog" aria-label={title} className="fixed z-[71] flex max-h-[480px] flex-col overflow-hidden rounded-xl bg-[#2C2C2C] text-white shadow-2xl ring-1 ring-black/50" style={{ left, top, width, height, maxHeight: height }} onPointerDown={(e) => e.stopPropagation()}>
         <div className="flex h-12 shrink-0 items-center gap-1 border-b border-[#3a3a3a] px-4">
           <span className="text-[13px] font-semibold">{title}</span>
           <div className="ml-auto flex items-center gap-0.5">
@@ -65,8 +86,9 @@ export function Popover({ title, close, children, anchor, actions, width = 300 }
         </div>
         <label className="flex h-10 shrink-0 items-center gap-2 border-b border-[#3a3a3a] px-4">
           <Search size={14} className="text-[#9a9a9a]" />
-          <input autoFocus className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[#8c8c8c]" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+          <input autoFocus className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-[#8c8c8c]" placeholder={placeholder} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
         </label>
+        {toolbar}
         <div className="min-h-0 flex-1 overflow-y-auto py-1">{typeof children === 'function' ? children(q) : children}</div>
       </div>
     </>

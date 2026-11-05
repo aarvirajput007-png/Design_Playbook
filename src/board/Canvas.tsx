@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { parseSvg, shapeBox, type ImportedSvg } from './svgImport';
 import { VectorEdit, toPixelSpace } from './VectorEdit';
+import { PaintHandles, enterCrop } from './PaintHandles';
 import { TeamFaces } from './MadeBy';
 import { serialize } from './pathdata';
 import { anchorAt, commentPos } from './comments';
@@ -36,7 +37,8 @@ import {
   variantProps,
 } from './doc';
 import { NodeView } from './render';
-import { hotspots, navigations, newReaction, protoMode, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
+import { hotspots, navigations, newReaction, overlayActions, patchAction, protoMode, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
+import { OverlayGhost, overlayOf } from './ProtoControls';
 import { InteractionCard } from './RightPanel';
 import { useFxOpen } from './fxui';
 import { screensOf } from './Player';
@@ -299,7 +301,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         protoUI.focus(null);
         return;
       }
-      if (protoMode.get() && e.key === 'Escape' && protoUI.get().focus) {
+      // (a colour picker opened from the card closes first: Escape is its)
+      if (protoMode.get() && e.key === 'Escape' && protoUI.get().focus && !document.querySelector('[data-paint-popover]')) {
         e.stopImmediatePropagation();
         setLinkSel([]);
         protoUI.focus(null);
@@ -1442,6 +1445,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     if (!chain.length) return;
     const sel = st.selRef.current;
     const leaf = chain[chain.length - 1];
+    // double-clicking a selected layer with an image (and nothing inside it) enters crop mode, as in Figma
+    if (sel.length === 1 && sel[0] === leaf && !d.nodes[leaf].children.length && d.nodes[leaf].type !== 'TEXT' && d.nodes[leaf].type !== 'VECTOR' && enterCrop(st, leaf)) return;
     // double-clicking the selected vector edits its points
     if (sel.length === 1 && chain.includes(sel[0]) && d.nodes[sel[0]].type === 'VECTOR' && d.nodes[sel[0]].path) {
       const v = d.nodes[sel[0]];
@@ -1906,6 +1911,9 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
 
       {vedit && doc.nodes[vedit] && <VectorEdit st={st} id={vedit} sx={sx} sy={sy} zoom={cam.zoom} onExit={() => setVedit(null)} />}
 
+      {/* a gradient's handles while its popover is open, and image crop mode (Figma's paint editing on the canvas) */}
+      {!proto && <PaintHandles st={st} host={ref} sx={sx} sy={sy} zoom={cam.zoom} />}
+
       {/* Prototype mode: Figma's flow label above each starting frame — click it to play from there */}
       {proto &&
         screensOf(doc, page.id)
@@ -1966,6 +1974,43 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           );
         })()}
 
+      {/* Prototype mode: a Manual overlay's ghost on the canvas while its interaction is open (Figma) — drag to place it */}
+      {proto &&
+        pui.focus &&
+        !noodle &&
+        (() => {
+          const host = selNodes.find((n) => reactionsOf(n).some((r) => r.id === pui.focus));
+          const r = host && reactionsOf(host).find((x) => x.id === pui.focus);
+          if (!host || !r) return null;
+          const screensHere = screensOf(doc, page.id);
+          const scr = [host.id, ...ancestors(doc, host.id)].find((x) => screensHere.includes(x));
+          return overlayActions(r).map(({ act, path }) => {
+            const o = doc.nodes[act.destination!];
+            const s = overlayOf(o?.overlay);
+            if (!o || s.position !== 'MANUAL') return null;
+            const hb = absBox(doc, host.id);
+            const sb = scr ? absBox(doc, scr) : hb;
+            const at = act.overlayRelativePosition ? { x: hb.x + act.overlayRelativePosition.x, y: hb.y + act.overlayRelativePosition.y } : { x: sb.x + s.x, y: sb.y + s.y };
+            return (
+              <OverlayGhost
+                key={path.join('.')}
+                box={{ x: sx(at.x), y: sy(at.y), w: o.w * cam.zoom, h: o.h * cam.zoom }}
+                zoom={cam.zoom}
+                snapX={[sx(sb.x), sx(sb.x + sb.w / 2), sx(sb.x + sb.w)]}
+                snapY={[sy(sb.y), sy(sb.y + sb.h / 2), sy(sb.y + sb.h)]}
+                onCommit={(dx, dy) =>
+                  st.edit((d) => {
+                    const n = d.get(host.id);
+                    if (!n) return;
+                    const rel = { x: Math.round(at.x + dx - hb.x), y: Math.round(at.y + dy - hb.y) };
+                    setProps(d, host.id, { reactions: reactionsOf(n).map((x) => (x.id === r.id ? patchAction(x, path, { overlayRelativePosition: rel }) : x)) });
+                  })
+                }
+              />
+            );
+          });
+        })()}
+
       {/* Prototype mode: Figma's floating Interaction card for the connection just drawn or clicked */}
       {proto &&
         pui.focus &&
@@ -2014,6 +2059,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                 node={host}
                 r={r}
                 selected={selected}
+                maxHeight={size.h - top - 12}
                 onHeaderPointerDown={(e) => {
                   e.stopPropagation();
                   cardDrag.current = { sx: e.clientX, sy: e.clientY, x: left, y: top };

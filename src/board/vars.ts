@@ -280,10 +280,22 @@ export function applyVarProps(d: Draft) {
     if (n.type !== 'INSTANCE' || !n.varProps || !n.componentId) continue;
     const main = d.get(n.componentId);
     const set = main && d.get(main.parent)?.type === 'COMPONENT_SET' ? d.get(main.parent)! : null;
-    if (!main || !set) continue;
+    if (!main) continue;
+    // boolean / text component properties bound to a variable (keyed by property id): the variable sets the value
+    const defs = (set ?? main).props ?? [];
+    for (const p of defs) {
+      const vid = n.varProps[p.id];
+      if (!vid || (p.type !== 'BOOLEAN' && p.type !== 'TEXT')) continue;
+      const v = resolveVar(store, vid, modeCtx(d.doc, n.id));
+      if (v === undefined || isColor(v)) continue;
+      const val = p.type === 'BOOLEAN' ? (typeof v === 'boolean' ? v : !!v) : String(v);
+      if (n.propValues?.[p.id] !== val) d.mut(n.id).propValues = { ...(d.get(n.id)!.propValues ?? {}), [p.id]: val };
+    }
+    if (!set) continue;
     const ctx = modeCtx(d.doc, n.id);
     const want = parse(main.name);
     for (const [prop, vid] of Object.entries(n.varProps)) {
+      if (defs.some((p) => p.id === prop)) continue;
       const v = resolveVar(store, vid, ctx);
       if (v === undefined || isColor(v)) continue;
       const values = [...new Set(set.children.map((c) => parse(d.get(c)?.name ?? '')[prop]).filter(Boolean))];

@@ -331,6 +331,17 @@ function Editor({ initial }: { initial: BoardDoc }) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; at: { x: number; y: number } } | null>(null);
   const [presenting, setPresenting] = useState(false);
+  // a copied flow link (#/board/<id>?present=<frame>) opens the player on that flow
+  const [presentFrom, setPresentFrom] = useState<string | undefined>(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('present') ?? undefined);
+  useEffect(() => {
+    if (presentFrom) setPresenting(true);
+    const on = () => {
+      const f = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('present');
+      if (f) (setPresentFrom(f), setPresenting(true));
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [previewing, setPreviewing] = useState(false);
   const imageInput = useRef<HTMLInputElement>(null);
   const pasteMode = useRef<'normal' | 'over'>('normal');
@@ -412,10 +423,16 @@ function Editor({ initial }: { initial: BoardDoc }) {
       if (presenting || document.querySelector('[data-board-modal]')) return;
       // the colour popover owns Delete / Backspace (it removes the selected gradient stop) and Escape
       if (document.querySelector('[data-paint-popover]') && ['Delete', 'Backspace', 'Escape'].includes(e.key)) return;
+      // image crop mode owns Escape / Enter (both leave it, keeping the crop)
+      if (document.querySelector('[data-crop-ui]') && ['Escape', 'Enter'].includes(e.key)) return;
+      // a slider (the image adjustments) owns its arrow keys: they step it, they don't nudge the layer
+      if ((e.target as HTMLInputElement | null)?.type === 'range' && e.key.startsWith('Arrow')) return;
       // vector edit mode owns Enter / Escape (leave) and Delete / Backspace (remove a point)
       if (document.querySelector('[data-vector-edit]') && ['Delete', 'Backspace', 'Escape', 'Enter'].includes(e.key)) return;
       // any open settings card (effect, interaction) takes Escape itself: it must not also select the parent
-      if (e.key === 'Escape' && document.querySelector('[data-fx-popover], [data-interaction-card], [data-bar-picker], [data-action-menu], [data-tool-menu]')) return;
+      if (e.key === 'Escape' && document.querySelector('[data-fx-popover], [data-interaction-card], [data-bar-picker], [data-action-menu], [data-tool-menu], [data-board-popover], [data-cmp-dialog]')) return;
+      // Enter / Space on an asset tile inserts it (Figma's keyboard insert), it isn't a canvas key
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement | null)?.closest?.('[data-asset]')) return;
       // text being edited keeps its own keys, except the text-style shortcuts
       if (typing(e.target)) {
         if (c.store.editingText) {
@@ -582,7 +599,7 @@ function Editor({ initial }: { initial: BoardDoc }) {
         {hideUI && <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-md bg-black/60 px-3 py-1.5 text-[11.5px] text-white">UI hidden · ⌘\ to show</div>}
       </div>
       {!hideUI && <RightPanel ctx={ctx} onPresent={() => setPresenting(true)} />}
-      {presenting && <Present doc={st.doc} pageId={st.pageId} startId={presentStart} close={() => setPresenting(false)} />}
+      {presenting && <Present doc={st.doc} pageId={st.pageId} startId={presentFrom ?? presentStart} close={() => (setPresenting(false), setPresentFrom(undefined), /[?&]present=/.test(window.location.hash) && history.replaceState(null, '', window.location.href.replace(/\?present=[^&]*/, '')))} />}
       {previewing && !presenting && <Present windowed doc={st.doc} pageId={st.pageId} startId={presentStart} close={() => setPreviewing(false)} onFull={() => (setPreviewing(false), setPresenting(true))} />}
       <input
         ref={imageInput}

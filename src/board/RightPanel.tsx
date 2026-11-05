@@ -60,6 +60,12 @@ import {
   ToggleLeft,
   Undo2,
   Variable,
+  ArrowLeft,
+  ArrowUp,
+  Ban,
+  Check,
+  Clapperboard,
+  Clock,
   Globe,
   History,
   Plus,
@@ -67,21 +73,23 @@ import {
   X,
 } from 'lucide-react';
 import { ACTIONS, fitBox, keyLabel, runAction, type EditorCtx } from './actions';
-import { absBox, resizeChildrenProportionally, addAutoLayout, addProp, addVariantProperty, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propOwnerOf, propsOf, removeProp, renameVariantProperty, setProperties, setProps, solid, uid, updateProp, variantName, variantProps, type Draft } from './doc';
+import { absBox, resizeChildrenProportionally, addAutoLayout, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propsOf, setProps, solid, uid, variantName, variantProps, type Draft, descendants } from './doc';
 import { FRAME_PRESETS } from './presets';
 import { DATASETS, guessDataset } from './content';
 import { ToolsSection } from './Tools';
-import { EffectPicker, Popover, TextStylePicker } from './SystemPanel';
+import { EffectPicker, TextStylePicker } from './SystemPanel';
+import { ComponentChooser, InstanceProps, ListBox, PropsSection, VariantValueField, assetKey } from './ComponentProps';
 import { BindNum, ModeTags, SelectionColors, StringVar, VarPill, VisibilityVar, bindVar, paintVarPicker } from './Bind';
 import { VariablePicker } from './VarPicker';
-import { ACTION_KINDS, DEVICES, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary, useProtoUI, type ActionKind } from './proto';
+import { ACTION_KINDS, BRANCH_GROUPS, DIRECTIONS, MENU_GROUPS, TRANSITIONS, TRIGGER_SHORT, actionOfKind, animated, conditionExpr, evalExpr, exprVars, instant, kindOf, newInteraction, protoMode, protoUI, reactionsOf, summary, useProtoUI, type ActionGroup, type ActionKind } from './proto';
+import { ColourValueField, CurveEditor, DeviceSettings, DurationField, EasingField, ExprField, Floating, FlowHeadingActions, FlowRow, OverlayFields, PMenu, TriggerField, VarTargetField } from './ProtoControls';
 import { screensOf } from './Player';
 import type { BPage, BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, type VarValue } from './vars';
 import { fits } from './vars';
 import { ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
 import { BAR_GROUPS, barsInFile, buildBar, type BarSpec } from './bars';
-import { PaintPopover, pageSwatches, type LibraryColor } from './ColorPicker';
+import { HexCombo, PaintPopover, pageSwatches, type ContrastInfo, type LibraryColor } from './ColorPicker';
 import { siAndroid, siApple } from 'simple-icons';
 import { fxUI } from './fxui';
 import { download, exportNode } from './exporter';
@@ -1097,204 +1105,41 @@ function MoreMenu({ items }: { items: { label: string; keys?: string; disabled?:
   );
 }
 
-/** One variant property of a set: "Property 1 · On, Off"; click the name to rename it. */
-function PropRow({ name, values, onRename }: { name: string; values: string[]; onRename: (t: string) => void }) {
-  const [editing, setEditing] = useState(false);
-  return (
-    <div className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
-      <Diamond size={11} className="shrink-0 text-[#b3b3b3]" />
-      {editing ? (
-        <input
-          autoFocus
-          defaultValue={name}
-          className="h-5 w-24 rounded border border-[#0D99FF] bg-[#2c2c2c] px-1 text-[11px] text-white outline-none"
-          onKeyDown={(e) => {
-            e.stopPropagation();
-            if (e.key === 'Enter') e.currentTarget.blur();
-            if (e.key === 'Escape') setEditing(false);
-          }}
-          onBlur={(e) => {
-            onRename(e.currentTarget.value);
-            setEditing(false);
-          }}
-        />
-      ) : (
-        <button className="truncate text-left" title="Rename property" onDoubleClick={() => setEditing(true)} onClick={() => setEditing(true)}>
-          {name}
-        </button>
-      )}
-      <span className="min-w-0 flex-1 truncate text-[#8c8c8c]">· {values.join(', ')}</span>
-    </div>
-  );
-}
-
-/** Figma's "Swap instance": the components of this file by page, with search. */
+/** Figma's "Swap instance": the file's components (a set as one asset), searchable, grid or list. */
 function SwapInstance({ ctx, n, anchor, close }: { ctx: EditorCtx; n: BNode; anchor: { x: number; y: number }; close: () => void }) {
   const st = ctx.store;
   const doc = st.doc;
   const current = n.componentId ? doc.nodes[n.componentId] : null;
-  const currentSet = current && doc.nodes[current.parent]?.type === 'COMPONENT_SET' ? current.parent : null;
-  const byPage = doc.pages
-    .map((p) => {
-      const list: { id: string; name: string; set: boolean }[] = [];
-      const walk = (ids: string[]) => {
-        for (const id of ids) {
-          const x = doc.nodes[id];
-          if (!x) continue;
-          if (x.type === 'COMPONENT_SET') list.push({ id, name: x.name, set: true });
-          else if (x.type === 'COMPONENT') list.push({ id, name: x.name, set: false });
-          else if (x.type === 'FRAME' || x.type === 'SECTION' || x.type === 'GROUP') walk(x.children);
-        }
-      };
-      walk(p.children);
-      return { p, list };
-    })
-    .filter((g) => g.list.length);
+  // a component can't hold an instance of itself
+  const exclude = ancestors(doc, n.id)
+    .map((a) => doc.nodes[a])
+    .filter((a) => a && (a.type === 'COMPONENT' || a.type === 'COMPONENT_SET'))
+    .map((a) => assetKey(doc, a.id) ?? a.id);
+  // a nested instance bound to an instance-swap property offers that property's preferred instances first
+  const ref = n.mainRef ? doc.nodes[n.mainRef] : null;
+  const swapProp = ref?.propRefs?.swap ? propsOf(doc, mainOf(doc, ref.id) ?? '').find((p) => p.id === ref.propRefs!.swap) : undefined;
   return (
-    <Popover title="Swap instance" close={close} anchor={anchor} width={280}>
-      {(q: string) => {
-        const needle = q.trim().toLowerCase();
-        const groups = byPage.map((g) => ({ ...g, list: g.list.filter((c) => !needle || c.name.toLowerCase().includes(needle)) })).filter((g) => g.list.length);
-        if (!groups.length) return <div className="px-4 py-3 text-[12px] text-[#b3b3b3]">No components{needle ? ` match “${q}”` : ' in this file yet'}.</div>;
-        return (
-          <div className="max-h-[360px] overflow-y-auto py-1">
-            {groups.map(({ p, list }) => (
-              <div key={p.id} className="mb-1">
-                <div className="px-4 py-1 text-[10.5px] uppercase tracking-wide text-[#8c8c8c]">{p.name}</div>
-                {list.map((c) => {
-                  const active = c.set ? c.id === currentSet : c.id === n.componentId;
-                  return (
-                    <button
-                      key={c.id}
-                      className="flex h-7 w-full items-center gap-2 px-4 text-left text-[12px] text-white hover:bg-[#0D99FF]"
-                      style={active ? { color: '#8fd0ff' } : undefined}
-                      onClick={() => {
-                        // a set swaps to the variant whose values match the current ones, else its first
-                        const target = c.set
-                          ? (doc.nodes[c.id].children.find((v) => {
-                              const want = current ? variantProps(current.name) : {};
-                              return Object.entries(want).every(([k, val]) => variantProps(doc.nodes[v]?.name ?? '')[k] === val);
-                            }) ?? doc.nodes[c.id].children[0])
-                          : c.id;
-                        if (target) st.edit((d) => setProps(d, n.id, { componentId: target, name: c.name }));
-                        close();
-                      }}
-                    >
-                      {c.set ? <LayoutGrid size={12} className="shrink-0 text-[#b3b3b3]" /> : <Component size={12} className="shrink-0 text-[#b3b3b3]" />}
-                      <span className="truncate">{c.name}</span>
-                      {active && <span className="ml-auto text-[11px]">✓</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        );
+    <ComponentChooser
+      doc={doc}
+      title="Swap instance"
+      anchor={anchor}
+      close={close}
+      exclude={exclude}
+      current={assetKey(doc, n.componentId)}
+      preferred={swapProp?.preferred}
+      onPick={(c) => {
+        // a set swaps to the variant whose values match the current ones, else its default
+        const set = doc.nodes[c.key]?.type === 'COMPONENT_SET' ? doc.nodes[c.key] : null;
+        const target = set
+          ? (set.children.find((v) => {
+              const want = current ? variantProps(current.name) : {};
+              return Object.entries(want).every(([k, val]) => variantProps(doc.nodes[v]?.name ?? '')[k] === val);
+            }) ?? c.target)
+          : c.target;
+        st.edit((d) => setProps(d, n.id, { componentId: target, name: c.name }));
+        close();
       }}
-    </Popover>
-  );
-}
-
-const PROP_GLYPH: Record<ComponentProp['type'], string> = { BOOLEAN: 'B', TEXT: 'T', INSTANCE_SWAP: 'I' };
-
-/** Components an instance-swap property can offer: standalone mains, and sets (as their first variant). */
-function swapOptions(doc: BoardDoc): { value: string; label: string }[] {
-  const out: { value: string; label: string }[] = [];
-  for (const x of Object.values(doc.nodes)) {
-    if (x.type === 'COMPONENT' && doc.nodes[x.parent]?.type !== 'COMPONENT_SET') out.push({ value: x.id, label: x.name });
-    if (x.type === 'COMPONENT_SET' && x.children[0]) out.push({ value: x.children[0], label: x.name });
-  }
-  return out.sort((a, b) => a.label.localeCompare(b.label));
-}
-
-/** The value control of a property: switch / text / component picker. */
-function PropControl({ doc, p, value, onChange }: { doc: BoardDoc; p: ComponentProp; value: PropValue; onChange: (v: PropValue) => void }) {
-  if (p.type === 'BOOLEAN') {
-    const on = value === true;
-    return (
-      <div className="flex h-7 items-center justify-end">
-        <button role="switch" aria-checked={on} className="relative h-4 w-7 rounded-full transition-colors" style={{ background: on ? '#0D99FF' : '#5a5a5a' }} onClick={() => onChange(!on)}>
-          <span className="absolute top-0.5 size-3 rounded-full bg-white transition-all" style={{ left: on ? 14 : 2 }} />
-        </button>
-      </div>
-    );
-  }
-  if (p.type === 'TEXT') return <TextField value={typeof value === 'string' ? value : ''} onCommit={(v) => onChange(v)} />;
-  const opts = swapOptions(doc);
-  const cur = typeof value === 'string' ? value : '';
-  return <Select value={cur} options={[...(opts.some((o) => o.value === cur) ? [] : [{ value: cur, label: cur ? doc.nodes[cur]?.name ?? 'Missing' : 'Choose…' }]), ...opts]} onChange={(v) => onChange(v)} />;
-}
-
-/** Figma's Properties list on a main component or set: variant properties plus boolean / text / instance swap. */
-function PropsSection({ ctx, ownerId }: { ctx: EditorCtx; ownerId: string }) {
-  const st = ctx.store;
-  const doc = st.doc;
-  const owner = doc.nodes[ownerId];
-  const [menu, setMenu] = useState(false);
-  const [editing, setEditing] = useState<string | null>(null);
-  const props = owner?.props ?? [];
-  const isSet = owner?.type === 'COMPONENT_SET';
-  const variantProps_ = isSet ? Object.entries(setProperties(doc, ownerId)) : [];
-  return (
-    <div className="mt-2 flex flex-col gap-1">
-      <div className="relative flex items-center justify-between text-[11px] text-[#e6e6e6]">
-        <span>Properties</span>
-        <IconBtn title="Add property" onClick={() => setMenu((o) => !o)}>
-          <span className="text-[14px] leading-none">+</span>
-        </IconBtn>
-        {menu && (
-          <>
-            <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />
-            <div role="menu" className="absolute right-0 top-7 z-50 w-[180px] rounded-lg bg-[#1E1E1E] py-1.5 text-[12px] font-normal shadow-2xl ring-1 ring-black/40">
-              {[
-                { label: 'Variant', run: () => (isSet ? st.edit((d) => addVariantProperty(d, ownerId)) : runAction(ctx, 'cmp.variants')) },
-                { label: 'Boolean', run: () => st.edit((d) => addProp(d, ownerId, 'BOOLEAN')) },
-                { label: 'Text', run: () => st.edit((d) => addProp(d, ownerId, 'TEXT')) },
-                { label: 'Instance swap', run: () => st.edit((d) => addProp(d, ownerId, 'INSTANCE_SWAP')) },
-              ].map((it) => (
-                <button key={it.label} role="menuitem" className="flex h-7 w-full items-center px-3 text-left text-white hover:bg-[#0D99FF]" onClick={() => (setMenu(false), it.run())}>
-                  {it.label}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-      {variantProps_.map(([k, vals]) => (
-        <PropRow key={k} name={k} values={vals} onRename={(t) => st.edit((d) => renameVariantProperty(d, ownerId, k, t))} />
-      ))}
-      {props.map((p) => (
-        <div key={p.id} className="group grid grid-cols-[auto_1fr_1.1fr_auto] items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]" title={p.type === 'BOOLEAN' ? 'Boolean property' : p.type === 'TEXT' ? 'Text property' : 'Instance swap property'}>
-          <span className="grid size-4 place-items-center rounded-[3px] bg-[#2F3B4E] text-[9px] font-semibold text-[#9cc9f5]">{PROP_GLYPH[p.type]}</span>
-          {editing === p.id ? (
-            <input
-              autoFocus
-              defaultValue={p.name}
-              className="h-5 min-w-0 rounded border border-[#0D99FF] bg-[#2c2c2c] px-1 text-[11px] text-white outline-none"
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                if (e.key === 'Enter') e.currentTarget.blur();
-                if (e.key === 'Escape') setEditing(null);
-              }}
-              onBlur={(e) => {
-                const v = e.currentTarget.value.trim();
-                if (v && v !== p.name) st.edit((d) => updateProp(d, ownerId, p.id, { name: v }));
-                setEditing(null);
-              }}
-            />
-          ) : (
-            <button className="min-w-0 truncate text-left" title="Rename property" onClick={() => setEditing(p.id)}>
-              {p.name}
-            </button>
-          )}
-          <PropControl doc={doc} p={p} value={p.default} onChange={(v) => st.edit((d) => updateProp(d, ownerId, p.id, { default: v }))} />
-          <span className="opacity-0 group-hover:opacity-100">
-            <RemoveBtn title="Remove property" onClick={() => st.edit((d) => removeProp(d, ownerId, p.id))} />
-          </span>
-        </div>
-      ))}
-      {!props.length && !variantProps_.length && <div className="text-[11px] text-[#8c8c8c]">No properties yet. Add one with +.</div>}
-    </div>
+    />
   );
 }
 
@@ -1303,10 +1148,12 @@ function PropBindings({ ctx, n, mainId }: { ctx: EditorCtx; n: BNode; mainId: st
   const st = ctx.store;
   const doc = st.doc;
   const props = propsOf(doc, mainId);
-  const fields: { field: 'visible' | 'text' | 'swap'; label: string; type: ComponentProp['type'] }[] = [
+  const fields: { field: 'visible' | 'text' | 'swap' | 'slot'; label: string; type: ComponentProp['type'] }[] = [
     { field: 'visible', label: 'Visible', type: 'BOOLEAN' },
     ...(n.type === 'TEXT' ? [{ field: 'text' as const, label: 'Text', type: 'TEXT' as const }] : []),
     ...(n.type === 'INSTANCE' ? [{ field: 'swap' as const, label: 'Instance', type: 'INSTANCE_SWAP' as const }] : []),
+    // a frame inside the main can be a slot: each instance fills it with its own content
+    ...(n.type === 'FRAME' ? [{ field: 'slot' as const, label: 'Slot', type: 'SLOT' as const }] : []),
   ];
   return (
     <div className="mt-2 flex flex-col gap-1">
@@ -1344,18 +1191,20 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
   const [editDesc, setEditDesc] = useState(false);
   const title = instance ? (main ? (set ? set.name : main.name) : 'Missing component') : ownSet ? ownSet.name : compish ? n.name : TYPE_LABEL[n.type];
   const describable = n.type === 'COMPONENT' || n.type === 'COMPONENT_SET';
+  // Figma resets an instance only when something on it differs from the main
+  const overridden = !!instance && (!!instance.overrides?.length || !!Object.keys(instance.propValues ?? {}).length || descendants(doc, instance.id).some((c) => !!doc.nodes[c]?.overrides?.length));
   const more: { label: string; keys?: string; disabled?: boolean; run: () => void }[] = instance
     ? [
         { label: 'Create component', keys: keyLabel('mod+alt+KeyK'), run: () => runAction(ctx, 'cmp.create') },
         { label: 'Detach instance', keys: keyLabel('mod+alt+KeyB'), run: () => runAction(ctx, 'cmp.detach') },
-        { label: 'Reset instance', run: () => runAction(ctx, 'cmp.reset') },
+        { label: 'Reset instance', disabled: !overridden, run: () => runAction(ctx, 'cmp.reset') },
         { label: 'Reset name', run: () => runAction(ctx, 'cmp.resetName') },
         { label: 'Go to main component', run: () => runAction(ctx, 'cmp.main') },
         { label: 'Use as mask', disabled: true, run: () => {} },
       ]
     : [
         { label: 'Create instance', run: () => runAction(ctx, 'cmp.instance') },
-        ...(n.type === 'COMPONENT' && !ownSet ? [{ label: 'Add variant property', run: () => runAction(ctx, 'cmp.variants') }] : []),
+        ...(n.type === 'COMPONENT' && !ownSet ? [{ label: 'Add variant', run: () => runAction(ctx, 'cmp.addVariant') }] : []),
         ...(ownSet ? [{ label: 'Select the set', run: () => st.setSelection([ownSet.id]) }] : []),
         { label: n.description ? 'Edit description' : 'Add description', run: () => setEditDesc(true) },
       ];
@@ -1374,7 +1223,11 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
         {n.type === 'FRAME' || n.type === 'GROUP' ? (
           <TypeMenu ctx={ctx} n={n} />
         ) : instance && main ? (
-          <button className="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 hover:bg-[#3a3a3a]" title="Swap instance" onClick={(e) => setSwap({ x: Math.min(e.clientX, window.innerWidth - 300), y: e.clientY + 12 })}>
+          <button className="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 hover:bg-[#3a3a3a]" title="Swap instance" aria-haspopup="dialog" aria-expanded={!!swap} onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const aside = e.currentTarget.closest('aside')?.getBoundingClientRect();
+              setSwap({ x: (aside?.right ?? window.innerWidth) - 40, y: r.bottom + 54 });
+            }}>
             <span className="truncate">{title}</span>
             <ChevronDown size={12} />
           </button>
@@ -1386,9 +1239,24 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
             <Code2 size={14} />
           </IconBtn>
           {!compish && n.type !== 'SECTION' && !insideInst && <ComponentMenu ctx={ctx} nodes={nodes} />}
+          {/* Figma: Add variant beside a standalone main component's name (it becomes a set) */}
+          {n.type === 'COMPONENT' && !ownSet && !insideInst && (
+            <IconBtn title="Add variant" onClick={() => runAction(ctx, 'cmp.addVariant')}>
+              <span className="relative grid place-items-center">
+                <Diamond size={13} />
+                <span className="absolute -bottom-1 -right-1.5 text-[10px] font-bold leading-none">+</span>
+              </span>
+            </IconBtn>
+          )}
           {compish && <MoreMenu items={more} />}
         </div>
       </div>
+      {instance && main && (
+        // Figma: the main component's source under the name; clicking it goes to the main
+        <button className="mt-0.5 flex h-6 items-center gap-1.5 rounded px-1 text-[11px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Go to main component" onClick={() => runAction(ctx, 'cmp.main')}>
+          From this file <Diamond size={11} />
+        </button>
+      )}
       {compish && (editDesc || n.description) && (
         <div className="mt-2">
           {editDesc ? (
@@ -1411,10 +1279,10 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
       {ownSet && (
         <div className="mt-2 flex flex-col gap-1.5">
           <div className="text-[11px] text-[#8c8c8c]">Current variant</div>
-          {Object.entries(variantProps(n.name)).map(([k, v]) => (
+          {Object.entries(variantProps(n.name)).map(([k, v], i) => (
             <div key={k} className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
               <span className="truncate">{k}</span>
-              <TextField value={v} onCommit={(nv) => setValue(k, nv)} />
+              <VariantValueField first={i === 0} value={v} onCommit={(nv) => setValue(k, nv)} />
             </div>
           ))}
         </div>
@@ -1428,35 +1296,9 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
         </>
       )}
       {!compish && !insideInst && mainOf(doc, n.id) && <PropBindings ctx={ctx} n={n} mainId={mainOf(doc, n.id)!} />}
-      {instance && main && propsOf(doc, main.id).length > 0 && (
-        <div className="mt-2 flex flex-col gap-1.5">
-          {propsOf(doc, main.id).map((p) => {
-            const value = instance.propValues?.[p.id] ?? p.default;
-            return (
-              <div key={p.id} className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <span className="grid size-4 shrink-0 place-items-center rounded-[3px] bg-[#2F3B4E] text-[9px] font-semibold text-[#9cc9f5]">{PROP_GLYPH[p.type]}</span>
-                  <span className="truncate">{p.name}</span>
-                </span>
-                <PropControl
-                  doc={doc}
-                  p={p}
-                  value={value}
-                  onChange={(v) =>
-                    st.edit((d) => {
-                      const m = d.mut(instance.id);
-                      m.propValues = { ...(m.propValues ?? {}), [p.id]: v };
-                    })
-                  }
-                />
-              </div>
-            );
-          })}
-        </div>
-      )}
       {instance && (
-        <div className="mt-2 flex flex-col gap-2">
-          {propNames.length > 0 && <div className="text-[11px] text-[#8c8c8c]">Current variant</div>}
+        // Figma: the variant properties first (State…), then the bound Boolean / Text / Instance swap / Slot rows
+        <div className="mt-2 flex flex-col gap-1.5">
           {propNames.map((p) => {
             const values = [...new Set(variants.map((v) => variantProps(v.name)[p]).filter(Boolean))];
             const bound = instance.varProps?.[p];
@@ -1502,29 +1344,28 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
               const offValue = values.find(falsy)!;
               const on = (current[p] ?? values[0]) === onValue;
               control = (
-                <div className="flex h-7 items-center justify-end">
+                <div className="flex h-7 items-center">
                   <button role="switch" aria-checked={on} title={`${offValue} / ${onValue}`} className="relative h-4 w-7 rounded-full transition-colors" style={{ background: on ? '#0D99FF' : '#5a5a5a' }} onClick={() => pick(on ? offValue : onValue)}>
                     <span className="absolute top-0.5 size-3 rounded-full bg-white transition-all" style={{ left: on ? 14 : 2 }} />
                   </button>
                 </div>
               );
             } else {
-              control = <Select value={current[p] ?? values[0]} options={values.map((v) => ({ value: v, label: v }))} onChange={pick} />;
+              control = <ListBox label={p} value={current[p] ?? values[0]} options={values} onChange={pick} />;
             }
             return (
-              <div key={p} className="grid grid-cols-[1fr_1.3fr_auto] items-center gap-1.5 text-[11px] text-[#e6e6e6]">
-                <span className="truncate">{p}</span>
+              <div key={p} className="group grid grid-cols-[84px_1fr_24px] items-center gap-1.5 text-[11px]" data-instance-prop={p}>
+                <span className="truncate text-[#b3b3b3]">{p}</span>
                 {control}
-                <IconBtn title="Apply variable" active={!!variable} onClick={() => setVarPick({ prop: p, ...anchorOf() })}>
-                  <Hexagon size={12} />
-                </IconBtn>
+                <span className={variable ? '' : 'opacity-0 focus-within:opacity-100 group-hover:opacity-100'}>
+                  <IconBtn title="Apply variable" className="!min-w-6 !px-0" active={!!variable} onClick={() => setVarPick({ prop: p, ...anchorOf() })}>
+                    <Hexagon size={11} />
+                  </IconBtn>
+                </span>
               </div>
             );
           })}
-          <div className="flex flex-wrap gap-1">
-            <SmallBtn onClick={() => runAction(ctx, 'cmp.main')}>Go to main</SmallBtn>
-            {!!instance.overrides?.length || variants.length ? <SmallBtn onClick={() => runAction(ctx, 'cmp.reset')}>Reset</SmallBtn> : null}
-          </div>
+          {main && <InstanceProps ctx={ctx} instance={instance} mainId={main.id} />}
         </div>
       )}
       {insideInst && (
@@ -1699,6 +1540,21 @@ function LineHeightField({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
   );
 }
 
+/** The contrast checker's reference: the solid colour behind the layer (the nearest parent with an opaque
+ *  solid fill on top, else the page), and for text its size and weight. */
+function contrastOf(doc: BoardDoc, n: BNode, pageId: string): ContrastInfo {
+  let bg: string | undefined;
+  for (let id = n.parent; id && doc.nodes[id]; id = doc.nodes[id].parent) {
+    const top = doc.nodes[id].fills.filter((f) => f.visible).slice(-1)[0];
+    if (top?.type === 'SOLID' && top.opacity >= 0.99) {
+      bg = top.color;
+      break;
+    }
+  }
+  bg ??= doc.pages.find((p) => p.id === pageId)?.bg ?? '#FFFFFF';
+  return { background: /^#[0-9a-f]{6}$/i.test(bg) ? bg.toUpperCase() : '#FFFFFF', text: n.type === 'TEXT' ? { size: n.fontSize ?? 16, weight: Number(n.fontWeight ?? 400) } : undefined };
+}
+
 function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; kind: 'fills' | 'strokes'; title: string }) {
   const ap = useApply(ctx, nodes.map((n) => n.id));
   const n = nodes[0];
@@ -1715,8 +1571,13 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
   const store = ctx.store.doc.variables;
   const [picker, setPicker] = useState<{ x: number; y: number; index?: number } | null>(null);
   /** which paint's colour popover is open, and where */
-  const [pop, setPop] = useState<{ i: number; x: number; y: number } | null>(null);
+  const [pop, setPop] = useState<{ i: number; x: number; y: number; tab?: 'libraries' } | null>(null);
   const swatches = useMemo(() => (pop ? pageSwatches(ctx.store.doc, ctx.store.pageId) : []), [pop, ctx.store.doc, ctx.store.pageId]);
+  const openPop = (i: number, el: HTMLElement, tab?: 'libraries') => {
+    const r = el.getBoundingClientRect();
+    const panel = el.closest('aside')?.getBoundingClientRect();
+    setPop({ i, x: panel ? panel.left : r.left, y: r.top, tab });
+  };
   const library: LibraryColor[] = [
     ...styles.map((s) => ({ id: s.id, name: s.name, color: s.color, kind: 'style' as const })),
     ...(store?.vars ?? []).filter((v) => v.type === 'COLOR').map((v) => ({ id: v.id, name: v.name, color: String(Object.values(v.values)[0] ?? '#000000'), kind: 'variable' as const })),
@@ -1765,7 +1626,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
           const i = paints.indexOf(p);
           return (
             <div key={p.id} className="flex items-center gap-1">
-              <div className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5" style={{ opacity: p.visible ? 1 : 0.45 }}>
+              <div data-paint-row className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5" style={{ opacity: p.visible ? 1 : 0.45 }}>
                 <button
                   type="button"
                   data-paint-swatch={i}
@@ -1785,6 +1646,10 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                   <button className="min-w-0 flex-1 truncate text-left text-[11px] text-white" title={store.vars.find((t) => t.id === p.var)!.description || 'Change variable'} onClick={() => setPicker({ ...anchorOf(), index: i })}>
                     {store.vars.find((t) => t.id === p.var)!.name}
                   </button>
+                ) : p.type === 'PATTERN' ? (
+                  <button type="button" className="min-w-0 flex-1 truncate text-left text-[11px] text-white" onClick={(e) => openPop(i, e.currentTarget)}>
+                    Pattern
+                  </button>
                 ) : p.type === 'IMAGE' ? (
                   <button
                     className="flex-1 text-left text-[11px] text-white"
@@ -1801,14 +1666,23 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                     {({ LINEAR: 'Linear', RADIAL: 'Radial', ANGULAR: 'Angular', DIAMOND: 'Diamond' } as const)[p.gradient ?? 'LINEAR']}
                   </button>
                 ) : (
-                  <HexField color={p.color} onChange={(c) => update(i, { color: c })} />
+                  <HexCombo
+                    color={p.color}
+                    onChange={(c) => update(i, { color: c })}
+                    library={library}
+                    onLibrary={(c) => (c.kind === 'variable' ? paintVarPicker(ctx, nodes.map((x) => x.id), kind, i, store!.vars.find((v) => v.id === c.id)!) : update(i, { type: 'SOLID', color: c.color, var: undefined }))}
+                    onSeeMore={() => {
+                      const sw = document.querySelector<HTMLElement>(`aside [data-paint-kind="${kind}"][data-paint-swatch="${i}"]`);
+                      if (sw) openPop(i, sw, 'libraries');
+                    }}
+                  />
                 )}
                 {p.var && (
                   <button className="grid size-5 shrink-0 place-items-center rounded text-[#b3b3b3] hover:text-white" title="Detach variable" onClick={() => update(i, { var: undefined })}>
                     <Unlink size={12} />
                   </button>
                 )}
-                {(p.type === 'SOLID' || p.stops?.length || p.type === 'IMAGE') && (
+                {(p.type === 'SOLID' || p.stops?.length || p.type === 'IMAGE' || p.type === 'PATTERN') && (
                   <input
                     className="w-9 bg-transparent text-right text-[11px] text-white outline-none"
                     defaultValue={`${Math.round(p.opacity * 100)}%`}
@@ -1835,11 +1709,29 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
       )}
       {same && pop && paints[pop.i] && (
         <PaintPopover
+          key={`${pop.i}-${pop.tab ?? 'custom'}`}
           paint={paints[pop.i]}
           anchor={pop}
           title={kind === 'strokes' ? 'Stroke' : undefined}
           swatches={swatches}
           library={library}
+          initialTab={pop.tab}
+          target={nodes.length === 1 ? { node: n.id, kind, index: pop.i } : undefined}
+          board={
+            kind === 'fills' && nodes.length === 1
+              ? {
+                  doc: ctx.store.doc,
+                  node: n.id,
+                  goTo: (id) => {
+                    // Figma: the selection moves to the source and the destination's picker closes
+                    setPop(null);
+                    ctx.store.setSelection([id]);
+                    setTimeout(() => fitBox(ctx, absBox(ctx.store.docRef.current, id), 1), 0);
+                  },
+                }
+              : undefined
+          }
+          contrast={nodes.length === 1 ? contrastOf(ctx.store.doc, n, ctx.store.pageId) : undefined}
           close={() => setPop(null)}
           onEnd={ap.commit}
           onChange={(patch, live) => update(pop.i, patch, live)}
@@ -1884,8 +1776,10 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
           const f = e.target.files?.[0];
           e.target.value = '';
           if (!f) return;
-          const { src } = await fileToDataUrl(f);
-          update(editIdx.current, { type: 'IMAGE', src, fit: 'FILL', opacity: 1 });
+          const { src, w, h } = await fileToDataUrl(f);
+          // a replacement keeps the paint's fit, rotation and adjustments (Figma's upload replacement); a crop starts again
+          const was = paints[editIdx.current];
+          update(editIdx.current, { type: 'IMAGE', src, imageSize: { w, h }, fit: was?.type === 'IMAGE' && was.fit ? was.fit : 'FILL', crop: undefined, opacity: was?.type === 'IMAGE' ? was.opacity : 1 });
         }}
       />
     </Section>
@@ -2308,105 +2202,114 @@ function PageDesign({ ctx }: { ctx: EditorCtx }) {
 
 /* ---------- prototype tab ---------- */
 
-/** A value field for a variable of any type (Set variable / Conditional). */
-function VarValueField({ type, value, onChange }: { type: 'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN'; value: VarValue; onChange: (v: VarValue) => void }) {
-  if (type === 'BOOLEAN') return <Select value={value === true ? 'true' : 'false'} options={[{ value: 'true', label: 'True' }, { value: 'false', label: 'False' }]} onChange={(v) => onChange(v === 'true')} width="100%" />;
-  if (type === 'FLOAT') return <NumField value={typeof value === 'number' ? value : parseFloat(String(value)) || 0} onChange={(v) => onChange(v)} width="100%" />;
-  if (type === 'COLOR') return <HexField color={isColorValue(value) ? value.c : '#000000'} onChange={(hex) => onChange({ c: hex, a: isColorValue(value) ? value.a : 1 })} />;
-  return <TextField value={typeof value === 'string' ? value : String(value ?? '')} onCommit={(v) => onChange(v)} />;
-}
+const PROTO_ROW = 'proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]';
 
-/** Transition controls: type, direction (move/push/slide), smart-animate matching, easing, duration. */
+const DIR_ICON: Record<string, typeof ArrowRight> = { LEFT: ArrowLeft, RIGHT: ArrowRight, BOTTOM: ArrowDown, TOP: ArrowUp };
+
+/** Transition controls as Figma's card lays them out: Animation, Animate matching layers, Direction, Easing, Duration, then the curve. */
 function TransitionEditor({ t, onChange }: { t: Transition; onChange: (t: Transition) => void }) {
   const def = TRANSITIONS.find((x) => x.type === t.type);
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+    <div className="flex flex-col gap-1.5" data-transition-editor>
+      <div className={PROTO_ROW}>
         <span>Animation</span>
-        <Select value={t.type} options={TRANSITIONS.map((x) => ({ value: x.type, label: x.label }))} onChange={(v) => onChange(v === 'INSTANT' ? { ...t, type: 'INSTANT' } : { ...animated(v), duration: t.duration, easing: t.easing, direction: t.direction ?? 'LEFT', matchLayers: t.matchLayers })} />
+        <PMenu
+          name="animation"
+          value={t.type}
+          groups={[{ items: TRANSITIONS.slice(0, 3).map((x) => ({ value: x.type, label: x.label })) }, { items: TRANSITIONS.slice(3).map((x) => ({ value: x.type, label: x.label })) }]}
+          onPick={(v) => onChange(v === 'INSTANT' ? { ...t, type: 'INSTANT' } : { ...animated(v), duration: t.duration, easing: t.easing, bezier: t.bezier, spring: t.spring, direction: t.direction ?? 'LEFT', matchLayers: t.matchLayers })}
+        />
       </div>
       {def?.directional && (
-        <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+        <label className="flex h-6 items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <input type="checkbox" className="size-3.5 accent-[#0D99FF]" checked={!!t.matchLayers} onChange={(e) => onChange({ ...t, matchLayers: e.target.checked })} /> Animate matching layers
+        </label>
+      )}
+      {def?.directional && (
+        <div className={PROTO_ROW}>
           <span>Direction</span>
           <Seg>
-            {DIRECTIONS.map((d) => (
-              <SegBtn key={d.id} active={(t.direction ?? 'LEFT') === d.id} title={d.label} onClick={() => onChange({ ...t, direction: d.id })}>
-                <span className="text-[12px]">{d.glyph}</span>
-              </SegBtn>
-            ))}
+            {DIRECTIONS.map((d) => {
+              const I = DIR_ICON[d.id];
+              return (
+                <SegBtn key={d.id} active={(t.direction ?? 'LEFT') === d.id} title={d.label} onClick={() => onChange({ ...t, direction: d.id })}>
+                  <I size={12} />
+                </SegBtn>
+              );
+            })}
           </Seg>
         </div>
       )}
-      {def?.directional && (
-        <label className="flex items-center gap-1.5 text-[11px] text-[#e6e6e6]">
-          <input type="checkbox" checked={!!t.matchLayers} onChange={(e) => onChange({ ...t, matchLayers: e.target.checked })} /> Smart animate matching layers
-        </label>
-      )}
       {t.type !== 'INSTANT' && (
-        <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
-          <span>Curve</span>
-          <Select value={t.easing} options={EASINGS.map((e) => ({ value: e.id, label: e.label }))} onChange={(v) => onChange({ ...t, easing: v })} />
-        </div>
+        <>
+          <div className={PROTO_ROW}>
+            <span>Easing</span>
+            <EasingField t={t} onChange={onChange} />
+          </div>
+          <div className={PROTO_ROW}>
+            <span>Duration</span>
+            <DurationField t={t} onChange={onChange} />
+          </div>
+          <CurveEditor t={t} onChange={onChange} />
+        </>
       )}
-      {t.type !== 'INSTANT' && t.easing === 'CUSTOM_BEZIER' && (
-        <div className="grid grid-cols-4 gap-1">
-          {(t.bezier ?? [0.42, 0, 0.58, 1]).map((v, i) => (
-            <NumField key={i} value={v} decimals={2} step={0.05} min={i % 2 ? -2 : 0} max={i % 2 ? 3 : 1} onChange={(nv) => onChange({ ...t, bezier: (t.bezier ?? [0.42, 0, 0.58, 1]).map((b, j) => (j === i ? nv : b)) as Transition['bezier'] })} />
-          ))}
-        </div>
-      )}
-      {t.type !== 'INSTANT' && !EASINGS.find((e) => e.id === t.easing)?.spring && (
-        <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
-          <span>Duration</span>
-          <NumField value={Math.round(t.duration * 1000)} suffix="ms" decimals={0} step={10} min={0} max={10000} onChange={(v) => onChange({ ...t, duration: v / 1000 })} />
-        </div>
-      )}
-      {t.type !== 'INSTANT' && EASINGS.find((e) => e.id === t.easing)?.spring && (
-        // a spring runs until it settles: Figma shows its parameters instead of a duration
-        <div className="grid grid-cols-3 gap-1">
-          {(['stiffness', 'damping', 'mass'] as const).map((k) => {
-            const s = springOf(t)!;
-            const custom = t.easing === 'CUSTOM_SPRING';
-            return <NumField key={k} label={k[0].toUpperCase()} title={k} value={s[k]} decimals={k === 'mass' ? 2 : 0} step={k === 'mass' ? 0.1 : 5} min={k === 'mass' ? 0.1 : 1} max={k === 'stiffness' ? 2000 : k === 'damping' ? 200 : 20} disabled={!custom} onChange={(v) => custom && onChange({ ...t, spring: { ...s, [k]: v } })} />;
-          })}
-          <div className="col-span-3 text-[10.5px] text-[#8c8c8c]">Settles in ≈{Math.round(springFrames(springOf(t)!).ms)} ms{t.easing !== 'CUSTOM_SPRING' ? ' · pick Custom spring to edit' : ''}</div>
+    </div>
+  );
+}
+
+/** Figma's State disclosure on a navigation. */
+function NavState({ a, onChange }: { a: Extract<PAction, { type: 'NODE' }>; onChange: (a: PAction) => void }) {
+  const [open, setOpen] = useState(!!(a.resetScroll || a.resetComponents));
+  return (
+    <div className="proto-state flex flex-col gap-1" data-nav-state>
+      <button type="button" className="flex h-6 items-center gap-1.5 text-[11px] text-[#e6e6e6]" onClick={() => setOpen((o) => !o)}>
+        <ChevronDown size={11} className={`text-[#b3b3b3] transition-transform ${open ? '' : '-rotate-90'}`} /> State
+      </button>
+      {open && (
+        <div className="flex flex-col gap-1 pl-4 text-[11px] text-[#e6e6e6]">
+          <label className="flex h-6 items-center gap-2" title="When on, the destination opens scrolled to the top. When off, it keeps the scroll position it had when you left it.">
+            <input type="checkbox" className="size-3.5 accent-[#0D99FF]" checked={!!a.resetScroll} onChange={(e) => onChange({ ...a, resetScroll: e.target.checked || undefined, preserveScroll: undefined })} /> Reset scroll position
+          </label>
+          <label className="flex h-6 items-center gap-2" title="When on, interactive components on the destination go back to their first variant.">
+            <input type="checkbox" className="size-3.5 accent-[#0D99FF]" checked={!!a.resetComponents} onChange={(e) => onChange({ ...a, resetComponents: e.target.checked || undefined })} /> Reset component state
+          </label>
         </div>
       )}
     </div>
   );
 }
 
+/** The variant set a layer belongs to (as a variant, or inside one / an instance of one) — where "Change to" works. */
+function setOfLayer(doc: BoardDoc, id: string): BNode | null {
+  for (const x0 of [id, ...ancestors(doc, id)]) {
+    const x = doc.nodes[x0];
+    if (!x) continue;
+    if (x.type === 'COMPONENT' && doc.nodes[x.parent]?.type === 'COMPONENT_SET') return doc.nodes[x.parent];
+    if (x.type === 'INSTANCE' && x.componentId && doc.nodes[doc.nodes[x.componentId]?.parent]?.type === 'COMPONENT_SET') return doc.nodes[doc.nodes[x.componentId].parent];
+  }
+  return null;
+}
+const CHANGE_TO_OFF = 'Change to only works on layers inside a component with variants';
+
 /** One action of a reaction, with the controls Figma shows for its kind. */
-function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0 }: { ctx: EditorCtx; node: BNode; a: PAction; onChange: (a: PAction) => void; onRemove: () => void; depth?: number }) {
+function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0, fresh }: { ctx: EditorCtx; node: BNode; a: PAction; onChange: (a: PAction) => void; onRemove: () => void; depth?: number; /** just added: open its target picker (Figma) */ fresh?: boolean }) {
   const doc = ctx.store.doc;
   const screens = screensOf(doc, ctx.store.pageId);
   const own = [node.id, ...ancestors(doc, node.id)].find((x) => screens.includes(x));
   const kind = kindOf(a);
   const store = doc.variables;
-  // "Change to": the variants of the set this layer belongs to (as a variant, or inside one / an instance of one)
-  const setOf = (): BNode | null => {
-    for (const id of [node.id, ...ancestors(doc, node.id)]) {
-      const x = doc.nodes[id];
-      if (!x) continue;
-      if (x.type === 'COMPONENT' && doc.nodes[x.parent]?.type === 'COMPONENT_SET') return doc.nodes[x.parent];
-      if (x.type === 'INSTANCE' && x.componentId && doc.nodes[doc.nodes[x.componentId]?.parent]?.type === 'COMPONENT_SET') return doc.nodes[doc.nodes[x.componentId].parent];
-    }
-    return null;
-  };
+  const inSet = setOfLayer(doc, node.id);
   const destOptions = (): { value: string; label: string }[] => {
     if (a.type !== 'NODE') return [];
-    if (a.navigation === 'CHANGE_TO') {
-      const s = setOf();
-      return s ? s.children.map((c) => ({ value: c, label: Object.values(variantProps(doc.nodes[c]?.name ?? '')).join(', ') || doc.nodes[c]?.name })) : [];
-    }
+    if (a.navigation === 'CHANGE_TO') return inSet ? inSet.children.map((c) => ({ value: c, label: Object.values(variantProps(doc.nodes[c]?.name ?? '')).join(', ') || doc.nodes[c]?.name })) : [];
     if (a.navigation === 'SCROLL_TO') {
       const out: { value: string; label: string }[] = [];
-      const walk = (ids: string[], depth: number) => {
+      const walk = (ids: string[], d: number) => {
         for (const c of ids) {
           const x = doc.nodes[c];
           if (!x) continue;
-          out.push({ value: c, label: `${'  '.repeat(depth)}${x.name}` });
-          if (depth < 4) walk(x.children, depth + 1);
+          out.push({ value: c, label: `${'  '.repeat(d)}${x.name}` });
+          if (d < 4) walk(x.children, d + 1);
         }
       };
       if (own) walk(doc.nodes[own].children, 0);
@@ -2415,80 +2318,200 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0 }: { ctx: Ed
     return screens.filter((s) => s !== own).map((s) => ({ value: s, label: doc.nodes[s].name }));
   };
   const row = (label: string, control: ReactNode) => (
-    <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+    <div className={PROTO_ROW}>
       <span>{label}</span>
       {control}
     </div>
   );
   const opts = destOptions();
+  const destLabel = a.type === 'NODE' ? (a.navigation === 'CHANGE_TO' ? 'Variant' : a.navigation === 'OVERLAY' || a.navigation === 'SWAP' ? 'Overlay' : 'Destination') : '';
+  // the layers a media action can target: the screen and what's on it
+  const mediaTargets = (): { value: string; label: string }[] => {
+    if (!own) return [];
+    const out = [{ value: own, label: doc.nodes[own].name }];
+    const walk = (ids: string[], d: number) => {
+      for (const c of ids) {
+        const x = doc.nodes[c];
+        if (!x) continue;
+        out.push({ value: c, label: `${'  '.repeat(d)}${x.name}` });
+        if (d < 4) walk(x.children, d + 1);
+      }
+    };
+    walk(doc.nodes[own].children, 1);
+    return out;
+  };
+  const swatches = pageSwatches(doc, ctx.store.pageId).slice(0, 12);
+  const editDest = (id: string, fn: (o: BNode['overlay']) => BNode['overlay']) => ctx.store.edit((d) => setProps(d, id, { overlay: fn(d.get(id)?.overlay) }));
   return (
-    <div className="proto-action flex flex-col gap-1.5 rounded-[6px] border p-2" style={{ borderColor: C.line }}>
+    <div className="proto-action flex flex-col gap-1.5 rounded-[6px] border p-2" style={{ borderColor: C.line }} data-action-kind={kind}>
       <div className="proto-row grid grid-cols-[1fr_1.3fr_auto] items-center gap-2 text-[11px] text-[#e6e6e6]">
         <span>Action</span>
-        <ActionMenu value={kind} onPick={(k) => onChange(actionOfKind(k, a))} />
+        <ActionMenu value={kind} allowNone={depth === 0} groups={depth ? BRANCH_GROUPS : MENU_GROUPS} disabled={inSet ? undefined : { CHANGE_TO: CHANGE_TO_OFF }} hideDisabled={depth > 0} exclude={depth ? ['CONDITIONAL'] : undefined} onPick={(k) => (k ? onChange(actionOfKind(k, a)) : onRemove())} />
         <RemoveBtn title="Remove action" onClick={onRemove} />
       </div>
       {a.type === 'NODE' && (
         <>
           {row(
-            a.navigation === 'CHANGE_TO' ? 'Variant' : 'Destination',
+            destLabel,
             opts.length || a.destination ? (
-              <Select value={a.destination ?? ''} options={[{ value: '', label: 'None' }, ...opts]} onChange={(v) => onChange({ ...a, destination: v || null })} />
+              <PMenu name="destination" value={a.destination ?? ''} placeholder="None" autoOpen={fresh && !a.destination} groups={[{ items: [{ value: '', label: 'None' }] }, { items: opts }]} onPick={(v) => onChange({ ...a, destination: v || null })} />
             ) : (
               <span className="text-[#8c8c8c]">{a.navigation === 'CHANGE_TO' ? 'Not in a component set' : 'No other frames on this page'}</span>
             ),
           )}
-          {a.navigation === 'NAVIGATE' && (
-            <label className="flex items-center gap-1.5 text-[11px] text-[#e6e6e6]">
-              <input type="checkbox" checked={!!a.preserveScroll} onChange={(e) => onChange({ ...a, preserveScroll: e.target.checked })} /> Preserve scroll position
-            </label>
+          {(a.navigation === 'OVERLAY' || a.navigation === 'SWAP') && a.destination && doc.nodes[a.destination] && (
+            <OverlayFields
+              row={row}
+              swatches={swatches}
+              settings={doc.nodes[a.destination].overlay}
+              onSettings={(s) => editDest(a.destination!, () => s)}
+              manual={a.overlayRelativePosition}
+              onManual={(p) => onChange({ ...a, overlayRelativePosition: p })}
+            />
           )}
           <TransitionEditor t={a.transition ?? instant()} onChange={(t) => onChange({ ...a, transition: t })} />
+          {a.navigation === 'NAVIGATE' && <NavState a={a} onChange={onChange} />}
         </>
       )}
       {(a.type === 'BACK' || a.type === 'CLOSE') && <TransitionEditor t={a.transition ?? instant()} onChange={(t) => onChange({ ...a, transition: t })} />}
       {a.type === 'URL' && row('Link', <TextField value={a.url} placeholder="https://" onCommit={(v) => onChange({ ...a, url: v })} />)}
+      {a.type === 'MEDIA' && (
+        <>
+          {row('Animation', <PMenu name="media-target" value={a.destination ?? ''} placeholder="Choose layer" autoOpen={fresh && !a.destination} groups={[{ items: mediaTargets() }]} onPick={(v) => onChange({ ...a, destination: v })} />)}
+          {a.mediaAction === 'SKIP_TO'
+            ? row('Timestamp', <NumField label={<Clock size={11} />} value={a.newTimestamp ?? 0} suffix="s" decimals={2} step={0.1} min={0} max={3600} onChange={(v) => onChange({ ...a, newTimestamp: v })} />)
+            : row(
+                'Behavior',
+                <PMenu
+                  name="media-behavior"
+                  value={a.mediaAction}
+                  groups={[
+                    {
+                      items: [
+                        { value: 'TOGGLE_PLAY_PAUSE', label: 'Toggle' },
+                        { value: 'PLAY', label: 'Play' },
+                        { value: 'PAUSE', label: 'Pause' },
+                      ],
+                    },
+                  ]}
+                  onPick={(v) => onChange({ ...a, mediaAction: v as 'PLAY' | 'PAUSE' | 'TOGGLE_PLAY_PAUSE' })}
+                />,
+              )}
+        </>
+      )}
       {a.type === 'SET_VARIABLE' &&
         (store?.vars.length ? (
           <>
-            {row('Variable', <Select value={a.variable} options={[{ value: '', label: 'Choose…' }, ...store.vars.map((v) => ({ value: v.id, label: v.name }))]} onChange={(v) => onChange({ ...a, variable: v, value: store.vars.find((x) => x.id === v)?.type === 'BOOLEAN' ? true : store.vars.find((x) => x.id === v)?.type === 'FLOAT' ? 0 : '' })} />)}
-            {a.variable && store.vars.find((v) => v.id === a.variable) && row('To', <VarValueField type={store.vars.find((v) => v.id === a.variable)!.type} value={a.value} onChange={(v) => onChange({ ...a, value: v })} />)}
+            {row(
+              'Target',
+              <VarTargetField
+                store={store}
+                value={a.variable}
+                autoOpen={fresh && !a.variable}
+                onPick={(v) => onChange({ type: 'SET_VARIABLE', variable: v.id, value: v.type === 'BOOLEAN' ? true : v.type === 'FLOAT' ? 0 : v.type === 'COLOR' ? { c: '#000000', a: 1 } : '' })}
+              />,
+            )}
+            {a.variable &&
+              store.vars.find((v) => v.id === a.variable) &&
+              (() => {
+                const ty = store.vars.find((v) => v.id === a.variable)!.type;
+                if (ty === 'COLOR') return row('Value', <ColourValueField value={a.value} swatches={swatches} onChange={(v) => onChange({ ...a, value: v, expr: undefined })} />);
+                const shown = a.expr ?? (isColorValue(a.value) ? '' : typeof a.value === 'string' ? (a.value ? JSON.stringify(a.value) : '') : typeof a.value === 'object' ? '' : String(a.value));
+                return row(
+                  'Value',
+                  <ExprField
+                    name="set-value"
+                    store={store}
+                    expr={shown}
+                    prefix="to"
+                    type={ty}
+                    onCommit={(e) => {
+                      // a plain literal is also kept as the value (what Figma's file and older players read)
+                      const lit = exprVars(e).length ? undefined : evalExpr(e, () => undefined);
+                      const v = ty === 'FLOAT' ? Number(lit ?? 0) : ty === 'BOOLEAN' ? lit === true : String(lit ?? '');
+                      onChange({ ...a, expr: e, value: lit === undefined ? a.value : v });
+                    }}
+                  />,
+                );
+              })()}
           </>
         ) : (
           <span className="text-[11px] text-[#8c8c8c]">No variables in this file yet.</span>
         ))}
       {a.type === 'SET_VARIABLE_MODE' &&
-        row(
-          'Mode',
-          <Select
-            value={a.collection && a.mode ? `${a.collection}|${a.mode}` : ''}
-            options={[{ value: '', label: 'Choose…' }, ...(store?.collections ?? []).flatMap((c) => c.modes.map((m) => ({ value: `${c.id}|${m.id}`, label: `${c.name}: ${m.name}` })))]}
-            onChange={(v) => onChange({ ...a, collection: v.split('|')[0] ?? '', mode: v.split('|')[1] ?? '' })}
-          />,
-        )}
+        (() => {
+          const cols = store?.collections ?? [];
+          const col = cols.find((c) => c.id === a.collection);
+          return (
+            <>
+              {row(
+                'Collection',
+                <PMenu name="mode-collection" value={a.collection} placeholder="Choose collection" groups={[{ items: cols.map((c) => ({ value: c.id, label: c.name })) }]} onPick={(v) => onChange({ ...a, collection: v, mode: v === a.collection ? a.mode : (cols.find((c) => c.id === v)?.modes[0]?.id ?? '') })} />,
+              )}
+              {col && row('Mode', <PMenu name="mode-mode" value={a.mode} placeholder="Choose mode" groups={[{ header: col.name, items: col.modes.map((m) => ({ value: m.id, label: m.name })) }]} onPick={(v) => onChange({ ...a, mode: v })} />)}
+            </>
+          );
+        })()}
       {a.type === 'CONDITIONAL' && (
         <>
-          {row('If', <Select value={a.variable} options={[{ value: '', label: 'Variable…' }, ...(store?.vars ?? []).map((v) => ({ value: v.id, label: v.name }))]} onChange={(v) => {
-            // the compared value takes the variable's type, so what the field shows is what's stored and played
-            const ty = store?.vars.find((x) => x.id === v)?.type;
-            onChange({ ...a, variable: v, value: ty === 'BOOLEAN' ? true : ty === 'FLOAT' ? 0 : ty === 'COLOR' ? '#000000' : '', ...(ty !== 'FLOAT' && !['==', '!='].includes(a.op) ? { op: '==' as const } : {}) });
-          }} />)}
-          {row('Is', <Select value={a.op} options={['==', '!=', '>', '<', '>=', '<='].map((o) => ({ value: o as PAction & { type: 'CONDITIONAL' } extends { op: infer O } ? O : never, label: o }))} onChange={(v) => onChange({ ...a, op: v })} />)}
-          {a.variable && store?.vars.find((v) => v.id === a.variable) && row('Value', <VarValueField type={store.vars.find((v) => v.id === a.variable)!.type} value={a.value} onChange={(v) => onChange({ ...a, value: v })} />)}
+          {row('Condition', <ExprField name="condition" store={store} expr={conditionExpr(a)} prefix="if" autoOpen={fresh && !conditionExpr(a)} onCommit={(e) => onChange({ ...a, expr: e })} />)}
           {depth < 2 &&
             (['then', 'else'] as const).map((branch) => (
-              <div key={branch} className="flex flex-col gap-1.5">
+              <div key={branch} className="flex flex-col gap-1.5" data-branch={branch}>
                 <div className="flex items-center justify-between text-[11px] text-[#8c8c8c]">
                   <span>{branch === 'then' ? 'Then' : 'Else'}</span>
-                  <AddBtn title={`Add ${branch} action`} onClick={() => onChange({ ...a, [branch]: [...a[branch], actionOfKind('NAVIGATE')] })} />
+                  <ActionMenu groups={BRANCH_GROUPS} exclude={['CONDITIONAL']} hideDisabled disabled={inSet ? undefined : { CHANGE_TO: CHANGE_TO_OFF }} align="right" trigger={<Plus size={13} />} title={`Add ${branch} action`} onPick={(k) => k && onChange({ ...a, [branch]: [...a[branch], actionOfKind(k)] })} />
                 </div>
-                {a[branch].map((sub, i) => (
-                  <ActionEditor key={i} ctx={ctx} node={node} a={sub} depth={depth + 1} onChange={(na) => onChange({ ...a, [branch]: a[branch].map((x, j) => (j === i ? na : x)) })} onRemove={() => onChange({ ...a, [branch]: a[branch].filter((_, j) => j !== i) })} />
-                ))}
+                <ReorderList
+                  items={a[branch]}
+                  onReorder={(list) => onChange({ ...a, [branch]: list })}
+                  render={(sub, i, isNew) => <ActionEditor ctx={ctx} node={node} a={sub} depth={depth + 1} fresh={isNew} onChange={(na) => onChange({ ...a, [branch]: a[branch].map((x, j) => (j === i ? na : x)) })} onRemove={() => onChange({ ...a, [branch]: a[branch].filter((_, j) => j !== i) })} />}
+                />
               </div>
             ))}
         </>
       )}
+    </div>
+  );
+}
+
+/** Actions in order, reordered by dragging their grip (Figma); the last one added is marked new. */
+function ReorderList({ items, onReorder, render }: { items: PAction[]; onReorder: (list: PAction[]) => void; render: (a: PAction, i: number, isNew: boolean) => ReactNode }) {
+  const [drag, setDrag] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  const count = useRef(items.length);
+  const grew = items.length > count.current;
+  useEffect(() => {
+    count.current = items.length;
+  }, [items.length]);
+  return (
+    <div className="flex flex-col gap-1.5">
+      {items.map((a, i) => (
+        <div
+          key={i}
+          data-reorder-item={i}
+          className="relative"
+          style={{ boxShadow: over === i && drag !== null && drag !== i ? `inset 0 ${drag < i ? -2 : 2}px 0 #0D99FF` : undefined, opacity: drag === i ? 0.5 : 1 }}
+          onDragOver={(e) => drag !== null && (e.preventDefault(), setOver(i))}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (drag === null || drag === i) return (setDrag(null), setOver(null));
+            const list = [...items];
+            const [m] = list.splice(drag, 1);
+            list.splice(i, 0, m);
+            setDrag(null);
+            setOver(null);
+            onReorder(list);
+          }}
+        >
+          {items.length > 1 && (
+            <span draggable data-reorder-grip title="Drag to reorder" className="absolute -left-2.5 top-2.5 z-10 cursor-grab text-[10px] leading-none text-[#6b6b6b] hover:text-white" onDragStart={(e) => (e.dataTransfer.setData('text/plain', String(i)), e.dataTransfer.setDragImage((e.currentTarget.parentElement as HTMLElement) ?? e.currentTarget, 8, 8), setDrag(i))} onDragEnd={() => (setDrag(null), setOver(null))}>
+              ⋮⋮
+            </span>
+          )}
+          {render(a, i, grew && i === items.length - 1)}
+        </div>
+      ))}
     </div>
   );
 }
@@ -2505,52 +2528,95 @@ const ACTION_ICONS: Record<ActionKind, typeof ArrowRight> = {
   SET_VARIABLE: Variable,
   SET_VARIABLE_MODE: ToggleLeft,
   CONDITIONAL: GitBranch,
+  PLAY_PAUSE: Play,
+  SET_PLAYHEAD: Clapperboard,
 };
+export const actionIcon = (k: ActionKind | null) => (k ? ACTION_ICONS[k] : Ban);
 
-/** Figma's action list: a grouped menu with icons, opened from a field (showing the current action) or from the card's +. */
-export function ActionMenu({ value, onPick, trigger, align = 'left' }: { value?: ActionKind; onPick: (k: ActionKind) => void; trigger?: ReactNode; align?: 'left' | 'right' }) {
-  const [open, setOpen] = useState(false);
+/** Figma's action list: a grouped menu with icons, opened from the Action field (showing the current action, None
+ *  first) or from a +. Change to is disabled outside a component set (and left out of a branch's list). */
+export function ActionMenu({
+  value,
+  onPick,
+  trigger,
+  title = 'Add action',
+  align = 'left',
+  groups = MENU_GROUPS,
+  allowNone,
+  disabled,
+  hideDisabled,
+  exclude,
+}: {
+  value?: ActionKind | null;
+  onPick: (k: ActionKind | null) => void;
+  trigger?: ReactNode;
+  title?: string;
+  align?: 'left' | 'right';
+  groups?: ActionGroup[];
+  allowNone?: boolean;
+  disabled?: Partial<Record<ActionKind, string>>;
+  hideDisabled?: boolean;
+  exclude?: ActionKind[];
+}) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const [at, setAt] = useState<DOMRect | null>(null);
   const cur = ACTION_KINDS.find((k) => k.kind === value);
-  const Icon = cur ? ACTION_ICONS[cur.kind] : null;
-  const groups: ('nav' | 'overlay' | 'vars')[] = ['nav', 'overlay', 'vars'];
+  const Icon = actionIcon(cur?.kind ?? null);
+  const visible = (k: ActionKind) => !exclude?.includes(k) && !(hideDisabled && disabled?.[k]);
   return (
     <div className="relative min-w-0">
       {trigger ? (
-        <button type="button" data-action-menu-trigger className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Add action" onClick={() => setOpen((o) => !o)}>
+        <button ref={btn} type="button" data-action-menu-trigger className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title={title} aria-label={title} onClick={() => setAt(at ? null : btn.current!.getBoundingClientRect())}>
           {trigger}
         </button>
       ) : (
-        <button type="button" data-action-menu-trigger className="flex h-7 w-full min-w-0 items-center gap-1.5 rounded-[5px] border border-transparent px-2 text-left text-[11px] text-white hover:border-[#4a4a4a]" style={{ background: C.field }} onClick={() => setOpen((o) => !o)}>
-          {Icon && <Icon size={12} className="shrink-0 text-[#b3b3b3]" />}
-          <span className="min-w-0 flex-1 truncate">{cur?.label ?? 'Action'}</span>
+        <button ref={btn} type="button" data-action-menu-trigger className="flex h-7 w-full min-w-0 items-center gap-1.5 rounded-[5px] border border-transparent px-2 text-left text-[11px] text-white hover:border-[#4a4a4a]" style={{ background: C.field, borderColor: at ? '#0D99FF' : undefined }} onClick={() => setAt(at ? null : btn.current!.getBoundingClientRect())}>
+          <Icon size={12} className="shrink-0 text-[#b3b3b3]" />
+          <span className="min-w-0 flex-1 truncate">{cur?.label ?? 'None'}</span>
           <ChevronDown size={11} className="shrink-0 text-[#b3b3b3]" />
         </button>
       )}
-      {open && (
-        <>
-          <div className="fixed inset-0 z-40" onPointerDown={(e) => (e.stopPropagation(), setOpen(false))} />
-          <div data-action-menu className={`absolute z-50 mt-1 w-[200px] rounded-[8px] bg-[#1e1e1e] py-1.5 text-[12px] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10 ${align === 'right' ? 'right-0' : 'left-0'}`}>
-            {groups.map((g, gi) => (
-              <div key={g} className={gi ? 'mt-1 border-t border-white/10 pt-1' : ''}>
-                {ACTION_KINDS.filter((k) => k.group === g).map((k) => {
-                  const KIcon = ACTION_ICONS[k.kind];
-                  return (
-                    <button
-                      key={k.kind}
-                      type="button"
-                      className={`flex h-7 w-full items-center gap-2.5 px-3 text-left hover:bg-[#0d99ff] hover:text-white ${k.kind === value ? 'text-white' : ''}`}
-                      onClick={() => (setOpen(false), onPick(k.kind))}
-                    >
-                      <KIcon size={13} className="shrink-0" />
-                      <span className="flex-1">{k.label}</span>
-                      {k.kind === value && <span className="text-[10px]">✓</span>}
-                    </button>
-                  );
-                })}
+      {at && (
+        <Floating anchor={align === 'right' ? new DOMRect(at.right - 220, at.top, 220, at.height) : at} close={() => setAt(null)} width={220} label="action-menu">
+          <div data-action-menu className="py-1.5 text-[11px]">
+            {allowNone && (
+              <div className="mb-1.5 border-b border-white/10 pb-1.5">
+                <button type="button" data-action-none className={`mx-1.5 flex h-6 w-[calc(100%-12px)] items-center gap-2 rounded-[5px] pl-1.5 pr-2 text-left hover:bg-[#0d99ff] hover:text-white ${!cur ? 'text-white' : ''}`} onClick={() => (setAt(null), onPick(null))}>
+                  <span className="grid w-3 shrink-0 place-items-center">{!cur && <Check size={11} />}</span>
+                  <Ban size={13} className="shrink-0" />
+                  <span className="flex-1">None</span>
+                </button>
               </div>
-            ))}
+            )}
+            {groups.map((g, gi) => {
+              const ks = ACTION_KINDS.filter((k) => k.group === g && visible(k.kind));
+              if (!ks.length) return null;
+              return (
+                <div key={g} className={gi ? 'mt-1.5 border-t border-white/10 pt-1.5' : ''}>
+                  {ks.map((k) => {
+                    const KIcon = ACTION_ICONS[k.kind];
+                    const off = disabled?.[k.kind];
+                    return (
+                      <button
+                        key={k.kind}
+                        type="button"
+                        disabled={!!off}
+                        title={off}
+                        aria-disabled={!!off}
+                        className={`mx-1.5 flex h-6 w-[calc(100%-12px)] items-center gap-2 rounded-[5px] pl-1.5 pr-2 text-left ${off ? 'cursor-default text-[#6b6b6b]' : 'hover:bg-[#0d99ff] hover:text-white'} ${k.kind === value ? 'text-white' : ''}`}
+                        onClick={() => !off && (setAt(null), onPick(k.kind))}
+                      >
+                        <span className="grid w-3 shrink-0 place-items-center">{k.kind === value && <Check size={11} />}</span>
+                        <KIcon size={13} className="shrink-0" />
+                        <span className="flex-1">{k.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
           </div>
-        </>
+        </Floating>
       )}
     </div>
   );
@@ -2569,10 +2635,13 @@ export function InteractionCard({
   onClose,
   onHeaderPointerDown,
   selected,
+  maxHeight,
 }: {
   ctx: EditorCtx;
   node: BNode;
   r: Reaction;
+  /** the room below the card on the canvas: it scrolls inside that (Figma) */
+  maxHeight?: number;
   onChange: (r: Reaction) => void;
   onRemove: () => void;
   onClose: () => void;
@@ -2580,18 +2649,15 @@ export function InteractionCard({
   /** several connections selected together: how many, their shared destination (or mixed), and how to retarget them all */
   selected?: { count: number; destination: string | null; mixed: boolean; options: { value: string; label: string }[]; onRetarget: (dst: string) => void };
 }) {
-  const [stateOpen, setStateOpen] = useState(false);
-  const nav = r.actions.find((a): a is Extract<PAction, { type: 'NODE' }> => a.type === 'NODE' && a.navigation === 'NAVIGATE');
-  const setNav = (p: Partial<Extract<PAction, { type: 'NODE' }>>) => onChange({ ...r, actions: r.actions.map((a) => (a === nav ? { ...a, ...p } : a)) });
+  const inSet = setOfLayer(ctx.store.doc, node.id);
   return (
-    <div data-interaction-card className="w-[320px] rounded-[10px] bg-[#2c2c2c] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" onPointerDown={(e) => e.stopPropagation()}>
-      <div className="flex h-9 cursor-grab select-none items-center gap-0.5 border-b border-[#3a3a3a] pl-3 pr-1.5 text-[12px] font-semibold active:cursor-grabbing" data-card-handle onPointerDown={onHeaderPointerDown}>
+    <div data-interaction-card className="flex max-h-[calc(100vh-140px)] w-[320px] flex-col rounded-[10px] bg-[#2c2c2c] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={maxHeight ? { maxHeight: Math.max(240, maxHeight) } : undefined} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex h-9 shrink-0 cursor-grab select-none items-center gap-0.5 border-b border-[#3a3a3a] pl-3 pr-1.5 text-[12px] font-semibold active:cursor-grabbing" data-card-handle onPointerDown={onHeaderPointerDown}>
         <span className="flex-1">Interaction</span>
         <div onPointerDown={(e) => e.stopPropagation()} className="flex items-center gap-0.5">
-          <ActionMenu align="right" trigger={<span className="text-[15px] leading-none">+</span>} onPick={(k) => onChange({ ...r, actions: [...r.actions, actionOfKind(k)] })} />
-          <RemoveBtn title="Remove interaction" onClick={onRemove} />
+          <ActionMenu align="right" title="Create action" disabled={inSet ? undefined : { CHANGE_TO: CHANGE_TO_OFF }} trigger={<Plus size={14} />} onPick={(k) => k && onChange({ ...r, actions: [...r.actions, actionOfKind(k)] })} />
           <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Close (Esc)" aria-label="Close" onClick={onClose}>
-            ×
+            <X size={14} />
           </button>
         </div>
       </div>
@@ -2604,26 +2670,9 @@ export function InteractionCard({
           </div>
         </div>
       )}
-      <div className="px-3 py-2">
+      <div className="min-h-0 overflow-auto px-3 py-2">
         <ReactionEditor ctx={ctx} node={node} r={r} open bare onOpen={() => {}} onChange={onChange} onRemove={onRemove} />
       </div>
-      {nav && (
-        <div className="border-t border-[#3a3a3a] px-3 py-2">
-          <button type="button" className="flex h-6 w-full items-center gap-1.5 text-[11px] text-[#e6e6e6]" onClick={() => setStateOpen((o) => !o)}>
-            <ChevronDown size={11} className={`text-[#b3b3b3] transition-transform ${stateOpen ? '' : '-rotate-90'}`} /> State
-          </button>
-          {stateOpen && (
-            <div className="mt-1 flex flex-col gap-1.5 pl-4 text-[11px] text-[#e6e6e6]">
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={!!nav.resetComponents} onChange={(e) => setNav({ resetComponents: e.target.checked })} /> Reset component state
-              </label>
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={!!nav.resetScroll} onChange={(e) => setNav({ resetScroll: e.target.checked, preserveScroll: e.target.checked ? false : nav.preserveScroll })} /> Reset scroll position
-              </label>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -2632,40 +2681,50 @@ function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }
   const doc = ctx.store.doc;
   const t = r.trigger;
   const [capturing, setCapturing] = useState(false);
+  const inSet = setOfLayer(doc, node.id);
+  const first = r.actions[0];
+  const FirstIcon = actionIcon(first ? kindOf(first) : null);
+  const target = first ? (first.type === 'NODE' || first.type === 'MEDIA' ? (first.destination && doc.nodes[first.destination]?.name) || 'None' : first.type === 'SET_VARIABLE' ? 'Set variable' : ACTION_KINDS.find((k) => k.kind === kindOf(first))?.label) : 'None';
   return (
-    <div className="rounded-[6px]" style={{ background: open && !bare ? '#2c2c2c' : undefined }}>
+    <div className="rounded-[6px]">
       {bare && (
-        <style>{`[data-interaction-card] .proto-row{display:grid;grid-template-columns:84px 1fr 22px;align-items:center;column-gap:8px}[data-interaction-card] .proto-row>:nth-child(2):last-child{grid-column:2/4}[data-interaction-card] .proto-action{border:0!important;padding:8px 0 0;margin-top:4px;border-top:1px solid #3a3a3a!important;border-radius:0}`}</style>
+        <style>{`[data-interaction-card] .proto-row{display:grid;grid-template-columns:84px 1fr 22px;align-items:center;column-gap:8px}[data-interaction-card] .proto-row>:nth-child(2):last-child{grid-column:2/4}[data-interaction-card] .proto-action{border:0!important;padding:8px 0 0;margin-top:4px;border-top:1px solid #3a3a3a!important;border-radius:0}[data-interaction-card] .proto-action .proto-action{border-top:0!important;padding-left:12px;border-left:1px solid #3a3a3a!important}`}</style>
       )}
       {!bare && (
-        <div className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
+        // Figma's interaction row: trigger, the action's icon, its target — a click opens the floating card
+        <div data-interaction-row={r.id} className="group flex h-7 items-center gap-1.5 rounded-[5px] border px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]" style={{ borderColor: open ? '#0D99FF' : 'transparent', background: open ? 'rgba(13,153,255,0.12)' : undefined }}>
           <button className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={onOpen}>
-            <LinkIcon size={11} className="shrink-0 text-[#b3b3b3]" />
-            <span className="truncate">{summary(doc, r)}</span>
+            <span className="w-[64px] shrink-0 truncate">{TRIGGER_SHORT[t.type]}</span>
+            <FirstIcon size={12} className="shrink-0 text-[#b3b3b3]" />
+            <span className="min-w-0 truncate">{target}</span>
+            {r.actions.length > 1 && <span className="shrink-0 text-[#8c8c8c]">+{r.actions.length - 1}</span>}
+            <span className="sr-only">{summary(doc, r)}</span>
           </button>
-          <RemoveBtn title="Remove interaction" onClick={onRemove} />
+          <span className="opacity-0 group-hover:opacity-100">
+            <RemoveBtn title="Remove interaction" onClick={onRemove} />
+          </span>
         </div>
       )}
-      {open && (
-        <div className="flex flex-col gap-2 px-1.5 pb-2 pt-1">
-          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+      {open && bare && (
+        <div className="flex flex-col gap-2 pb-2 pt-1">
+          <div className={PROTO_ROW}>
             <span>Trigger</span>
-            <Select value={t.type} options={TRIGGERS.map((x) => ({ value: x.type, label: x.label }))} onChange={(v: TriggerType) => onChange({ ...r, trigger: { type: v, ...(v === 'AFTER_TIMEOUT' ? { timeout: t.timeout ?? 0.8 } : {}), ...(t.delay ? { delay: t.delay } : {}) } })} />
+            <TriggerField value={t.type} onPick={(v) => onChange({ ...r, trigger: { type: v, ...(v === 'AFTER_TIMEOUT' ? { timeout: t.timeout ?? 0.8 } : {}), ...(t.delay && ['MOUSE_ENTER', 'MOUSE_LEAVE', 'MOUSE_DOWN', 'MOUSE_UP'].includes(v) ? { delay: t.delay } : {}), ...(v === 'ON_KEY_DOWN' && t.keys ? { keys: t.keys } : {}) } })} />
           </div>
           {t.type === 'AFTER_TIMEOUT' && (
-            <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <div className={PROTO_ROW}>
               <span>Delay</span>
               <NumField value={Math.round((t.timeout ?? 0) * 1000)} suffix="ms" decimals={0} step={100} min={0} max={60000} onChange={(v) => onChange({ ...r, trigger: { ...t, timeout: v / 1000 } })} />
             </div>
           )}
           {['MOUSE_ENTER', 'MOUSE_LEAVE', 'MOUSE_DOWN', 'MOUSE_UP'].includes(t.type) && (
-            <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <div className={PROTO_ROW}>
               <span>Delay</span>
               <NumField value={Math.round((t.delay ?? 0) * 1000)} suffix="ms" decimals={0} step={50} min={0} max={10000} onChange={(v) => onChange({ ...r, trigger: { ...t, delay: v / 1000 } })} />
             </div>
           )}
           {t.type === 'ON_KEY_DOWN' && (
-            <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <div className={PROTO_ROW}>
               <span>Key</span>
               <button
                 className="h-7 rounded-[5px] px-2 text-left text-[11px]"
@@ -2679,54 +2738,85 @@ function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }
               {capturing && <KeyRecorder onKeys={(keys) => (onChange({ ...r, trigger: { ...t, keys } }), setCapturing(false))} />}
             </div>
           )}
-          {r.actions.map((a, i) => (
-            <ActionEditor key={i} ctx={ctx} node={node} a={a} onChange={(na) => onChange({ ...r, actions: r.actions.map((x, j) => (j === i ? na : x)) })} onRemove={() => onChange({ ...r, actions: r.actions.filter((_, j) => j !== i) })} />
-          ))}
-          <SmallBtn onClick={() => onChange({ ...r, actions: [...r.actions, actionOfKind('NAVIGATE')] })}>+ Add action</SmallBtn>
+          {r.actions.length === 0 && (
+            <div className="proto-action flex flex-col gap-1.5" data-action-kind="NONE">
+              <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+                <span>Action</span>
+                <ActionMenu value={null} allowNone disabled={inSet ? undefined : { CHANGE_TO: CHANGE_TO_OFF }} onPick={(k) => k && onChange({ ...r, actions: [actionOfKind(k)] })} />
+              </div>
+            </div>
+          )}
+          <ReorderList
+            items={r.actions}
+            onReorder={(list) => onChange({ ...r, actions: list })}
+            render={(a, i, isNew) => <ActionEditor ctx={ctx} node={node} a={a} fresh={isNew || (r.actions.length === 1 && i === 0 && isEmptyAction(a))} onChange={(na) => onChange({ ...r, actions: r.actions.map((x, j) => (j === i ? na : x)) })} onRemove={() => onChange({ ...r, actions: r.actions.filter((_, j) => j !== i) })} />}
+          />
         </div>
       )}
     </div>
   );
 }
 
-const OVERLAY_POSITIONS: { id: NonNullable<BNode['overlay']>['position']; label: string }[] = [
-  { id: 'CENTER', label: 'Center' },
-  { id: 'TOP_LEFT', label: 'Top left' },
-  { id: 'TOP_CENTER', label: 'Top center' },
-  { id: 'TOP_RIGHT', label: 'Top right' },
-  { id: 'BOTTOM_LEFT', label: 'Bottom left' },
-  { id: 'BOTTOM_CENTER', label: 'Bottom center' },
-  { id: 'BOTTOM_RIGHT', label: 'Bottom right' },
-  { id: 'MANUAL', label: 'Manual' },
-];
+/** an action that still needs its target (so the card opens the picker for it, as Figma does) */
+const isEmptyAction = (a: PAction) => (a.type === 'NODE' || a.type === 'MEDIA' ? !a.destination : a.type === 'SET_VARIABLE' ? !a.variable : a.type === 'CONDITIONAL' ? !conditionExpr(a) : false);
 
 function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
   const st = ctx.store;
   const doc = st.doc;
-  const [open, setOpen] = useState<string | null>(null);
-  // a connection just drawn or clicked on the canvas opens its details, as Figma's Interaction details does
+  // the interaction whose floating card is open (the canvas mounts the card; the panel row shows it highlighted)
   const pui = useProtoUI();
-  useEffect(() => {
-    if (pui.focus) setOpen(pui.focus);
-  }, [pui.focus, pui.focusSeq]);
   const n = st.selection.length === 1 ? doc.nodes[st.selection[0]] : null;
   const screens = screensOf(doc, st.pageId);
   const page = doc.pages.find((p) => p.id === st.pageId);
   // a flow lives on its starting frame (so copying the frame, to Figma or back, carries it)
-  const flows = screens.filter((s) => doc.nodes[s].flow).map((s) => ({ start: s, name: doc.nodes[s].flow! }));
+  const flows = screens.filter((s) => doc.nodes[s].flow).map((s) => ({ start: s, name: doc.nodes[s].flow!, description: doc.nodes[s].flowDescription }));
   // Figma: with a frame selected the section is that frame's starting point; with nothing selected it lists the page's flows
   const own = n && screens.includes(n.id) ? flows.filter((f) => f.start === n.id) : flows;
+  const screenOpts = screens.map((s) => ({ value: s, label: doc.nodes[s].name }));
+  const copyLink = (start: string) => {
+    const id = window.location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[1] ?? '';
+    const url = `${window.location.origin}${window.location.pathname}#/board/${id}?present=${start}`;
+    void navigator.clipboard?.writeText(url).catch(() => {});
+    ctx.toast('Copied link to flow');
+  };
+  const moveFlow = (from: string, to: string) =>
+    st.edit((d) => {
+      if (from === to) return;
+      const f = d.get(from);
+      if (!f) return;
+      const name = f.flow;
+      const desc = f.flowDescription;
+      setProps(d, from, { flow: undefined, flowDescription: undefined });
+      setProps(d, to, { flow: name, flowDescription: desc });
+    });
+  const ownFlow = n && screens.includes(n.id) && n.flow ? n : null;
   const flowsSection = (
-    <Section title={n ? 'Flow starting point' : 'Flows'} onAdd={n && screens.includes(n.id) && !n.flow ? () => st.edit((d) => setProps(d, n.id, { flow: `Flow ${flows.length + 1}` })) : undefined}>
-      {own.length === 0 && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">{n && screens.includes(n.id) ? 'Make this frame a flow starting point with +, or drag the ⊕ node on a layer onto another frame: the first connection starts Flow 1.' : 'No flows yet. Connect two frames, or select a top-level frame and add a starting point.'}</div>}
+    <Section
+      title={n ? 'Flow starting point' : 'Flows'}
+      actions={
+        ownFlow ? (
+          <FlowHeadingActions onCopy={() => copyLink(ownFlow.id)} onRemove={() => st.edit((d) => setProps(d, ownFlow.id, { flow: undefined, flowDescription: undefined }))} />
+        ) : n && screens.includes(n.id) ? (
+          <AddBtn title="Add starting point" onClick={() => st.edit((d) => setProps(d, n.id, { flow: `Flow ${flows.length + 1}` }))} />
+        ) : undefined
+      }
+    >
+      {own.length === 0 && !(n && screens.includes(n.id)) && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">No flows yet. Connect two frames, or select a top-level frame and add a starting point.</div>}
       {own.map((f) => (
-        <div key={f.start} className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
-          <Play size={11} className="shrink-0 text-[#b3b3b3]" />
-          <TextField className="flex-1" value={f.name} onCommit={(v) => st.edit((d) => setProps(d, f.start, { flow: v || f.name }))} />
-          <button className="min-w-0 truncate text-[#8c8c8c] hover:text-white" title="Select the starting frame" onClick={() => st.setSelection([f.start])}>
-            {doc.nodes[f.start]?.name ?? 'missing'}
-          </button>
-          <RemoveBtn title="Remove flow" onClick={() => st.edit((d) => setProps(d, f.start, { flow: undefined }))} />
+        <div key={f.start} className="flex items-center gap-1">
+          {!n && <Play size={11} className="shrink-0 text-[#b3b3b3]" />}
+          <div className="min-w-0 flex-1">
+            <FlowRow
+              name={f.name}
+              start={f.start}
+              description={f.description}
+              screens={screenOpts.filter((o) => o.value === f.start || !doc.nodes[o.value].flow)}
+              onRename={(v) => st.edit((d) => setProps(d, f.start, { flow: v }))}
+              onMove={(to) => (moveFlow(f.start, to), n && st.setSelection([to]))}
+              onDescribe={(v) => st.edit((d) => setProps(d, f.start, { flowDescription: v.trim() ? v : undefined }))}
+            />
+          </div>
+          {!n && <FlowHeadingActions onCopy={() => copyLink(f.start)} onRemove={() => st.edit((d) => setProps(d, f.start, { flow: undefined, flowDescription: undefined }))} />}
         </div>
       ))}
     </Section>
@@ -2741,15 +2831,7 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
     return (
       <>
         <Section title="Prototype settings">
-          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
-            <span>Device</span>
-            <Select value={proto.device ?? 'none'} options={DEVICES.map((x) => ({ value: x.id, label: x.label }))} onChange={(v) => setProto({ device: v === 'none' ? undefined : v })} />
-            <span>Background</span>
-            <div className="flex items-center gap-1.5">
-              <Swatch color={proto.bg ?? '#000000'} onPick={(c) => setProto({ bg: c })} />
-              <HexField color={proto.bg ?? '#000000'} onChange={(c) => setProto({ bg: c })} />
-            </div>
-          </div>
+          <DeviceSettings proto={proto} setProto={setProto} />
         </Section>
         {flowsSection}
       </>
@@ -2758,26 +2840,30 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
   const reactions = reactionsOf(n);
   const write = (rs: Reaction[]) => st.edit((d) => setProps(d, n.id, { reactions: rs.length ? rs : undefined, link: undefined, linkMode: undefined }));
   const isScreen = screens.includes(n.id);
-  const ov = n.overlay ?? { position: 'CENTER' as const };
   return (
     <>
       {isScreen && flowsSection}
       <Section
         title="Interactions"
-        onAdd={() => {
-          const r = newReaction();
-          write([...reactions, r]);
-          setOpen(r.id);
-        }}
+        actions={
+          <AddBtn
+            title="Add interaction"
+            onClick={() => {
+              // Figma: On click with Action None, its floating card open
+              const r = newInteraction();
+              write([...reactions, r]);
+              protoUI.focus(r.id);
+            }}
+          />
+        }
       >
-        {reactions.length === 0 && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">Add an interaction with +: a trigger (click, hover, drag, key, delay…) and what it does.</div>}
         {reactions.map((r) => (
-          <ReactionEditor key={r.id} ctx={ctx} node={n} r={r} open={open === r.id} onOpen={() => setOpen(open === r.id ? null : r.id)} onChange={(nr) => write(reactions.map((x) => (x.id === r.id ? nr : x)))} onRemove={() => write(reactions.filter((x) => x.id !== r.id))} />
+          <ReactionEditor key={r.id} ctx={ctx} node={n} r={r} open={pui.focus === r.id} onOpen={() => protoUI.focus(pui.focus === r.id ? null : r.id)} onChange={(nr) => write(reactions.map((x) => (x.id === r.id ? nr : x)))} onRemove={() => (write(reactions.filter((x) => x.id !== r.id)), pui.focus === r.id && protoUI.focus(null))} />
         ))}
       </Section>
       {doc.nodes[n.parent]?.overflow && doc.nodes[n.parent].overflow !== 'NONE' && (
         <Section title="Position when scrolling">
-          <div data-scroll-behavior className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <div data-scroll-behavior className={PROTO_ROW}>
             <span>Position</span>
             <Select
               value={n.scrollBehavior ?? 'SCROLLS'}
@@ -2793,7 +2879,7 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
       )}
       {isFrameish(n) && (
         <Section title="Scroll behavior">
-          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <div className={PROTO_ROW}>
             <span>Overflow</span>
             <Select
               value={n.overflow ?? 'NONE'}
@@ -2813,37 +2899,9 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
           Show prototype settings
         </button>
       </div>
-      {isScreen && (
-        <Section title="Overlay">
-          <div className="text-[11px] leading-relaxed text-[#8c8c8c]">How this frame opens when an interaction uses “Open overlay”.</div>
-          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
-            <span>Position</span>
-            <Select value={ov.position} options={OVERLAY_POSITIONS.map((p) => ({ value: p.id, label: p.label }))} onChange={(v) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, position: v } }))} />
-          </div>
-          {ov.position === 'MANUAL' && (
-            <div className="grid grid-cols-2 gap-2">
-              <NumField label="X" value={ov.x ?? 0} onChange={(v) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, x: v } }))} />
-              <NumField label="Y" value={ov.y ?? 0} onChange={(v) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, y: v } }))} />
-            </div>
-          )}
-          <label className="flex items-center gap-1.5 text-[11px] text-[#e6e6e6]">
-            <input type="checkbox" checked={ov.closeOutside !== false} onChange={(e) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, closeOutside: e.target.checked } }))} /> Close when clicking outside
-          </label>
-          <label className="flex items-center gap-1.5 text-[11px] text-[#e6e6e6]">
-            <input type="checkbox" checked={ov.background !== false} onChange={(e) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, background: e.target.checked } }))} /> Add background behind overlay
-          </label>
-          {ov.background !== false && (
-            <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-              <HexField color={ov.bgColor ?? '#000000'} onChange={(hex) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, bgColor: hex } }))} />
-              <NumField value={Math.round((ov.bgOpacity ?? 0.25) * 100)} suffix="%" decimals={0} min={0} max={100} width={72} onChange={(v) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, bgOpacity: v / 100 } }))} />
-            </div>
-          )}
-        </Section>
-      )}
     </>
   );
 }
-
 
 
 /* ---------- spacing memory ---------- */

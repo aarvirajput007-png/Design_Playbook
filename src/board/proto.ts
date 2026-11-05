@@ -9,22 +9,40 @@ import type { BNode, BoardDoc, Easing, PAction, Reaction, Spring, Transition, Tr
 import type { VarValue } from './vars';
 import { isAlias, isColor } from './vars';
 
-export const TRIGGERS: { type: TriggerType; label: string }[] = [
-  { type: 'ON_CLICK', label: 'On click' },
-  { type: 'ON_DRAG', label: 'On drag' },
-  { type: 'ON_HOVER', label: 'While hovering' },
-  { type: 'ON_PRESS', label: 'While pressing' },
-  { type: 'ON_KEY_DOWN', label: 'Key/gamepad' },
-  { type: 'MOUSE_ENTER', label: 'Mouse enter' },
-  { type: 'MOUSE_LEAVE', label: 'Mouse leave' },
-  { type: 'MOUSE_DOWN', label: 'Mouse down' },
-  { type: 'MOUSE_UP', label: 'Mouse up' },
-  { type: 'AFTER_TIMEOUT', label: 'After delay' },
+/** Figma's trigger menu, in its groups: None | click, drag, hover, press, key | mouse events | delay. */
+export const TRIGGERS: { type: TriggerType; label: string; group: number }[] = [
+  { type: 'NONE', label: 'None', group: 0 },
+  { type: 'ON_CLICK', label: 'On click', group: 1 },
+  { type: 'ON_DRAG', label: 'On drag', group: 1 },
+  { type: 'ON_HOVER', label: 'While hovering', group: 1 },
+  { type: 'ON_PRESS', label: 'While pressing', group: 1 },
+  { type: 'ON_KEY_DOWN', label: 'Key/Gamepad', group: 1 },
+  { type: 'MOUSE_ENTER', label: 'Mouse enter', group: 2 },
+  { type: 'MOUSE_LEAVE', label: 'Mouse leave', group: 2 },
+  { type: 'MOUSE_DOWN', label: 'Mouse down', group: 2 },
+  { type: 'MOUSE_UP', label: 'Mouse up', group: 2 },
+  { type: 'AFTER_TIMEOUT', label: 'After delay', group: 3 },
 ];
+/** the short trigger word Figma shows on an interaction row ("Click", "Hover"…) */
+export const TRIGGER_SHORT: Record<TriggerType, string> = {
+  NONE: 'None',
+  ON_CLICK: 'Click',
+  ON_DRAG: 'Drag',
+  ON_HOVER: 'Hover',
+  ON_PRESS: 'Press',
+  ON_KEY_DOWN: 'Key',
+  MOUSE_ENTER: 'Mouse enter',
+  MOUSE_LEAVE: 'Mouse leave',
+  MOUSE_DOWN: 'Mouse down',
+  MOUSE_UP: 'Mouse up',
+  AFTER_TIMEOUT: 'After delay',
+};
 
-export type ActionKind = 'NAVIGATE' | 'CHANGE_TO' | 'BACK' | 'SCROLL_TO' | 'URL' | 'OVERLAY' | 'SWAP' | 'CLOSE' | 'SET_VARIABLE' | 'SET_VARIABLE_MODE' | 'CONDITIONAL';
-/** Figma's action list, in its groups: navigation, overlays, variables. */
-export const ACTION_KINDS: { kind: ActionKind; label: string; group: 'nav' | 'overlay' | 'vars' }[] = [
+export type ActionKind = 'NAVIGATE' | 'CHANGE_TO' | 'BACK' | 'SCROLL_TO' | 'URL' | 'OVERLAY' | 'SWAP' | 'CLOSE' | 'SET_VARIABLE' | 'SET_VARIABLE_MODE' | 'CONDITIONAL' | 'PLAY_PAUSE' | 'SET_PLAYHEAD';
+export type ActionGroup = 'nav' | 'overlay' | 'vars' | 'media';
+/** Figma's action list, in its groups: navigation, overlays, variables, media. The interaction's menu shows the
+ *  groups as nav · vars · overlay · media; a conditional branch's menu as nav · overlay · vars · media (Figma). */
+export const ACTION_KINDS: { kind: ActionKind; label: string; group: ActionGroup }[] = [
   { kind: 'NAVIGATE', label: 'Navigate to', group: 'nav' },
   { kind: 'CHANGE_TO', label: 'Change to', group: 'nav' },
   { kind: 'BACK', label: 'Back', group: 'nav' },
@@ -36,7 +54,11 @@ export const ACTION_KINDS: { kind: ActionKind; label: string; group: 'nav' | 'ov
   { kind: 'SET_VARIABLE', label: 'Set variable', group: 'vars' },
   { kind: 'SET_VARIABLE_MODE', label: 'Set variable mode', group: 'vars' },
   { kind: 'CONDITIONAL', label: 'Conditional', group: 'vars' },
+  { kind: 'PLAY_PAUSE', label: 'Play/Pause animation', group: 'media' },
+  { kind: 'SET_PLAYHEAD', label: 'Set playhead', group: 'media' },
 ];
+export const MENU_GROUPS: ActionGroup[] = ['nav', 'vars', 'overlay', 'media'];
+export const BRANCH_GROUPS: ActionGroup[] = ['nav', 'overlay', 'vars', 'media'];
 
 export const TRANSITIONS: { type: TransitionType; label: string; directional?: boolean }[] = [
   { type: 'INSTANT', label: 'Instant' },
@@ -97,8 +119,9 @@ export function springFrames(s: Spring): { frames: number[]; ms: number } {
 export const DIRECTIONS: { id: NonNullable<Transition['direction']>; label: string; glyph: string }[] = [
   { id: 'LEFT', label: 'Left', glyph: '←' },
   { id: 'RIGHT', label: 'Right', glyph: '→' },
-  { id: 'TOP', label: 'Up', glyph: '↑' },
+  // Figma's order: Left, Right, Down, Up
   { id: 'BOTTOM', label: 'Down', glyph: '↓' },
+  { id: 'TOP', label: 'Up', glyph: '↑' },
 ];
 
 export function easingCss(t: Transition): string {
@@ -112,6 +135,10 @@ export const animated = (type: TransitionType = 'DISSOLVE'): Transition => ({ ty
 
 export function newReaction(trigger: TriggerType = 'ON_CLICK'): Reaction {
   return { id: Math.random().toString(36).slice(2, 10), trigger: { type: trigger }, actions: [{ type: 'NODE', navigation: 'NAVIGATE', destination: null, transition: instant() }] };
+}
+/** Figma's Interactions +: On click with Action None (no action yet), opened in the floating card. */
+export function newInteraction(): Reaction {
+  return { id: Math.random().toString(36).slice(2, 10), trigger: { type: 'ON_CLICK' }, actions: [] };
 }
 
 export function actionOfKind(kind: ActionKind, prev?: PAction): PAction {
@@ -135,10 +162,14 @@ export function actionOfKind(kind: ActionKind, prev?: PAction): PAction {
       return { type: 'SET_VARIABLE_MODE', collection: '', mode: '' };
     case 'CONDITIONAL':
       return { type: 'CONDITIONAL', variable: '', op: '==', value: true, then: [], else: [] };
+    case 'PLAY_PAUSE':
+      return { type: 'MEDIA', destination: prev?.type === 'MEDIA' ? prev.destination : null, mediaAction: 'TOGGLE_PLAY_PAUSE' };
+    case 'SET_PLAYHEAD':
+      return { type: 'MEDIA', destination: prev?.type === 'MEDIA' ? prev.destination : null, mediaAction: 'SKIP_TO', newTimestamp: 0 };
   }
 }
 
-export const kindOf = (a: PAction): ActionKind => (a.type === 'NODE' ? a.navigation : a.type);
+export const kindOf = (a: PAction): ActionKind => (a.type === 'NODE' ? a.navigation : a.type === 'MEDIA' ? (a.mediaAction === 'SKIP_TO' ? 'SET_PLAYHEAD' : 'PLAY_PAUSE') : a.type);
 
 /** The reactions a layer carries, with the old one-click `link` / `linkMode` read as reactions. */
 export function reactionsOf(n: BNode | undefined): Reaction[] {
@@ -185,10 +216,11 @@ export function summary(doc: BoardDoc, r: Reaction): string {
   const a = r.actions[0];
   const name = (id: string | null) => (id && doc.nodes[id] ? doc.nodes[id].name : '…');
   let act = '';
-  if (!a) act = 'no action';
+  if (!a) act = 'None';
   else if (a.type === 'NODE') act = `${ACTION_KINDS.find((k) => k.kind === a.navigation)?.label} ${name(a.destination)}`;
   else if (a.type === 'URL') act = `Open ${a.url || 'link'}`;
   else if (a.type === 'SET_VARIABLE') act = `Set ${doc.variables?.vars.find((v) => v.id === a.variable)?.name ?? 'variable'}`;
+  else if (a.type === 'MEDIA') act = `${a.mediaAction === 'SKIP_TO' ? 'Set playhead' : 'Play/Pause'} ${name(a.destination)}`;
   else if (a.type === 'SET_VARIABLE_MODE') act = `Set mode ${doc.variables?.collections.find((c) => c.id === a.collection)?.modes.find((m) => m.id === a.mode)?.name ?? ''}`;
   else act = ACTION_KINDS.find((k) => k.kind === a.type)?.label ?? a.type;
   return `${labelOfTrigger(r.trigger.type)} → ${act}${r.actions.length > 1 ? ` +${r.actions.length - 1}` : ''}`;
@@ -218,6 +250,30 @@ export function navigations(r: Reaction): { act: Extract<PAction, { type: 'NODE'
   };
   walk(r.actions, []);
   return out;
+}
+
+/** Open / swap overlay actions in a reaction (branches included), with their index paths. */
+export function overlayActions(r: Reaction): { act: Extract<PAction, { type: 'NODE' }>; path: number[] }[] {
+  const out: { act: Extract<PAction, { type: 'NODE' }>; path: number[] }[] = [];
+  const walk = (as: PAction[], path: number[]) =>
+    as.forEach((a, i) => {
+      if (a.type === 'NODE' && a.destination && (a.navigation === 'OVERLAY' || a.navigation === 'SWAP')) out.push({ act: a, path: [...path, i] });
+      if (a.type === 'CONDITIONAL') (walk(a.then, [...path, i, 0]), walk(a.else, [...path, i, 1]));
+    });
+  walk(r.actions, []);
+  return out;
+}
+
+/** The reaction with the action at `path` patched. */
+export function patchAction(r: Reaction, path: number[], patch: Partial<Extract<PAction, { type: 'NODE' }>>): Reaction {
+  const fix = (as: PAction[], p: number[]): PAction[] =>
+    as.map((a, i) => {
+      if (i !== p[0]) return a;
+      if (p.length === 1) return a.type === 'NODE' ? { ...a, ...patch } : a;
+      if (a.type !== 'CONDITIONAL') return a;
+      return p[1] === 0 ? { ...a, then: fix(a.then, p.slice(2)) } : { ...a, else: fix(a.else, p.slice(2)) };
+    });
+  return { ...r, actions: fix(r.actions, path) };
 }
 
 /** The reaction with the navigation at `path` pointed at `destination`. */
@@ -252,16 +308,271 @@ export function compareVar(a: VarValue | undefined, op: '==' | '!=' | '>' | '<' 
   }
 }
 
-/** Prototype settings › Device, as Figma's presets: the player shows screens inside this viewport. */
-export const DEVICES: { id: string; label: string; w: number; h: number; radius: number }[] = [
-  { id: 'none', label: 'No device', w: 0, h: 0, radius: 0 },
-  { id: 'iphone-16-pro', label: 'iPhone 16 Pro', w: 402, h: 874, radius: 56 },
-  { id: 'iphone-se', label: 'iPhone SE', w: 375, h: 667, radius: 0 },
-  { id: 'pixel-9', label: 'Pixel 9', w: 412, h: 915, radius: 40 },
-  { id: 'ipad-pro-11', label: 'iPad Pro 11"', w: 834, h: 1194, radius: 24 },
-  { id: 'macbook-air', label: 'MacBook Air', w: 1280, h: 832, radius: 12 },
-  { id: 'desktop', label: 'Desktop', w: 1440, h: 1024, radius: 0 },
+/** A device model (Figma: the finish under the device menu) — the bezel colour the player draws. */
+export interface DeviceModel {
+  id: string;
+  label: string;
+  bezel: string;
+}
+const TITANIUM: DeviceModel[] = [
+  { id: 'black', label: 'Black Titanium', bezel: '#2E2E30' },
+  { id: 'white', label: 'White Titanium', bezel: '#E3E1DC' },
+  { id: 'desert', label: 'Desert Titanium', bezel: '#BFA48F' },
+  { id: 'natural', label: 'Natural Titanium', bezel: '#C2BCB2' },
 ];
+const IPHONE: DeviceModel[] = [
+  { id: 'black', label: 'Black', bezel: '#232325' },
+  { id: 'white', label: 'White', bezel: '#E8E8E6' },
+  { id: 'pink', label: 'Pink', bezel: '#F2C9D3' },
+  { id: 'teal', label: 'Teal', bezel: '#AFCBC8' },
+  { id: 'ultramarine', label: 'Ultramarine', bezel: '#9AA7E8' },
+];
+const SE: DeviceModel[] = [
+  { id: 'midnight', label: 'Midnight', bezel: '#1F2228' },
+  { id: 'starlight', label: 'Starlight', bezel: '#E9E3D8' },
+  { id: 'red', label: 'Red', bezel: '#B5242F' },
+];
+const PIXEL: DeviceModel[] = [
+  { id: 'obsidian', label: 'Obsidian', bezel: '#26272A' },
+  { id: 'porcelain', label: 'Porcelain', bezel: '#E8E4DC' },
+];
+const PLAIN: DeviceModel[] = [
+  { id: 'space-grey', label: 'Space Grey', bezel: '#3A3A3C' },
+  { id: 'silver', label: 'Silver', bezel: '#D9D9DB' },
+];
+
+/** Prototype settings › Device, as Figma's catalogue (portrait size in points); the player shows screens in it. */
+export const DEVICES: { id: string; label: string; w: number; h: number; radius: number; group: 'phone' | 'tablet' | 'desktop' | 'watch' | ''; models?: DeviceModel[] }[] = [
+  { id: 'none', label: 'No device', w: 0, h: 0, radius: 0, group: '' },
+  { id: 'iphone-16', label: 'iPhone 16', w: 393, h: 852, radius: 55, group: 'phone', models: IPHONE },
+  { id: 'iphone-16-plus', label: 'iPhone 16 Plus', w: 430, h: 932, radius: 55, group: 'phone', models: IPHONE },
+  { id: 'iphone-16-pro', label: 'iPhone 16 Pro', w: 402, h: 874, radius: 56, group: 'phone', models: TITANIUM },
+  { id: 'iphone-16-pro-max', label: 'iPhone 16 Pro Max', w: 440, h: 956, radius: 56, group: 'phone', models: TITANIUM },
+  { id: 'iphone-15', label: 'iPhone 15', w: 393, h: 852, radius: 55, group: 'phone', models: IPHONE },
+  { id: 'iphone-13-mini', label: 'iPhone 13 mini', w: 375, h: 812, radius: 44, group: 'phone', models: IPHONE },
+  { id: 'iphone-se', label: 'iPhone SE', w: 375, h: 667, radius: 0, group: 'phone', models: SE },
+  { id: 'pixel-9', label: 'Google Pixel 9', w: 412, h: 915, radius: 40, group: 'phone', models: PIXEL },
+  { id: 'pixel-9-pro-xl', label: 'Google Pixel 9 Pro XL', w: 448, h: 998, radius: 40, group: 'phone', models: PIXEL },
+  { id: 'android-compact', label: 'Android Compact', w: 412, h: 917, radius: 32, group: 'phone' },
+  { id: 'android-medium', label: 'Android Medium', w: 700, h: 840, radius: 24, group: 'phone' },
+  { id: 'galaxy-s24', label: 'Samsung Galaxy S24', w: 360, h: 780, radius: 36, group: 'phone', models: PIXEL },
+  { id: 'ipad-mini', label: 'iPad mini 8.3', w: 744, h: 1133, radius: 22, group: 'tablet', models: PLAIN },
+  { id: 'ipad-pro-11', label: 'iPad Pro 11"', w: 834, h: 1194, radius: 24, group: 'tablet', models: PLAIN },
+  { id: 'ipad-pro-13', label: 'iPad Pro 12.9"', w: 1024, h: 1366, radius: 24, group: 'tablet', models: PLAIN },
+  { id: 'surface-pro-8', label: 'Surface Pro 8', w: 1440, h: 960, radius: 8, group: 'tablet', models: PLAIN },
+  { id: 'macbook-air', label: 'MacBook Air', w: 1280, h: 832, radius: 12, group: 'desktop', models: PLAIN },
+  { id: 'macbook-pro-14', label: 'MacBook Pro 14"', w: 1512, h: 982, radius: 12, group: 'desktop', models: PLAIN },
+  { id: 'macbook-pro-16', label: 'MacBook Pro 16"', w: 1728, h: 1117, radius: 12, group: 'desktop', models: PLAIN },
+  { id: 'desktop', label: 'Desktop', w: 1440, h: 1024, radius: 0, group: 'desktop' },
+  { id: 'apple-watch-45', label: 'Apple Watch 45mm', w: 198, h: 242, radius: 44, group: 'watch', models: PLAIN },
+];
+
+/** The viewport and bezel the player uses for the page's Prototype settings (null = no device: the frame itself). */
+export function deviceOf(proto: { device?: string; model?: string; landscape?: boolean; w?: number; h?: number } | undefined): { id: string; w: number; h: number; radius: number; bezel: string | null } | null {
+  if (!proto?.device || proto.device === 'none') return null;
+  if (proto.device === 'presentation') return null;
+  if (proto.device === 'custom') {
+    const w = Math.max(1, proto.w ?? 800);
+    const h = Math.max(1, proto.h ?? 600);
+    return { id: 'custom', w, h, radius: 0, bezel: null };
+  }
+  const d = DEVICES.find((x) => x.id === proto.device && x.w > 0);
+  if (!d) return null;
+  const model = d.models?.find((m) => m.id === proto.model) ?? d.models?.[0];
+  const [w, h] = proto.landscape ? [d.h, d.w] : [d.w, d.h];
+  return { id: d.id, w, h, radius: d.radius, bezel: model ? model.bezel : '#111111' };
+}
+
+/* ---------- expressions (Figma's expression builder): literals, {variable} references, maths, comparisons, and / or / not ---------- */
+
+type Tok = { k: 'num'; v: number } | { k: 'str'; v: string } | { k: 'bool'; v: boolean } | { k: 'var'; v: string } | { k: 'op'; v: string };
+type Ast = { t: 'lit'; v: number | string | boolean } | { t: 'var'; id: string } | { t: 'un'; op: string; a: Ast } | { t: 'bin'; op: string; a: Ast; b: Ast };
+
+function tokenize(src: string): Tok[] {
+  const out: Tok[] = [];
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) {
+      i++;
+      continue;
+    }
+    if (/[0-9.]/.test(c)) {
+      const m = /^[0-9]*\.?[0-9]+(?:e[+-]?\d+)?/i.exec(src.slice(i));
+      if (!m) throw new Error(`Unexpected "${c}"`);
+      out.push({ k: 'num', v: parseFloat(m[0]) });
+      i += m[0].length;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      const j = src.indexOf(c, i + 1);
+      if (j < 0) throw new Error('Unclosed text');
+      out.push({ k: 'str', v: src.slice(i + 1, j) });
+      i = j + 1;
+      continue;
+    }
+    if (c === '{') {
+      const j = src.indexOf('}', i);
+      if (j < 0) throw new Error('Unclosed variable');
+      out.push({ k: 'var', v: src.slice(i + 1, j).trim() });
+      i = j + 1;
+      continue;
+    }
+    const two = src.slice(i, i + 2);
+    if (['&&', '||', '==', '!=', '<=', '>='].includes(two)) {
+      out.push({ k: 'op', v: two });
+      i += 2;
+      continue;
+    }
+    if ('+-*/()<>!%'.includes(c)) {
+      out.push({ k: 'op', v: c });
+      i++;
+      continue;
+    }
+    const w = /^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i));
+    if (w) {
+      const word = w[0].toLowerCase();
+      if (word === 'true' || word === 'false') out.push({ k: 'bool', v: word === 'true' });
+      else if (word === 'and') out.push({ k: 'op', v: '&&' });
+      else if (word === 'or') out.push({ k: 'op', v: '||' });
+      else if (word === 'not') out.push({ k: 'op', v: '!' });
+      else throw new Error(`Unknown word "${w[0]}"`);
+      i += w[0].length;
+      continue;
+    }
+    throw new Error(`Unexpected "${c}"`);
+  }
+  return out;
+}
+
+function parse(toks: Tok[]): Ast {
+  let p = 0;
+  const peek = () => toks[p];
+  const isOp = (...ops: string[]) => peek()?.k === 'op' && ops.includes((peek() as { v: string }).v);
+  const bin = (next: () => Ast, ops: string[]) => () => {
+    let a = next();
+    while (isOp(...ops)) {
+      const op = (toks[p++] as { v: string }).v;
+      a = { t: 'bin', op, a, b: next() };
+    }
+    return a;
+  };
+  const primary = (): Ast => {
+    const t = toks[p++];
+    if (!t) throw new Error('Incomplete expression');
+    if (t.k === 'num' || t.k === 'str' || t.k === 'bool') return { t: 'lit', v: t.v };
+    if (t.k === 'var') return { t: 'var', id: t.v };
+    if (t.v === '(') {
+      const e = or();
+      if (!isOp(')')) throw new Error('Missing )');
+      p++;
+      return e;
+    }
+    if (t.v === '!' || t.v === '-') return { t: 'un', op: t.v, a: primary() };
+    throw new Error(`Unexpected "${t.v}"`);
+  };
+  const mul = bin(primary, ['*', '/', '%']);
+  const add = bin(mul, ['+', '-']);
+  const cmp = bin(add, ['<', '>', '<=', '>=']);
+  const eq = bin(cmp, ['==', '!=']);
+  const and = bin(eq, ['&&']);
+  const or = bin(and, ['||']);
+  const e = or();
+  if (p < toks.length) throw new Error(`Unexpected "${(toks[p] as { v: unknown }).v}"`);
+  return e;
+}
+
+/** Checks an expression: null when it parses, else the reason (Figma won't commit an invalid expression). */
+export function exprError(src: string, known?: (id: string) => boolean): string | null {
+  try {
+    if (!src.trim()) return 'Empty expression';
+    const ast = parse(tokenize(src));
+    const bad: string[] = [];
+    const walk = (a: Ast) => {
+      if (a.t === 'var' && known && !known(a.id)) bad.push(a.id);
+      if (a.t === 'un') walk(a.a);
+      if (a.t === 'bin') (walk(a.a), walk(a.b));
+    };
+    walk(ast);
+    return bad.length ? `Unknown variable ${bad[0]}` : null;
+  } catch (e) {
+    return (e as Error).message;
+  }
+}
+
+/** Evaluates an expression; `lookup` gives a variable's current value. */
+export function evalExpr(src: string, lookup: (id: string) => VarValue | undefined): Exclude<VarValue, { alias: string }> | undefined {
+  let ast: Ast;
+  try {
+    ast = parse(tokenize(src));
+  } catch {
+    return undefined;
+  }
+  type V = number | string | boolean | { c: string; a: number } | undefined;
+  const ev = (a: Ast): V => {
+    if (a.t === 'lit') return a.v;
+    if (a.t === 'var') {
+      const v = lookup(a.id);
+      return isAlias(v) ? undefined : (v as V);
+    }
+    if (a.t === 'un') {
+      const x = ev(a.a);
+      return a.op === '!' ? !truthy(x) : -Number(x);
+    }
+    if (a.op === '&&') return truthy(ev(a.a)) && truthy(ev(a.b));
+    if (a.op === '||') return truthy(ev(a.a)) || truthy(ev(a.b));
+    const x = ev(a.a);
+    const y = ev(a.b);
+    const norm = (v: V) => (isColor(v as VarValue) ? (v as { c: string }).c.toLowerCase() : v);
+    switch (a.op) {
+      case '+':
+        return typeof x === 'string' || typeof y === 'string' ? `${x ?? ''}${y ?? ''}` : Number(x) + Number(y);
+      case '-':
+        return Number(x) - Number(y);
+      case '*':
+        return Number(x) * Number(y);
+      case '/':
+        return Number(y) === 0 ? 0 : Number(x) / Number(y);
+      case '%':
+        return Number(y) === 0 ? 0 : Number(x) % Number(y);
+      case '==':
+        return String(norm(x)) === String(norm(y));
+      case '!=':
+        return String(norm(x)) !== String(norm(y));
+      case '<':
+        return Number(x) < Number(y);
+      case '>':
+        return Number(x) > Number(y);
+      case '<=':
+        return Number(x) <= Number(y);
+      case '>=':
+        return Number(x) >= Number(y);
+    }
+    return undefined;
+  };
+  return ev(ast);
+}
+export const truthy = (v: unknown) => v === true || (typeof v === 'number' && v !== 0) || (typeof v === 'string' && v !== '' && v !== 'false');
+
+/** The variable ids an expression reads. */
+export function exprVars(src: string): string[] {
+  return [...src.matchAll(/\{([^}]+)\}/g)].map((m) => m[1].trim());
+}
+
+/** Whether a Conditional's condition holds: its expression if it has one, else the simple variable / operator / value. */
+export function conditionHolds(a: Extract<PAction, { type: 'CONDITIONAL' }>, lookup: (id: string) => VarValue | undefined): boolean {
+  if (a.expr?.trim()) return truthy(evalExpr(a.expr, lookup));
+  const v = lookup(a.variable);
+  return compareVar(isAlias(v) ? undefined : v, a.op, a.value);
+}
+
+/** A condition as an expression (what the builder edits), from either form. */
+export function conditionExpr(a: Extract<PAction, { type: 'CONDITIONAL' }>): string {
+  if (a.expr?.trim()) return a.expr;
+  if (!a.variable) return '';
+  const lit = (v: VarValue) => (isColor(v) ? `"${v.c}"` : typeof v === 'string' ? `"${v}"` : String(v));
+  return `{${a.variable}} ${a.op} ${lit(a.value)}`;
+}
 
 /* ---------- prototype mode (the Prototype tab is open: the canvas draws connections) ---------- */
 let protoOn = false;
