@@ -293,6 +293,8 @@ export interface BPage {
   guides?: { id: string; axis: 'x' | 'y'; v: number }[];
   /** prototype flows: named starting frames */
   flows?: Flow[];
+  /** Figma's prototype settings: the device the player shows screens in, and the colour behind them */
+  proto?: { device?: string; bg?: string };
 }
 
 export interface BoardDoc {

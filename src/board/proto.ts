@@ -251,6 +251,17 @@ export function compareVar(a: VarValue | undefined, op: '==' | '!=' | '>' | '<' 
   }
 }
 
+/** Prototype settings › Device, as Figma's presets: the player shows screens inside this viewport. */
+export const DEVICES: { id: string; label: string; w: number; h: number; radius: number }[] = [
+  { id: 'none', label: 'No device', w: 0, h: 0, radius: 0 },
+  { id: 'iphone-16-pro', label: 'iPhone 16 Pro', w: 402, h: 874, radius: 56 },
+  { id: 'iphone-se', label: 'iPhone SE', w: 375, h: 667, radius: 0 },
+  { id: 'pixel-9', label: 'Pixel 9', w: 412, h: 915, radius: 40 },
+  { id: 'ipad-pro-11', label: 'iPad Pro 11"', w: 834, h: 1194, radius: 24 },
+  { id: 'macbook-air', label: 'MacBook Air', w: 1280, h: 832, radius: 12 },
+  { id: 'desktop', label: 'Desktop', w: 1440, h: 1024, radius: 0 },
+];
+
 /* ---------- prototype mode (the Prototype tab is open: the canvas draws connections) ---------- */
 let protoOn = false;
 const subs = new Set<() => void>();

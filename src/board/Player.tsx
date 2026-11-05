@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { ChevronLeft, ChevronRight, Maximize2, RotateCcw, X } from 'lucide-react';
 import { Draft, absPos, ancestors, childrenOf, normalize } from './doc';
 import { NodeView } from './render';
-import { compareVar, easingCss, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
+import { DEVICES, compareVar, easingCss, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
 import { isFrameish, type BNode, type BoardDoc, type PAction, type Reaction, type Transition, type TriggerType } from './types';
 import { isAlias, modeCtx, resolveVar, type VarValue } from './vars';
 
@@ -576,9 +576,13 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       </div>
     );
   }
-  const k = n ? Math.min((size.w - 80) / n.w, (size.h - 120) / n.h, 1.5) : 1;
+  // Figma's prototype settings: screens play inside the chosen device, on the chosen background
+  const settings = doc.pages.find((p) => p.id === pageId)?.proto ?? {};
+  const device = DEVICES.find((x) => x.id === settings.device && x.w > 0) ?? null;
+  const kDevice = device ? Math.min((size.w - 80) / (device.w + 24), (size.h - 120) / (device.h + 24), 1.5) : 1;
+  const k = n ? (device ? Math.min(kDevice, (device.w / n.w) * kDevice) : Math.min((size.w - 80) / n.w, (size.h - 120) / n.h, 1.5)) : 1;
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-[#1E1E1E] text-white">
+    <div className="fixed inset-0 z-[100] flex flex-col text-white" style={{ background: settings.bg ?? '#1E1E1E' }}>
       <div className="flex h-12 shrink-0 items-center gap-3 px-4 text-[12px]">
         <span className="font-medium">{n?.name ?? 'No frames on this page'}</span>
         <span className="text-[#8c8c8c]">{screens.length ? `${i + 1} / ${screens.length}` : ''}</span>
@@ -598,7 +602,21 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           </button>
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center">{stageBody(k)}</div>
+      <div className="flex min-h-0 flex-1 items-center justify-center">
+        {device ? (
+          <div
+            data-player-device={device.id}
+            className="grid place-items-center overflow-hidden bg-[#111] shadow-[0_20px_60px_rgba(0,0,0,.5)] ring-1 ring-white/10"
+            style={{ width: (device.w + 24) * kDevice, height: (device.h + 24) * kDevice, borderRadius: (device.radius + 12) * kDevice, padding: 12 * kDevice }}
+          >
+            <div className="overflow-hidden bg-black" style={{ width: device.w * kDevice, height: device.h * kDevice, borderRadius: device.radius * kDevice }}>
+              {stageBody(k)}
+            </div>
+          </div>
+        ) : (
+          stageBody(k)
+        )}
+      </div>
     </div>
   );
 }

@@ -60,9 +60,9 @@ import { ToolsSection } from './Tools';
 import { EffectPicker, Popover, TextStylePicker } from './SystemPanel';
 import { BindNum, ModeTags, SelectionColors, StringVar, VarPill, VisibilityVar, bindVar, paintVarPicker } from './Bind';
 import { VariablePicker } from './VarPicker';
-import { ACTION_KINDS, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary, useProtoUI } from './proto';
+import { ACTION_KINDS, DEVICES, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary, useProtoUI } from './proto';
 import { screensOf } from './Player';
-import type { BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
+import type { BPage, BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, type VarValue } from './vars';
 import { fits } from './vars';
 import { BARS, ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
@@ -2181,19 +2181,42 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0 }: { ctx: Ed
   );
 }
 
-function ReactionEditor({ ctx, node, r, open, onOpen, onChange, onRemove }: { ctx: EditorCtx; node: BNode; r: Reaction; open: boolean; onOpen: () => void; onChange: (r: Reaction) => void; onRemove: () => void }) {
+/** Figma's floating "Interaction" card: the details of one connection, shown on the canvas beside it. */
+export function InteractionCard({ ctx, node, r, onChange, onRemove, onClose }: { ctx: EditorCtx; node: BNode; r: Reaction; onChange: (r: Reaction) => void; onRemove: () => void; onClose: () => void }) {
+  return (
+    <div data-interaction-card className="w-[300px] rounded-[10px] bg-[#2c2c2c] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex h-9 items-center gap-0.5 border-b border-[#3a3a3a] pl-3 pr-1.5 text-[12px] font-semibold">
+        <span className="flex-1">Interaction</span>
+        <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Add action" onClick={() => onChange({ ...r, actions: [...r.actions, actionOfKind('NAVIGATE')] })}>
+          +
+        </button>
+        <RemoveBtn title="Remove interaction" onClick={onRemove} />
+        <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Close" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      </div>
+      <div className="px-1.5 py-1.5">
+        <ReactionEditor ctx={ctx} node={node} r={r} open bare onOpen={() => {}} onChange={onChange} onRemove={onRemove} />
+      </div>
+    </div>
+  );
+}
+
+function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }: { ctx: EditorCtx; node: BNode; r: Reaction; open: boolean; bare?: boolean; onOpen: () => void; onChange: (r: Reaction) => void; onRemove: () => void }) {
   const doc = ctx.store.doc;
   const t = r.trigger;
   const [capturing, setCapturing] = useState(false);
   return (
-    <div className="rounded-[6px]" style={{ background: open ? '#2c2c2c' : undefined }}>
-      <div className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
-        <button className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={onOpen}>
-          <LinkIcon size={11} className="shrink-0 text-[#b3b3b3]" />
-          <span className="truncate">{summary(doc, r)}</span>
-        </button>
-        <RemoveBtn title="Remove interaction" onClick={onRemove} />
-      </div>
+    <div className="rounded-[6px]" style={{ background: open && !bare ? '#2c2c2c' : undefined }}>
+      {!bare && (
+        <div className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
+          <button className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={onOpen}>
+            <LinkIcon size={11} className="shrink-0 text-[#b3b3b3]" />
+            <span className="truncate">{summary(doc, r)}</span>
+          </button>
+          <RemoveBtn title="Remove interaction" onClick={onRemove} />
+        </div>
+      )}
       {open && (
         <div className="flex flex-col gap-2 px-1.5 pb-2 pt-1">
           <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
@@ -2264,12 +2287,15 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
   }, [pui.focus, pui.focusSeq]);
   const n = st.selection.length === 1 ? doc.nodes[st.selection[0]] : null;
   const screens = screensOf(doc, st.pageId);
+  const page = doc.pages.find((p) => p.id === st.pageId);
   // a flow lives on its starting frame (so copying the frame, to Figma or back, carries it)
   const flows = screens.filter((s) => doc.nodes[s].flow).map((s) => ({ start: s, name: doc.nodes[s].flow! }));
+  // Figma: with a frame selected the section is that frame's starting point; with nothing selected it lists the page's flows
+  const own = n && screens.includes(n.id) ? flows.filter((f) => f.start === n.id) : flows;
   const flowsSection = (
-    <Section title="Flow starting point" onAdd={n && screens.includes(n.id) && !n.flow ? () => st.edit((d) => setProps(d, n.id, { flow: `Flow ${flows.length + 1}` })) : undefined}>
-      {flows.length === 0 && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">{n && screens.includes(n.id) ? 'Make this frame a flow starting point with +. Drag the ⊕ node on a layer onto a frame to connect them.' : 'Select a top-level frame to make it a flow starting point. Press ▷ to play.'}</div>}
-      {flows.map((f) => (
+    <Section title={n ? 'Flow starting point' : 'Flows'} onAdd={n && screens.includes(n.id) && !n.flow ? () => st.edit((d) => setProps(d, n.id, { flow: `Flow ${flows.length + 1}` })) : undefined}>
+      {own.length === 0 && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">{n && screens.includes(n.id) ? 'Make this frame a flow starting point with +, or drag the ⊕ node on a layer onto another frame: the first connection starts Flow 1.' : 'No flows yet. Connect two frames, or select a top-level frame and add a starting point.'}</div>}
+      {own.map((f) => (
         <div key={f.start} className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
           <Play size={11} className="shrink-0 text-[#b3b3b3]" />
           <TextField className="flex-1" value={f.name} onCommit={(v) => st.edit((d) => setProps(d, f.start, { flow: v || f.name }))} />
@@ -2281,7 +2307,30 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
       ))}
     </Section>
   );
-  if (!n) return <>{flowsSection}</>;
+  if (!n) {
+    const proto = page?.proto ?? {};
+    const setProto = (p: NonNullable<BPage['proto']>) =>
+      st.edit((d) => {
+        const pg = d.page(st.pageId);
+        if (pg) pg.proto = { ...pg.proto, ...p };
+      });
+    return (
+      <>
+        <Section title="Prototype settings">
+          <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <span>Device</span>
+            <Select value={proto.device ?? 'none'} options={DEVICES.map((x) => ({ value: x.id, label: x.label }))} onChange={(v) => setProto({ device: v === 'none' ? undefined : v })} />
+            <span>Background</span>
+            <div className="flex items-center gap-1.5">
+              <Swatch color={proto.bg ?? '#000000'} onPick={(c) => setProto({ bg: c })} />
+              <HexField color={proto.bg ?? '#000000'} onChange={(c) => setProto({ bg: c })} />
+            </div>
+          </div>
+        </Section>
+        {flowsSection}
+      </>
+    );
+  }
   const reactions = reactionsOf(n);
   const write = (rs: Reaction[]) => st.edit((d) => setProps(d, n.id, { reactions: rs.length ? rs : undefined, link: undefined, linkMode: undefined }));
   const isScreen = screens.includes(n.id);
@@ -2319,6 +2368,11 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
           </div>
         </Section>
       )}
+      <div className="px-2 py-2">
+        <button className="h-8 w-full rounded-[6px] border border-[#444] text-[11px] text-[#e6e6e6] hover:bg-[#383838]" onClick={() => st.setSelection([])}>
+          Show prototype settings
+        </button>
+      </div>
       {isScreen && (
         <Section title="Overlay">
           <div className="text-[11px] leading-relaxed text-[#8c8c8c]">How this frame opens when an interaction uses “Open overlay”.</div>

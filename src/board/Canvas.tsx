@@ -29,12 +29,13 @@ import {
   type Draft,
 } from './doc';
 import { NodeView } from './render';
-import { hotspots, navigations, newReaction, protoUI, reactionsOf, retarget, useProtoMode } from './proto';
+import { hotspots, navigations, newReaction, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
+import { InteractionCard } from './RightPanel';
 import { screensOf } from './Player';
 import { evalNumber, isTextEntry } from './ui';
 import { systemDefaults } from './system';
 import { gridOf, neighbourGaps, onGrid, roundTo, sizeStats, spacingSnap, spacingStats, type GapMark, type SizeStat } from './spacing';
-import { isContainer, isFrameish, type BNode, type BoardDoc, type Box, type NodeType, type Tool } from './types';
+import { isContainer, isFrameish, type BNode, type BoardDoc, type Box, type NodeType, type Reaction, type Tool } from './types';
 
 const BLUE = '#0D99FF';
 const PURPLE = '#9747FF';
@@ -53,7 +54,7 @@ type Drag =
   | { kind: 'pencil'; pts: [number, number][]; parent: string }
   /** Figma's connection node: dragged from a layer onto a frame, it makes an On click → Navigate to interaction on every
    *  selected layer (`ids`); dragging an existing connection's end (`edit`) re-routes it, or removes it on empty canvas */
-  | { kind: 'noodle'; from: string; ids: string[]; edit?: { rid: string; path: number[] } }
+  | { kind: 'noodle'; from: string; ids: string[]; side: Side; edit?: { rid: string; path: number[] } }
   /** a flow label dragged onto another top-level frame moves the starting point; onto empty canvas removes it */
   | { kind: 'flow'; from: string; sx: number; sy: number; started: boolean };
 
@@ -174,7 +175,10 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const [hover, setHover] = useState<string | null>(null);
   const [marquee, setMarquee] = useState<Box | null>(null);
   /** a connection being dragged from a layer's node: cursor in page space and the frame under it */
-  const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null; edit?: { rid: string; path: number[] } } | null>(null);
+  const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null; side: Side; edit?: { rid: string; path: number[] } } | null>(null);
+  /** which edge of the hovered / selected layer carries the connection node: the one nearest the cursor (Figma) */
+  const [nodeSide, setNodeSide] = useState<Side>('r');
+  const pui = useProtoUI();
   const [flowDrag, setFlowDrag] = useState<{ from: string; x: number; y: number; target: string | null } | null>(null);
   const [guides, setGuides] = useState<{ x?: number[]; y?: number[]; lines: [number, number, number, number][] }>({ lines: [] });
   const [insertLine, setInsertLine] = useState<[number, number, number, number] | null>(null);
@@ -459,6 +463,13 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       return;
     }
     if (!dr) {
+      if (proto) {
+        const host = st.selRef.current.length === 1 ? st.selRef.current[0] : hover;
+        if (host && d0.nodes[host]) {
+          const side = nearestSide(absBox(d0, host), p);
+          if (side !== nodeSide) setNodeSide(side);
+        }
+      }
       // hover outline
       if (tool === 'MOVE' || tool === 'SCALE') {
         cancelAnimationFrame(raf.current);
@@ -479,7 +490,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       const screens = screensOf(d0, st.pageRef.current);
       const own = screenOf(d0, dr.from, screens);
       const target = screenAt(d0, screens.filter((s) => s !== own), p);
-      setNoodle({ from: dr.from, x: p.x, y: p.y, target, edit: dr.edit });
+      setNoodle({ from: dr.from, x: p.x, y: p.y, target, side: dr.side, edit: dr.edit });
       return;
     }
     if (dr.kind === 'flow') {
@@ -1488,14 +1499,14 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                 if (noodle?.edit && noodle.from === h.id && noodle.edit.rid === r.id && noodle.edit.path.join('.') === ai) return []; // being re-routed: drawn live below
                 const a = absBox(doc, h.id);
                 const bb = absBox(doc, dst);
-                const rightward = bb.x >= a.x + a.w / 2;
-                const x1 = sx(rightward ? a.x + a.w : a.x);
-                const y1 = sy(a.y + a.h / 2);
-                const x2 = sx(rightward ? bb.x : bb.x + bb.w);
-                const y2 = sy(bb.y + bb.h / 2);
-                const c = Math.max(40, Math.abs(x2 - x1) / 2) * (rightward ? 1 : -1);
-                const tip = rightward ? -9 : 9;
-                const d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
+                const [s1, s2] = facing(a, bb);
+                const [px1, py1] = edgePt(a, s1);
+                const [px2, py2] = edgePt(bb, s2);
+                const x1 = sx(px1);
+                const y1 = sy(py1);
+                const x2 = sx(px2);
+                const y2 = sy(py2);
+                const d = curve(x1, y1, s1, x2, y2, s2);
                 const lit = selection.includes(h.id);
                 return [
                   <g key={`${h.id}-${r.id}-${ai}`} data-proto-link className={lit ? 'opacity-100' : 'opacity-80'}>
@@ -1513,8 +1524,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                       }}
                     />
                     <path d={d} fill="none" stroke={BLUE} strokeWidth={lit ? 2.5 : 2} />
-                    <circle cx={x1} cy={y1} r={4} fill={BLUE} />
-                    <polygon points={`${x2},${y2} ${x2 + tip},${y2 - 5} ${x2 + tip},${y2 + 5}`} fill={BLUE} />
+                    <circle cx={x1} cy={y1} r={4} fill="#fff" stroke={BLUE} strokeWidth={2} />
+                    <polygon points={arrowhead(x2, y2, s2)} fill={BLUE} />
                     {/* the end of a connection drags to another frame, or off the frames to remove it (Figma) */}
                     <circle
                       cx={x2}
@@ -1527,8 +1538,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                         e.stopPropagation();
                         ref.current!.setPointerCapture(e.pointerId);
                         const p = toPage(e.clientX, e.clientY);
-                        drag.current = { kind: 'noodle', from: h.id, ids: [h.id], edit: { rid: r.id, path } };
-                        setNoodle({ from: h.id, x: p.x, y: p.y, target: dst, edit: { rid: r.id, path } });
+                        drag.current = { kind: 'noodle', from: h.id, ids: [h.id], side: s1, edit: { rid: r.id, path } };
+                        setNoodle({ from: h.id, x: p.x, y: p.y, target: dst, side: s1, edit: { rid: r.id, path } });
                       }}
                     />
                   </g>,
@@ -1547,15 +1558,16 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           doc.nodes[noodle.from] &&
           (() => {
             const a = absBox(doc, noodle.from);
-            const x1 = sx(a.x + a.w);
-            const y1 = sy(a.y + a.h / 2);
+            const [px1, py1] = edgePt(a, noodle.side);
+            const x1 = sx(px1);
+            const y1 = sy(py1);
             const x2 = sx(noodle.x);
             const y2 = sy(noodle.y);
-            const c = Math.max(40, Math.abs(x2 - x1) / 2);
+            const s2: Side = noodle.side === 'l' ? 'r' : noodle.side === 'r' ? 'l' : noodle.side === 't' ? 'b' : 't';
             return (
               <g data-proto-drag>
                 {noodle.target && doc.nodes[noodle.target] && <polygon points={poly(noodle.target)} fill="rgba(13,153,255,0.08)" stroke={BLUE} strokeWidth={2} />}
-                <path d={`M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`} fill="none" stroke={BLUE} strokeWidth={2} />
+                <path d={curve(x1, y1, noodle.side, x2, y2, s2)} fill="none" stroke={BLUE} strokeWidth={2} />
                 <circle cx={x1} cy={y1} r={4} fill={BLUE} />
                 <circle cx={x2} cy={y2} r={4} fill={BLUE} />
               </g>
@@ -1732,24 +1744,57 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           const h = single ?? (hover && doc.nodes[hover] && pageOfNode(doc, hover) === page.id ? doc.nodes[hover] : null);
           if (!h) return null;
           const b = absBox(doc, h.id);
+          const [nx, ny] = edgePt(b, nodeSide);
           return (
             <div
               data-overlay-ui
               data-proto-node={h.id}
+              data-proto-side={nodeSide}
               title="Drag to a frame to add an interaction"
-              className="absolute z-10 flex h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 cursor-crosshair items-center justify-center rounded-full border-2 border-white bg-[#0d99ff] text-[13px] font-semibold leading-none text-white shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
-              style={{ left: sx(b.x + b.w), top: sy(b.y + b.h / 2) }}
+              className="group absolute z-10 flex h-[16px] w-[16px] -translate-x-1/2 -translate-y-1/2 cursor-crosshair items-center justify-center rounded-full border-2 border-[#0d99ff] bg-white text-[12px] font-semibold leading-none text-[#0d99ff] shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:h-[18px] hover:w-[18px]"
+              style={{ left: sx(nx), top: sy(ny) }}
               onPointerDown={(e) => {
                 e.stopPropagation();
                 ref.current!.setPointerCapture(e.pointerId);
                 const p = toPage(e.clientX, e.clientY);
                 // several selected hotspots connect together when one node is dragged (Figma's bulk connections)
                 const ids = selection.includes(h.id) ? selection.filter((i) => doc.nodes[i]) : [h.id];
-                drag.current = { kind: 'noodle', from: h.id, ids };
-                setNoodle({ from: h.id, x: p.x, y: p.y, target: null });
+                drag.current = { kind: 'noodle', from: h.id, ids, side: nodeSide };
+                setNoodle({ from: h.id, x: p.x, y: p.y, target: null, side: nodeSide });
               }}
             >
-              +
+              <span className="opacity-0 group-hover:opacity-100">+</span>
+            </div>
+          );
+        })()}
+
+      {/* Prototype mode: Figma's floating Interaction card for the connection just drawn or clicked */}
+      {proto &&
+        pui.focus &&
+        !noodle &&
+        (() => {
+          const host = selNodes.find((n) => reactionsOf(n).some((r) => r.id === pui.focus));
+          const r = host && reactionsOf(host).find((x) => x.id === pui.focus);
+          if (!host || !r) return null;
+          const a = absBox(doc, host.id);
+          const nav = navigations(r)[0];
+          const dstBox = nav && doc.nodes[nav.act.destination!] ? absBox(doc, nav.act.destination!) : null;
+          const side = dstBox ? facing(a, dstBox)[0] : nodeSide;
+          const [ax, ay] = edgePt(a, side);
+          // below the hotspot, centred on the connection's edge, so the card never covers a connection end
+          const left = Math.max(8, Math.min(size.w - 308, sx(ax) - 150));
+          const top = Math.max(8, Math.min(size.h - 420, Math.max(sy(ay), sy(a.y + a.h)) + 12));
+          const write = (rs: Reaction[]) => st.edit((d) => setProps(d, host.id, { reactions: rs.length ? rs : undefined, link: undefined, linkMode: undefined }));
+          return (
+            <div data-overlay-ui className="absolute z-20" style={{ left, top }}>
+              <InteractionCard
+                ctx={ctx}
+                node={host}
+                r={r}
+                onChange={(nr) => write(reactionsOf(host).map((x) => (x.id === r.id ? nr : x)))}
+                onRemove={() => (write(reactionsOf(host).filter((x) => x.id !== r.id)), protoUI.focus(null))}
+                onClose={() => protoUI.focus(null)}
+              />
             </div>
           );
         })()}
@@ -1892,6 +1937,39 @@ function measureLines(a: Box, b: Box) {
     if (!overlapY) v(b.y >= a.y + a.h ? a.y + a.h : b.y + b.h, b.y >= a.y + a.h ? b.y : a.y);
   }
   return out.filter((m) => Math.abs(m.v) > 0.01);
+}
+
+type Side = 'l' | 'r' | 't' | 'b';
+/** A box's edge midpoint. */
+function edgePt(b: Box, s: Side): [number, number] {
+  return s === 'l' ? [b.x, b.y + b.h / 2] : s === 'r' ? [b.x + b.w, b.y + b.h / 2] : s === 't' ? [b.x + b.w / 2, b.y] : [b.x + b.w / 2, b.y + b.h];
+}
+/** The edge of `b` nearest a page point. */
+function nearestSide(b: Box, p: { x: number; y: number }): Side {
+  const sides: Side[] = ['l', 'r', 't', 'b'];
+  return sides.map((s) => ({ s, d: Math.hypot(edgePt(b, s)[0] - p.x, edgePt(b, s)[1] - p.y) })).sort((a, c) => a.d - c.d)[0].s;
+}
+/** The pair of edges a connection runs between: the ones facing each other along the longer axis. */
+function facing(a: Box, b: Box): [Side, Side] {
+  const dx = b.x + b.w / 2 - (a.x + a.w / 2);
+  const dy = b.y + b.h / 2 - (a.y + a.h / 2);
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? ['r', 'l'] : ['l', 'r'];
+  return dy >= 0 ? ['b', 't'] : ['t', 'b'];
+}
+/** A cubic between two edge points, leaving and arriving at right angles to their edges (Figma's noodle). */
+function curve(x1: number, y1: number, s1: Side, x2: number, y2: number, s2: Side): string {
+  const out = (s: Side, k: number): [number, number] => (s === 'l' ? [-k, 0] : s === 'r' ? [k, 0] : s === 't' ? [0, -k] : [0, k]);
+  const k = Math.max(40, Math.hypot(x2 - x1, y2 - y1) / 2.2);
+  const [ox, oy] = out(s1, k);
+  const [ix, iy] = out(s2, k);
+  return `M${x1},${y1} C${x1 + ox},${y1 + oy} ${x2 + ix},${y2 + iy} ${x2},${y2}`;
+}
+/** An arrowhead pointing into the edge it lands on. */
+function arrowhead(x: number, y: number, s: Side): string {
+  const [dx, dy] = s === 'l' ? [1, 0] : s === 'r' ? [-1, 0] : s === 't' ? [0, 1] : [0, -1];
+  const bx = x - dx * 9;
+  const by = y - dy * 9;
+  return `${x},${y} ${bx - dy * 5},${by + dx * 5} ${bx + dy * 5},${by - dx * 5}`;
 }
 
 /** The top-level frame a layer lives in (among the page's screens). */
