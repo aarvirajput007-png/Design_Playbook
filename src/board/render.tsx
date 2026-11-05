@@ -210,7 +210,7 @@ function SvgShape({ n }: { n: BNode }) {
     return (
       <svg width={n.w} height={n.h} viewBox={`0 0 ${vw || 1} ${vh || 1}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
         {defs}
-        <path d={n.path} {...common} />
+        <path d={n.path} {...common} fillRule={n.fillRule} />
       </svg>
     );
   }

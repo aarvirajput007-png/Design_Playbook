@@ -4,7 +4,8 @@ import { Copy, Home, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-reac
 import { useToast } from '../lib/toast';
 import { useHash } from '../lib/route';
 import { ACTIONS, CLIP_PREFIX, buildClip, copiedReactionText, cutCopiedReaction, fallbackClip, fitBox, matches, pageBounds, pasteClip, pasteReactionText, readClipText, rememberClip, runAction, type EditorCtx } from '../board/actions';
-import { Canvas, placeImages } from '../board/Canvas';
+import { Canvas, placeImages, placeSvg } from '../board/Canvas';
+import { looksLikeSvg } from '../board/svgImport';
 import { ContextMenu, QuickActions, ShortcutsPanel, Toolbar } from '../board/Chrome';
 import { Present } from '../board/Player';
 import { deleteNodes, makeNode, newDoc } from '../board/doc';
@@ -409,6 +410,8 @@ function Editor({ initial }: { initial: BoardDoc }) {
       if (presenting || document.querySelector('[data-board-modal]')) return;
       // the colour popover owns Delete / Backspace (it removes the selected gradient stop) and Escape
       if (document.querySelector('[data-paint-popover]') && ['Delete', 'Backspace', 'Escape'].includes(e.key)) return;
+      // vector edit mode owns Enter / Escape (leave) and Delete / Backspace (remove a point)
+      if (document.querySelector('[data-vector-edit]') && ['Delete', 'Backspace', 'Escape', 'Enter'].includes(e.key)) return;
       // any open settings card (effect, interaction) takes Escape itself: it must not also select the parent
       if (e.key === 'Escape' && document.querySelector('[data-fx-popover], [data-interaction-card], [data-bar-picker], [data-action-menu]')) return;
       // text being edited keeps its own keys, except the text-style shortcuts
@@ -508,6 +511,8 @@ function Editor({ initial }: { initial: BoardDoc }) {
         return;
       }
       if (files.length) return void placeImages(c, files);
+      // SVG markup (Figma's Copy as SVG, Form's Illustrations, a code editor) → editable vectors
+      if (looksLikeSvg(text)) return void placeSvg(c, text!);
       if (text && text.trim()) {
         // plain text becomes a text layer in the middle of the view
         const cam = c.store.camRef.current;

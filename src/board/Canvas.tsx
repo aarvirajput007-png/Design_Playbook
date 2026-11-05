@@ -1,4 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { parseSvg, shapeBox, type ImportedSvg } from './svgImport';
+import { VectorEdit, toPixelSpace } from './VectorEdit';
+import { serialize } from './pathdata';
 import { anchorAt, commentPos } from './comments';
 import { Columns3, Component, Diamond, LayoutGrid, PanelLeft } from 'lucide-react';
 import { ACTIONS, keyLabel, runAction, zoomAt, type EditorCtx } from './actions';
@@ -190,6 +193,11 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null; side: Side; edits?: Link[] } | null>(null);
   /** connections selected on the canvas (click, ⇧-click, or a marquee across them): moved, re-routed or deleted together */
   const [linkSel, setLinkSel] = useState<Link[]>([]);
+  /** Figma's vector edit mode: the vector whose points are being edited */
+  const [vedit, setVedit] = useState<string | null>(null);
+  useEffect(() => {
+    if (vedit && !st.selection.includes(vedit)) setVedit(null);
+  }, [vedit, st.selection]);
   const linkSelRef = useRef(linkSel);
   linkSelRef.current = linkSel;
   /** where the Interaction card was dragged to (screen px), until another connection is focused */
@@ -399,6 +407,11 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     // a press on the canvas itself (not on a connection, node or card — those stop propagation) drops the picked connections
     if (linkSelRef.current.length) setLinkSel([]);
     if ((e.target as HTMLElement).closest('[data-overlay-ui]')) return;
+    // a click on the canvas leaves vector edit mode, as in Figma
+    if (vedit) {
+      setVedit(null);
+      return;
+    }
     // clicking the canvas ends text editing and takes focus back from any panel control
     const focused = document.activeElement as HTMLElement | null;
     if (focused && focused !== document.body && !(e.target as HTMLElement).closest('[data-overlay-ui]')) focused.blur?.();
@@ -1426,6 +1439,20 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     if (!chain.length) return;
     const sel = st.selRef.current;
     const leaf = chain[chain.length - 1];
+    // double-clicking the selected vector edits its points
+    if (sel.length === 1 && chain.includes(sel[0]) && d.nodes[sel[0]].type === 'VECTOR' && d.nodes[sel[0]].path) {
+      const v = d.nodes[sel[0]];
+      if (v.viewBox && (v.viewBox[0] !== v.w || v.viewBox[1] !== v.h)) {
+        // work in the layer's own pixels so a drag moves a point exactly as far as the pointer
+        st.edit((dd) => {
+          const m = dd.mut(v.id);
+          m.path = serialize(toPixelSpace(v.path!, v.w, v.h, v.viewBox));
+          m.viewBox = [v.w, v.h];
+        });
+      }
+      setVedit(v.id);
+      return;
+    }
     if (sel.length === 1 && sel[0] === leaf && d.nodes[leaf].type === 'TEXT') {
       startText(leaf);
       return;
@@ -1491,7 +1518,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const selNodes = selection.map((i) => doc.nodes[i]).filter(Boolean);
   const single = selNodes.length === 1 ? selNodes[0] : null;
   // the Prototype tab has no resize handles (Figma): the connection nodes and ends take that place
-  const showHandles = !st.editingText && selNodes.length > 0 && (tool === 'MOVE' || tool === 'SCALE') && !moving && !proto;
+  const showHandles = !st.editingText && !vedit && selNodes.length > 0 && (tool === 'MOVE' || tool === 'SCALE') && !moving && !proto;
   const selBox = selNodes.length ? unionBox(selNodes.map((n) => absBox(doc, n.id))) : null;
 
   const poly = (id: string) =>
@@ -1872,6 +1899,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
             </>
           );
         })()}
+
+      {vedit && doc.nodes[vedit] && <VectorEdit st={st} id={vedit} sx={sx} sy={sy} zoom={cam.zoom} onExit={() => setVedit(null)} />}
 
       {/* Prototype mode: Figma's flow label above each starting frame — click it to play from there */}
       {proto &&
@@ -2419,6 +2448,11 @@ export async function fileToDataUrl(f: File, max = 2000): Promise<{ src: string;
 }
 
 export async function placeImages(ctx: EditorCtx, files: File[], at?: { x: number; y: number }) {
+  // SVG files become editable vectors, not a picture of them
+  const svgs = files.filter((f) => f.type === 'image/svg+xml' || /\.svg$/i.test(f.name));
+  for (const f of svgs) placeSvg(ctx, await f.text(), f.name.replace(/\.svg$/i, ''), at);
+  files = files.filter((f) => !svgs.includes(f));
+  if (!files.length) return;
   const st = ctx.store;
   const cam = st.camRef.current;
   const vp = ctx.viewport();
@@ -2441,6 +2475,47 @@ export async function placeImages(ctx: EditorCtx, files: File[], at?: { x: numbe
     });
   });
   st.setSelection(ids);
+}
+
+/** Paste or drop an SVG: one frame the size of the artwork, one editable VECTOR per shape. */
+export function placeSvg(ctx: EditorCtx, text: string, name = 'Illustration', at?: { x: number; y: number }): number {
+  const st = ctx.store;
+  let art: ImportedSvg;
+  try {
+    art = parseSvg(text, name);
+  } catch {
+    ctx.toast('That SVG could not be read');
+    return 0;
+  }
+  if (!art.shapes.length) {
+    ctx.toast('No shapes in that SVG');
+    return 0;
+  }
+  const cam = st.camRef.current;
+  const vp = ctx.viewport();
+  const center = at ?? { x: (vp.w / 2 - cam.x) / cam.zoom, y: (vp.h / 2 - cam.y) / cam.zoom };
+  const d0 = st.docRef.current;
+  const parent = containerAt(d0, st.pageRef.current, center.x, center.y, new Set());
+  const pa = d0.nodes[parent] ? absPos(d0, parent) : { x: 0, y: 0 };
+  const w = Math.round(art.w * 100) / 100;
+  const h = Math.round(art.h * 100) / 100;
+  const id = st.edit((d) => {
+    const frame = makeNode('FRAME', parent, { x: Math.round(center.x - pa.x - w / 2), y: Math.round(center.y - pa.y - h / 2), w, h }, { name: art.name.slice(0, 60) || nextName(d.doc, 'Illustration') });
+    frame.fills = [];
+    frame.clip = false;
+    d.add(frame);
+    for (const sh of art.shapes) {
+      const b = shapeBox(sh.segs);
+      const n = makeNode('VECTOR', frame.id, { x: b.x, y: b.y, w: b.w, h: b.h }, { name: sh.name.slice(0, 60), path: b.path, viewBox: [b.w, b.h], fills: sh.fills, strokes: sh.strokes, strokeWeight: sh.strokeWeight || 1, opacity: sh.opacity });
+      if (sh.fillRule) n.fillRule = sh.fillRule;
+      d.add(n);
+    }
+    return frame.id;
+  });
+  st.setSelection([id]);
+  const skipped = art.skipped.length ? ` · ${art.skipped.length} text/image element${art.skipped.length > 1 ? 's' : ''} left out` : '';
+  ctx.toast(`Pasted SVG · ${art.shapes.length} vector layer${art.shapes.length > 1 ? 's' : ''}${skipped}`);
+  return art.shapes.length;
 }
 
 /* shortcut label lookup for menus */

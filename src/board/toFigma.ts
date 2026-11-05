@@ -63,7 +63,7 @@ function svgFor(n: BNode): string {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1" viewBox="0 0 ${w} 1" style="overflow:visible">${body}</svg>`;
   } else if (n.type === 'VECTOR') {
     const [vw, vh] = n.viewBox ?? [w, h];
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none" style="overflow:visible"><path d="${esc(n.path ?? '')}" fill="${fill}" fill-opacity="${fo}" ${stroke}/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none" style="overflow:visible"><path d="${esc(n.path ?? '')}"${n.fillRule ? ' fill-rule="evenodd"' : ''} fill="${fill}" fill-opacity="${fo}" ${stroke}/></svg>`;
   } else {
     const cx = w / 2;
     const cy = h / 2;

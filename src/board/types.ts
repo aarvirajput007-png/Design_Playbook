@@ -179,6 +179,8 @@ export interface BNode {
   svg?: string;
   path?: string; // VECTOR: path d in a 0..w, 0..h box at creation; scaled by viewBox
   viewBox?: [number, number];
+  /** VECTOR: how overlapping subpaths fill (SVG fill-rule); evenodd cuts holes */
+  fillRule?: 'evenodd';
   /** this layer masks the siblings above it (Figma: Use as mask); ALPHA uses its transparency, VECTOR its outline, LUMINANCE its brightness */
   mask?: boolean;
   maskType?: 'ALPHA' | 'VECTOR' | 'LUMINANCE';
