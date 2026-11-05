@@ -15,6 +15,7 @@ const LOOKS: Record<SpecialistId, Look> = {
   elena: { bg: '#f1c45c', skin: '#e6b38d', hair: '#7a3c20', shirt: '#3a2c27' },
   jules: { bg: '#b39ef0', skin: '#cf9670', hair: '#2b2840', shirt: '#1f2830', extra: '#e9e4ff' },
   arthur: { bg: '#a7bcb0', skin: '#efc8a6', hair: '#f1efe9', shirt: '#2a3431', extra: '#1d2422' },
+  noor: { bg: '#e8a0b4', skin: '#c58a63', hair: '#161214', shirt: '#121416', extra: '#f2d06b' },
 };
 
 const CAP = 'M14.6 22 Q15 12.4 24 12.4 Q33 12.4 33.4 22 Q30 16.6 24 17 Q18 16.6 14.6 22Z';
@@ -62,6 +63,12 @@ function Figure({ id }: { id: SpecialistId }) {
       <ellipse key="r" cx="32.6" cy="20.6" rx="2.1" ry="3.6" fill={c.hair} />,
       <path key="beard" d="M15.2 25.4 Q15.6 35.6 24 35.8 Q32.4 35.6 32.8 25.4 Q30.4 30.6 24 30.9 Q17.6 30.6 15.2 25.4Z" fill={c.hair} />,
       <g key="g">{glasses(c.extra!)}</g>,
+    );
+  if (id === 'noor')
+    front.push(
+      // a sharp asymmetric bob and a gold earring: the art director
+      <path key="bob" d="M14.4 27.5 Q13.2 11.6 24 11.6 Q34.8 11.6 33.8 26 L33.6 28.4 Q32.6 18.6 27 16.6 Q20.6 17.8 17.4 22.4 Q16.2 25 16.6 28.6Z" fill={c.hair} />,
+      <circle key="ear" cx="15.4" cy="29.2" r="1.3" fill={c.extra} />,
     );
   return (
     <>

@@ -26,6 +26,26 @@ focus.
 - **Clear the request** you fulfilled from `project.requests` and set the stage status
   (`needs_input` when questions are open, otherwise `needs_review`).
 
+## Art direction review (Noor)
+
+Noor is the art director: a reviewer, never a designer. After Jules designs (and again after every
+revision) Noor reviews the screens as rendered — at full size, and as a set when there is more than one —
+and writes a verdict to the project:
+
+- **Score out of 10** for "would this pass as premium, distinctive product UI", calibrated to the owner's
+  scale: 10/10 is the bar, 10/100 is the GenStudio v2 failure. A screen below 8 does not go to the owner.
+- **Where it falls short**, each finding tied to a screen and a layer: taste (hierarchy, rhythm,
+  restraint, a memorable move), spacing (measured on the grid, and the same gaps for the same jobs on every
+  screen), placement (primary and secondary actions, headers and navigation in the same place across the
+  flow), colour (combinations, contrast, accent used with intent).
+- **Change requests for Jules**, concrete enough to act on without guessing ("Save sits 24px lower on
+  screen 4 than 1–3; align to the 24px footer row"). Jules revises; Noor reviews again; the loop ends at 8+
+  or when Noor and Jules disagree, which goes to the owner with both views.
+
+Noor runs as a separate agent with only the project, the rendered screens, the brain and their own profile.
+Noor never edits designs, never approves on the owner's behalf, and keeps Arthur's question (does it solve
+the problem, at what cost) separate from their own (is it beautiful, consistent and on the bar).
+
 ## Stage requests
 
 | Request kind | Who | Writes |

@@ -61,7 +61,7 @@ export function TeamDialog({ onClose, start }: { onClose: () => void; start?: Sp
         <div className="flex flex-col gap-1">
           <span className="label-caps">Meet the team</span>
           <h2 id={head} className="font-display text-[22px] font-medium tracking-[-0.02em]">
-            Six specialists, one shared context.
+            Six specialists and an art director, one shared context.
           </h2>
         </div>
         <button className="icon-btn ml-auto" onClick={onClose} aria-label="Close">
@@ -200,6 +200,7 @@ const THINKING_HINT: Record<SpecialistId, string> = {
   elena: 'e.g. Every destructive action needs undo, not a confirm dialog. Design the error state before the happy path.',
   jules: 'e.g. Start from Apple HIG and Material 3 before inventing. Flag any component that isn’t in the library.',
   arthur: 'e.g. Be blunt. Name the cheapest option that would still solve the problem, and always state what we are giving up.',
+  noor: 'e.g. Score against Linear, Stripe and Apple, not against our last version. Measure every gap. Reject anything that looks like a template, and say exactly what to change.',
 };
 
 function Editor({ s, onCancel, onSaved, onReset }: { s: Effective; onCancel: () => void; onSaved: (p: TeamProfile) => void; onReset: () => void }) {

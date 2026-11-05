@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Armchair, Footprints, MessagesSquare, Pause, Play, UsersRound } from 'lucide-react';
-import { SPECIALISTS, STAGES, type Project, type StageId } from './types';
+import { SPECIALISTS as ALL_SPECIALISTS, STAGES, type Project, type StageId } from './types';
+
+/** the 3D studio has six desks: the six who make the work; Noor, the art director, reviews from outside the room */
+const SPECIALISTS = ALL_SPECIALISTS.filter((s) => s.id !== 'noor');
 import { Avatar } from './Avatar';
 import { TeamDialog } from './Team';
 
