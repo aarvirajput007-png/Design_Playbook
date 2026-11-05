@@ -883,6 +883,7 @@ export async function prototypeCheck(d: { screens: { id: string; name: string; C
   if (!p) return [{ key: 'craft', name: 'Prototype', pass: false, findings: ['No prototype: Elena has not wired the flow (FinalDesign.prototype)'], waived: [] }];
   // every layer name, and every control that looks clickable, per screen
   const layers: Record<string, Set<string>> = {};
+  const counts: Record<string, Map<string, number>> = {};
   const clickable: Record<string, string[]> = {};
   for (const s of d.screens) {
     const host = document.createElement('div');
@@ -893,7 +894,9 @@ export async function prototypeCheck(d: { screens: { id: string; name: string; C
     flushSync(() => root.render(<C k={kit} />));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const el = host.firstElementChild as HTMLElement;
-    layers[s.id] = new Set([...el.querySelectorAll('[data-name]')].map((e) => e.getAttribute('data-name')!));
+    const named = [...el.querySelectorAll('[data-name]')].map((e) => e.getAttribute('data-name')!);
+    layers[s.id] = new Set(named);
+    counts[s.id] = named.reduce((m, n) => m.set(n, (m.get(n) ?? 0) + 1), new Map<string, number>());
     clickable[s.id] = [
       ...new Set(
         [...el.querySelectorAll<HTMLElement>('button,a[href],[role="button"],[role="tab"],[role="link"]')]
@@ -912,6 +915,8 @@ export async function prototypeCheck(d: { screens: { id: string; name: string; C
   for (const l of p.links) {
     if (!ids.has(l.from.screen)) wiring.push(`link from unknown screen "${l.from.screen}"`);
     else if (!layers[l.from.screen].has(l.from.layer)) wiring.push(`${name(l.from.screen)}: no layer named "${l.from.layer}"`);
+    // the Board wires the first layer with that name: a linked name must be unique on its screen
+    else if ((counts[l.from.screen].get(l.from.layer) ?? 0) > 1) wiring.push(`${name(l.from.screen)}: "${l.from.layer}" is used by ${counts[l.from.screen].get(l.from.layer)} layers; a linked layer needs a unique name`);
     if ((l.action === 'navigate' || l.action === 'overlay') && (!l.to || !ids.has(l.to))) wiring.push(`${name(l.from.screen)} › ${l.from.layer}: destination "${l.to}" doesn't exist`);
   }
   // reachable from the start, and every reached screen can be left
