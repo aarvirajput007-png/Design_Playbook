@@ -197,15 +197,8 @@ function nudge(dx0: number, dy0: number, big = false) {
   return (c: EditorCtx) => {
     let dx = dx0;
     let dy = dy0;
-    if (big) {
-      // with the spacing grid on, ⇧+arrow moves one grid step pair (8px) instead of 10
-      const g = c.store.docRef.current.grid ?? { base: 4, snap: true };
-      if (g.snap) {
-        const step = 8;
-        dx = Math.sign(dx) * step;
-        dy = Math.sign(dy) * step;
-      }
-    }
+    // Figma's nudges: 1px, and 10px with shift — snapping to the spacing grid never redefines them
+    void big;
     const ids = topmost(doc(c), sel(c)).filter((id) => !node(c, id).locked);
     if (!ids.length) return;
     // inside auto layout the arrows reorder instead

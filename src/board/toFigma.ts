@@ -37,7 +37,7 @@ function effects(n: BNode): FEffect[] {
     .flatMap((e): FEffect[] => {
       // a beautiful shadow is a stack of plain drop shadows in Figma
       if (e.type === 'SMOOTH_SHADOW') return smoothShadowLayers(e).map((l) => ({ type: 'DROP_SHADOW', color: rgba(e.color, l.alpha), x: l.x, y: l.y, blur: l.blur, spread: 0 }));
-      if (e.type === 'NOISE') return [{ type: 'NOISE', color: rgba(e.color, 1), blur: 0, size: e.size ?? 2, amount: e.opacity }];
+      if (e.type === 'NOISE') return [{ type: 'NOISE', color: rgba(e.color, e.opacity), blur: 0, size: e.size ?? 2, amount: e.amount ?? 0.5 }];
       if (e.type === 'GLASS') return [{ type: 'GLASS', blur: e.blur, size: e.size ?? 0.5, amount: e.opacity }];
       const progressive = (e.type === 'LAYER_BLUR' || e.type === 'BACKGROUND_BLUR') && e.blurType === 'PROGRESSIVE' ? { startBlur: e.startBlur ?? 0, startOffset: e.startOffset ?? { x: 0.5, y: 0 }, endOffset: e.endOffset ?? { x: 0.5, y: 1 } } : undefined;
       return [{ type: e.type, color: rgba(e.color, e.opacity), x: e.x, y: e.y, blur: e.blur, spread: e.spread, ...(progressive ? { progressive } : {}) }];

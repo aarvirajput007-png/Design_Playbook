@@ -132,7 +132,7 @@ function paintOf(p: Exclude<Paint, { type: 'IMAGE' }>): Change {
 function effects(list: Effect[]): Change[] {
   return list.map((e) =>
     e.type === 'NOISE'
-      ? { type: 'NOISE', visible: true, blendMode: 'NORMAL', color: color(e.color ?? { r: 0, g: 0, b: 0, a: 1 }), noiseSize: { x: e.size ?? 2, y: e.size ?? 2 }, density: e.amount ?? 0.2, opacity: e.amount ?? 0.2, noiseType: 'MONOTONE' }
+      ? { type: 'NOISE', visible: true, blendMode: 'NORMAL', color: color(e.color ?? { r: 0, g: 0, b: 0, a: 1 }), noiseSize: { x: e.size ?? 2, y: e.size ?? 2 }, density: e.amount ?? 0.5, opacity: e.color?.a ?? 1, noiseType: 'MONOTONE' }
       : e.type === 'GLASS'
       ? { type: 'GLASS', visible: true, blendMode: 'NORMAL', radius: e.blur, refractionRadius: e.blur, refractionIntensity: e.size ?? 0.5, specularIntensity: e.amount ?? 0.2, specularAngle: 180 }
       : e.type === 'BACKGROUND_BLUR' || e.type === 'LAYER_BLUR'

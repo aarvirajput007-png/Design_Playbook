@@ -361,6 +361,15 @@ function layoutNode(d: Draft, id: string, opts: { fixW?: boolean; fixH?: boolean
   if (n.type === 'TEXT') return sizeText(d, id);
   if (n.type === 'GROUP') return fitGroup(d, id);
   if (!isFrameish(n) || n.layout === 'NONE') return;
+  {
+    // Figma never lets an auto-layout frame be smaller than its padding
+    const [a, b, c, e] = n.pad;
+    if (n.w < b + e || n.h < a + c) {
+      const m = d.mut(id);
+      m.w = Math.max(m.w, b + e);
+      m.h = Math.max(m.h, a + c);
+    }
+  }
   if (n.layout === 'GRID') return layoutGrid(d, id);
   if (n.wrap && ((n.layout === 'H' && n.sizeH !== 'HUG') || (n.layout === 'V' && n.sizeV !== 'HUG'))) return layoutWrap(d, id);
 
@@ -571,17 +580,28 @@ function layoutGrid(d: Draft, id: string) {
   const usedRows = Math.max(1, taken.length, f.gridRows ?? 0);
   const rowTracks: GridTrack[] = Array.from({ length: usedRows }, (_, i) => f.gridRowSizes?.[i] ?? (f.gridRowSizes?.length ? { type: 'HUG' as const, value: 0 } : { type: f.sizeV === 'HUG' ? ('HUG' as const) : ('FLEX' as const), value: 1 }));
   // track sizes: fixed first, hug from single-span content, flex shares what is left (all hug when the frame hugs)
-  const solve = (tracks: GridTrack[], inner: number, hugFrame: boolean, contentOf: (i: number) => number, gap: number) => {
-    const out = tracks.map((t, i) => (t.type === 'FIXED' ? t.value : t.type === 'HUG' || hugFrame ? contentOf(i) : 0));
-    const flexSum = hugFrame ? 0 : tracks.reduce((s, t) => s + (t.type === 'FLEX' ? Math.max(0, t.value) : 0), 0);
+  const solve = (tracks: GridTrack[], inner: number, hugFrame: boolean, contentOf: (i: number) => number, gap: number, spans: { from: number; n: number; size: number }[]) => {
+    // a hugging grid keeps its flexible tracks at their current share (Figma: fr tracks don't collapse when the
+    // frame hugs), growing them only for content; fixed stay fixed; hug tracks fit their content
+    const flexTotal = tracks.reduce((s, t) => s + (t.type === 'FLEX' ? Math.max(0, t.value) : 0), 0);
+    const fixedSum = tracks.reduce((s, t) => s + (t.type === 'FIXED' ? t.value : 0), 0);
+    const hugShare = Math.max(0, inner - gap * Math.max(0, tracks.length - 1) - fixedSum);
+    const out = tracks.map((t, i) => (t.type === 'FIXED' ? t.value : t.type === 'HUG' ? contentOf(i) : hugFrame ? Math.max(contentOf(i), flexTotal ? (hugShare * Math.max(0, t.value)) / flexTotal : 0) : 0));
+    const flexSum = hugFrame ? 0 : flexTotal;
     const left = inner - gap * Math.max(0, tracks.length - 1) - out.reduce((s, v) => s + v, 0);
     if (flexSum > 0) tracks.forEach((t, i) => t.type === 'FLEX' && (out[i] = Math.max(0, (left * Math.max(0, t.value)) / flexSum)));
+    // a child spanning several tracks that is wider than them widens its non-fixed tracks evenly (CSS grid)
+    for (const sp of spans) {
+      const have = out.slice(sp.from, sp.from + sp.n).reduce((s, v) => s + v, 0) + gap * (sp.n - 1);
+      const grow = tracks.slice(sp.from, sp.from + sp.n).map((t, k) => (t.type === 'FIXED' ? -1 : sp.from + k)).filter((k) => k >= 0);
+      if (sp.size > have && grow.length && (hugFrame || grow.some((k) => tracks[k].type === 'HUG'))) for (const k of grow) out[k] += (sp.size - have) / grow.length;
+    }
     return out;
   };
   const byId = new Map(items.map((c) => [c.id, c]));
   const contentW = (ci: number) => Math.max(0, ...place.filter((p) => p.c === ci && p.cs === 1).map((p) => byId.get(p.id)!).filter((c) => c.sizeH !== 'FILL').map((c) => c.w));
   const contentH = (ri: number) => Math.max(0, ...place.filter((p) => p.r === ri && p.rs === 1).map((p) => byId.get(p.id)!).filter((c) => c.sizeV !== 'FILL').map((c) => c.h));
-  const colW = solve(colTracks, f.w - pl - pr, f.sizeH === 'HUG', contentW, cg);
+  const colW = solve(colTracks, f.w - pl - pr, f.sizeH === 'HUG', contentW, cg, place.filter((p) => p.cs > 1 && byId.get(p.id)!.sizeH !== 'FILL').map((p) => ({ from: p.c, n: p.cs, size: byId.get(p.id)!.w })));
   if (f.sizeH === 'HUG') f.w = pl + pr + colW.reduce((s, v) => s + v, 0) + cg * Math.max(0, cols - 1);
   // children that fill re-lay out at their cell width before rows measure them
   for (const p of place) {
@@ -589,7 +609,7 @@ function layoutGrid(d: Draft, id: string) {
     if (m.sizeH === 'FILL') m.w = colW.slice(p.c, p.c + p.cs).reduce((s, v) => s + v, 0) + cg * (p.cs - 1);
     if (isContainer(m) || m.type === 'TEXT') layoutNode(d, p.id);
   }
-  const rowH = solve(rowTracks, f.h - pt - pb, f.sizeV === 'HUG', contentH, rg);
+  const rowH = solve(rowTracks, f.h - pt - pb, f.sizeV === 'HUG', contentH, rg, place.filter((p) => p.rs > 1 && byId.get(p.id)!.sizeV !== 'FILL').map((p) => ({ from: p.r, n: p.rs, size: byId.get(p.id)!.h })));
   if (f.sizeV === 'HUG') f.h = pt + pb + rowH.reduce((s, v) => s + v, 0) + rg * Math.max(0, usedRows - 1);
   const xOf = (c: number) => pl + colW.slice(0, c).reduce((s, v) => s + v, 0) + cg * c;
   const yOf = (r: number) => pt + rowH.slice(0, r).reduce((s, v) => s + v, 0) + rg * r;

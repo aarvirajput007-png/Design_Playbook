@@ -65,6 +65,8 @@ export interface Effect {
   softness?: number;
   /** NOISE: grain size in px; GLASS: refraction strength 0–1 (both use `blur` for the blur radius and `opacity` for strength) */
   size?: number;
+  /** NOISE: how dense the grain is, 0–1 (Figma's density), independent of the colour's opacity */
+  amount?: number;
   /** blurs: Figma's Uniform or Progressive; progressive runs from `startBlur` at `startOffset` to `blur` at `endOffset` (fractions of the box) */
   blurType?: 'NORMAL' | 'PROGRESSIVE';
   startBlur?: number;

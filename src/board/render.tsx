@@ -24,9 +24,25 @@ export function gradientCss(p: Paint): string {
   const ry = Math.round((p.radius?.y ?? 0.5) * 1000) / 10;
   if (p.gradient === 'RADIAL') return `radial-gradient(${rx}% ${ry}% at ${cx}% ${cy}%, ${list})`;
   // CSS has no diamond: the nearest is a radial ramp measured to the box's sides
-  if (p.gradient === 'DIAMOND') return `radial-gradient(closest-side at ${cx}% ${cy}%, ${list})`;
+  if (p.gradient === 'DIAMOND') return diamondCss(p);
   if (p.gradient === 'ANGULAR') return `conic-gradient(from ${(p.angle ?? 0) + 90}deg at ${cx}% ${cy}%, ${list})`;
   return `linear-gradient(${p.angle ?? 180}deg, ${list})`;
+}
+
+/** Figma's diamond gradient: contours are diamonds (|x|/rx + |y|/ry = t). CSS has none, so it is drawn as an SVG:
+ *  four quadrants, each a linear ramp from the centre to its corner — the ramp's halfway line passes through the
+ *  edge midpoints, which is exactly the diamond, and stretching the SVG to the box keeps it a diamond. */
+function diamondCss(p: Paint): string {
+  const cx = (p.center?.x ?? 0.5) * 100;
+  const cy = (p.center?.y ?? 0.5) * 100;
+  const st = stopsOf(p)
+    .slice()
+    .sort((a, b) => a.pos - b.pos);
+  const stops = st.map((s) => `<stop offset='${(s.pos / 2).toFixed(4)}' stop-color='${s.color}' stop-opacity='${s.opacity}'/>`).join('');
+  const quad = (id: string, x: number, y: number, w: number, h: number, ex: number, ey: number) =>
+    `<linearGradient id='${id}' gradientUnits='userSpaceOnUse' x1='${cx}' y1='${cy}' x2='${ex}' y2='${ey}'>${stops}</linearGradient><rect x='${x - 0.5}' y='${y - 0.5}' width='${w + 1}' height='${h + 1}' fill='url(%23${id})'/>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>${quad('a', 0, 0, cx, cy, cx - 2 * cx, cy - 2 * cy)}${quad('b', cx, 0, 100 - cx, cy, cx + 2 * (100 - cx), cy - 2 * cy)}${quad('c', 0, cy, cx, 100 - cy, cx - 2 * cx, cy + 2 * (100 - cy))}${quad('d', cx, cy, 100 - cx, 100 - cy, cx + 2 * (100 - cx), cy + 2 * (100 - cy))}</svg>`;
+  return `url("data:image/svg+xml;utf8,${svg.replace(/#/g, '%23').replace(/"/g, "'")}")`;
 }
 
 /** Fills are stored bottom → top, like Figma's list read from the bottom. */
@@ -42,7 +58,7 @@ function backgrounds(fills: Paint[]): CSSProperties {
   if (!vis.length) return {};
   return {
     backgroundImage: vis.map(paintLayer).join(', '),
-    backgroundSize: vis.map((f) => (f.type === 'IMAGE' ? (f.fit === 'FIT' ? 'contain' : 'cover') : 'auto')).join(', '),
+    backgroundSize: vis.map((f) => (f.type === 'IMAGE' ? (f.fit === 'FIT' ? 'contain' : 'cover') : f.type === 'LINEAR' && f.gradient === 'DIAMOND' ? '100% 100%' : 'auto')).join(', '),
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
   };
@@ -106,10 +122,15 @@ export function progressiveMask(w: number, h: number, s: { x: number; y: number 
 }
 
 /** Grain for a NOISE effect: an SVG turbulence tile, sized by the effect. */
-export function noiseImage(e: { size?: number }): string {
+export function noiseImage(e: { size?: number; color?: string; amount?: number }): string {
   const s = Math.max(1, e.size ?? 2);
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${80 * s}' height='${80 * s}'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${(0.9 / s).toFixed(3)}' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>`;
-  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg).replace(/%23n/g, '%23n')}")`;
+  // grains in the effect's colour; the amount (density) decides how many grains show — independent of the colour's opacity
+  const h = (e.color ?? '#000000').replace('#', '').padEnd(6, '0');
+  const [r, g, b] = [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3));
+  const dens = Math.min(1, Math.max(0, e.amount ?? 0.5));
+  const k = 6;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${80 * s}' height='${80 * s}'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${(0.9 / s).toFixed(3)}' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${k} ${(-k * (1 - dens)).toFixed(3)}'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
 }
 
 export function radiusCss(n: BNode): string | undefined {
@@ -199,7 +220,7 @@ function SvgShape({ n }: { n: BNode }) {
   );
 }
 
-export function nodeStyle(n: BNode, root = false): CSSProperties {
+export function nodeStyle(n: BNode, root = false, pass?: 'sharp' | 'blur'): CSSProperties {
   const tr: string[] = [];
   if (n.rotation) tr.push(`rotate(${n.rotation}deg)`);
   if (n.flipX) tr.push('scaleX(-1)');
@@ -208,8 +229,11 @@ export function nodeStyle(n: BNode, root = false): CSSProperties {
   const filters: string[] = [];
   for (const e of n.effects) {
     if (!e.visible) continue;
-    // a progressive layer blur has no CSS form: the layer blurs at the mean of its two radii
-    if (e.type === 'LAYER_BLUR') filters.push(`blur(${e.blurType === 'PROGRESSIVE' ? ((e.startBlur ?? 0) + e.blur) / 2 : e.blur}px)`);
+    // a progressive layer blur draws twice (see NodeViewImpl): the start radius, then the end radius faded in along the ramp
+    if (e.type === 'LAYER_BLUR') {
+      const r = e.blurType === 'PROGRESSIVE' ? (pass === 'blur' ? e.blur : e.startBlur ?? 0) : e.blur;
+      if (r > 0) filters.push(`blur(${r}px)`);
+    }
     if (svgShape && e.type === 'DROP_SHADOW') filters.push(`drop-shadow(${e.x}px ${e.y}px ${e.blur / 2}px ${hexA(e.color, e.opacity)})`);
   }
   const bgBlur = n.effects.find((e) => e.visible && ((e.type === 'BACKGROUND_BLUR' && e.blurType !== 'PROGRESSIVE') || e.type === 'GLASS'));
@@ -249,6 +273,14 @@ export function nodeStyle(n: BNode, root = false): CSSProperties {
       // a hugging text draws on one line, unless it was shrunk by its parent (then it wraps at its width)
       whiteSpace: n.sizeH === 'HUG' && !n.shrink ? 'pre' : 'pre-wrap',
     });
+    // Figma's shadows on text follow the glyphs (CSS text-shadow has no spread or inset)
+    const ts: string[] = [];
+    for (const e of n.effects) {
+      if (!e.visible) continue;
+      if (e.type === 'DROP_SHADOW') ts.push(`${e.x}px ${e.y}px ${e.blur}px ${hexA(e.color, e.opacity)}`);
+      if (e.type === 'SMOOTH_SHADOW') for (const l of smoothShadowLayers(e)) ts.push(`${l.x}px ${l.y}px ${l.blur}px ${hexA(e.color, l.alpha)}`);
+    }
+    if (ts.length) s.textShadow = ts.join(', ');
   }
   return s;
 }
@@ -281,10 +313,26 @@ export const NodeView = memo(NodeViewImpl, (p: NodeViewProps, q: NodeViewProps) 
 
 const TRUNCATE: CSSProperties = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 
-function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root }: NodeViewProps) {
+function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root, pass }: NodeViewProps & { pass?: 'sharp' | 'blur' }) {
   const n = doc.nodes[id];
   if (!n) return null;
-  const style = nodeStyle(n, root);
+  // Figma's progressive layer blur: the layer at its start radius, and over it the layer at its end radius,
+  // revealed along the blur's ramp — a graded blur instead of one even radius
+  const pb = !pass ? n.effects.find((e) => e.visible && e.type === 'LAYER_BLUR' && e.blurType === 'PROGRESSIVE') : undefined;
+  if (pb) {
+    const ramp = progressiveMask(n.w, n.h, pb.startOffset ?? { x: 0.5, y: 0 }, pb.endOffset ?? { x: 0.5, y: 1 });
+    const at: CSSProperties = root ? { position: 'absolute', inset: 0 } : { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 };
+    const mask = (img: string): CSSProperties => ({ ...at, maskImage: img, WebkitMaskImage: img, maskSize: `${n.w}px ${n.h}px`, WebkitMaskSize: `${n.w}px ${n.h}px`, maskPosition: root ? '0 0' : `${n.x}px ${n.y}px`, WebkitMaskPosition: root ? '0 0' : `${n.x}px ${n.y}px`, maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', pointerEvents: 'none' });
+    return (
+      <>
+        <NodeViewImpl id={id} doc={doc} editing={editing} onTextChange={onTextChange} onTextDone={onTextDone} root={root} pass="sharp" />
+        <div data-blur-progressive-layer style={mask(ramp)}>
+          <NodeViewImpl id={id} doc={doc} root={root} pass="blur" />
+        </div>
+      </>
+    );
+  }
+  const style = nodeStyle(n, root, pass);
   if (n.type === 'TEXT') {
     if (editing === id) return <TextEditor n={n} style={style} onChange={(t) => onTextChange?.(id, t)} onDone={() => onTextDone?.()} />;
     return (
@@ -323,7 +371,7 @@ function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root }: Node
       })()}
       {(() => {
         const nz = n.effects.find((e) => e.visible && e.type === 'NOISE');
-        return nz ? <div data-noise style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), backgroundImage: noiseImage(nz), opacity: nz.opacity, mixBlendMode: 'overlay', pointerEvents: 'none' }} /> : null;
+        return nz ? <div data-noise style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), backgroundImage: noiseImage({ size: nz.size, color: nz.color, amount: nz.amount ?? 0.5 }), opacity: nz.opacity, pointerEvents: 'none' }} /> : null;
       })()}
     </div>
   );

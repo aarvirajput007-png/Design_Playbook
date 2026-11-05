@@ -1907,8 +1907,9 @@ function retype(e: Effect, v: Effect['type']): Partial<Effect> {
   return {
     type: v,
     ...(v === 'SMOOTH_SHADOW' ? { angle: e.angle ?? 180, distance: e.distance ?? 18, intensity: e.intensity ?? 0.1, softness: e.softness ?? 0.15 } : {}),
-    ...(v === 'NOISE' ? { size: e.size ?? 2, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
-    ...(v === 'GLASS' ? { blur: e.blur || 12, size: e.size ?? 0.5, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
+    // each kind starts from its own valid values; a field one kind uses (size) never leaks into another
+    ...(v === 'NOISE' ? { size: e.type === 'NOISE' ? (e.size ?? 2) : 2, amount: e.type === 'NOISE' ? (e.amount ?? 0.5) : 0.5, opacity: e.type === 'NOISE' ? e.opacity : 0.25 } : {}),
+    ...(v === 'GLASS' ? { blur: e.type === 'GLASS' ? e.blur : 12, size: e.type === 'GLASS' ? (e.size ?? 0.5) : 0.5, opacity: e.type === 'GLASS' ? e.opacity : 0.2 } : {}),
     ...(v === 'LAYER_BLUR' || v === 'BACKGROUND_BLUR' ? { blur: e.blur || 4 } : {}),
   };
 }
@@ -2051,7 +2052,7 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
         {e.type === 'NOISE' && (
           <>
             {row('Size', <NumField value={e.size ?? 2} decimals={1} min={0.5} max={16} onChange={(v) => live({ size: v })} onCommit={commit} />)}
-            {row('Amount', <NumField value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ opacity: v / 100 })} onCommit={commit} />)}
+            {row('Amount', <NumField value={Math.round((e.amount ?? 0.5) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ amount: v / 100 })} onCommit={commit} />)}
             {row('Color', colourRow)}
           </>
         )}

@@ -180,7 +180,7 @@ function effectsOf(list: Any[] | undefined): Effect[] {
         opacity: 1,
         ...(e.blurOpType === 'PROGRESSIVE' ? { blurType: 'PROGRESSIVE' as const, startBlur: e.startRadius ?? 0, startOffset: { x: e.startOffset?.x ?? 0.5, y: e.startOffset?.y ?? 0 }, endOffset: { x: e.endOffset?.x ?? 0.5, y: e.endOffset?.y ?? 1 } } : {}),
       });
-    else if (e.type === 'NOISE') out.push({ id: uid(), type: 'NOISE', visible, x: 0, y: 0, blur: 0, spread: 0, color: e.color ? hexOf(e.color) : '#000000', opacity: r2(e.opacity ?? e.density ?? 0.2), size: e.noiseSize?.x ?? 2 });
+    else if (e.type === 'NOISE') out.push({ id: uid(), type: 'NOISE', visible, x: 0, y: 0, blur: 0, spread: 0, color: e.color ? hexOf(e.color) : '#000000', opacity: r2(e.color?.a ?? e.opacity ?? 1), amount: r2(e.density ?? 0.5), size: e.noiseSize?.x ?? 2 });
     else if (e.type === 'GLASS') out.push({ id: uid(), type: 'GLASS', visible, x: 0, y: 0, blur: e.refractionRadius ?? e.radius ?? 12, spread: 0, color: '#ffffff', opacity: r2(e.specularIntensity ?? 0.2), size: r2(e.refractionIntensity ?? 0.5) });
   }
   return out;
