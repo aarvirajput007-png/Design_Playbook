@@ -38,9 +38,9 @@ import {
   type Draft,
 } from './doc';
 import type { Camera, Store } from './store';
-import { protoUI } from './proto';
+import { protoMode, protoUI, reactionsOf } from './proto';
 import { lint, suggestName, uniqueAmong } from './spacing';
-import { isContainer, isFrameish, type BNode, type BoardDoc, type Box, type Tool } from './types';
+import { isContainer, isFrameish, type BNode, type BoardDoc, type Box, type Reaction, type Tool } from './types';
 
 /* ---------- key bindings ---------- */
 
@@ -254,10 +254,75 @@ export function buildClip(c: EditorCtx): Clip | null {
 
 /** Menu copy: memory + system clipboard (so another board tab can paste it). */
 function copyToClipboard(c: EditorCtx): boolean {
+  // a selected connection (Figma): ⌘C copies the interaction itself, to paste onto another layer
+  const rt = copiedReactionText(c);
+  if (rt) {
+    navigator.clipboard?.writeText(rt).catch(() => {});
+    return true;
+  }
   const clip = buildClip(c);
   if (!clip) return false;
   rememberClip(clip);
   navigator.clipboard?.writeText(CLIP_PREFIX + JSON.stringify(clip)).catch(() => {});
+  return true;
+}
+
+/* ---------- copying an interaction (a selected connection in Prototype mode) ---------- */
+export const REACTION_PREFIX = 'form-interaction:';
+/** The clipboard text for the connection selected on the canvas, if one is. */
+export function copiedReactionText(c: EditorCtx): string | null {
+  if (!protoMode.get()) return null;
+  const rid = protoUI.get().focus;
+  if (!rid) return null;
+  const doc = c.store.docRef.current;
+  for (const id of c.store.selRef.current) {
+    const r = doc.nodes[id] && reactionsOf(doc.nodes[id]).find((x) => x.id === rid);
+    if (r) return REACTION_PREFIX + JSON.stringify(r);
+  }
+  return null;
+}
+/** Removes the connection selected on the canvas (the second half of ⌘X). */
+export function cutCopiedReaction(c: EditorCtx) {
+  const rid = protoUI.get().focus;
+  if (!rid) return;
+  editSel(c, (d, ids) => {
+    for (const id of ids) {
+      const n = d.get(id);
+      if (!n || !reactionsOf(n).some((x) => x.id === rid)) continue;
+      const rest = reactionsOf(n).filter((x) => x.id !== rid);
+      setProps(d, id, { reactions: rest.length ? rest : undefined });
+    }
+  });
+  protoUI.focus(null);
+}
+/** Pastes a copied interaction onto every selected layer, each getting its own copy; true when the text was one. */
+export function pasteReactionText(c: EditorCtx, text: string | undefined): boolean {
+  if (!text?.startsWith(REACTION_PREFIX)) return false;
+  let r: Reaction;
+  try {
+    r = JSON.parse(text.slice(REACTION_PREFIX.length));
+  } catch {
+    return false;
+  }
+  if (!r || !r.trigger || !Array.isArray(r.actions)) return false;
+  const ids = c.store.selRef.current;
+  if (!ids.length) {
+    c.toast('Select a layer to paste the interaction onto');
+    return true;
+  }
+  let first: string | null = null;
+  c.store.edit((d) => {
+    for (const id of ids) {
+      const n = d.get(id);
+      if (!n) continue;
+      const copy: Reaction = { ...r, id: Math.random().toString(36).slice(2, 10) };
+      setProps(d, id, { reactions: [...reactionsOf(n), copy], link: undefined, linkMode: undefined });
+      first ??= copy.id;
+    }
+  });
+  protoUI.requestTab('prototype');
+  protoUI.focus(first);
+  c.toast(ids.length > 1 ? `Interaction pasted onto ${ids.length} layers` : 'Interaction pasted');
   return true;
 }
 
@@ -408,6 +473,11 @@ export const ACTIONS: Action[] = [
     group: 'Edit',
     keys: ['mod+KeyX'],
     run: (c) => {
+      if (copiedReactionText(c)) {
+        copyToClipboard(c);
+        cutCopiedReaction(c);
+        return;
+      }
       if (!copyToClipboard(c)) return;
       editSel(c, (d, ids) => (deleteNodes(d, ids), []));
     },
@@ -419,8 +489,12 @@ export const ACTIONS: Action[] = [
     group: 'Edit',
     keys: ['mod+KeyV'],
     run: (c) => {
-      const clip = fallbackClip();
-      if (clip) pasteClip(c, clip, 'normal');
+      // the menu's Paste: a copied interaction, else the Board's own clip
+      void navigator.clipboard?.readText().then((t) => {
+        if (pasteReactionText(c, t)) return;
+        const clip = fallbackClip();
+        if (clip) pasteClip(c, clip, 'normal');
+      });
     },
   },
   {

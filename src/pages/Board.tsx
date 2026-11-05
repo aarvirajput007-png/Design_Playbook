@@ -3,7 +3,7 @@ import { anchorComments } from '../board/comments';
 import { Copy, Home, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useToast } from '../lib/toast';
 import { useHash } from '../lib/route';
-import { ACTIONS, CLIP_PREFIX, buildClip, fallbackClip, fitBox, matches, pageBounds, pasteClip, readClipText, rememberClip, runAction, type EditorCtx } from '../board/actions';
+import { ACTIONS, CLIP_PREFIX, buildClip, copiedReactionText, cutCopiedReaction, fallbackClip, fitBox, matches, pageBounds, pasteClip, pasteReactionText, readClipText, rememberClip, runAction, type EditorCtx } from '../board/actions';
 import { Canvas, placeImages } from '../board/Canvas';
 import { ContextMenu, QuickActions, ShortcutsPanel, Toolbar } from '../board/Chrome';
 import { Present } from '../board/Player';
@@ -459,6 +459,14 @@ function Editor({ initial }: { initial: BoardDoc }) {
       if (typing(e.target) || typing(document.activeElement)) return;
       clipEventFired.current = true;
       const c = ctxRef.current;
+      // a selected connection copies as an interaction (Figma): ⌘V puts it on another layer
+      const rt = copiedReactionText(c);
+      if (rt) {
+        e.preventDefault();
+        e.clipboardData?.setData('text/plain', rt);
+        if (cut) cutCopiedReaction(c);
+        return;
+      }
       const clip = buildClip(c);
       if (!clip) return;
       e.preventDefault();
@@ -479,6 +487,7 @@ function Editor({ initial }: { initial: BoardDoc }) {
       const dt = e.clipboardData;
       const files = [...(dt?.files ?? [])].filter((f) => f.type.startsWith('image/'));
       const text = dt?.getData('text/plain');
+      if (pasteReactionText(c, text)) return;
       const clip = readClipText(text);
       if (clip) return pasteClip(c, clip, mode);
       // a Figma copy: rebuild it as Board layers
