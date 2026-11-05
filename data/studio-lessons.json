@@ -1,0 +1,50 @@
+[
+  {
+    "id": "L1",
+    "at": "2026-11-05T21:30:00+05:30",
+    "said": "The font sizes are different, the UI is dancing from 01 to 02. Is this level of work by an art director? … These are the basics of design, how come a designer or an art director missed this?",
+    "wrong": "Opening the drawer rebuilt the stock page: the price went from 32 to 40px and jumped from right to left, the buttons and tabs moved, every edge shifted 4px. Each screen passed the rules alone; nobody compared the states.",
+    "rule": "A page keeps every shared element's size, weight and place across its states. A drawer, sheet or dialog may cover or collapse low-priority things; it never rebuilds the page.",
+    "enforced": { "by": "gate", "what": "basics gate → Continuity between states of a page" },
+    "owner": ["noor", "jules"],
+    "project": "mc-ai-website"
+  },
+  {
+    "id": "L2",
+    "at": "2026-11-05T21:45:00+05:30",
+    "said": "I don't want such quality work after an expert team … not sitting and seeing the font size is different or the screen is jumping.",
+    "wrong": "Basics (type sizes, positions, clipping, spacing) were judged by eye, screen by screen, and work reached the owner with them broken. Fixing one basic (a taller price header) silently broke another (the chart cut off at the fold).",
+    "rule": "Basics are measured, never eyeballed. Nothing is scored by Noor or shown to the owner until the basics gate prints BASICS PASS, re-run after every change.",
+    "enforced": { "by": "gate", "what": "scripts/studio/basics.mjs — all sections" },
+    "owner": ["jules", "noor"],
+    "project": "mc-ai-website"
+  },
+  {
+    "id": "L3",
+    "at": "2026-11-05T21:45:00+05:30",
+    "said": "Can you find the difference in both?",
+    "wrong": "Noor scored screens as single images and called the set on the bar without putting its states side by side.",
+    "rule": "Inspect as a set: flip every pair of states and every repeated component side by side at full size before scoring. A set is never on the bar on single-screen judgement.",
+    "enforced": { "by": "inspection", "what": "Side by side: states and repeated components compared at full size" },
+    "owner": ["noor"],
+    "project": "mc-ai-website"
+  },
+  {
+    "id": "L4",
+    "at": "2026-11-05T21:00:00+05:30",
+    "said": "The illustration is not that level, it is more like used by a newbie designer … not refined, polished and production level.",
+    "wrong": "The Desk family was UI objects arranged on a tile: icon-level, mechanical line, no character or idea, polite palette. Scored 8.5–9 against our own sheet, not against the owner's references.",
+    "rule": "Illustration is judged against the owner's references (intent, character, gesture, line, texture, one bold idea per piece), never against our previous work or our own sheet. Icon-level spot art does not pass.",
+    "enforced": { "by": "inspection", "what": "Illustration: compared side by side with the owner's references" },
+    "owner": ["noor", "jules", "arthur"]
+  },
+  {
+    "id": "L5",
+    "at": "2026-11-05T20:00:00+05:30",
+    "said": "I wanted to see how they are going to work and bring to the table instead of my taste or direction.",
+    "wrong": "—",
+    "rule": "The team brings its own direction from the brief, the brain and the owner's references; it doesn't wait to be told what to design. Corrections become lessons, not a dependency on the owner.",
+    "enforced": { "by": "inspection", "what": "Direction: the team's own, grounded in the brief and references" },
+    "owner": ["noor"]
+  }
+]

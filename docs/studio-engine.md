@@ -14,6 +14,11 @@ focus.
   thinking, goes into that specialist's prompt verbatim, with the owner's authority. It
   shapes how they reason; it never licenses invented facts.
 
+- **Never repeat a lesson (hard rule).** `data/studio-lessons.json` (shape `src/studio/lessons.ts`)
+  holds every correction the owner has made to the team, as a rule for every project. Read it
+  before any run. When the owner corrects the team, add a lesson: his words, what went wrong, the
+  rule, and how it's enforced (a basics-gate section, or a line on Noor's inspection). A repeated
+  lesson fails the set outright, is called out by Noor as a repeat, and never reaches the owner.
 - **Design for growth, at scale.** Every screen and component is designed as if millions will use
   it and the requirement will change tomorrow: three more buttons, a table instead of a list, ten
   times the rows, longer labels, another language, an empty or error state. The change must be an
@@ -66,7 +71,22 @@ the rendered screens and their own profile.
    - **Change requests for Jules**, concrete enough to act on ("Save sits 24px lower on screen 4 than 1–3;
      align to the 24px footer row"). Jules revises; Noor reviews again; the loop ends at 8+ or when Noor and
      Jules disagree, which goes to the owner with both views.
-5. **Consistency across the whole project is Noor's — measured, not eyeballed.** Run the
+5. **Inspection (Noor's whole job after direction).** Noor doesn't design; she inspects, and her
+   inspection is what makes the team worth having. Every review has these sections, none left
+   blank, each with findings tied to a screen and a layer:
+   - **Lessons** — every lesson in `data/studio-lessons.json`, pass or fail. Any repeat fails the set.
+   - **Basics gate** — the full report, run by Noor herself after the designer's last change.
+   - **Taste** — hierarchy, restraint, rhythm, the signature move; would this pass as premium,
+     distinctive product UI next to the owner's references?
+   - **Design system** — kit tokens only, one component per job, the same component the same
+     everywhere, the project's patterns followed.
+   - **Spacing and alignment** — the grid, the same gap for the same job, edges that line up
+     across screens and states.
+   - **Visual language** — colour roles, type scale, iconography, imagery, logos, motion tone.
+   - **UX** — the flow does the job, states are complete, nothing the user needs is covered, moved
+     or hidden, accessibility.
+   A set goes to the owner only when the gate passes, no lesson repeats and every section is 8+.
+6. **Consistency across the whole project is Noor's — measured, not eyeballed.** Run the
    continuity gate (Final design, step 7) first; a set with unexplained shifts is not scored.
    Then compare states side by side yourself: the same element must look and sit the same in every
    state of a page, not merely pass the rules on each screen alone.
@@ -77,7 +97,7 @@ the rendered screens and their own profile.
    tied to the screen and layer, even if the screen alone looks good. When a job comes up that no
    pattern covers, Noor proposes one before Jules improvises it. After every review Noor rewrites
    the brain's `status`.
-6. **Quality sign-off.** When the set reaches 8+, Noor passes it to the owner with the score and what was
+7. **Quality sign-off.** When the set reaches 8+, Noor passes it to the owner with the score and what was
    changed. This is a quality gate, not approval: approval stays with the owner.
 
 Noor keeps Arthur's question (does it solve the problem, at what cost) separate from their own (is the

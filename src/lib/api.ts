@@ -1,5 +1,6 @@
 import type { Project, TeamProfile } from '../studio/types';
 import type { TrendTalks, TrendTalkRequest } from '../studio/trends';
+import type { Lesson } from '../studio/lessons';
 import type { IllusFamilies, IllusItem, IllusRequest } from '../illustrations/familyTypes';
 import type { PatternLogic, PatternRef, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, UxLaw } from '../types';
 
@@ -30,6 +31,7 @@ export const api = {
     fetch(`/api/projects/${p.id}`, { ...send('PUT', p), headers: { 'content-type': 'application/json', ...(base ? { 'if-unmodified-since': base } : {}) } }).then(json<Project>),
   deleteProject: (id: string) => fetch(`/api/projects/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
   team: () => fetch('/api/team').then(json<Record<string, TeamProfile>>),
+  lessons: () => fetch('/api/studio-lessons').then(json<Lesson[]>),
   trendTalks: () => fetch('/api/trend-talks').then(json<TrendTalks>),
   requestTrendTalk: (topic: string) => fetch('/api/trend-talks/requests', send('POST', { topic })).then(json<TrendTalkRequest>),
   illusFamilies: () => fetch('/api/illustration-families').then(json<IllusFamilies>),

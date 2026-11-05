@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Armchair, Footprints, MessagesSquare, Pause, Play, TrendingUp, UsersRound } from 'lucide-react';
+import { Armchair, Footprints, GraduationCap, MessagesSquare, Pause, Play, TrendingUp, UsersRound } from 'lucide-react';
 import { SPECIALISTS, STAGES, type Project, type StageId } from './types';
 import { Avatar } from './Avatar';
 import { TeamDialog } from './Team';
 import { TrendTalksDialog, useTrendTalks } from './TrendTalks';
+import { LessonsDialog, useLessons } from './LessonsDialog';
 
 /** The public room module (public/forma/room.js); loaded at runtime, so typed here by hand. */
 interface RoomApi {
@@ -82,6 +83,8 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
   const [team, setTeam] = useState(false);
   const [trends, setTrends] = useState(false);
   const [talks] = useTrendTalks();
+  const [lessonsOpen, setLessonsOpen] = useState(false);
+  const lessons = useLessons();
   const latestTalk = talks?.talks.length ? [...talks.talks].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
   useEffect(() => {
     const t = setInterval(() => setTurn((n) => n + 1), 5000);
@@ -231,6 +234,9 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
             <button className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline" onClick={() => setTrends(true)}>
               <TrendingUp size={13} /> Trend talks
             </button>
+            <button className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline" onClick={() => setLessonsOpen(true)}>
+              <GraduationCap size={13} /> Lessons{lessons?.length ? ` · ${lessons.length}` : ''}
+            </button>
           </span>
           <span className="text-[12.5px] text-muted">
             {onBreak ? `On their break, talking about: ${latestTalk!.topic}` : meeting ? 'The team is at the review table.' : 'Click a teammate or a desk monitor to open their work.'}
@@ -263,6 +269,7 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
       </footer>
       {team && <TeamDialog onClose={() => setTeam(false)} />}
       {trends && <TrendTalksDialog onClose={() => setTrends(false)} />}
+      {lessonsOpen && <LessonsDialog onClose={() => setLessonsOpen(false)} />}
     </section>
   );
 }
