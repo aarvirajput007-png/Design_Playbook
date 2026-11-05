@@ -89,7 +89,7 @@ import { VariablePicker } from './VarPicker';
 import { ACTION_KINDS, BRANCH_GROUPS, DIRECTIONS, MENU_GROUPS, TRANSITIONS, TRIGGER_SHORT, actionOfKind, animated, conditionExpr, evalExpr, exprVars, instant, kindOf, newInteraction, protoMode, protoUI, reactionsOf, summary, useProtoUI, type ActionGroup, type ActionKind } from './proto';
 import { ColourValueField, CurveEditor, DeviceSettings, DurationField, EasingField, ExprField, Floating, FlowHeadingActions, FlowRow, OverlayFields, PMenu, TriggerField, VarTargetField } from './ProtoControls';
 import { screensOf } from './Player';
-import type { BPage, BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
+import type { BPage, BoardDoc, ComponentProp, MediaAction, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, resolveVar, type VarValue } from './vars';
 import { fits } from './vars';
 import { ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
@@ -101,6 +101,7 @@ import { EffectTypeMenu, FigItem, FigMenu, FxIcon, StrokeRow, fxLabel, newEffect
 import { ExportSection } from './ExportPanel';
 import { GroupLayout, LineEnds, RadiusField, ShapeRow, forwardKids, takesRadius } from './ShapeControls';
 import { fileToDataUrl } from './Canvas';
+import { VIDEO_ACCEPT, uploadVideo } from './video';
 import { AddBtn, C, HexField, IconBtn, NumField, RemoveBtn, Section, Seg, SegBtn, Select, Sub, Swatch, TextField } from './ui';
 import { gradientCss, smoothShadowLayers } from './render';
 import { isFrameish, stopsOf, type Align, type GridTrack, type BNode, type Effect, type LayoutGuide, type Paint, type Sizing } from './types';
@@ -2086,6 +2087,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
   const same = nodes.every((x) => JSON.stringify(x[kind].map((p) => ({ ...p, id: 0 }))) === JSON.stringify(n[kind].map((p) => ({ ...p, id: 0 }))));
   const paints = n[kind];
   const imgInput = useRef<HTMLInputElement>(null);
+  const vidInput = useRef<HTMLInputElement>(null);
   const editIdx = useRef(0);
   const update = (i: number, patch: Partial<Paint>, liveMode = false) => {
     const fn = (x: BNode) => ({ [kind]: (same ? paints : x[kind]).map((p, j) => (j === i ? { ...p, ...patch } : p)) }) as Partial<BNode>;
@@ -2165,7 +2167,8 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                     setPop(pop?.i === i ? null : { i, x: panel ? panel.left : r.left, y: r.top });
                   }}
                 >
-                  <span className="absolute inset-0" style={{ background: p.type === 'IMAGE' && p.src ? `center / cover url("${p.src}")` : p.type === 'LINEAR' ? gradientCss({ ...p, angle: p.gradient === 'LINEAR' || !p.gradient ? 135 : p.angle }) : p.color, opacity: p.type === 'SOLID' ? p.opacity : 1 }} />
+                  <span className="absolute inset-0" style={{ background: p.type === 'IMAGE' && p.src ? `center / cover url("${p.src}")` : p.type === 'VIDEO' ? '#1e1e1e' : p.type === 'LINEAR' ? gradientCss({ ...p, angle: p.gradient === 'LINEAR' || !p.gradient ? 135 : p.angle }) : p.color, opacity: p.type === 'SOLID' ? p.opacity : 1 }} />
+                  {p.type === 'VIDEO' && p.src && <video src={`${p.src}#t=0.001`} muted preload="metadata" className="absolute inset-0 size-full object-cover" />}
                 </button>
                 {p.var && store?.vars.find((t) => t.id === p.var) ? (
                   <button className="min-w-0 flex-1 truncate text-left text-[11px] text-white" title={store.vars.find((t) => t.id === p.var)!.description || 'Change variable'} onClick={() => setPicker({ ...anchorOf(), index: i })}>
@@ -2175,7 +2178,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                   <button type="button" className="min-w-0 flex-1 truncate text-left text-[11px] text-white" onClick={(e) => openPop(i, e.currentTarget)}>
                     Pattern
                   </button>
-                ) : p.type === 'IMAGE' ? (
+                ) : p.type === 'IMAGE' || p.type === 'VIDEO' ? (
                   <button
                     className="flex-1 text-left text-[11px] text-white"
                     onClick={(e) => {
@@ -2184,7 +2187,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                       setPop({ i, x: panel ? panel.left : r.left, y: r.top });
                     }}
                   >
-                    Image
+                    {p.type === 'VIDEO' ? 'Video' : 'Image'}
                   </button>
                 ) : p.type === 'LINEAR' ? (
                   <button type="button" className="min-w-0 flex-1 truncate text-left text-[11px] text-white" onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const panel = (e.currentTarget as HTMLElement).closest('aside')?.getBoundingClientRect(); setPop({ i, x: panel ? panel.left : r.left, y: r.top }); }}>
@@ -2207,7 +2210,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                     <Unlink size={12} />
                   </button>
                 )}
-                {(p.type === 'SOLID' || p.stops?.length || p.type === 'IMAGE' || p.type === 'PATTERN') && (
+                {(p.type === 'SOLID' || p.stops?.length || p.type === 'IMAGE' || p.type === 'VIDEO' || p.type === 'PATTERN') && (
                   <input
                     className="w-9 bg-transparent text-right text-[11px] text-white outline-none"
                     defaultValue={`${Math.round(p.opacity * 100)}%`}
@@ -2269,6 +2272,14 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                 }
               : undefined
           }
+          onPickVideo={
+            kind === 'fills'
+              ? () => {
+                  editIdx.current = pop.i;
+                  vidInput.current?.click();
+                }
+              : undefined
+          }
         />
       )}
       {kind === 'fills' && same && styles.length > 0 && paints.length > 0 && (
@@ -2293,6 +2304,28 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
           // a replacement keeps the paint's fit, rotation and adjustments (Figma's upload replacement); a crop starts again
           const was = paints[editIdx.current];
           update(editIdx.current, { type: 'IMAGE', src, imageSize: { w, h }, fit: was?.type === 'IMAGE' && was.fit ? was.fit : 'FILL', crop: undefined, opacity: was?.type === 'IMAGE' ? was.opacity : 1 });
+        }}
+      />
+      <input
+        ref={vidInput}
+        type="file"
+        accept={VIDEO_ACCEPT}
+        className="hidden"
+        data-video-input
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (!f) return;
+          const i = editIdx.current;
+          try {
+            // the file is stored by the server (data/board-assets); the paint keeps its URL, size and length
+            const { src, w, h, duration } = await uploadVideo(f);
+            const was = paints[i];
+            const keep = was?.type === 'VIDEO';
+            update(i, { type: 'VIDEO', src, imageSize: w && h ? { w, h } : undefined, duration, fit: keep && was.fit ? was.fit : 'FILL', crop: undefined, opacity: keep ? was.opacity : 1 });
+          } catch (err) {
+            ctx.toast(err instanceof Error ? err.message : 'Upload failed');
+          }
         }}
       />
     </Section>
@@ -2945,8 +2978,16 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0, fresh }: { 
       {a.type === 'MEDIA' && (
         <>
           {row('Animation', <PMenu name="media-target" value={a.destination ?? ''} placeholder="Choose layer" autoOpen={fresh && !a.destination} groups={[{ items: mediaTargets() }]} onPick={(v) => onChange({ ...a, destination: v })} />)}
-          {a.mediaAction === 'SKIP_TO'
-            ? row('Timestamp', <NumField label={<Clock size={11} />} value={a.newTimestamp ?? 0} suffix="s" decimals={2} step={0.1} min={0} max={3600} onChange={(v) => onChange({ ...a, newTimestamp: v })} />)
+          {a.mediaAction.startsWith('SKIP_')
+            ? (
+              <>
+                {/* Figma's video playhead actions: jump to a time, or forward / backward by an amount */}
+                {row('Playhead', <PMenu name="media-skip" value={a.mediaAction} groups={[{ items: [{ value: 'SKIP_TO', label: 'Jump to time' }, { value: 'SKIP_FORWARD', label: 'Jump forward' }, { value: 'SKIP_BACKWARD', label: 'Jump backward' }] }]} onPick={(v) => onChange({ ...a, mediaAction: v as MediaAction, ...(v === 'SKIP_TO' ? { newTimestamp: a.newTimestamp ?? 0 } : { amountToSkip: a.amountToSkip ?? 5 }) })} />)}
+                {a.mediaAction === 'SKIP_TO'
+                  ? row('Timestamp', <NumField label={<Clock size={11} />} value={a.newTimestamp ?? 0} suffix="s" decimals={2} step={0.1} min={0} max={3600} onChange={(v) => onChange({ ...a, newTimestamp: v })} />)
+                  : row('Amount', <NumField label={<Clock size={11} />} value={a.amountToSkip ?? 5} suffix="s" decimals={2} step={0.1} min={0} max={3600} onChange={(v) => onChange({ ...a, amountToSkip: v })} />)}
+              </>
+            )
             : row(
                 'Behavior',
                 <PMenu
@@ -2960,8 +3001,16 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0, fresh }: { 
                         { value: 'PAUSE', label: 'Pause' },
                       ],
                     },
+                    // sound, for videos (Figma's Mute / Unmute / Toggle mute actions)
+                    {
+                      items: [
+                        { value: 'TOGGLE_MUTE_UNMUTE', label: 'Toggle mute' },
+                        { value: 'MUTE', label: 'Mute' },
+                        { value: 'UNMUTE', label: 'Unmute' },
+                      ],
+                    },
                   ]}
-                  onPick={(v) => onChange({ ...a, mediaAction: v as 'PLAY' | 'PAUSE' | 'TOGGLE_PLAY_PAUSE' })}
+                  onPick={(v) => onChange({ ...a, mediaAction: v as MediaAction })}
                 />,
               )}
         </>

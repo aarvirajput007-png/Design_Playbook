@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Check, ChevronLeft, ChevronRight, ChevronRight as Caret, Maximize, Maximize2, Minimize, PanelLeft, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { Draft, absPos, ancestors, childrenOf, normalize } from './doc';
-import { NodeView } from './render';
+import { NodeView, PlayMedia } from './render';
 import { conditionHolds, deviceOf, easingCss, evalExpr, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
 import { FlowDescription, overlayOf } from './ProtoControls';
 import { isFrameish, type BNode, type BoardDoc, type PAction, type Reaction, type Transition, type TriggerType } from './types';
@@ -326,20 +326,34 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           const root = a.destination ? stageRef.current?.querySelector<HTMLElement>(`[data-screen="cur"] [data-node="${a.destination}"], [data-screen="overlay"] [data-node="${a.destination}"]`) : null;
           if (!root) continue;
           const vids = [...(root instanceof HTMLVideoElement ? [root] : []), ...root.querySelectorAll('video')];
-          const playing = root.dataset.media !== 'paused';
-          const play = a.mediaAction === 'PLAY' || (a.mediaAction === 'TOGGLE_PLAY_PAUSE' && !playing);
+          const ma = a.mediaAction;
+          // sound: Mute, Unmute, Toggle (Figma's video actions); the toggle follows the first video's state
+          if (ma === 'MUTE' || ma === 'UNMUTE' || ma === 'TOGGLE_MUTE_UNMUTE') {
+            const mute = ma === 'MUTE' || (ma === 'TOGGLE_MUTE_UNMUTE' && !(vids[0]?.muted ?? root.dataset.muted === '1'));
+            for (const v of vids) v.muted = mute;
+            root.dataset.muted = mute ? '1' : '0';
+            continue;
+          }
+          // the playhead: jump to a time, or forward / back by an amount, clamped to the video
+          if (ma === 'SKIP_TO' || ma === 'SKIP_FORWARD' || ma === 'SKIP_BACKWARD') {
+            const at = (cur: number) => Math.max(0, ma === 'SKIP_TO' ? (a.newTimestamp ?? 0) : cur + (ma === 'SKIP_FORWARD' ? 1 : -1) * (a.amountToSkip ?? 5));
+            for (const v of vids) v.currentTime = Math.min(at(v.currentTime), isFinite(v.duration) ? v.duration : Infinity);
+            for (const an of root.getAnimations({ subtree: true })) an.currentTime = at(Number(an.currentTime ?? 0) / 1000) * 1000;
+            root.dataset.mediaTime = String(vids[0] ? vids[0].currentTime : at(0));
+            continue;
+          }
+          // Play / Pause / Toggle: the toggle follows the first video (else the layer's last state)
+          const playing = vids.length ? !vids[0].paused : root.dataset.media !== 'paused';
+          const play = ma === 'PLAY' || (ma === 'TOGGLE_PLAY_PAUSE' && !playing);
           for (const v of vids) {
-            if (a.mediaAction === 'SKIP_TO') v.currentTime = a.newTimestamp ?? 0;
-            else if (play) void v.play().catch(() => {});
+            if (play) void v.play().catch(() => ((v.muted = true), void v.play().catch(() => {})));
             else v.pause();
           }
           for (const an of root.getAnimations({ subtree: true })) {
-            if (a.mediaAction === 'SKIP_TO') an.currentTime = (a.newTimestamp ?? 0) * 1000;
-            else if (play) an.play();
+            if (play) an.play();
             else an.pause();
           }
-          if (a.mediaAction === 'SKIP_TO') root.dataset.mediaTime = String(a.newTimestamp ?? 0);
-          else root.dataset.media = play ? 'playing' : 'paused';
+          root.dataset.media = play ? 'playing' : 'paused';
         } else if (a.type === 'SET_VARIABLE_MODE') {
           if (a.collection && a.mode) update((r) => ({ ...r, modes: { ...r.modes, [a.collection]: a.mode } }));
         } else if (a.type === 'CONDITIONAL') {
@@ -840,6 +854,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         onPointerLeave={onPointerLeave}
       >
         <div style={{ transform: `scale(${k})`, transformOrigin: '0 0', position: 'absolute', left: 0, top: 0, width: n.w, height: n.h }}>
+          <PlayMedia.Provider value={true}>
           {stage.prev && stage.prev !== rt.cur && screen(stage.prev, 'old')}
           {screen(rt.cur, 'cur')}
           {rt.overlays.map((id) => {
@@ -866,6 +881,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
               </div>
             );
           })}
+          </PlayMedia.Provider>
         </div>
         <style>{cursorCss + hintCss}</style>
       </div>

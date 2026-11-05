@@ -22,9 +22,12 @@ export type NodeType =
 export type Sizing = 'FIXED' | 'HUG' | 'FILL';
 export type Align = 'MIN' | 'CENTER' | 'MAX' | 'SPACE_BETWEEN';
 
+/** Figma's UPDATE_MEDIA_RUNTIME actions (plugin API names): play state, sound, and the playhead. */
+export type MediaAction = 'PLAY' | 'PAUSE' | 'TOGGLE_PLAY_PAUSE' | 'MUTE' | 'UNMUTE' | 'TOGGLE_MUTE_UNMUTE' | 'SKIP_TO' | 'SKIP_FORWARD' | 'SKIP_BACKWARD';
+
 export interface Paint {
   id: string;
-  type: 'SOLID' | 'IMAGE' | 'LINEAR' | 'PATTERN';
+  type: 'SOLID' | 'IMAGE' | 'LINEAR' | 'PATTERN' | 'VIDEO';
   color: string; // #rrggbb
   opacity: number; // 0..1
   visible: boolean;
@@ -45,6 +48,10 @@ export interface Paint {
   crop?: { x: number; y: number; w: number; h: number };
   /** IMAGE: the image's own pixel size, kept when it is chosen (tile and crop need it) */
   imageSize?: { w: number; h: number };
+  /** VIDEO (Figma's video fill; src, fit, rotation, scale, crop, imageSize and adjust as for IMAGE): how it plays in
+   *  the prototype. Absent = Figma's defaults, autoplay on, loop on, muted on. `duration` is the file's, in seconds. */
+  playback?: { autoplay?: boolean; loop?: boolean; muted?: boolean };
+  duration?: number;
   /** IMAGE: Figma's seven adjustments, each -1 … 1 (0 = untouched) */
   adjust?: { exposure?: number; contrast?: number; saturation?: number; temperature?: number; tint?: number; highlights?: number; shadows?: number };
   /** PATTERN (Figma's pattern paint): the layer repeated, how it tiles, its scale, spacing (fractions of a tile) and alignment */
@@ -383,7 +390,7 @@ export type PAction =
       overlayRelativePosition?: { x: number; y: number };
     }
   /** Figma's Play/Pause animation and Set playhead (UPDATE_MEDIA_RUNTIME): videos and animations inside the target layer */
-  | { type: 'MEDIA'; destination: string | null; mediaAction: 'PLAY' | 'PAUSE' | 'TOGGLE_PLAY_PAUSE' | 'SKIP_TO'; /** SKIP_TO: seconds */ newTimestamp?: number }
+  | { type: 'MEDIA'; destination: string | null; mediaAction: MediaAction; /** SKIP_TO: seconds */ newTimestamp?: number; /** SKIP_FORWARD / SKIP_BACKWARD: seconds */ amountToSkip?: number }
   | { type: 'BACK'; transition?: Transition }
   | { type: 'CLOSE'; transition?: Transition }
   | { type: 'URL'; url: string }

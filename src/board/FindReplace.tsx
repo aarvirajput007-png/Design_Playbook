@@ -105,7 +105,7 @@ function TextMode({ ctx, nodes, show }: { ctx: EditorCtx; nodes: BNode[]; show: 
 function ColourMode({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
   const colours = useMemo(() => {
     const m = new Map<string, number>();
-    for (const n of nodes) for (const p of [...n.fills, ...n.strokes]) if (p.visible && p.type !== 'IMAGE') m.set(p.color.toUpperCase(), (m.get(p.color.toUpperCase()) ?? 0) + 1);
+    for (const n of nodes) for (const p of [...n.fills, ...n.strokes]) if (p.visible && p.type !== 'IMAGE' && p.type !== 'VIDEO') m.set(p.color.toUpperCase(), (m.get(p.color.toUpperCase()) ?? 0) + 1);
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [nodes]);
   const [from, setFrom] = useState<string | null>(null);

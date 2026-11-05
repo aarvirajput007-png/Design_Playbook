@@ -200,7 +200,7 @@ function styleFor(doc: BoardDoc, n: BNode, parent: BNode | null, root: boolean):
     s['white-space'] = n.sizeH === 'HUG' ? 'pre' : 'pre-wrap';
   } else if (!n.svg && !['VECTOR', 'POLYGON', 'STAR', 'LINE', 'ARROW'].includes(n.type) && fills.length) {
     const layers = [...fills].reverse().map((f) =>
-      f.type === 'IMAGE' ? `url("${f.src}") center / ${f.fit === 'FIT' ? 'contain' : 'cover'} no-repeat` : f.type === 'LINEAR' ? gradientCss(f, n.w, n.h) : f.type === 'PATTERN' ? 'none' : rgba(f.color, f.opacity),
+      f.type === 'IMAGE' ? `url("${f.src}") center / ${f.fit === 'FIT' ? 'contain' : 'cover'} no-repeat` : f.type === 'LINEAR' ? gradientCss(f, n.w, n.h) : f.type === 'PATTERN' || f.type === 'VIDEO' ? 'none' : rgba(f.color, f.opacity),
     );
     s.background = layers.length === 1 && !layers[0].includes('(') ? layers[0] : layers.join(', ');
   }

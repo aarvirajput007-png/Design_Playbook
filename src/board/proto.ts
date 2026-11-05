@@ -169,7 +169,7 @@ export function actionOfKind(kind: ActionKind, prev?: PAction): PAction {
   }
 }
 
-export const kindOf = (a: PAction): ActionKind => (a.type === 'NODE' ? a.navigation : a.type === 'MEDIA' ? (a.mediaAction === 'SKIP_TO' ? 'SET_PLAYHEAD' : 'PLAY_PAUSE') : a.type);
+export const kindOf = (a: PAction): ActionKind => (a.type === 'NODE' ? a.navigation : a.type === 'MEDIA' ? (a.mediaAction.startsWith('SKIP_') ? 'SET_PLAYHEAD' : 'PLAY_PAUSE') : a.type);
 
 /** The reactions a layer carries, with the old one-click `link` / `linkMode` read as reactions. */
 export function reactionsOf(n: BNode | undefined): Reaction[] {
@@ -220,7 +220,7 @@ export function summary(doc: BoardDoc, r: Reaction): string {
   else if (a.type === 'NODE') act = `${ACTION_KINDS.find((k) => k.kind === a.navigation)?.label} ${name(a.destination)}`;
   else if (a.type === 'URL') act = `Open ${a.url || 'link'}`;
   else if (a.type === 'SET_VARIABLE') act = `Set ${doc.variables?.vars.find((v) => v.id === a.variable)?.name ?? 'variable'}`;
-  else if (a.type === 'MEDIA') act = `${a.mediaAction === 'SKIP_TO' ? 'Set playhead' : 'Play/Pause'} ${name(a.destination)}`;
+  else if (a.type === 'MEDIA') act = `${a.mediaAction.startsWith('SKIP_') ? 'Set playhead' : a.mediaAction.includes('MUTE') ? 'Mute/Unmute' : 'Play/Pause'} ${name(a.destination)}`;
   else if (a.type === 'SET_VARIABLE_MODE') act = `Set mode ${doc.variables?.collections.find((c) => c.id === a.collection)?.modes.find((m) => m.id === a.mode)?.name ?? ''}`;
   else act = ACTION_KINDS.find((k) => k.kind === a.type)?.label ?? a.type;
   return `${labelOfTrigger(r.trigger.type)} → ${act}${r.actions.length > 1 ? ` +${r.actions.length - 1}` : ''}`;

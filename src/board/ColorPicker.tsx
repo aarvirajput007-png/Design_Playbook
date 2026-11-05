@@ -3,7 +3,8 @@
 // gradient bar with draggable stops, flip and rotate; the colour area, hue and opacity sliders, eyedropper;
 // the colour model (Hex, RGB, HSL, HSB) with its fields; and the colours used on this page.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowDown, ArrowLeftRight, ArrowRight, Ban, Check, CircleCheck, Contrast, Droplet, Grid2x2, Image as ImageIcon, Minus, Pipette, Plus, RotateCw, SlidersHorizontal, Square, Target, X } from 'lucide-react';
+import { ArrowDown, ArrowLeftRight, ArrowRight, Ban, Check, CircleCheck, Contrast, Droplet, Film, Grid2x2, Image as ImageIcon, Minus, Pause, Pipette, Play, Plus, RotateCw, SlidersHorizontal, Square, Target, Volume2, VolumeX, X } from 'lucide-react';
+import { clock } from './video';
 import type { BoardDoc, Paint } from './types';
 import { NodeCopy } from './render';
 import { isPanPress, paintUI, usePaintUI, type PaintEdit } from './paintui';
@@ -272,7 +273,7 @@ function GradientBar({ stops, selected, onSelect, onChange, onEnd }: { stops: St
 }
 
 /* ---------- the popover ---------- */
-export type PaintKind = 'SOLID' | 'GRADIENT' | 'PATTERN' | 'IMAGE';
+export type PaintKind = 'SOLID' | 'GRADIENT' | 'PATTERN' | 'IMAGE' | 'VIDEO';
 const GRAD_KINDS: { id: NonNullable<Paint['gradient']>; label: string }[] = [
   { id: 'LINEAR', label: 'Linear' },
   { id: 'RADIAL', label: 'Radial' },
@@ -473,6 +474,7 @@ export function PaintPopover({
   library,
   onLibrary,
   onPickImage,
+  onPickVideo,
   allowTypes = true,
   title,
   target,
@@ -489,6 +491,8 @@ export function PaintPopover({
   library?: LibraryColor[];
   onLibrary?: (c: LibraryColor) => void;
   onPickImage?: () => void;
+  /** Figma's video fill: choose a video file (fills only) */
+  onPickVideo?: () => void;
   /** Solid / Gradient / Pattern / Image (fills and strokes); off for a plain colour such as a shadow */
   allowTypes?: boolean;
   title?: string;
@@ -629,7 +633,7 @@ export function PaintPopover({
       document.body.style.cursor = prevCursor;
     };
   }, [picking, board, onChange, onEnd]);
-  const type: PaintKind = paint.type === 'LINEAR' ? 'GRADIENT' : paint.type === 'IMAGE' ? 'IMAGE' : paint.type === 'PATTERN' ? 'PATTERN' : 'SOLID';
+  const type: PaintKind = paint.type === 'LINEAR' ? 'GRADIENT' : paint.type === 'IMAGE' ? 'IMAGE' : paint.type === 'VIDEO' ? 'VIDEO' : paint.type === 'PATTERN' ? 'PATTERN' : 'SOLID';
   const stops = stopsOfPaint(paint);
   const cur = stops[Math.min(selIdx, stops.length - 1)];
   // stops keep their own alpha; the paint's opacity (the row's %) is left as it is
@@ -640,7 +644,9 @@ export function PaintPopover({
     setNested(null);
     setPicking(false);
     const keep = { blend: paint.blend };
-    if (t === 'IMAGE') onChange({ type: 'IMAGE', ...keep, fit: paint.fit ?? 'FILL', opacity: 1 }, false);
+    // image ↔ video keep the fit, rotation and adjustments; the file is chosen anew
+    if (t === 'IMAGE') onChange({ type: 'IMAGE', ...keep, ...(paint.type === 'VIDEO' ? { src: undefined, imageSize: undefined, crop: undefined } : {}), fit: paint.fit ?? 'FILL', opacity: 1 }, false);
+    else if (t === 'VIDEO') onChange({ type: 'VIDEO', ...keep, src: undefined, imageSize: undefined, crop: undefined, fit: paint.fit ?? 'FILL', opacity: 1 }, false);
     else if (t === 'PATTERN') onChange({ type: 'PATTERN', ...keep, tile: paint.tile ?? 'RECTANGULAR', scale: paint.scale ?? 1, spacing: paint.spacing ?? { x: 0, y: 0 }, align: paint.align ?? { h: 'START', v: 'START' } }, false);
     else if (t === 'SOLID') onChange({ type: 'SOLID', color: type === 'GRADIENT' ? (cur?.color ?? paint.color) : paint.color, opacity: type === 'GRADIENT' ? (cur?.opacity ?? paint.opacity) : 1 }, false);
     // Figma's default gradient: the colour to a mid grey, both opaque (white → #999999 on a white fill)
@@ -668,7 +674,7 @@ export function PaintPopover({
   const pass = ratio >= need;
   const fixed = contrast && !pass ? correctColor(paint.color, paint.opacity, contrast.background, need) : null;
   const imgFilterId = `pp-img-${paint.id.replace(/[^\w-]/g, '')}`;
-  const adj = paint.type === 'IMAGE' && hasAdjust(paint) ? adjustFilter(paint.adjust!) : null;
+  const adj = (paint.type === 'IMAGE' || paint.type === 'VIDEO') && hasAdjust(paint) ? adjustFilter(paint.adjust!) : null;
   const doc = board?.doc;
   const src = paint.type === 'PATTERN' && paint.source && doc ? doc.nodes[paint.source] : undefined;
   return (
@@ -707,6 +713,11 @@ export function PaintPopover({
                 {onPickImage && (
                   <TypeBtn t="IMAGE" label="Image">
                     <ImageIcon size={15} />
+                  </TypeBtn>
+                )}
+                {onPickVideo && (
+                  <TypeBtn t="VIDEO" label="Video">
+                    <Film size={14} />
                   </TypeBtn>
                 )}
                 <span className="flex-1" />
@@ -859,7 +870,7 @@ export function PaintPopover({
                   )}
                 </>
               )}
-              {type === 'IMAGE' && (
+              {(type === 'IMAGE' || type === 'VIDEO') && (
                 <>
                   <div className="flex items-center gap-1.5">
                     <select data-image-fit aria-label="Image fit" className="h-6 w-[96px] cursor-pointer rounded-[5px] bg-[#383838] px-1.5 text-[11.5px] text-white outline-none" value={paint.fit ?? 'FILL'} onChange={(e) => {
@@ -870,7 +881,7 @@ export function PaintPopover({
                       onChange({ fit, ...(fit === 'CROP' && !paint.crop && iw && ih && n ? { crop: cropFromFill(paint, n.w, n.h, iw, ih) } : {}), ...(fit === 'TILE' && !paint.scale ? { scale: 1 } : {}) }, false);
                       onEnd();
                       // Crop shows the image's boundary on the canvas to drag (Figma's crop mode)
-                      if (fit === 'CROP' && target) paintUI.setCrop({ node: target.node, index: target.index });
+                      if (fit === 'CROP' && target && type === 'IMAGE') paintUI.setCrop({ node: target.node, index: target.index });
                     }} onKeyDown={(e) => e.stopPropagation()}>
                       <option value="FILL">Fill</option>
                       <option value="FIT">Fit</option>
@@ -883,7 +894,42 @@ export function PaintPopover({
                       <RotateCw size={14} />
                     </IconB>
                   </div>
-                  <div className="group relative h-[208px] overflow-hidden rounded-[6px] ring-1 ring-black/30" data-image-preview style={{ background: CHECKER }}>
+                  {type === 'VIDEO' ? (
+                    <VideoPreview paint={paint} filter={adj ? `url(#${imgFilterId})` : undefined} onUpload={onPickVideo} />
+                  ) : null}
+                  {adj && type === 'VIDEO' && (
+                    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+                      <filter id={imgFilterId} colorInterpolationFilters="sRGB">
+                        <feComponentTransfer>
+                          <feFuncR type="table" tableValues={adj.r} />
+                          <feFuncG type="table" tableValues={adj.g} />
+                          <feFuncB type="table" tableValues={adj.b} />
+                        </feComponentTransfer>
+                        <feColorMatrix type="saturate" values={String(adj.sat)} />
+                      </filter>
+                    </svg>
+                  )}
+                  {type === 'VIDEO' && (
+                    <div data-video-playback className="flex flex-col gap-1.5 text-[11px]">
+                      <span className="text-[#b3b3b3]">Playback</span>
+                      {(
+                        [
+                          ['autoplay', 'Autoplay'],
+                          ['loop', 'Loop'],
+                          ['muted', 'Mute'],
+                        ] as const
+                      ).map(([k, label]) => {
+                        const on = paint.playback?.[k] !== false;
+                        return (
+                          <label key={k} className="flex h-6 cursor-pointer items-center gap-2">
+                            <input type="checkbox" data-playback={k} checked={on} className="size-3.5 cursor-pointer accent-[#0d99ff]" onChange={() => (onChange({ playback: { ...paint.playback, [k]: !on } }, false), onEnd())} onKeyDown={(e) => e.stopPropagation()} />
+                            <span>{label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {type === 'IMAGE' && <div className="group relative h-[208px] overflow-hidden rounded-[6px] ring-1 ring-black/30" data-image-preview style={{ background: CHECKER }}>
                     {adj && (
                       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
                         <filter id={imgFilterId} colorInterpolationFilters="sRGB">
@@ -902,7 +948,7 @@ export function PaintPopover({
                         Upload from computer
                       </button>
                     </div>
-                  </div>
+                  </div>}
                   <div className="flex flex-col gap-1.5" data-image-adjust>
                     {ADJUSTMENTS.map((k) => (
                       <label key={k} className="flex h-6 items-center text-[11px]">
@@ -1340,4 +1386,86 @@ function shade(hex: string, k: number): string {
   const n = parseInt(hex.replace('#', '').slice(0, 6).padEnd(6, '0'), 16);
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k));
   return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+/** Figma's video fill preview: the video (first frame until played), play / pause in the middle, and a bar with
+ *  the playhead, the time and sound; "Upload from computer" replaces the file. Playing here is a preview only:
+ *  the canvas keeps showing the poster frame. */
+function VideoPreview({ paint, filter, onUpload }: { paint: Paint; filter?: string; onUpload?: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [t, setT] = useState(0);
+  const [dur, setDur] = useState(paint.duration ?? 0);
+  const [muted, setMuted] = useState(true);
+  useEffect(() => {
+    setPlaying(false);
+    setT(0);
+    setDur(paint.duration ?? 0);
+  }, [paint.src, paint.duration]);
+  const toggle = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (v.paused) void v.play().then(() => setPlaying(true)).catch(() => {});
+    else (v.pause(), setPlaying(false));
+  };
+  return (
+    <div className="group relative h-[208px] overflow-hidden rounded-[6px] bg-black ring-1 ring-black/30" data-video-preview>
+      {paint.src && (
+        <video
+          ref={ref}
+          data-video-preview-el
+          src={`${paint.src}#t=0.001`}
+          muted={muted}
+          playsInline
+          preload="auto"
+          loop={paint.playback?.loop !== false}
+          className="absolute inset-0 size-full object-contain"
+          style={{ transform: paint.rotation ? `rotate(${paint.rotation}deg)` : undefined, filter }}
+          onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
+          onDurationChange={(e) => isFinite(e.currentTarget.duration) && setDur(e.currentTarget.duration)}
+          onPause={() => setPlaying(false)}
+          onPlay={() => setPlaying(true)}
+        />
+      )}
+      {paint.src ? (
+        <>
+          <button type="button" data-video-play aria-label={playing ? 'Pause' : 'Play'} aria-pressed={playing} className={`absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80 ${playing ? 'opacity-0 group-hover:opacity-100' : ''}`} onClick={toggle}>
+            {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="translate-x-px" />}
+          </button>
+          <button type="button" data-video-upload className="absolute right-2 top-2 h-6 rounded-[5px] bg-[#0d99ff] px-2.5 text-[11.5px] text-white opacity-0 hover:bg-[#0b85e0] group-hover:opacity-100" onClick={onUpload}>
+            Upload from computer
+          </button>
+          <div className="absolute inset-x-0 bottom-0 flex h-7 items-center gap-1.5 bg-gradient-to-t from-black/70 to-transparent px-2 text-[10.5px] text-white">
+            <input
+              type="range"
+              aria-label="Playhead"
+              data-video-scrub
+              min={0}
+              max={dur || 0}
+              step={0.01}
+              value={Math.min(t, dur || 0)}
+              className="h-3 min-w-0 flex-1 cursor-pointer accent-white"
+              onChange={(e) => {
+                const v = ref.current;
+                const x = parseFloat(e.target.value);
+                if (v) v.currentTime = x;
+                setT(x);
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            />
+            <span data-video-time className="tabular-nums">{clock(t)} / {clock(dur)}</span>
+            <button type="button" aria-label={muted ? 'Unmute' : 'Mute'} className="grid size-5 place-items-center" onClick={() => setMuted(!muted)}>
+              {muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="absolute inset-0 grid place-items-center">
+          <button type="button" data-video-upload className="h-6 rounded-[5px] bg-[#0d99ff] px-2.5 text-[11.5px] text-white hover:bg-[#0b85e0]" onClick={onUpload}>
+            Upload from computer
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

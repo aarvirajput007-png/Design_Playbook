@@ -63,7 +63,7 @@ function diamondCss(p: Paint): string {
 function paintLayer(p: Paint, w = 0, h = 0): string {
   if (p.type === 'IMAGE' && p.src) return `url("${p.src}")`;
   if (p.type === 'LINEAR') return gradientCss(p, w, h);
-  if (p.type === 'PATTERN' || p.type === 'IMAGE') return 'none';
+  if (p.type === 'PATTERN' || p.type === 'IMAGE' || p.type === 'VIDEO') return 'none';
   const c = hexA(p.color, p.opacity);
   return `linear-gradient(${c}, ${c})`;
 }
@@ -74,6 +74,7 @@ export function complexPaint(p: Paint, w: number, h: number): boolean {
   if (!p.visible) return false;
   if (p.blend && p.blend !== 'normal') return true;
   if (p.type === 'PATTERN') return true;
+  if (p.type === 'VIDEO') return !!p.src; // drawn as <video> elements
   if (p.type === 'IMAGE') return !!p.src && (p.fit === 'CROP' || p.fit === 'TILE' || !!(p.rotation && p.rotation % 360) || hasAdjust(p) || p.opacity < 1);
   if (p.type === 'LINEAR') return gradientTurned(p, w, h) || (p.gradient === 'DIAMOND' && !!p.handles);
   return false;
@@ -382,6 +383,33 @@ function sameSubtree(a: BoardDoc, b: BoardDoc, id: string, depth = 0): boolean {
  *  only ever find the real layer. The number is how deep in patterns we are (a pattern of a pattern stops). */
 const Ghost = createContext(0);
 
+/** True inside the prototype player: video paints play there (by their playback settings). On the canvas a video
+ *  paint shows its poster frame, the first frame, still (Figma). */
+export const PlayMedia = createContext(false);
+
+/** One video element of a video paint. On the canvas: the first frame, paused and silent. In the player: Figma's
+ *  playback settings (autoplay, loop, mute; each on unless turned off). Media actions find these by `video`. */
+function VideoEl({ p, style }: { p: Paint; style: CSSProperties }) {
+  const play = useContext(PlayMedia);
+  const ref = useRef<HTMLVideoElement>(null);
+  const pb = p.playback ?? {};
+  const autoplay = play && pb.autoplay !== false;
+  const muted = !play || pb.muted !== false;
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = muted; // React doesn't keep the muted attribute in sync
+    if (autoplay) {
+      // a browser refuses to start a video with sound before a gesture: it starts muted instead
+      void v.play().catch(() => {
+        v.muted = true;
+        void v.play().catch(() => {});
+      });
+    } else v.pause();
+  }, [autoplay, muted, p.src]);
+  return <video ref={ref} data-video-paint={p.id} src={play ? p.src : `${p.src}#t=0.001`} muted={muted} loop={play && pb.loop !== false} playsInline preload="auto" disablePictureInPicture style={{ position: 'absolute', display: 'block', pointerEvents: 'none', ...style }} />;
+}
+
 const imgSizes = new Map<string, { w: number; h: number }>();
 /** An image's own pixel size: the paint's, else measured once per source. */
 function useImageSize(p: Paint): { w: number; h: number } | null {
@@ -471,6 +499,53 @@ function PaintLayer({ p, n, doc, uidKey }: { p: Paint; n: BNode; doc: BoardDoc; 
       <div data-paint-layer="image" style={{ ...base, ...fstyle }}>
         {filter}
         <div style={{ position: 'absolute', left: pl.left, top: pl.top, width: pl.ew, height: pl.eh, transform: pl.rot ? `rotate(${pl.rot}deg)` : undefined, backgroundImage: `url("${p.src}")`, backgroundSize: '100% 100%' }} />
+      </div>
+    );
+  }
+  if (p.type === 'VIDEO') {
+    if (!p.src) return null;
+    const fid = `pf-${uidKey}`;
+    const adj = hasAdjust(p) ? adjustFilter(p.adjust!) : null;
+    const filter = adj ? (
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+        <filter id={fid} colorInterpolationFilters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues={adj.r} />
+            <feFuncG type="table" tableValues={adj.g} />
+            <feFuncB type="table" tableValues={adj.b} />
+          </feComponentTransfer>
+          <feColorMatrix type="saturate" values={String(adj.sat)} />
+        </filter>
+      </svg>
+    ) : null;
+    const fstyle: CSSProperties = { ...base, opacity: p.opacity < 1 ? p.opacity : undefined, filter: adj ? `url(#${fid})` : undefined };
+    const vs = p.imageSize;
+    if (p.fit === 'TILE' && vs) {
+      const tw = Math.max(4, vs.w * (p.scale ?? 1));
+      const th = Math.max(4, vs.h * (p.scale ?? 1));
+      const cols = Math.min(12, Math.ceil(w / tw));
+      const rows = Math.min(12, Math.ceil(h / th));
+      return (
+        <div data-paint-layer="video" style={fstyle}>
+          {filter}
+          {Array.from({ length: cols * rows }, (_, i) => (
+            <VideoEl key={i} p={p} style={{ left: (i % cols) * tw, top: Math.floor(i / cols) * th, width: tw, height: th, objectFit: 'fill' }} />
+          ))}
+        </div>
+      );
+    }
+    if (!vs || (!p.rotation && p.fit !== 'CROP'))
+      return (
+        <div data-paint-layer="video" style={fstyle}>
+          {filter}
+          <VideoEl p={p} style={{ inset: 0, width: '100%', height: '100%', objectFit: p.fit === 'FIT' ? 'contain' : 'cover' }} />
+        </div>
+      );
+    const pl = imagePlacement(p, w, h, vs.w, vs.h);
+    return (
+      <div data-paint-layer="video" style={fstyle}>
+        {filter}
+        <VideoEl p={p} style={{ left: pl.left, top: pl.top, width: pl.ew, height: pl.eh, objectFit: 'fill', transform: pl.rot ? `rotate(${pl.rot}deg)` : undefined }} />
       </div>
     );
   }

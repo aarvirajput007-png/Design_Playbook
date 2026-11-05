@@ -441,9 +441,25 @@ app.post('/api/figma-pastes', express.text({ type: '*/*', limit: '200mb' }), asy
   await writeFile(path.join(PASTE_DIR, name), String(req.body));
   res.json({ ok: true, file: name });
 });
+/** A video for a video paint (Figma's video fill): the file's bytes as they are, kept once by content hash next
+ *  to the board's images and referenced by URL, never inlined into the board. MP4, WebM and QuickTime only. */
+app.post('/api/board-assets', express.raw({ type: '*/*', limit: '200mb' }), async (req, res) => {
+  const bytes = req.body as Buffer;
+  if (!Buffer.isBuffer(bytes) || bytes.length < 16) return void res.status(400).json({ error: 'No file' });
+  const box = bytes.subarray(4, 8).toString('latin1');
+  const brand = bytes.subarray(8, 12).toString('latin1');
+  const ext = bytes.readUInt32BE(0) === 0x1a45dfa3 ? 'webm' : box === 'ftyp' ? (brand === 'qt  ' ? 'mov' : 'mp4') : box === 'moov' || box === 'mdat' || box === 'wide' ? 'mov' : null;
+  if (!ext) return void res.status(415).json({ error: 'Only MP4, WebM and MOV videos can be uploaded' });
+  const name = `${createHash('sha1').update(bytes).digest('hex')}.${ext}`;
+  await mkdir(ASSET_DIR, { recursive: true });
+  await writeFile(path.join(ASSET_DIR, name), bytes, { flag: 'wx' }).catch(() => {}); // already there: same content
+  res.json({ src: `/api/board-assets/${name}`, bytes: bytes.length });
+});
 app.get('/api/board-assets/:file', (req, res) => {
-  if (!/^[a-f0-9]{40}\.(png|jpg|gif|webp|svg)$/.test(req.params.file)) return void res.status(400).end();
+  if (!/^[a-f0-9]{40}\.(png|jpg|gif|webp|svg|mp4|webm|mov)$/.test(req.params.file)) return void res.status(400).end();
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  // a QuickTime file is served as MP4 so Chrome plays the H.264 inside it; video is streamed with Range requests
+  if (req.params.file.endsWith('.mov')) res.type('video/mp4');
   res.sendFile(path.join(ASSET_DIR, req.params.file), (err) => err && !res.headersSent && res.status(404).end());
 });
 app.delete('/api/boards/:id', async (req, res) => {

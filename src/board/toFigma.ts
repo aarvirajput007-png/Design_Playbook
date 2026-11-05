@@ -17,8 +17,9 @@ const rgba = (hex: string, a: number) => {
 
 function paints(ps: Paint[], w = 0, h = 0): FPaint[] {
   return ps
-    // a pattern's source is a layer that may not be in the copy: Figma gets the rest of the paints
-    .filter((p) => p.visible && p.type !== 'PATTERN' && (p.type !== 'IMAGE' || p.src))
+    // a pattern's source is a layer that may not be in the copy, and a video needs Figma's own video upload
+    // (the paste can't carry one): Figma gets the rest of the paints
+    .filter((p) => p.visible && p.type !== 'PATTERN' && p.type !== 'VIDEO' && (p.type !== 'IMAGE' || p.src))
     .map((p): FPaint => ({ ...paintOut(p, w, h), ...(p.blend && p.blend !== 'normal' ? { blend: p.blend } : {}) }) as FPaint);
 }
 
