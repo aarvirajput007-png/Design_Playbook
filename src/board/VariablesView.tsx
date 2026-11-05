@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { SwatchPopover } from './ColorPicker';
 import { ChevronDown, ChevronRight, Hash, Link2, Maximize2, Minimize2, MoreHorizontal, PanelLeft, Pencil, Plus, Search, ToggleRight, Type, Unlink, X } from 'lucide-react';
 import type { EditorCtx } from './actions';
 import { uid } from './doc';
@@ -653,10 +654,7 @@ function ValueCell({ store, v, mode, onChange, onAlias }: { store: VarStore; v: 
     const c: ColorValue = isColor(raw) ? raw : { c: '#000000', a: 1 };
     return (
       <span className="group/c flex h-7 items-center gap-1.5 rounded-md px-1.5 hover:bg-[#2c2c2c]">
-        <label className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[3px] ring-1 ring-white/20" style={{ background: 'repeating-conic-gradient(#666 0% 25%, #999 0% 50%) 50% / 6px 6px' }}>
-          <span className="absolute inset-0" style={{ background: c.c, opacity: c.a }} />
-          <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={c.c.toLowerCase()} onChange={(e) => onChange({ ...c, c: e.target.value.toUpperCase() })} />
-        </label>
+        <SwatchPopover color={c.c} opacity={c.a} onPick={(x) => onChange({ ...c, c: x })} onOpacity={(a) => onChange({ ...c, a })} />
         <CommitInput className="w-[64px] uppercase" value={c.c.replace('#', '')} onCommit={(x) => /^[0-9a-f]{6}$/i.test(x.replace('#', '')) && onChange({ ...c, c: `#${x.replace('#', '').toUpperCase()}` })} />
         <CommitInput className="w-[38px] text-right text-[#9a9a9a]" value={`${Math.round(c.a * 100)}%`} onCommit={(x) => !isNaN(parseFloat(x)) && onChange({ ...c, a: Math.max(0, Math.min(100, parseFloat(x))) / 100 })} />
         <button className="ml-auto grid size-5 place-items-center rounded text-[#9a9a9a] opacity-0 hover:text-white group-hover/c:opacity-100" title="Create alias" onClick={(e) => onAlias(e.clientX + 300, e.clientY)}>

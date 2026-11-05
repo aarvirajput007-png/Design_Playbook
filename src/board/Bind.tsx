@@ -4,6 +4,7 @@ import type { EditorCtx } from './actions';
 import { setProps } from './doc';
 import { VariablePicker, VarIcon, ModeMenu, modeTags } from './VarPicker';
 import { NumField, Sub } from './ui';
+import { SwatchPopover } from './ColorPicker';
 import { fits, isColor, leafOf, modeCtx, resolveVar, type BindKey, type Variable } from './vars';
 import type { BNode, Paint } from './types';
 
@@ -172,10 +173,7 @@ export function SelectionColors({ ctx, ids }: { ctx: EditorCtx; ids: string[] })
                 <VarPill ctx={ctx} v={v} full onSwap={(ev) => setPicker({ ...anchorAt(ev), entry: e })} onDetach={() => apply(e, { var: undefined })} />
               ) : (
                 <span className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
-                  <label className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[3px] ring-1 ring-white/15">
-                    <span className="absolute inset-0" style={{ background: e.color, opacity: e.opacity }} />
-                    <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={e.color.toLowerCase()} onChange={(x) => apply(e, { color: x.target.value.toUpperCase() })} />
-                  </label>
+                  <SwatchPopover color={e.color} opacity={e.opacity} onPick={(c) => apply(e, { color: c })} />
                   <span className="text-[11px] uppercase text-white">{e.color.replace('#', '')}</span>
                   {e.opacity < 1 && <span className="text-[11px] text-[#9a9a9a]">{Math.round(e.opacity * 100)}%</span>}
                   {store?.vars.length ? (

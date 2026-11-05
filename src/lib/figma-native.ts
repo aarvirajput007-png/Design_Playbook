@@ -120,7 +120,7 @@ function paintOf(p: Exclude<Paint, { type: 'IMAGE' }>): Change {
       ? solid(p.color)
       : {
           type: p.type,
-          opacity: 1,
+          opacity: p.paintOpacity ?? 1,
           visible: true,
           blendMode: 'NORMAL',
           transform: p.type === 'GRADIENT_LINEAR' ? gradientTransform(p.angle) : radialTransform(p.cx ?? 0.5, p.cy ?? 0.5, p.rx ?? 0.5, p.ry ?? 0.5), // radial, angular and diamond all centre on (cx, cy)

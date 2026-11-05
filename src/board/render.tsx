@@ -13,10 +13,12 @@ export function hexA(hex: string, a = 1): string {
 
 /** A gradient paint as CSS: linear at its angle, radial and diamond from their centre, angular as a conic sweep. */
 export function gradientCss(p: Paint): string {
+  // a gradient with its own stops also has a whole-paint opacity (Figma's row opacity) on top of each stop's alpha
+  const k = p.stops?.length ? p.opacity : 1;
   const list = stopsOf(p)
     .slice()
     .sort((a, b) => a.pos - b.pos)
-    .map((s) => `${hexA(s.color, s.opacity)} ${Math.round(s.pos * 1000) / 10}%`)
+    .map((s) => `${hexA(s.color, s.opacity * k)} ${Math.round(s.pos * 1000) / 10}%`)
     .join(', ');
   const cx = Math.round((p.center?.x ?? 0.5) * 1000) / 10;
   const cy = Math.round((p.center?.y ?? 0.5) * 1000) / 10;

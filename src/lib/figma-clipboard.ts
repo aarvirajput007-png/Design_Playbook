@@ -126,7 +126,7 @@ function paintsOf(list: Any[] | undefined, ctx: Ctx): Paint[] {
     if (p.type === 'SOLID') out.push({ id: uid(), type: 'SOLID', color: hexOf(p.color), opacity: r2((p.color?.a ?? 1) * op), visible });
     else if (p.type?.startsWith('GRADIENT')) {
       // Figma's gradient as itself: its kind, every stop, and the angle / centre / radii read off its transform
-      const stops = (p.stops ?? []).map((st: Any) => ({ pos: r2(st.position ?? 0), color: hexOf(st.color), opacity: r2((st.color?.a ?? 1) * op) }));
+      const stops = (p.stops ?? []).map((st: Any) => ({ pos: r2(st.position ?? 0), color: hexOf(st.color), opacity: r2(st.color?.a ?? 1) }));
       const kind = p.type === 'GRADIENT_RADIAL' ? 'RADIAL' : p.type === 'GRADIENT_ANGULAR' ? 'ANGULAR' : p.type === 'GRADIENT_DIAMOND' ? 'DIAMOND' : 'LINEAR';
       const t = p.transform ?? { m00: 1, m01: 0, m02: 0, m10: 0, m11: 1, m12: 0 };
       const det = t.m00 * t.m11 - t.m01 * t.m10 || 1;
@@ -143,7 +143,7 @@ function paintsOf(list: Any[] | undefined, ctx: Ctx): Paint[] {
         stops,
         color: stops[0]?.color ?? '#000000',
         to: stops[stops.length - 1]?.color ?? '#ffffff',
-        opacity: stops[0]?.opacity ?? op,
+        opacity: r2(op), // Figma's paint opacity, separate from each stop's alpha
         visible,
         ...(kind === 'LINEAR' ? { angle } : { center: { x: r2(cx), y: r2(cy) }, radius: { x: r2(Math.hypot(bx - cx, by - cy)), y: r2(Math.hypot(ex - cx, ey - cy)) }, ...(kind === 'ANGULAR' ? { angle: Math.round(((Math.atan2(by - cy, bx - cx) * 180) / Math.PI) * 10) / 10 } : {}) }),
       });

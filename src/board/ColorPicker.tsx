@@ -333,12 +333,13 @@ export function PaintPopover({
   const type: PaintKind = paint.type === 'LINEAR' ? 'GRADIENT' : paint.type === 'IMAGE' ? 'IMAGE' : 'SOLID';
   const stops = stopsOfPaint(paint);
   const cur = stops[Math.min(sel, stops.length - 1)];
-  const setStops = (next: Stop[], live: boolean) => onChange({ stops: next, color: [...next].sort((a, b) => a.pos - b.pos)[0].color, to: [...next].sort((a, b) => a.pos - b.pos)[next.length - 1].color, opacity: 1 }, live);
+  // stops keep their own alpha; the paint's opacity (the row's %) is left as it is
+  const setStops = (next: Stop[], live: boolean) => onChange({ stops: next, color: [...next].sort((a, b) => a.pos - b.pos)[0].color, to: [...next].sort((a, b) => a.pos - b.pos)[next.length - 1].color }, live);
   const setType = (t: PaintKind) => {
     if (t === type) return;
     if (t === 'IMAGE') return onPickImage?.();
     if (t === 'SOLID') onChange({ type: 'SOLID', color: cur?.color ?? paint.color, opacity: cur?.opacity ?? paint.opacity }, false);
-    else onChange({ type: 'LINEAR', gradient: 'LINEAR', angle: 180, stops: [{ pos: 0, color: paint.color, opacity: paint.opacity }, { pos: 1, color: paint.color, opacity: 0 }] }, false);
+    else onChange({ type: 'LINEAR', gradient: 'LINEAR', angle: 180, stops: [{ pos: 0, color: paint.color, opacity: 1 }, { pos: 1, color: paint.color, opacity: 0 }], opacity: paint.opacity }, false);
     setSel(0);
   };
   const box: CSSProperties = { left: Math.max(8, anchor.x - W - 16), top, width: W };

@@ -8,7 +8,7 @@
 type RGBA = { r: number; g: number; b: number; a: number };
 export type Paint =
   | { type: 'SOLID'; color: RGBA }
-  | { type: 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL' | 'GRADIENT_ANGULAR' | 'GRADIENT_DIAMOND'; angle: number; stops: { pos: number; color: RGBA }[]; cx?: number; cy?: number; rx?: number; ry?: number }
+  | { type: 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL' | 'GRADIENT_ANGULAR' | 'GRADIENT_DIAMOND'; angle: number; stops: { pos: number; color: RGBA }[]; cx?: number; cy?: number; rx?: number; ry?: number; paintOpacity?: number }
   /** a raster image (data: or same-origin URL); embedded into the Figma paste */
   | { type: 'IMAGE'; src: string; fit: 'FILL' | 'FIT'; opacity?: number };
 export interface Effect {

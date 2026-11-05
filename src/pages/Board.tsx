@@ -409,6 +409,8 @@ function Editor({ initial }: { initial: BoardDoc }) {
       if (presenting || document.querySelector('[data-board-modal]')) return;
       // the colour popover owns Delete / Backspace (it removes the selected gradient stop) and Escape
       if (document.querySelector('[data-paint-popover]') && ['Delete', 'Backspace', 'Escape'].includes(e.key)) return;
+      // any open settings card (effect, interaction) takes Escape itself: it must not also select the parent
+      if (e.key === 'Escape' && document.querySelector('[data-fx-popover], [data-interaction-card], [data-bar-picker], [data-action-menu]')) return;
       // text being edited keeps its own keys, except the text-style shortcuts
       if (typing(e.target)) {
         if (c.store.editingText) {

@@ -22,6 +22,7 @@ function paints(ps: Paint[]): FPaint[] {
             type: (p.gradient === 'RADIAL' ? 'GRADIENT_RADIAL' : p.gradient === 'ANGULAR' ? 'GRADIENT_ANGULAR' : p.gradient === 'DIAMOND' ? 'GRADIENT_DIAMOND' : 'GRADIENT_LINEAR') as 'GRADIENT_LINEAR',
             angle: p.angle ?? 180,
             stops: stopsOf(p).map((s) => ({ pos: s.pos, color: rgba(s.color, s.opacity) })),
+            paintOpacity: p.stops?.length ? p.opacity : 1,
             cx: p.center?.x,
             cy: p.center?.y,
             rx: p.radius?.x,

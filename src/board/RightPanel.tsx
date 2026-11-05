@@ -1796,7 +1796,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                     <Unlink size={12} />
                   </button>
                 )}
-                {p.type === 'SOLID' && !p.var && (
+                {(p.type === 'SOLID' || p.stops?.length || p.type === 'IMAGE') && (
                   <input
                     className="w-9 bg-transparent text-right text-[11px] text-white outline-none"
                     defaultValue={`${Math.round(p.opacity * 100)}%`}
@@ -1942,6 +1942,8 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
   useEffect(() => {
     const k = (ev: KeyboardEvent) => {
       if (ev.key !== 'Escape') return;
+      // a colour popover opened from this card is on top: it closes first, this card stays
+      if (document.querySelector('[data-paint-popover]')) return;
       ev.stopImmediatePropagation();
       commit();
       close();
