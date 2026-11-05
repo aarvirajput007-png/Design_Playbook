@@ -317,9 +317,11 @@ function inView(el: Element, root: Element): boolean {
   const r = el.getBoundingClientRect();
   const hit = (b: DOMRect) => r.right > b.left + 0.5 && r.left < b.right - 0.5 && r.bottom > b.top + 0.5 && r.top < b.bottom - 0.5;
   if (!hit(root.getBoundingClientRect())) return false;
-  for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement) {
+  for (let a: Element | null = el; a && a !== root.parentElement; a = a.parentElement) {
     const o = getComputedStyle(a);
-    if ((o.overflowX !== 'visible' || o.overflowY !== 'visible') && !hit(a.getBoundingClientRect())) return false;
+    // a parked layer at opacity 0 (a dialog waiting to fade in) isn't on screen either
+    if (parseFloat(o.opacity) === 0) return false;
+    if (a !== el && (o.overflowX !== 'visible' || o.overflowY !== 'visible') && !hit(a.getBoundingClientRect())) return false;
   }
   return true;
 }
