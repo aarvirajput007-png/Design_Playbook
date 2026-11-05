@@ -5,6 +5,7 @@
  * whose rendered box differs from that truth: as opened, and after the Board re-runs auto layout
  * (which it does on the first edit). Zero mismatches means the Board shows the design exactly.
  */
+import { TECHNIQUES } from '../iris/taxonomy';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { NodeView } from '../board/render';
@@ -788,7 +789,7 @@ export async function behaviourCheck(C: (p: { k: unknown }) => React.ReactNode, 
 
 /* ---------- the basics gate: everything a design must pass before anyone looks at it ---------- */
 
-export type BasicsCheck = 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type';
+export type BasicsCheck = 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type' | 'iris';
 export interface BasicsResult {
   pass: boolean;
   sections: { key: BasicsCheck; name: string; pass: boolean; findings: string[]; waived: string[] }[];
@@ -804,7 +805,7 @@ const offGrid = (v: number) => v > 2 && Math.abs(v / 4 - Math.round(v / 4)) > 0.
  * Craft + lint on every screen, continuity across states of a page, spacing on the 4px grid, the same
  * component at the same size on every screen, and one type scale. Any failure blocks the handover.
  */
-export async function basicsCheck(d: { screens: { name: string; page?: string; C: (p: { k: never }) => unknown }[]; allowShift?: { text: string }[]; waivers?: { check: BasicsCheck; match: string; why: string }[] }, kit: unknown, w = 1280, h = 800): Promise<BasicsResult> {
+export async function basicsCheck(d: { intents?: { op: string; text: string }[]; iris?: { op: string; technique: string; why: string; example?: string }[]; screens: { name: string; page?: string; pins?: { tech: string }[]; C: (p: { k: never }) => unknown }[]; allowShift?: { text: string }[]; waivers?: { check: BasicsCheck; match: string; why: string }[] }, kit: unknown, w = 1280, h = 800): Promise<BasicsResult> {
   const allow = d.allowShift ?? [];
   const allowed = (k: string) => allow.some((a) => k === a.text || k.startsWith(a.text + ' #'));
   const craftF: string[] = [];
@@ -876,6 +877,7 @@ export async function basicsCheck(d: { screens: { name: string; page?: string; C
       { key: 'grid', name: 'Spacing on the 4px grid', findings: [...gridF.values()] },
       { key: 'component', name: 'Same control, same size everywhere', findings: compF },
       { key: 'type', name: 'One type scale', findings: typeF },
+      { key: 'iris', name: 'Iris: every intent carried by real techniques', findings: irisFindings(d) },
     ] as { key: BasicsCheck; name: string; findings: string[] }[]
   ).map((x) => {
     // a waiver names the check, a phrase in the finding and the reason; waived findings are still reported
@@ -968,4 +970,24 @@ export async function prototypeCheck(d: { screens: { id: string; name: string; C
     { key: 'craft', name: 'Prototype: one motion scale', findings: motion },
     { key: 'craft', name: 'Prototype: nothing clickable goes nowhere', findings: dead },
   ].map((x) => ({ ...x, key: x.key as BasicsCheck, waived: [], pass: x.findings.length === 0 }));
+}
+
+/** The Iris plan is a design input, not a label: every intent has techniques chosen for it before designing,
+ *  each chosen technique is pinned where a screen applies it, and every pin names a real Iris technique. */
+function irisFindings(d: { intents?: { op: string; text: string }[]; iris?: { op: string; technique: string; why: string; example?: string }[]; screens: { name: string; pins?: { tech: string }[] }[] }): string[] {
+  const out: string[] = [];
+  const ids = new Map(TECHNIQUES.map((t) => [t.id, t]));
+  const plan = d.iris ?? [];
+  if (!plan.length) return ['No Iris plan: choose techniques for each intent (with why and the real example followed) before designing'];
+  for (const it of d.intents ?? []) if (!plan.some((p) => p.op === it.op)) out.push(`intent "${it.op}: ${it.text.slice(0, 50)}" has no Iris technique chosen`);
+  const pinned = new Set(d.screens.flatMap((s) => (s.pins ?? []).map((p) => p.tech)));
+  for (const p of plan) {
+    const t = ids.get(p.technique);
+    if (!t) out.push(`"${p.technique}" is not an Iris technique`);
+    else if (t.op !== p.op) out.push(`"${t.name}" is a ${t.op} technique, planned under ${p.op}`);
+    if (!p.why?.trim()) out.push(`"${p.technique}" has no reason`);
+    if (!pinned.has(p.technique)) out.push(`"${t?.name ?? p.technique}" was planned but no screen pins where it's applied`);
+  }
+  for (const s of d.screens) for (const p of s.pins ?? []) if (!ids.has(p.tech)) out.push(`${s.name.slice(0, 3)} pin "${p.tech}" is not an Iris technique`);
+  return out;
 }

@@ -77,7 +77,10 @@ export interface FinalDesign {
    *  page (e.g. chart axis labels when the chart narrows), each with the reason. Everything else must stay put. */
   allowShift?: { text: string; why: string }[];
   /** Basics-gate waivers, each accepted by Noor: the check, a phrase from the finding, and why it's right. */
+  /** The Iris plan, made before designing: for each intent, the Iris techniques the screens will use, why, and the
+   *  real example being followed (an Iris study id or a library component id with verified Seen-in references) */
+  iris?: { op: OperationId; technique: string; why: string; example?: string }[];
   /** the clickable prototype (Elena), built into the Board on export */
   prototype?: Prototype;
-  waivers?: { check: 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type'; match: string; why: string }[];
+  waivers?: { check: 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type' | 'iris'; match: string; why: string }[];
 }

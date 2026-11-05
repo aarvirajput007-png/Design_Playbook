@@ -118,6 +118,9 @@ the rendered screens and their own profile.
    blank, each with findings tied to a screen and a layer:
    - **Lessons** — every lesson in `data/studio-lessons.json`, pass or fail. Any repeat fails the set.
    - **Basics gate** — the full report, run by Noor herself after the designer's last change.
+   - **Iris** — each planned technique applied well, judged against its Iris study and real
+     examples; techniques misused (e.g. a status colour that fights gain/loss red and green); better
+     techniques missed. The Iris gate passing only proves the plan was followed, not that it was good.
    - **Taste** — hierarchy, restraint, rhythm, the signature move; would this pass as premium,
      distinctive product UI next to the owner's references?
    - **Design system** — kit tokens only, one component per job, the same component the same
@@ -292,6 +295,15 @@ wireframe's structure came from a reference, set `wireframe.inspiredBy` to that 
 Jules builds the final screens in code under `src/studio/designs/<project>.tsx`, registered in
 `src/studio/designs/index.ts`, typed by `designs/types.ts`:
 
+0. **The Iris plan, before anything is drawn.** Iris (`src/iris/taxonomy.ts`, the studies in
+   `src/iris/studies.tsx`, and each technique's library components with verified Seen-in references)
+   is the team's store of how leading products solve design problems — proven work, not labels.
+   Arjun and Elena choose, for every intent, the Iris techniques the screens will use, each with why
+   it fits this brief and the real example being followed (a study id or a component with Seen-in);
+   Noor's direction names the techniques the visual language must carry. Written to the design's
+   `iris` field. Jules designs from it: each chosen technique is applied and pinned where it shows.
+   The basics gate's Iris section fails a design with no plan, an intent with no technique, a
+   planned technique that no screen applies, or a pin that isn't a real technique.
 1. **Intents first.** Two to four `intents`, each an Iris operation (differentiate, group,
    sequence, infer) with what the screens must do for this brief.
 2. **Compose from techniques, then the kit.** Each screen is a 1280×800 component built from the
