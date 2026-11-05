@@ -1,13 +1,94 @@
 {
   "about": "Every time the owner catches something the team should have caught. Each entry names the role that owned it and what now prevents it (lesson, gate, or library). The measure of the team is this list trending to zero.",
   "entries": [
-    { "at": "2026-11-05", "project": "mc-ai-website", "caught": "Font sizes differ and UI 'dances' between states 01 and 02", "owner": ["noor", "jules"], "now": "L1 + continuity and basics gates" },
-    { "at": "2026-11-05", "project": "mc-ai-website", "caught": "No prototype — prototyping skipped", "owner": ["elena"], "now": "prototype gate (final design step 9)" },
-    { "at": "2026-11-06", "project": "mc-ai-website", "caught": "Iris used only to label, not as a design input", "owner": ["arjun", "elena", "jules", "noor"], "now": "L6 + Iris gate" },
-    { "at": "2026-11-06", "project": "adunbox-reporting-copilot", "caught": "No design to see after ~75 min of planning documents", "owner": ["process"], "now": "Design loop: draw first, documents after the pick" },
-    { "at": "2026-11-06", "project": "adunbox-reporting-copilot", "caught": "v1 noisy, not calming: two figures per cell, colour on every row, mono chrome, stacked Co-pilot, clipped chips (rated 4–5)", "owner": ["noor", "jules"], "now": "L7 + Noor's cut with budgets + Arthur's visual verdict" },
-    { "at": "2026-11-06", "project": "adunbox-reporting-copilot", "caught": "A/B/C flat, dead, no soul; premium bar not met", "owner": ["noor", "jules"], "now": "L7 round 2 + reference wall + craft library (in progress)" },
-    { "at": "2026-11-06", "project": "adunbox-reporting-copilot", "caught": "No shadows or depth: design system rules treated as a ceiling", "owner": ["noor", "jules"], "now": "L8 + craft library elevation recipes" },
-    { "at": "2026-11-06", "project": "adunbox-reporting-copilot", "caught": "Roles feel like interns with titles: an art director without art-direction knowledge", "owner": ["process"], "now": "craft library, style frame before design, calibration against owner scores, this log" }
+    {
+      "at": "2026-11-05",
+      "project": "mc-ai-website",
+      "caught": "Font sizes differ and UI 'dances' between states 01 and 02",
+      "owner": [
+        "noor",
+        "jules"
+      ],
+      "now": "L1 + continuity and basics gates"
+    },
+    {
+      "at": "2026-11-05",
+      "project": "mc-ai-website",
+      "caught": "No prototype — prototyping skipped",
+      "owner": [
+        "elena"
+      ],
+      "now": "prototype gate (final design step 9)"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "mc-ai-website",
+      "caught": "Iris used only to label, not as a design input",
+      "owner": [
+        "arjun",
+        "elena",
+        "jules",
+        "noor"
+      ],
+      "now": "L6 + Iris gate"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "adunbox-reporting-copilot",
+      "caught": "No design to see after ~75 min of planning documents",
+      "owner": [
+        "process"
+      ],
+      "now": "Design loop: draw first, documents after the pick"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "adunbox-reporting-copilot",
+      "caught": "v1 noisy, not calming: two figures per cell, colour on every row, mono chrome, stacked Co-pilot, clipped chips (rated 4–5)",
+      "owner": [
+        "noor",
+        "jules"
+      ],
+      "now": "L7 + Noor's cut with budgets + Arthur's visual verdict"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "adunbox-reporting-copilot",
+      "caught": "A/B/C flat, dead, no soul; premium bar not met",
+      "owner": [
+        "noor",
+        "jules"
+      ],
+      "now": "L7 round 2 + reference wall + craft library (in progress)"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "adunbox-reporting-copilot",
+      "caught": "No shadows or depth: design system rules treated as a ceiling",
+      "owner": [
+        "noor",
+        "jules"
+      ],
+      "now": "L8 + craft library elevation recipes"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "adunbox-reporting-copilot",
+      "caught": "Roles feel like interns with titles: an art director without art-direction knowledge",
+      "owner": [
+        "process"
+      ],
+      "now": "craft library, style frame before design, calibration against owner scores, this log"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "adunbox-reporting-copilot",
+      "caught": "Round 2 improved but still below the bar (designers self-rated 6–6.5)",
+      "owner": [
+        "noor",
+        "jules"
+      ],
+      "now": "craft library + premium base kit before round 3"
+    }
   ]
 }
