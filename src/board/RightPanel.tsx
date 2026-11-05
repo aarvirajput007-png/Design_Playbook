@@ -86,8 +86,8 @@ import { fxUI } from './fxui';
 import { download, exportNode } from './exporter';
 import { fileToDataUrl } from './Canvas';
 import { AddBtn, C, HexField, IconBtn, NumField, RemoveBtn, Section, Seg, SegBtn, Select, Sub, Swatch, TextField } from './ui';
-import { smoothShadowLayers } from './render';
-import { isFrameish, type Align, type BNode, type Effect, type LayoutGuide, type Paint, type Sizing } from './types';
+import { gradientCss, smoothShadowLayers } from './render';
+import { isFrameish, stopsOf, type Align, type BNode, type Effect, type LayoutGuide, type Paint, type Sizing } from './types';
 
 export const FONTS = ['Inter', 'Roboto', 'DM Sans', 'Space Grotesk', 'JetBrains Mono', 'Poppins', 'Playfair Display', 'IBM Plex Sans', 'Georgia', 'Helvetica', 'Arial', 'Times New Roman', 'system-ui'];
 const WEIGHTS = [
@@ -1738,17 +1738,22 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
               </div>
               {kind === 'fills' && (
                 <Select
-                  value={p.type}
+                  value={p.type === 'LINEAR' ? (p.gradient ?? 'LINEAR') : p.type}
                   options={[
                     { value: 'SOLID', label: 'Solid' },
                     { value: 'LINEAR', label: 'Linear' },
+                    { value: 'RADIAL', label: 'Radial' },
+                    { value: 'ANGULAR', label: 'Angular' },
+                    { value: 'DIAMOND', label: 'Diamond' },
                     { value: 'IMAGE', label: 'Image' },
                   ]}
-                  onChange={(v) => {
+                  onChange={(v: string) => {
                     if (v === 'IMAGE') {
                       editIdx.current = i;
                       imgInput.current?.click();
-                    } else update(i, { type: v, to: p.to ?? '#FFFFFF' });
+                    } else if (v === 'SOLID') update(i, { type: 'SOLID' });
+                    // Figma's gradient kinds: keep the stops, start a new gradient from the solid colour to white
+                    else update(i, { type: 'LINEAR', gradient: v as Paint['gradient'], stops: p.type === 'LINEAR' ? stopsOf(p) : [{ pos: 0, color: p.color, opacity: p.opacity }, { pos: 1, color: '#FFFFFF', opacity: p.opacity }], angle: p.angle ?? (v === 'LINEAR' ? 180 : 0) });
                   }}
                   width={22}
                 />
@@ -1761,16 +1766,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
           );
         })
       )}
-      {same &&
-        paints.map((p, i) =>
-          p.type === 'LINEAR' ? (
-            <div key={`to${p.id}`} className="flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
-              <span className="text-[10px] text-[#8c8c8c]">to</span>
-              <Swatch color={p.to ?? '#FFFFFF'} onPick={(c) => update(i, { to: c }, true)} />
-              <HexField color={p.to ?? '#FFFFFF'} onChange={(c) => update(i, { to: c })} />
-            </div>
-          ) : null,
-        )}
+      {same && paints.map((p, i) => (p.type === 'LINEAR' ? <GradientStops key={`g${p.id}`} p={p} onChange={(patch, live) => update(i, patch, live)} onCommit={ap.commit} /> : null))}
       {kind === 'fills' && same && styles.length > 0 && paints.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {styles.map((s) => (
@@ -3021,6 +3017,56 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/** Figma's gradient controls under a fill: a preview bar, the angle, and every stop with its position, colour and opacity. */
+function GradientStops({ p, onChange, onCommit }: { p: Paint; onChange: (patch: Partial<Paint>, live?: boolean) => void; onCommit: () => void }) {
+  const stops = stopsOf(p);
+  const set = (next: { pos: number; color: string; opacity: number }[], live = false) => onChange({ stops: next, color: next[0].color, to: next[next.length - 1].color, opacity: next[0].opacity }, live);
+  const kind = p.gradient ?? 'LINEAR';
+  return (
+    <div data-gradient-stops className="flex flex-col gap-1.5 rounded-[6px] bg-[#232323] p-2">
+      <div className="h-3 rounded-[3px] border border-white/10" style={{ background: gradientCss({ ...p, gradient: 'LINEAR', angle: 90 }) }} />
+      {(kind === 'LINEAR' || kind === 'ANGULAR') && (
+        <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <span className="text-[#b3b3b3]">Angle</span>
+          <NumField value={p.angle ?? (kind === 'LINEAR' ? 180 : 0)} suffix="°" decimals={0} min={-360} max={360} onChange={(v) => onChange({ angle: v }, true)} onCommit={onCommit} />
+        </div>
+      )}
+      {(kind === 'RADIAL' || kind === 'DIAMOND' || kind === 'ANGULAR') && (
+        <div className="grid grid-cols-2 gap-1.5">
+          <NumField label="X" title="Centre, % of the width" value={Math.round((p.center?.x ?? 0.5) * 100)} suffix="%" decimals={0} onChange={(v) => onChange({ center: { x: v / 100, y: p.center?.y ?? 0.5 } }, true)} onCommit={onCommit} />
+          <NumField label="Y" title="Centre, % of the height" value={Math.round((p.center?.y ?? 0.5) * 100)} suffix="%" decimals={0} onChange={(v) => onChange({ center: { x: p.center?.x ?? 0.5, y: v / 100 } }, true)} onCommit={onCommit} />
+        </div>
+      )}
+      <div className="flex items-center justify-between text-[11px] text-[#b3b3b3]">
+        <span>Stops</span>
+        <AddBtn
+          title="Add stop"
+          onClick={() => {
+            // a new stop halfway along the widest gap, in the colour already there
+            const sorted = [...stops].sort((a, b) => a.pos - b.pos);
+            let at = 0;
+            for (let k = 1; k < sorted.length; k++) if (sorted[k].pos - sorted[k - 1].pos > sorted[at + 1 < sorted.length ? at + 1 : at].pos - sorted[at].pos) at = k - 1;
+            const a = sorted[at];
+            const b = sorted[Math.min(at + 1, sorted.length - 1)];
+            set([...sorted.slice(0, at + 1), { pos: Math.round(((a.pos + b.pos) / 2) * 100) / 100, color: a.color, opacity: a.opacity }, ...sorted.slice(at + 1)]);
+          }}
+        />
+      </div>
+      {stops.map((s, k) => (
+        <div key={k} data-gradient-stop className="grid grid-cols-[52px_1fr_22px] items-center gap-1.5">
+          <NumField value={Math.round(s.pos * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => set(stops.map((x, j) => (j === k ? { ...x, pos: v / 100 } : x)), true)} onCommit={onCommit} />
+          <div className="flex h-7 items-center gap-1.5 rounded-[5px] bg-[#383838] px-1.5">
+            <Swatch color={s.color} opacity={s.opacity} onPick={(c) => set(stops.map((x, j) => (j === k ? { ...x, color: c } : x)), true)} onCommit={onCommit} />
+            <HexField color={s.color} onChange={(c) => set(stops.map((x, j) => (j === k ? { ...x, color: c } : x)))} />
+            <NumField value={Math.round(s.opacity * 100)} suffix="%" decimals={0} min={0} max={100} width={50} onChange={(v) => set(stops.map((x, j) => (j === k ? { ...x, opacity: v / 100 } : x)), true)} onCommit={onCommit} />
+          </div>
+          {stops.length > 2 ? <RemoveBtn title="Remove stop" onClick={() => set(stops.filter((_, j) => j !== k))} /> : <span />}
+        </div>
+      ))}
     </div>
   );
 }

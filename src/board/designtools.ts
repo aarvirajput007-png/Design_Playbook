@@ -1,4 +1,5 @@
 /** Dark versions and code export — pure functions over the board model. */
+import { gradientCss } from './render';
 import { descendants, duplicate, type Draft } from './doc';
 import { cssForVariables, cssVarName } from './vars';
 
@@ -199,7 +200,7 @@ function styleFor(doc: BoardDoc, n: BNode, parent: BNode | null, root: boolean):
     s['white-space'] = n.sizeH === 'HUG' ? 'pre' : 'pre-wrap';
   } else if (!n.svg && !['VECTOR', 'POLYGON', 'STAR', 'LINE', 'ARROW'].includes(n.type) && fills.length) {
     const layers = [...fills].reverse().map((f) =>
-      f.type === 'IMAGE' ? `url("${f.src}") center / ${f.fit === 'FIT' ? 'contain' : 'cover'} no-repeat` : f.type === 'LINEAR' ? `linear-gradient(180deg, ${rgba(f.color, f.opacity)}, ${rgba(f.to ?? '#ffffff', f.opacity)})` : rgba(f.color, f.opacity),
+      f.type === 'IMAGE' ? `url("${f.src}") center / ${f.fit === 'FIT' ? 'contain' : 'cover'} no-repeat` : f.type === 'LINEAR' ? gradientCss(f) : rgba(f.color, f.opacity),
     );
     s.background = layers.length === 1 && !layers[0].includes('(') ? layers[0] : layers.join(', ');
   }

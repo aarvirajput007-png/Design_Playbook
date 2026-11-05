@@ -125,9 +125,28 @@ function paintsOf(list: Any[] | undefined, ctx: Ctx): Paint[] {
     const op = p.opacity ?? 1;
     if (p.type === 'SOLID') out.push({ id: uid(), type: 'SOLID', color: hexOf(p.color), opacity: r2((p.color?.a ?? 1) * op), visible });
     else if (p.type?.startsWith('GRADIENT')) {
-      const stops = p.stops ?? [];
-      if (stops.length > 2 || p.type !== 'GRADIENT_LINEAR') ctx.notes.add('gradients with more than two stops or non-linear gradients are simplified to two colours');
-      out.push({ id: uid(), type: 'LINEAR', color: hexOf(stops[0]?.color), to: hexOf(stops[stops.length - 1]?.color), opacity: r2((stops[0]?.color?.a ?? 1) * op), visible });
+      // Figma's gradient as itself: its kind, every stop, and the angle / centre / radii read off its transform
+      const stops = (p.stops ?? []).map((st: Any) => ({ pos: r2(st.position ?? 0), color: hexOf(st.color), opacity: r2((st.color?.a ?? 1) * op) }));
+      const kind = p.type === 'GRADIENT_RADIAL' ? 'RADIAL' : p.type === 'GRADIENT_ANGULAR' ? 'ANGULAR' : p.type === 'GRADIENT_DIAMOND' ? 'DIAMOND' : 'LINEAR';
+      const t = p.transform ?? { m00: 1, m01: 0, m02: 0, m10: 0, m11: 1, m12: 0 };
+      const det = t.m00 * t.m11 - t.m01 * t.m10 || 1;
+      const inv = (sx: number, sy: number): [number, number] => [(t.m11 * (sx - t.m02) - t.m01 * (sy - t.m12)) / det, (-t.m10 * (sx - t.m02) + t.m00 * (sy - t.m12)) / det];
+      const [ax, ay] = inv(0, 0.5);
+      const [bx, by] = inv(1, 0.5);
+      const [cx, cy] = inv(0.5, 0.5);
+      const [ex, ey] = inv(0.5, 1);
+      const angle = Math.round((((Math.atan2(bx - ax, -(by - ay)) * 180) / Math.PI + 360) % 360) * 10) / 10;
+      out.push({
+        id: uid(),
+        type: 'LINEAR',
+        gradient: kind,
+        stops,
+        color: stops[0]?.color ?? '#000000',
+        to: stops[stops.length - 1]?.color ?? '#ffffff',
+        opacity: stops[0]?.opacity ?? op,
+        visible,
+        ...(kind === 'LINEAR' ? { angle } : { center: { x: r2(cx), y: r2(cy) }, radius: { x: r2(Math.hypot(bx - cx, by - cy)), y: r2(Math.hypot(ex - cx, ey - cy)) }, ...(kind === 'ANGULAR' ? { angle: Math.round(((Math.atan2(by - cy, bx - cx) * 180) / Math.PI) * 10) / 10 } : {}) }),
+      });
     } else if (p.type === 'IMAGE') {
       const blob = p.image?.dataBlob != null ? ctx.blobs[p.image.dataBlob] : undefined;
       if (blob) out.push({ id: uid(), type: 'IMAGE', color: '#000000', opacity: op, visible, src: imageUrl(blob), fit: p.imageScaleMode === 'FIT' ? 'FIT' : 'FILL' });

@@ -2,7 +2,7 @@ import type { FigmaPayload, FrameNode, Paint as FPaint, TreeNode, Effect as FEff
 import { reactionsOf } from './proto';
 import { measureText } from './measure';
 import { smoothShadowLayers } from './render';
-import type { BNode, BoardDoc, Paint } from './types';
+import { stopsOf, type BNode, type BoardDoc, type Paint } from './types';
 
 /** Board layers → the Playbook Figma payload, so ⌘V in Figma gives the same auto layout, not a flattened picture. */
 
@@ -18,7 +18,15 @@ function paints(ps: Paint[]): FPaint[] {
       p.type === 'IMAGE'
         ? { type: 'IMAGE', src: p.src!, fit: p.fit === 'FIT' ? 'FIT' : 'FILL', opacity: p.opacity }
         : p.type === 'LINEAR'
-        ? { type: 'GRADIENT_LINEAR' as const, angle: 180, stops: [{ pos: 0, color: rgba(p.color, p.opacity) }, { pos: 1, color: rgba(p.to ?? '#ffffff', p.opacity) }] }
+        ? {
+            type: (p.gradient === 'RADIAL' ? 'GRADIENT_RADIAL' : p.gradient === 'ANGULAR' ? 'GRADIENT_ANGULAR' : p.gradient === 'DIAMOND' ? 'GRADIENT_DIAMOND' : 'GRADIENT_LINEAR') as 'GRADIENT_LINEAR',
+            angle: p.angle ?? 180,
+            stops: stopsOf(p).map((s) => ({ pos: s.pos, color: rgba(s.color, s.opacity) })),
+            cx: p.center?.x,
+            cy: p.center?.y,
+            rx: p.radius?.x,
+            ry: p.radius?.y,
+          }
         : { type: 'SOLID' as const, color: rgba(p.color, p.opacity) },
     );
 }

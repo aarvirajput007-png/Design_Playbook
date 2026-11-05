@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, memo } from 'react';
 import { textCss } from './measure';
-import type { BNode, BoardDoc, Paint } from './types';
+import { stopsOf, type BNode, type BoardDoc, type Paint } from './types';
 
 export function hexA(hex: string, a = 1): string {
   const h = hex.replace('#', '');
@@ -11,10 +11,28 @@ export function hexA(hex: string, a = 1): string {
   return `rgba(${r},${g},${b},${a})`;
 }
 
+/** A gradient paint as CSS: linear at its angle, radial and diamond from their centre, angular as a conic sweep. */
+export function gradientCss(p: Paint): string {
+  const list = stopsOf(p)
+    .slice()
+    .sort((a, b) => a.pos - b.pos)
+    .map((s) => `${hexA(s.color, s.opacity)} ${Math.round(s.pos * 1000) / 10}%`)
+    .join(', ');
+  const cx = Math.round((p.center?.x ?? 0.5) * 1000) / 10;
+  const cy = Math.round((p.center?.y ?? 0.5) * 1000) / 10;
+  const rx = Math.round((p.radius?.x ?? 0.5) * 1000) / 10;
+  const ry = Math.round((p.radius?.y ?? 0.5) * 1000) / 10;
+  if (p.gradient === 'RADIAL') return `radial-gradient(${rx}% ${ry}% at ${cx}% ${cy}%, ${list})`;
+  // CSS has no diamond: the nearest is a radial ramp measured to the box's sides
+  if (p.gradient === 'DIAMOND') return `radial-gradient(closest-side at ${cx}% ${cy}%, ${list})`;
+  if (p.gradient === 'ANGULAR') return `conic-gradient(from ${(p.angle ?? 0) + 90}deg at ${cx}% ${cy}%, ${list})`;
+  return `linear-gradient(${p.angle ?? 180}deg, ${list})`;
+}
+
 /** Fills are stored bottom → top, like Figma's list read from the bottom. */
 function paintLayer(p: Paint): string {
   if (p.type === 'IMAGE' && p.src) return `url("${p.src}")`;
-  if (p.type === 'LINEAR') return `linear-gradient(180deg, ${hexA(p.color, p.opacity)}, ${hexA(p.to ?? '#ffffff', p.opacity)})`;
+  if (p.type === 'LINEAR') return gradientCss(p);
   const c = hexA(p.color, p.opacity);
   return `linear-gradient(${c}, ${c})`;
 }
@@ -125,10 +143,27 @@ function SvgShape({ n }: { n: BNode }) {
   const defs = fill && (fill.type === 'LINEAR' || fill.type === 'IMAGE') && (
     <defs>
       {fill.type === 'LINEAR' ? (
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={hexA(fill.color, fill.opacity)} />
-          <stop offset="1" stopColor={hexA(fill.to ?? '#ffffff', fill.opacity)} />
-        </linearGradient>
+        fill.gradient === 'RADIAL' || fill.gradient === 'DIAMOND' || fill.gradient === 'ANGULAR' ? (
+          <radialGradient id={gid} cx={fill.center?.x ?? 0.5} cy={fill.center?.y ?? 0.5} r={Math.max(fill.radius?.x ?? 0.5, fill.radius?.y ?? 0.5)}>
+            {stopsOf(fill).map((s, i) => (
+              <stop key={i} offset={s.pos} stopColor={hexA(s.color, s.opacity)} />
+            ))}
+          </radialGradient>
+        ) : (
+          (() => {
+            // the CSS angle as a direction across the unit box
+            const a = (((fill.angle ?? 180) - 90) * Math.PI) / 180;
+            const dx = Math.cos(a) / 2;
+            const dy = Math.sin(a) / 2;
+            return (
+              <linearGradient id={gid} x1={0.5 - dx} y1={0.5 - dy} x2={0.5 + dx} y2={0.5 + dy}>
+                {stopsOf(fill).map((s, i) => (
+                  <stop key={i} offset={s.pos} stopColor={hexA(s.color, s.opacity)} />
+                ))}
+              </linearGradient>
+            );
+          })()
+        )
       ) : (
         <pattern id={gid} width="1" height="1" patternContentUnits="objectBoundingBox">
           <image href={fill.src} width="1" height="1" preserveAspectRatio={fill.fit === 'FIT' ? 'xMidYMid meet' : 'xMidYMid slice'} />
