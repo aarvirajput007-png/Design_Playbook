@@ -107,5 +107,21 @@
       "noor",
       "jules"
     ]
+  },
+  {
+    "id": "L8",
+    "at": "2026-11-06T15:00:00+05:30",
+    "said": "Using the Adunbox design system doesn't stop you from using your creativity. At least if there was no shadow and the design was missing depth, it should have been added.",
+    "wrong": "Every designer and Noor treated the Adunbox v1.1 rules ('cards: border only', 'density beats airiness', type capped at 20, mono for all data) as a ceiling. The screens came out flat and dead, and nobody raised it.",
+    "rule": "A design system is the floor, not the ceiling. When a screen lacks depth, hierarchy or life, the designer adds it — within the brand (colours, fonts, component shapes) — as a marked extension (x- classes from tokens), and says why. A rule that makes the screen worse is raised, not obeyed silently.",
+    "enforced": {
+      "by": "inspection",
+      "what": "Arthur's visual verdict and Noor's inspection: 'did the system make this screen worse, and did the designer extend it?'"
+    },
+    "owner": [
+      "jules",
+      "noor",
+      "arthur"
+    ]
   }
 ]
