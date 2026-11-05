@@ -29,7 +29,7 @@ import {
   type Draft,
 } from './doc';
 import { NodeView } from './render';
-import { destinationsOf, hotspots, newReaction, reactionsOf, useProtoMode } from './proto';
+import { hotspots, navigations, newReaction, protoUI, reactionsOf, retarget, useProtoMode } from './proto';
 import { screensOf } from './Player';
 import { evalNumber, isTextEntry } from './ui';
 import { systemDefaults } from './system';
@@ -51,8 +51,11 @@ type Drag =
   | { kind: 'line-end'; end: 0 | 1; id: string }
   | { kind: 'rotate'; ids: string[]; cx: number; cy: number; a0: number }
   | { kind: 'pencil'; pts: [number, number][]; parent: string }
-  /** Figma's connection node: dragged from a layer onto a frame, it makes an On click → Navigate to interaction */
-  | { kind: 'noodle'; from: string };
+  /** Figma's connection node: dragged from a layer onto a frame, it makes an On click → Navigate to interaction on every
+   *  selected layer (`ids`); dragging an existing connection's end (`edit`) re-routes it, or removes it on empty canvas */
+  | { kind: 'noodle'; from: string; ids: string[]; edit?: { rid: string; path: number[] } }
+  /** a flow label dragged onto another top-level frame moves the starting point; onto empty canvas removes it */
+  | { kind: 'flow'; from: string; sx: number; sy: number; started: boolean };
 
 interface PenPt {
   x: number;
@@ -171,7 +174,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const [hover, setHover] = useState<string | null>(null);
   const [marquee, setMarquee] = useState<Box | null>(null);
   /** a connection being dragged from a layer's node: cursor in page space and the frame under it */
-  const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null } | null>(null);
+  const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null; edit?: { rid: string; path: number[] } } | null>(null);
+  const [flowDrag, setFlowDrag] = useState<{ from: string; x: number; y: number; target: string | null } | null>(null);
   const [guides, setGuides] = useState<{ x?: number[]; y?: number[]; lines: [number, number, number, number][] }>({ lines: [] });
   const [insertLine, setInsertLine] = useState<[number, number, number, number] | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -473,15 +477,17 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     if (dr.kind === 'noodle') {
       // the destination is a top-level frame other than the one the layer lives in
       const screens = screensOf(d0, st.pageRef.current);
-      const own = screens.find((s) => {
-        for (let c = d0.nodes[dr.from]; c; c = d0.nodes[c.parent]) if (c.id === s) return true;
-        return false;
-      });
-      const target = screens.filter((s) => s !== own).reverse().find((s) => {
-        const b = absBox(d0, s);
-        return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
-      }) ?? null;
-      setNoodle({ from: dr.from, x: p.x, y: p.y, target });
+      const own = screenOf(d0, dr.from, screens);
+      const target = screenAt(d0, screens.filter((s) => s !== own), p);
+      setNoodle({ from: dr.from, x: p.x, y: p.y, target, edit: dr.edit });
+      return;
+    }
+    if (dr.kind === 'flow') {
+      if (!dr.started && Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy) < 4) return;
+      dr.started = true;
+      const screens = screensOf(d0, st.pageRef.current);
+      const target = screenAt(d0, screens.filter((s) => s !== dr.from && !d0.nodes[s].flow), p);
+      setFlowDrag({ from: dr.from, x: p.x, y: p.y, target });
       return;
     }
     if (dr.kind === 'pencil') {
@@ -968,17 +974,58 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     if (dr.kind === 'noodle') {
       const target = noodle?.target ?? null;
       setNoodle(null);
-      if (target) {
+      if (dr.edit) {
+        // an existing connection dragged to another frame goes there; dropped on empty canvas it is removed (Figma)
+        const { rid, path } = dr.edit;
         st.edit((d) => {
           const n = d.get(dr.from);
           if (!n) return;
-          const r = newReaction('ON_CLICK');
-          const a = r.actions[0];
-          if (a.type === 'NODE') a.destination = target;
-          setProps(d, dr.from, { reactions: [...reactionsOf(n), r], link: undefined, linkMode: undefined });
+          const rs = reactionsOf(n);
+          const next = target ? rs.map((r) => (r.id !== rid ? r : retarget(r, path, target))) : rs.filter((r) => r.id !== rid);
+          setProps(d, dr.from, { reactions: next.length ? next : undefined });
         });
         st.setSelection([dr.from]);
+        if (target) protoUI.focus(rid);
+      } else if (target) {
+        let focus: string | null = null;
+        st.edit((d) => {
+          // Figma: the first connection on a page makes its frame the flow's starting point
+          const screens = screensOf(d.doc, st.pageRef.current);
+          if (!screens.some((s) => d.get(s)?.flow)) {
+            const own = screenOf(d.doc, dr.from, screens);
+            if (own) setProps(d, own, { flow: 'Flow 1' });
+          }
+          for (const id of dr.ids) {
+            const n = d.get(id);
+            if (!n) continue;
+            const r = newReaction('ON_CLICK');
+            const a = r.actions[0];
+            if (a.type === 'NODE') a.destination = target;
+            setProps(d, id, { reactions: [...reactionsOf(n), r], link: undefined, linkMode: undefined });
+            focus ??= r.id;
+          }
+        });
+        st.setSelection(dr.ids);
+        protoUI.focus(focus);
       }
+      return;
+    }
+    if (dr.kind === 'flow') {
+      const fd = flowDrag;
+      setFlowDrag(null);
+      if (!dr.started) {
+        // a click on the label plays the flow from its frame
+        st.setSelection([dr.from]);
+        runAction(ctx, 'view.present');
+        return;
+      }
+      const name = st.docRef.current.nodes[dr.from]?.flow;
+      if (!name) return;
+      st.edit((d) => {
+        setProps(d, dr.from, { flow: undefined });
+        if (fd?.target) setProps(d, fd.target, { flow: name });
+      });
+      if (fd?.target) st.setSelection([fd.target]);
       return;
     }
     if (dr.kind === 'pencil') {
@@ -1434,28 +1481,68 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         {proto &&
           hotspots(doc, page.id).flatMap((h) =>
             reactionsOf(h).flatMap((r) =>
-              destinationsOf(r)
-                .filter((dst) => doc.nodes[dst] && pageOfNode(doc, dst) === page.id)
-                .map((dst, i) => {
-                  const a = absBox(doc, h.id);
-                  const bb = absBox(doc, dst);
-                  const rightward = bb.x >= a.x + a.w / 2;
-                  const x1 = sx(rightward ? a.x + a.w : a.x);
-                  const y1 = sy(a.y + a.h / 2);
-                  const x2 = sx(rightward ? bb.x : bb.x + bb.w);
-                  const y2 = sy(bb.y + bb.h / 2);
-                  const c = Math.max(40, Math.abs(x2 - x1) / 2) * (rightward ? 1 : -1);
-                  const tip = rightward ? -9 : 9;
-                  return (
-                    <g key={`${h.id}-${dst}-${i}`} data-proto-link>
-                      <path d={`M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`} fill="none" stroke={BLUE} strokeWidth={2} />
-                      <circle cx={x1} cy={y1} r={4} fill={BLUE} />
-                      <polygon points={`${x2},${y2} ${x2 + tip},${y2 - 5} ${x2 + tip},${y2 + 5}`} fill={BLUE} />
-                    </g>
-                  );
-                }),
+              navigations(r).flatMap(({ act, path }) => {
+                const ai = path.join('.');
+                const dst = act.destination!;
+                if (!doc.nodes[dst] || pageOfNode(doc, dst) !== page.id) return [];
+                if (noodle?.edit && noodle.from === h.id && noodle.edit.rid === r.id && noodle.edit.path.join('.') === ai) return []; // being re-routed: drawn live below
+                const a = absBox(doc, h.id);
+                const bb = absBox(doc, dst);
+                const rightward = bb.x >= a.x + a.w / 2;
+                const x1 = sx(rightward ? a.x + a.w : a.x);
+                const y1 = sy(a.y + a.h / 2);
+                const x2 = sx(rightward ? bb.x : bb.x + bb.w);
+                const y2 = sy(bb.y + bb.h / 2);
+                const c = Math.max(40, Math.abs(x2 - x1) / 2) * (rightward ? 1 : -1);
+                const tip = rightward ? -9 : 9;
+                const d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
+                const lit = selection.includes(h.id);
+                return [
+                  <g key={`${h.id}-${r.id}-${ai}`} data-proto-link className={lit ? 'opacity-100' : 'opacity-80'}>
+                    {/* clicking a connection selects its hotspot and opens the interaction's details (Figma) */}
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke="transparent"
+                      strokeWidth={12}
+                      style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        st.setSelection([h.id]);
+                        protoUI.focus(r.id);
+                      }}
+                    />
+                    <path d={d} fill="none" stroke={BLUE} strokeWidth={lit ? 2.5 : 2} />
+                    <circle cx={x1} cy={y1} r={4} fill={BLUE} />
+                    <polygon points={`${x2},${y2} ${x2 + tip},${y2 - 5} ${x2 + tip},${y2 + 5}`} fill={BLUE} />
+                    {/* the end of a connection drags to another frame, or off the frames to remove it (Figma) */}
+                    <circle
+                      cx={x2}
+                      cy={y2}
+                      r={8}
+                      fill="transparent"
+                      data-proto-end={`${h.id}:${r.id}:${ai}`}
+                      style={{ pointerEvents: 'all', cursor: 'grab' }}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        ref.current!.setPointerCapture(e.pointerId);
+                        const p = toPage(e.clientX, e.clientY);
+                        drag.current = { kind: 'noodle', from: h.id, ids: [h.id], edit: { rid: r.id, path } };
+                        setNoodle({ from: h.id, x: p.x, y: p.y, target: dst, edit: { rid: r.id, path } });
+                      }}
+                    />
+                  </g>,
+                ];
+              }),
             ),
           )}
+        {/* Prototype mode: the hovered layer's matches in other frames — what Smart animate will pair it with (Figma) */}
+        {proto &&
+          hover &&
+          !noodle &&
+          doc.nodes[hover] &&
+          matchesOf(doc, hover, screensOf(doc, page.id)).map((id) => <polygon key={`m${id}`} data-proto-match={id} points={poly(id)} fill="rgba(13,153,255,0.06)" stroke={BLUE} strokeWidth={1.5} strokeDasharray="4 3" />)}
+        {flowDrag && flowDrag.target && doc.nodes[flowDrag.target] && <polygon points={poly(flowDrag.target)} fill="rgba(13,153,255,0.08)" stroke={BLUE} strokeWidth={2} />}
         {noodle &&
           doc.nodes[noodle.from] &&
           (() => {
@@ -1622,14 +1709,13 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                 key={s}
                 data-overlay-ui
                 data-flow-label={s}
-                className="absolute z-10 flex h-6 -translate-y-full items-center gap-1.5 rounded-[5px] bg-[#0d99ff] pl-2 pr-1.5 text-[11px] font-medium text-white shadow hover:bg-[#2aa5ff]"
-                style={{ left: sx(b.x), top: sy(b.y) - 22 }}
-                title="Play this flow"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
+                className="absolute z-10 flex h-6 -translate-y-full cursor-grab items-center gap-1.5 rounded-[5px] bg-[#0d99ff] pl-2 pr-1.5 text-[11px] font-medium text-white shadow hover:bg-[#2aa5ff]"
+                style={flowDrag?.from === s ? { left: sx(flowDrag.x) + 8, top: sy(flowDrag.y) - 4, opacity: 0.85 } : { left: sx(b.x), top: sy(b.y) - 22 }}
+                title="Click to play this flow · drag onto another frame to move the starting point"
+                onPointerDown={(e) => {
                   e.stopPropagation();
-                  st.setSelection([s]);
-                  runAction(ctx, 'view.present');
+                  ref.current!.setPointerCapture(e.pointerId);
+                  drag.current = { kind: 'flow', from: s, sx: e.clientX, sy: e.clientY, started: false };
                 }}
               >
                 {doc.nodes[s].flow}
@@ -1657,7 +1743,9 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                 e.stopPropagation();
                 ref.current!.setPointerCapture(e.pointerId);
                 const p = toPage(e.clientX, e.clientY);
-                drag.current = { kind: 'noodle', from: h.id };
+                // several selected hotspots connect together when one node is dragged (Figma's bulk connections)
+                const ids = selection.includes(h.id) ? selection.filter((i) => doc.nodes[i]) : [h.id];
+                drag.current = { kind: 'noodle', from: h.id, ids };
                 setNoodle({ from: h.id, x: p.x, y: p.y, target: null });
               }}
             >
@@ -1804,6 +1892,45 @@ function measureLines(a: Box, b: Box) {
     if (!overlapY) v(b.y >= a.y + a.h ? a.y + a.h : b.y + b.h, b.y >= a.y + a.h ? b.y : a.y);
   }
   return out.filter((m) => Math.abs(m.v) > 0.01);
+}
+
+/** The top-level frame a layer lives in (among the page's screens). */
+function screenOf(doc: BoardDoc, id: string, screens: string[]): string | null {
+  for (let c = doc.nodes[id]; c; c = doc.nodes[c.parent]) if (screens.includes(c.id)) return c.id;
+  return null;
+}
+/** The topmost of `screens` under a page point. */
+function screenAt(doc: BoardDoc, screens: string[], p: { x: number; y: number }): string | null {
+  return (
+    [...screens].reverse().find((s) => {
+      const b = absBox(doc, s);
+      return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+    }) ?? null
+  );
+}
+/** Layers in other screens with the same name at the same place in the hierarchy — Smart animate's matching rule. */
+function matchesOf(doc: BoardDoc, id: string, screens: string[]): string[] {
+  const path: string[] = [];
+  let own: string | null = null;
+  for (let c = doc.nodes[id]; c; c = doc.nodes[c.parent]) {
+    if (screens.includes(c.id)) {
+      own = c.id;
+      break;
+    }
+    path.unshift(c.name);
+  }
+  if (!own || !path.length) return [];
+  const out: string[] = [];
+  for (const s of screens) {
+    if (s === own) continue;
+    let cur: BNode | undefined = doc.nodes[s];
+    for (const nm of path) {
+      cur = cur?.children.map((i) => doc.nodes[i]).find((x) => x && x.name === nm);
+      if (!cur) break;
+    }
+    if (cur) out.push(cur.id);
+  }
+  return out;
 }
 
 function Pill({ x, y, color, children }: { x: number; y: number; color: string; children: ReactNode }) {

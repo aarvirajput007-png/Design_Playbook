@@ -38,6 +38,7 @@ import {
   type Draft,
 } from './doc';
 import type { Camera, Store } from './store';
+import { protoUI } from './proto';
 import { lint, suggestName, uniqueAmong } from './spacing';
 import { isContainer, isFrameish, type BNode, type BoardDoc, type Box, type Tool } from './types';
 
@@ -731,6 +732,23 @@ export const ACTIONS: Action[] = [
   { id: 'lay.lock', label: 'Lock / unlock selection', group: 'Layout', keys: ['mod+shift+KeyL'], run: (c) => editSel(c, (d, ids) => ids.forEach((i) => (d.mut(i).locked = !d.get(i)!.locked))), enabled: hasSel },
   { id: 'lay.rename', label: 'Rename', group: 'Layout', keys: ['mod+KeyR'], run: (c) => sel(c)[0] && c.ui.rename(sel(c)[0]), enabled: hasSel },
   { id: 'lay.mask', label: 'Use as mask', group: 'Layout', keys: ['mod+ctrl+KeyM'], run: (c) => editSel(c, (d, ids) => useAsMask(d, ids)), enabled: hasSel },
+  // prototype, as Figma's right-click menu and ⇧E offer them
+  { id: 'view.prototype', label: 'Prototype tab and connections', group: 'View', keys: ['shift+KeyE'], run: () => protoUI.toggleTab() },
+  {
+    id: 'proto.flow',
+    label: 'Add / remove flow starting point',
+    group: 'View',
+    run: (c) =>
+      editSel(c, (d, ids) => {
+        const count = Object.values(d.doc.nodes).filter((n) => n.flow).length;
+        ids.forEach((i, k) => {
+          const n = d.get(i);
+          if (n) setProps(d, i, { flow: n.flow ? undefined : `Flow ${count + k + 1}` });
+        });
+      }),
+    enabled: hasSel,
+  },
+  { id: 'proto.clear', label: 'Remove interactions', group: 'View', run: (c) => editSel(c, (d, ids) => ids.forEach((i) => setProps(d, i, { reactions: undefined, link: undefined, linkMode: undefined }))), enabled: (c) => c.store.selRef.current.some((i) => (c.store.docRef.current.nodes[i]?.reactions?.length ?? 0) > 0 || !!c.store.docRef.current.nodes[i]?.link) },
 
   // components
   { id: 'cmp.create', label: 'Create component', group: 'Components', keys: ['mod+alt+KeyK'], run: (c) => editSel(c, (d, ids) => createComponent(d, ids)), enabled: hasSel },

@@ -60,7 +60,7 @@ import { ToolsSection } from './Tools';
 import { EffectPicker, Popover, TextStylePicker } from './SystemPanel';
 import { BindNum, ModeTags, SelectionColors, StringVar, VarPill, VisibilityVar, bindVar, paintVarPicker } from './Bind';
 import { VariablePicker } from './VarPicker';
-import { ACTION_KINDS, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary } from './proto';
+import { ACTION_KINDS, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary, useProtoUI } from './proto';
 import { screensOf } from './Player';
 import type { BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, type VarValue } from './vars';
@@ -120,6 +120,11 @@ export function RightPanel({ ctx, onPresent }: { ctx: EditorCtx; onPresent: () =
     protoMode.set(tab === 'prototype');
     return () => protoMode.set(false);
   }, [tab]);
+  // ⇧E and the canvas can ask for a tab
+  const pui = useProtoUI();
+  useEffect(() => {
+    if (pui.tab) setTab(pui.tab);
+  }, [pui.tab, pui.tabSeq]);
   const settled = useSettled(st.doc);
   const issues = useMemo(() => lint(settled, st.pageId), [settled, st.pageId]);
   const zoom = Math.round(st.camera.zoom * 100);
@@ -2252,6 +2257,11 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
   const st = ctx.store;
   const doc = st.doc;
   const [open, setOpen] = useState<string | null>(null);
+  // a connection just drawn or clicked on the canvas opens its details, as Figma's Interaction details does
+  const pui = useProtoUI();
+  useEffect(() => {
+    if (pui.focus) setOpen(pui.focus);
+  }, [pui.focus, pui.focusSeq]);
   const n = st.selection.length === 1 ? doc.nodes[st.selection[0]] : null;
   const screens = screensOf(doc, st.pageId);
   // a flow lives on its starting frame (so copying the frame, to Figma or back, carries it)

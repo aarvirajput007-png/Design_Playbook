@@ -206,6 +206,31 @@ export function destinationsOf(r: Reaction): string[] {
   return out;
 }
 
+/** Every navigation in a reaction, including those nested in conditionals, with the index path that reaches it. */
+export function navigations(r: Reaction): { act: Extract<PAction, { type: 'NODE' }>; path: number[] }[] {
+  const out: { act: Extract<PAction, { type: 'NODE' }>; path: number[] }[] = [];
+  const walk = (as: PAction[], path: number[]) => {
+    as.forEach((a, i) => {
+      if (a.type === 'NODE' && a.destination && a.navigation !== 'CHANGE_TO') out.push({ act: a, path: [...path, i] });
+      if (a.type === 'CONDITIONAL') (walk(a.then, [...path, i, 0]), walk(a.else, [...path, i, 1]));
+    });
+  };
+  walk(r.actions, []);
+  return out;
+}
+
+/** The reaction with the navigation at `path` pointed at `destination`. */
+export function retarget(r: Reaction, path: number[], destination: string): Reaction {
+  const fix = (as: PAction[], p: number[]): PAction[] =>
+    as.map((a, i) => {
+      if (i !== p[0]) return a;
+      if (p.length === 1) return a.type === 'NODE' ? { ...a, destination } : a;
+      if (a.type !== 'CONDITIONAL') return a;
+      return p[1] === 0 ? { ...a, then: fix(a.then, p.slice(2)) } : { ...a, else: fix(a.else, p.slice(2)) };
+    });
+  return { ...r, actions: fix(r.actions, path) };
+}
+
 export function compareVar(a: VarValue | undefined, op: '==' | '!=' | '>' | '<' | '>=' | '<=', b: VarValue): boolean {
   const norm = (v: VarValue | undefined) => (isAlias(v) ? undefined : isColor(v) ? v.c.toLowerCase() : typeof v === 'string' ? v.trim() : v);
   const x = norm(a);
@@ -242,6 +267,33 @@ export const protoMode = {
   },
 };
 export const useProtoMode = () => useSyncExternalStore(protoMode.subscribe, protoMode.get);
+
+/* ---------- requests from the canvas to the right panel: open the Prototype tab, open one interaction's details ---------- */
+export interface ProtoUI {
+  tab: 'design' | 'prototype' | null;
+  tabSeq: number;
+  /** the reaction whose details should be open (Figma opens the details right after a connection is made or clicked) */
+  focus: string | null;
+  focusSeq: number;
+}
+let uiState: ProtoUI = { tab: null, tabSeq: 0, focus: null, focusSeq: 0 };
+const uiSubs = new Set<() => void>();
+const uiSet = (p: Partial<ProtoUI>) => {
+  uiState = { ...uiState, ...p };
+  uiSubs.forEach((f) => f());
+};
+export const protoUI = {
+  get: () => uiState,
+  subscribe: (f: () => void) => {
+    uiSubs.add(f);
+    return () => void uiSubs.delete(f);
+  },
+  requestTab: (tab: 'design' | 'prototype') => uiSet({ tab, tabSeq: uiState.tabSeq + 1 }),
+  /** ⇧E in Figma: Prototype tab and its connections on, or back to Design */
+  toggleTab: () => uiSet({ tab: protoOn ? 'design' : 'prototype', tabSeq: uiState.tabSeq + 1 }),
+  focus: (id: string | null) => uiSet({ focus: id, focusSeq: uiState.focusSeq + 1 }),
+};
+export const useProtoUI = () => useSyncExternalStore(protoUI.subscribe, protoUI.get);
 
 /** Every layer on a page that carries a reaction. */
 export function hotspots(doc: BoardDoc, pageId: string): BNode[] {
