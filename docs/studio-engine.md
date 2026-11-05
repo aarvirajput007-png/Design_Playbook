@@ -66,7 +66,14 @@ the rendered screens and their own profile.
    - **Change requests for Jules**, concrete enough to act on ("Save sits 24px lower on screen 4 than 1–3;
      align to the 24px footer row"). Jules revises; Noor reviews again; the loop ends at 8+ or when Noor and
      Jules disagree, which goes to the owner with both views.
-5. **Quality sign-off.** When the set reaches 8+, Noor passes it to the owner with the score and what was
+5. **Consistency across the whole project is Noor's.** Nothing on any screen should make the
+   owner ask "why is this one off?". Every review checks each screen against the brain's
+   `patterns` and confirmed `learned` rules and against the other screens: the same job handled
+   the same way, the same spacing, type, colour roles and action placement. A break is a finding
+   tied to the screen and layer, even if the screen alone looks good. When a job comes up that no
+   pattern covers, Noor proposes one before Jules improvises it. After every review Noor rewrites
+   the brain's `status`.
+6. **Quality sign-off.** When the set reaches 8+, Noor passes it to the owner with the score and what was
    changed. This is a quality gate, not approval: approval stays with the owner.
 
 Noor keeps Arthur's question (does it solve the problem, at what cost) separate from their own (is the
