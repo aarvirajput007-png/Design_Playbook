@@ -426,8 +426,13 @@ function textMap(root: HTMLElement): Map<string, { x: number; y: number; size: n
   const seen = new Map<string, number>();
   root.querySelectorAll<HTMLElement>('*').forEach((el) => {
     if (el.children.length) return;
-    const t = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
-    if (!t || t.length > 80) return;
+    const raw = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (!raw || raw.length > 80) return;
+    // the same text in two different named layers is two elements (a hint title and a question bubble)
+    const own = el.closest('[data-name]');
+    const parent = own?.parentElement?.closest('[data-name]');
+    const owner = [own, parent].filter(Boolean).map((e) => e!.getAttribute('data-name')).join(' < ');
+    const t = owner ? `${raw} ‹${owner}›` : raw;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const cs = getComputedStyle(el);
