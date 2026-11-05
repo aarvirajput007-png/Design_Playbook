@@ -566,6 +566,12 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       const p0 = absPos(doc, stage.prev);
       const p1 = absPos(doc, rt.cur);
       const matched = new Set<string>();
+      // old layer id → its twin on the new screen (same name path)
+      const newOf = new Map<string, string>();
+      for (const [path, oid] of before) {
+        const nid = after.get(path);
+        if (nid) newOf.set(oid, nid);
+      }
       // how far each matched layer moves on screen; a child already rides on its moving parent, so it only
       // animates the part of the move that's its own (otherwise a nested layer travels twice as far)
       const moved = new Map<string, { dx: number; dy: number }>();
@@ -630,7 +636,25 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           el2.style.visibility = 'visible';
           // fade only the outermost old-only layer (a nested one rides on its parent's fade)
           const par = doc.nodes[oid]?.parent;
-          if (!par || par === stage.prev || matched.has(par)) run(el2, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
+          if (!par || par === stage.prev || matched.has(par)) {
+            // keep its place in the layer order: fade a copy inside the new screen, under the layers that were
+            // above it (an Ask AI pill fades under the drawer sliding in, not over it), as Figma does
+            const twinPar = par === stage.prev ? rt.cur : par ? newOf.get(par) : undefined;
+            const host = twinPar ? newEl.querySelector<HTMLElement>(`[data-node="${twinPar}"]`) : null;
+            if (host && par) {
+              const sibs = doc.nodes[par]?.children ?? [];
+              const after = sibs.slice(sibs.indexOf(oid) + 1).map((x) => newOf.get(x)).find(Boolean);
+              const anchor = after ? host.querySelector<HTMLElement>(`[data-node="${after}"]`) : null;
+              const clone = el2.cloneNode(true) as HTMLElement;
+              clone.setAttribute('data-smart-ghost', '');
+              clone.style.pointerEvents = 'none';
+              if (anchor?.parentElement) anchor.parentElement.insertBefore(clone, anchor);
+              else (el2.parentElement && host.querySelector(':scope > *') ? host.firstElementChild!.parentElement! : host).appendChild(clone);
+              cleanups.push(() => clone.remove());
+              el2.style.visibility = 'hidden';
+              run(clone, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
+            } else run(el2, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
+          }
         }
         // the frames' own fills: when they differ, the old one cross-fades out under the new screen's layers
         const newRoot = newEl.querySelector<HTMLElement>(`[data-node="${rt.cur}"]`);

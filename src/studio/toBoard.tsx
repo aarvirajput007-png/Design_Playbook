@@ -635,7 +635,9 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     return;
   }
   if ((ownText || inlineOnly) && (elKids.length === 0 || inlineOnly) && plain) {
-    const n = base('TEXT', parent.id, rel, ctx.pins.get(el) ?? snippet(el));
+    // layers keep their own names on every screen (pins are comments): a pinned layer named after its pin
+    // would differ between screens and break smart animate's matching
+    const n = base('TEXT', parent.id, rel, snippet(el));
     const col = rgba(cs.color) ?? { color: '#000000', opacity: 1 };
     const fs = parseFloat(cs.fontSize);
     Object.assign(n, {
@@ -722,7 +724,7 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     return;
   }
 
-  const n = base('FRAME', parent.id, rel, nameFor(el, cs, ctx.pins.get(el)));
+  const n = base('FRAME', parent.id, rel, nameFor(el, cs, undefined));
   const raster = needsRaster(el, cs);
   if (raster) {
     // the element's own paint as one exact image layer behind its children; children stay layers
