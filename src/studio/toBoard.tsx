@@ -540,6 +540,12 @@ function emitText(tn: Text, cs: CSSStyleDeclaration, into: BNode, ctx: Ctx, abs:
 function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: number; y: number }) {
   const cs = getComputedStyle(el);
   if (cs.display === 'none' || cs.visibility === 'hidden') return;
+  // a display:contents wrapper (e.g. one that only carries a design pin) has no box of its own: its children
+  // belong to the parent's layout, so walk them in its place instead of dropping the whole subtree
+  if (cs.display === 'contents') {
+    for (const c of el.children) walk(c as HTMLElement, parent, ctx, pbox);
+    return;
+  }
   const r = el.getBoundingClientRect();
   if (r.width < 0.5 || r.height < 0.5) {
     // a flex spacer (flex: 1, no content) is invisible but takes the free space: keep it as an empty frame
@@ -1106,7 +1112,7 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
     for (const [si, s] of v.d.screens.entries()) {
       const at = { x: si * (SCREEN_W + GAP), y: 0 };
       const pinNames = Object.fromEntries(s.pins.map((pin, i) => [pin.n, `${i + 1} · ${techName(pin.tech)}`]));
-      const { frame, nodes: ns, pinBoxes } = await screenToNodes(s.C, kit, pageId, at, `${String(si + 1).padStart(2, '0')} · ${s.name}`, pinNames, styles);
+      const { frame, nodes: ns, pinBoxes } = await screenToNodes(s.C, kit, pageId, at, /^\d+[a-z]? · /.test(s.name) ? s.name : `${String(si + 1).padStart(2, '0')} · ${s.name}`, pinNames, styles);
       frame.madeBy = madeBy;
       nodes[frame.id] = frame;
       for (const n of ns) nodes[n.id] = n;
