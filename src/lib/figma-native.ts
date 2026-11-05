@@ -810,19 +810,16 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
   for (const k of ['minW', 'maxW', 'minH', 'maxH', 'alignSelf', 'shrink', 'keepWords', 'margin', 'anchorX', 'pct', 'baselineShift'] as const) if (n[k] != null && n[k] !== false) lay[k] = n[k];
   if (Object.keys(lay).length) c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'layout', value: JSON.stringify(lay) }];
   if (n.propRefs) {
-    // a layer bound to a property: Figma reads the binding from its parameter-consumption map (a property
-    // reference per field) and keeps the older componentPropRefs beside it
-    const refs: Change[] = [];
+    // a layer bound to a property: Figma reads the binding from the layer's parameter-consumption map (a
+    // property reference per field) — exactly what its own copies carry; the older componentPropRefs is not
+    // written any more, and a paste carrying it loses the binding
     const entries: Change[] = [];
-    const bind = (id: string, field: string, resolved: string) => {
-      const defID = enc.refGuid(id);
-      refs.push({ defID, componentPropNodeField: field });
-      entries.push({ variableData: { value: { propRefValue: { defId: defID } }, dataType: 'PROP_REF', resolvedDataType: resolved }, variableField: field });
-    };
+    const bind = (id: string, field: string, resolved: string) =>
+      entries.push({ variableData: { value: { propRefValue: { defId: enc.refGuid(id) } }, dataType: 'PROP_REF', resolvedDataType: resolved }, variableField: field });
     if (n.propRefs.visible) bind(n.propRefs.visible, 'VISIBLE', 'BOOLEAN');
     if (n.propRefs.text) bind(n.propRefs.text, 'TEXT_DATA', 'TEXT_DATA');
     if (n.propRefs.swap) bind(n.propRefs.swap, 'OVERRIDDEN_SYMBOL_ID', 'SYMBOL_ID');
-    if (refs.length) (c.componentPropRefs = refs), (c.parameterConsumptionMap = { entries });
+    if (entries.length) c.parameterConsumptionMap = { entries };
   }
 }
 
@@ -1201,7 +1198,12 @@ function node(enc: Encoder, n: TreeNode, parent: GUID, index: number, parentNode
 }
 
 /** Figma clipboard HTML for a payload: paste it on the canvas with ⌘V. */
-export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[]): Promise<string> {
+/** Options for an experiment: which Figma file the paste claims to come from (Figma treats a paste from the open file differently). */
+export interface ClipboardOptions {
+  fileKey?: string;
+}
+
+export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[], opts: ClipboardOptions = {}): Promise<string> {
   const payloads = Array.isArray(payload) ? payload : [payload];
   const enc = new Encoder();
   const DOC = { sessionID: 0, localID: 0 };
@@ -1268,7 +1270,7 @@ export async function figmaClipboardHtml(payload: FigmaPayload | FigmaPayload[])
     }
   }
   const pasteID = Math.floor(Math.random() * 2 ** 31);
-  const fileKey = 'PlaybookDesignLocal000';
+  const fileKey = opts.fileKey ?? 'PlaybookDesignLocal000';
   const message = {
     type: 'NODE_CHANGES',
     sessionID: 0,
