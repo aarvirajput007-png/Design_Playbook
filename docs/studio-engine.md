@@ -84,7 +84,8 @@ the rendered screens and their own profile.
      across screens and states.
    - **Visual language** — colour roles, type scale, iconography, imagery, logos, motion tone.
    - **UX** — the flow does the job, states are complete, nothing the user needs is covered, moved
-     or hidden, accessibility.
+     or hidden, accessibility; the prototype passes its gate and its motion is calm, purposeful and
+     consistent (play it; a transition that jumps or flashes fails).
    A set goes to the owner only when the gate passes, no lesson repeats and every section is 8+.
 6. **Consistency across the whole project is Noor's — measured, not eyeballed.** Run the
    continuity gate (Final design, step 7) first; a set with unexplained shifts is not scored.
@@ -290,6 +291,26 @@ Jules builds the final screens in code under `src/studio/designs/<project>.tsx`,
    waived findings still print in every report. The basics are measured, never eyeballed: an
    owner should never have to point out a font size, a jump, a clipped edge or an off-grid gap.
 ## The Board is where the owner sees the design
+
+9. **Prototype it (Elena).** A design isn't finished until it can be clicked through. After the
+   basics gate passes, Elena wires the flow in the design's `prototype` (types in
+   `designs/types.ts`): the start screen, every link (screen, layer by its `data-name`, trigger,
+   navigate / overlay / back / close, destination) and its motion (type, direction, duration,
+   easing, and a sentence on why). Motion is calm and purposeful: durations from the motion scale
+   (`MOTION_MS`: 100–400ms), one easing family per kind of move, smart animate where a layer
+   persists between screens, nothing that bounces or moves for its own sake. Every control that
+   looks clickable goes somewhere or is listed in `static` with why; screens that aren't steps
+   (a states sheet) go in `offFlow`. Run
+   `node scripts/studio/prototype.mjs /src/studio/designs/<file>.tsx <EXPORT> <kit>` — it must
+   print PROTOTYPE PASS. The export builds it on the Board as real connections with a starting
+   flow, so Play walks it. Noor inspects the motion as part of UX.
+After any design version is built or revised, export it to the project's Board file
+(`data/boards/studio-<project-id>.json`) with "Open in Board" on Design → Final design (or by
+clicking it headlessly). `src/studio/toBoard.tsx` converts every screen into named Board layers
+(frames with auto layout, text, images, icons), creates text and colour styles, and adds comments:
+each design pin (from the designer), each design-review comment (on the version it reviewed),
+each critique issue (on the original screenshot page). Re-exporting replaces only pages whose id
+starts `studio-pg-` and comments whose id starts `sc-`; everything the owner made stays.
 
 ## The Board is where the owner sees the design
 

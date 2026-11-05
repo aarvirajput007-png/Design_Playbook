@@ -865,3 +865,79 @@ export async function basicsCheck(d: { screens: { name: string; page?: string; C
   });
   return { pass: sections.every((x) => x.pass), sections };
 }
+
+/* ---------- the prototype gate: every link real, every screen reachable and leavable, one motion scale ---------- */
+
+/** the motion scale a prototype may use */
+export const MOTION_MS = [100, 150, 200, 250, 300, 400];
+
+interface ProtoSpec {
+  start: string;
+  links: { from: { screen: string; layer: string }; action: 'navigate' | 'overlay' | 'back' | 'close'; to?: string; animation: { ms: number; easing: string } }[];
+  static?: { layer: string; why: string }[];
+  offFlow?: { screen: string; why: string }[];
+}
+
+export async function prototypeCheck(d: { screens: { id: string; name: string; C: (p: { k: never }) => unknown }[]; prototype?: ProtoSpec }, kit: unknown, w = 1280, h = 800): Promise<BasicsResult['sections']> {
+  const p = d.prototype;
+  if (!p) return [{ key: 'craft', name: 'Prototype', pass: false, findings: ['No prototype: Elena has not wired the flow (FinalDesign.prototype)'], waived: [] }];
+  // every layer name, and every control that looks clickable, per screen
+  const layers: Record<string, Set<string>> = {};
+  const clickable: Record<string, string[]> = {};
+  for (const s of d.screens) {
+    const host = document.createElement('div');
+    host.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;opacity:0.001;z-index:2147483646;font-optical-sizing:none;`;
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
+    flushSync(() => root.render(<C k={kit} />));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const el = host.firstElementChild as HTMLElement;
+    layers[s.id] = new Set([...el.querySelectorAll('[data-name]')].map((e) => e.getAttribute('data-name')!));
+    clickable[s.id] = [
+      ...new Set(
+        [...el.querySelectorAll<HTMLElement>('button,a[href],[role="button"],[role="tab"],[role="link"]')]
+          .filter((e) => !e.closest('[aria-hidden="true"]') && !covered(e))
+          .map((e) => e.closest('[data-name]')?.getAttribute('data-name'))
+          .filter((n): n is string => !!n),
+      ),
+    ];
+    root.unmount();
+    host.remove();
+  }
+  const ids = new Set(d.screens.map((s) => s.id));
+  const name = (id: string) => d.screens.find((s) => s.id === id)?.name.slice(0, 2) ?? id;
+  const wiring: string[] = [];
+  if (!ids.has(p.start)) wiring.push(`start screen "${p.start}" doesn't exist`);
+  for (const l of p.links) {
+    if (!ids.has(l.from.screen)) wiring.push(`link from unknown screen "${l.from.screen}"`);
+    else if (!layers[l.from.screen].has(l.from.layer)) wiring.push(`${name(l.from.screen)}: no layer named "${l.from.layer}"`);
+    if ((l.action === 'navigate' || l.action === 'overlay') && (!l.to || !ids.has(l.to))) wiring.push(`${name(l.from.screen)} › ${l.from.layer}: destination "${l.to}" doesn't exist`);
+  }
+  // reachable from the start, and every reached screen can be left
+  const off = new Set((p.offFlow ?? []).map((o) => o.screen));
+  const reach = new Set([p.start]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const l of p.links) if (reach.has(l.from.screen) && l.to && !reach.has(l.to)) (reach.add(l.to), (grew = true));
+  }
+  const flow: string[] = [];
+  for (const s of d.screens) if (!off.has(s.id) && !reach.has(s.id)) flow.push(`${name(s.id)} can't be reached from the start`);
+  for (const id of reach) if (id !== p.start && !p.links.some((l) => l.from.screen === id && (l.action === 'back' || l.action === 'close' || (l.to && l.to !== id)))) flow.push(`${name(id)} has no way back or out`);
+  // one motion scale
+  const EASES = ['ease-out', 'ease-in-out', 'ease-in', 'linear', 'gentle'];
+  const motion = p.links.filter((l) => !MOTION_MS.includes(l.animation.ms) || !EASES.includes(l.animation.easing)).map((l) => `${name(l.from.screen)} › ${l.from.layer}: ${l.animation.ms}ms ${l.animation.easing} is off the motion scale (${MOTION_MS.join('/')}ms)`);
+  // looks clickable, goes nowhere
+  const stat = new Set((p.static ?? []).map((s) => s.layer));
+  const dead: string[] = [];
+  for (const s of d.screens) {
+    if (off.has(s.id) || !reach.has(s.id)) continue;
+    for (const c of clickable[s.id]) if (!stat.has(c) && !p.links.some((l) => l.from.screen === s.id && l.from.layer === c)) dead.push(`${name(s.id)}: "${c}" looks clickable but goes nowhere (link it, or list it as static with why)`);
+  }
+  return [
+    { key: 'craft', name: 'Prototype: every link real', findings: wiring },
+    { key: 'craft', name: 'Prototype: every screen reachable and leavable', findings: flow },
+    { key: 'craft', name: 'Prototype: one motion scale', findings: motion },
+    { key: 'craft', name: 'Prototype: nothing clickable goes nowhere', findings: dead },
+  ].map((x) => ({ ...x, key: x.key as BasicsCheck, waived: [], pass: x.findings.length === 0 }));
+}

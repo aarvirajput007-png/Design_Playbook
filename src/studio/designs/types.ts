@@ -26,6 +26,39 @@ export interface DesignScreen {
    *  move or resize what they share (continuity check). Without it, pages are detected from shared text. */
   page?: string;
 }
+/** One connection in the prototype: what the user does, on which layer, and what happens. */
+export interface ProtoLink {
+  /** the screen id and the layer (its data-name) the user acts on */
+  from: { screen: string; layer: string };
+  trigger?: 'click' | 'hover' | 'key';
+  /** for trigger 'key': KeyboardEvent.code, e.g. 'Escape' */
+  key?: string;
+  /** navigate to a screen, open one as an overlay, or go back / close the overlay */
+  action: 'navigate' | 'overlay' | 'back' | 'close';
+  /** destination screen id (navigate / overlay) */
+  to?: string;
+  animation: {
+    type: 'instant' | 'dissolve' | 'smart' | 'move-in' | 'push' | 'slide-in';
+    /** move-in / push / slide-in: where the new screen comes from */
+    from?: 'left' | 'right' | 'top' | 'bottom';
+    ms: number;
+    easing: 'ease-out' | 'ease-in-out' | 'ease-in' | 'linear' | 'gentle';
+  };
+  /** why this motion, in a sentence (Elena) */
+  why: string;
+}
+export interface Prototype {
+  /** the screen the flow starts on */
+  start: string;
+  flowName: string;
+  links: ProtoLink[];
+  /** layers that look clickable but stay static in this prototype, each with why */
+  static?: { layer: string; why: string }[];
+  /** screens that aren't steps of the flow (a states sheet, a board of variants), with why */
+  offFlow?: { screen: string; why: string }[];
+  by: SpecialistId;
+}
+
 /** The final design of a Studio project: screens built in a brand kit, from intent first. */
 export interface FinalDesign {
   /** a Styles kit id, or '' when the project has no brand kit */
@@ -42,5 +75,7 @@ export interface FinalDesign {
    *  page (e.g. chart axis labels when the chart narrows), each with the reason. Everything else must stay put. */
   allowShift?: { text: string; why: string }[];
   /** Basics-gate waivers, each accepted by Noor: the check, a phrase from the finding, and why it's right. */
+  /** the clickable prototype (Elena), built into the Board on export */
+  prototype?: Prototype;
   waivers?: { check: 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type'; match: string; why: string }[];
 }

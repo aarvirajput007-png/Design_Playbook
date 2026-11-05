@@ -12,12 +12,12 @@ import type { ReactNode } from 'react';
 import { KITS } from '../styles/kits';
 import { SCREEN_H, SCREEN_W } from '../styles/KitScreens';
 import { TECHNIQUES } from '../iris/taxonomy';
-import type { BComment, BNode, BoardDoc, BPage, Effect, Paint } from '../board/types';
+import type { BComment, BNode, BoardDoc, BPage, Effect, Paint, PAction, Reaction, Transition } from '../board/types';
 import { Draft, normalize } from '../board/doc';
 import { installKit } from '../board/system';
 import { textBaseline } from '../board/measure';
 import type { TextStyle } from '../board/system';
-import type { FinalDesign } from './designs/types';
+import type { FinalDesign, ProtoLink, Prototype } from './designs/types';
 import { SPECIALISTS, type Project } from './types';
 
 let seq = 0;
@@ -1101,6 +1101,8 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
     // the team's mark: whose faces show beside the page and each screen, and when they made it
     const madeBy = { team: v.team?.length ? v.team : [v.d.by], at: v.at ?? now, what: v.label };
     const page: BPage = { id: pageId, name: `Studio · ${v.label}`, children: [], bg: '#1e1e1e', madeBy };
+    // screen id → its frame and layers, so the prototype can be wired once every screen exists
+    const built: Record<string, { frame: BNode; layers: BNode[] }> = {};
     for (const [si, s] of v.d.screens.entries()) {
       const at = { x: si * (SCREEN_W + GAP), y: 0 };
       const pinNames = Object.fromEntries(s.pins.map((pin, i) => [pin.n, `${i + 1} · ${techName(pin.tech)}`]));
@@ -1109,6 +1111,7 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
       nodes[frame.id] = frame;
       for (const n of ns) nodes[n.id] = n;
       page.children.push(frame.id);
+      built[s.id] = { frame, layers: ns };
       // the design's own reasoning, as comments from the designer
       s.pins.forEach((pin, i) => {
         const b = pinBoxes[pin.n];
@@ -1116,6 +1119,7 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
         comments.push({ id: `sc-${vi}-${si}-${i}`, page: pageId, x: Math.round(b.x), y: Math.round(b.y), node: frame.id, nx: Math.round(b.x - frame.x), ny: Math.round(b.y - frame.y), author: who(v.d.by), at: now, text: `${i + 1} · ${techName(pin.tech)}\n\nWhat you see: ${pin.what}\nWhy: ${pin.why}\nWatch out: ${pin.against}` });
       });
     }
+    if (v.d.prototype) wirePrototype(v.d.prototype, built);
     pages.push(page);
   }
 
@@ -1243,4 +1247,29 @@ function topColours(nodes: BNode[]) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10)
     .map(([color], i) => ({ id: `sc-col-${i}`, name: `Studio / ${color}`, color }));
+}
+
+/* ---------- the prototype: Elena's links become Board reactions, so Play walks the flow ---------- */
+
+const TRANSITION: Record<ProtoLink['animation']['type'], Transition['type']> = { instant: 'INSTANT', dissolve: 'DISSOLVE', smart: 'SMART_ANIMATE', 'move-in': 'MOVE_IN', push: 'PUSH', 'slide-in': 'SLIDE_IN' };
+const EASE: Record<ProtoLink['animation']['easing'], Transition['easing']> = { 'ease-out': 'EASE_OUT', 'ease-in-out': 'EASE_IN_AND_OUT', 'ease-in': 'EASE_IN', linear: 'LINEAR', gentle: 'GENTLE' };
+const FROM: Record<NonNullable<ProtoLink['animation']['from']>, Transition['direction']> = { left: 'LEFT', right: 'RIGHT', top: 'TOP', bottom: 'BOTTOM' };
+
+export function wirePrototype(proto: Prototype, built: Record<string, { frame: BNode; layers: BNode[] }>): string[] {
+  const missing: string[] = [];
+  const start = built[proto.start];
+  if (start) start.frame.flow = proto.flowName;
+  else missing.push(`start screen ${proto.start}`);
+  proto.links.forEach((l, i) => {
+    const src = built[l.from.screen];
+    const layer = src?.layers.find((n) => n.name === l.from.layer) ?? (src?.frame.name === l.from.layer ? src.frame : undefined);
+    if (!layer) return void missing.push(`${l.from.screen} › ${l.from.layer}`);
+    const transition: Transition = { type: TRANSITION[l.animation.type], duration: l.animation.ms / 1000, easing: EASE[l.animation.easing], ...(l.animation.from ? { direction: FROM[l.animation.from] } : {}) };
+    const dest = l.to ? built[l.to]?.frame.id : undefined;
+    if ((l.action === 'navigate' || l.action === 'overlay') && !dest) return void missing.push(`destination ${l.to}`);
+    const action: PAction = l.action === 'back' ? { type: 'BACK', transition } : l.action === 'close' ? { type: 'CLOSE', transition } : { type: 'NODE', navigation: l.action === 'overlay' ? 'OVERLAY' : 'NAVIGATE', destination: dest!, transition };
+    const trigger: Reaction['trigger'] = l.trigger === 'hover' ? { type: 'ON_HOVER' } : l.trigger === 'key' ? { type: 'ON_KEY_DOWN', keys: l.key ? [l.key] : [] } : { type: 'ON_CLICK' };
+    layer.reactions = [...(layer.reactions ?? []), { id: `sp-${l.from.screen}-${i}`, trigger, actions: [action] }];
+  });
+  return missing;
 }
