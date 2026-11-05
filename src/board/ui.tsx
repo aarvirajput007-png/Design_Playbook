@@ -205,6 +205,8 @@ export function HexField({ color, onChange }: { color: string; onChange: (hex: s
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
+        // Escape cancels the edit: back to the stored colour
+        if (e.key === 'Escape') setT(color.replace('#', '').toUpperCase());
       }}
     />
   );

@@ -65,7 +65,7 @@ function ColorArea({ hsv, onChange, onEnd }: { hsv: HSV; onChange: (v: HSV) => v
   const down = useDrag((x, y) => onChange({ h: hsv.h, s: x, v: 1 - y }), onEnd);
   const [r, g, b] = hsvToRgb(hsv);
   return (
-    <div data-color-area className="relative h-[168px] cursor-crosshair rounded-[6px]" style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hsv.h} 100% 50%))` }} onPointerDown={down}>
+    <div data-color-area className="relative h-[208px] cursor-crosshair rounded-[6px]" style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hsv.h} 100% 50%))` }} onPointerDown={down}>
       <div className="pointer-events-none absolute size-[14px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_1px_rgba(0,0,0,.25),0_1px_3px_rgba(0,0,0,.4)]" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: `rgb(${r},${g},${b})` }} />
     </div>
   );
@@ -82,20 +82,27 @@ function Slider({ value, background, onChange, onEnd, color, label }: { value: n
 
 function Field({ value, onCommit, width, suffix, label }: { value: string | number; onCommit: (v: string) => void; width?: number; suffix?: string; label?: string }) {
   const [v, setV] = useState(String(value));
+  const cancelled = useRef(false);
   useEffect(() => setV(String(value)), [value]);
   return (
-    <label className="flex h-7 min-w-0 items-center rounded-[5px] bg-[#383838] px-1.5 text-[11px] text-white" style={{ width }}>
+    <label className="flex h-6 min-w-0 items-center rounded-[5px] bg-[#383838] px-1.5 text-[11px] text-white" style={{ width }}>
       <input
         aria-label={label}
         className="w-full min-w-0 bg-transparent outline-none"
         value={v}
+        data-dirty={v !== String(value) ? '1' : undefined}
         onChange={(e) => setV(e.target.value)}
-        onFocus={(e) => e.currentTarget.select()}
-        onBlur={() => onCommit(v)}
+        onFocus={(e) => ((cancelled.current = false), e.currentTarget.select())}
+        onBlur={() => (cancelled.current ? (cancelled.current = false) : onCommit(v))}
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-          if (e.key === 'Escape') setV(String(value));
+          if (e.key === 'Escape') {
+            // cancel the edit: back to the stored value, focus stays in the field
+            cancelled.current = v !== String(value);
+            setV(String(value));
+            if (cancelled.current) setTimeout(() => (cancelled.current = false));
+          }
         }}
       />
       {suffix && <span className="pl-0.5 text-[#8c8c8c]">{suffix}</span>}
@@ -173,14 +180,14 @@ export function ColorEditor({ color, opacity, onChange, onEnd }: { color: string
     <div data-color-editor className="flex flex-col gap-3">
       <ColorArea hsv={hsv} onChange={setFromHsv} onEnd={onEnd} />
       <div className="grid grid-cols-[24px_1fr] items-center gap-x-3 gap-y-2.5">
-        <button type="button" title="Pick a colour from the screen" aria-label="Eyedropper" className="row-span-2 grid size-7 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={eyedrop}>
+        <button type="button" title="Pick a colour from the screen" aria-label="Eyedropper" className="row-span-2 grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={eyedrop}>
           <Pipette size={15} />
         </button>
         <Slider label="Hue" value={hsv.h / 360} background="linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)" color={`hsl(${hsv.h} 100% 50%)`} onChange={(x) => setFromHsv({ ...hsv, h: Math.min(359.9, x * 360) })} onEnd={onEnd} />
         <Slider label="Opacity" value={opacity} background={`linear-gradient(to right, ${rgba(color, 0)}, ${rgba(color, 1)}), ${CHECKER}`} color={rgba(color, opacity)} onChange={(x) => onChange(color, Math.round(x * 100) / 100)} onEnd={onEnd} />
       </div>
       <div className="flex items-center gap-1.5">
-        <select data-color-model aria-label="Colour model" className="h-7 shrink-0 cursor-pointer rounded-[5px] border border-transparent bg-[#383838] px-1.5 text-[11px] text-white outline-none hover:border-[#4a4a4a]" value={model} onChange={(e) => pickModel(e.target.value as Model)} onKeyDown={(e) => e.stopPropagation()}>
+        <select data-color-model aria-label="Colour model" className="h-6 shrink-0 cursor-pointer rounded-[5px] border border-transparent bg-[#383838] px-1.5 text-[11px] text-white outline-none hover:border-[#4a4a4a]" value={model} onChange={(e) => pickModel(e.target.value as Model)} onKeyDown={(e) => e.stopPropagation()}>
           <option value="HEX">Hex</option>
           <option value="RGB">RGB</option>
           <option value="HSL">HSL</option>
@@ -311,6 +318,10 @@ export function PaintPopover({
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // an unfinished edit in one of the picker's fields: Escape cancels that edit (the field reverts) and
+        // the picker stays open, as in Figma; with nothing pending, Escape closes the picker
+        const t = e.target as HTMLElement | null;
+        if (t instanceof HTMLInputElement && ref.current?.contains(t) && t.dataset.dirty === '1') return;
         e.stopImmediatePropagation();
         onEnd();
         close();
@@ -318,7 +329,7 @@ export function PaintPopover({
       // Delete / Backspace removes the selected gradient stop (not the layer), as in Figma
       if ((e.key === 'Delete' || e.key === 'Backspace') && paint.type === 'LINEAR' && !(e.target instanceof HTMLInputElement)) {
         const st = stopsOfPaint(paint);
-        if (st.length > 2) {
+        if (st.length > 1) {
           e.preventDefault();
           e.stopImmediatePropagation();
           const next = st.filter((_, j) => j !== sel);
@@ -339,12 +350,12 @@ export function PaintPopover({
     if (t === type) return;
     if (t === 'IMAGE') return onPickImage?.();
     if (t === 'SOLID') onChange({ type: 'SOLID', color: cur?.color ?? paint.color, opacity: cur?.opacity ?? paint.opacity }, false);
-    else onChange({ type: 'LINEAR', gradient: 'LINEAR', angle: 180, stops: [{ pos: 0, color: paint.color, opacity: 1 }, { pos: 1, color: paint.color, opacity: 0 }], opacity: paint.opacity }, false);
+    else onChange({ type: 'LINEAR', gradient: 'LINEAR', angle: 180, stops: [{ pos: 0, color: paint.color, opacity: 1 }, { pos: 1, color: shade(paint.color, 0.6), opacity: 1 }], opacity: paint.opacity }, false);
     setSel(0);
   };
   const box: CSSProperties = { left: Math.max(8, anchor.x - W - 16), top, width: W };
   const TypeBtn = ({ t, label, children }: { t: PaintKind; label: string; children: ReactNode }) => (
-    <button type="button" data-paint-type={t} title={label} aria-label={label} aria-pressed={type === t} className={`grid size-7 place-items-center rounded-[5px] ${type === t ? 'bg-[#4a4a4a] text-white' : 'text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white'}`} onClick={() => setType(t)}>
+    <button type="button" data-paint-type={t} title={label} aria-label={label} aria-pressed={type === t} className={`grid size-6 place-items-center rounded-[5px] ${type === t ? 'bg-[#4a4a4a] text-white' : 'text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white'}`} onClick={() => setType(t)}>
       {children}
     </button>
   );
@@ -360,7 +371,7 @@ export function PaintPopover({
             </button>
           ))}
           {title && <span className="ml-1 truncate text-[11px] text-[#8c8c8c]">{title}</span>}
-          <button type="button" aria-label="Close" className="ml-auto grid size-7 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => (onEnd(), close())}>
+          <button type="button" aria-label="Close" className="ml-auto grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => (onEnd(), close())}>
             <X size={14} />
           </button>
         </div>
@@ -368,7 +379,7 @@ export function PaintPopover({
           <div data-paint-library className="max-h-[360px] overflow-y-auto p-2">
             {!library?.length && <div className="px-1 py-3 text-[11px] leading-relaxed text-[#8c8c8c]">This file has no colour styles or colour variables yet.</div>}
             {library?.map((c) => (
-              <button key={c.id} type="button" className="flex h-7 w-full items-center gap-2 rounded-[5px] px-1.5 text-left text-[11.5px] hover:bg-[#3a3a3a]" onClick={() => (onLibrary?.(c), close())}>
+              <button key={c.id} type="button" className="flex h-6 w-full items-center gap-2 rounded-[5px] px-1.5 text-left text-[11.5px] hover:bg-[#3a3a3a]" onClick={() => (onLibrary?.(c), close())}>
                 <span className="size-4 shrink-0 rounded-[4px] ring-1 ring-white/15" style={{ background: c.color }} />
                 <span className="min-w-0 flex-1 truncate">{c.name}</span>
                 <span className="text-[10px] text-[#8c8c8c]">{c.kind === 'style' ? 'Style' : 'Variable'}</span>
@@ -392,21 +403,21 @@ export function PaintPopover({
                 )}
               </div>
             )}
-            <div className="flex flex-col gap-3 p-3">
+            <div className="flex flex-col gap-3 p-4">
               {type === 'GRADIENT' && (
                 <>
                   <div className="flex items-center gap-1">
-                    <select data-gradient-kind aria-label="Gradient type" className="h-7 flex-1 cursor-pointer rounded-[5px] border border-transparent bg-[#383838] px-1.5 text-[11.5px] text-white outline-none hover:border-[#4a4a4a]" value={paint.gradient ?? 'LINEAR'} onChange={(e) => onChange({ gradient: e.target.value as Paint['gradient'], ...(e.target.value !== 'LINEAR' && !paint.center ? { center: { x: 0.5, y: 0.5 }, radius: { x: 0.5, y: 0.5 } } : {}) }, false)} onKeyDown={(e) => e.stopPropagation()}>
+                    <select data-gradient-kind aria-label="Gradient type" className="h-6 flex-1 cursor-pointer rounded-[5px] border border-transparent bg-[#383838] px-1.5 text-[11.5px] text-white outline-none hover:border-[#4a4a4a]" value={paint.gradient ?? 'LINEAR'} onChange={(e) => onChange({ gradient: e.target.value as Paint['gradient'], ...(e.target.value !== 'LINEAR' && !paint.center ? { center: { x: 0.5, y: 0.5 }, radius: { x: 0.5, y: 0.5 } } : {}) }, false)} onKeyDown={(e) => e.stopPropagation()}>
                       {GRAD_KINDS.map((k) => (
                         <option key={k.id} value={k.id}>
                           {k.label}
                         </option>
                       ))}
                     </select>
-                    <button type="button" title="Flip" aria-label="Flip gradient" className="grid size-7 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => setStops(stops.map((s) => ({ ...s, pos: Math.round((1 - s.pos) * 100) / 100 })), false)}>
+                    <button type="button" title="Flip" aria-label="Flip gradient" className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => setStops(stops.map((s) => ({ ...s, pos: Math.round((1 - s.pos) * 100) / 100 })), false)}>
                       <ArrowLeftRight size={14} />
                     </button>
-                    <button type="button" title="Rotate 90°" aria-label="Rotate gradient" className="grid size-7 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => onChange({ angle: (((paint.angle ?? (paint.gradient === 'LINEAR' || !paint.gradient ? 180 : 0)) + 90) % 360) }, false)}>
+                    <button type="button" title="Rotate 90°" aria-label="Rotate gradient" className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => onChange({ angle: (((paint.angle ?? (paint.gradient === 'LINEAR' || !paint.gradient ? 180 : 0)) + 90) % 360) }, false)}>
                       <RotateCw size={14} />
                     </button>
                   </div>
@@ -415,13 +426,13 @@ export function PaintPopover({
               )}
               {type === 'IMAGE' ? (
                 <div className="flex flex-col gap-2">
-                  <div className="h-[140px] rounded-[6px] bg-cover bg-center ring-1 ring-black/30" style={{ backgroundImage: paint.src ? `url("${paint.src}")` : undefined, background: paint.src ? undefined : CHECKER }} />
+                  <div className="h-[140px] rounded-[6px] bg-cover bg-center ring-1 ring-black/30" style={{ background: paint.src ? `center / cover no-repeat url("${paint.src}")` : CHECKER }} />
                   <div className="flex items-center gap-1.5">
-                    <select aria-label="Image fit" className="h-7 flex-1 cursor-pointer rounded-[5px] bg-[#383838] px-1.5 text-[11.5px] text-white outline-none" value={paint.fit ?? 'FILL'} onChange={(e) => onChange({ fit: e.target.value as Paint['fit'] }, false)} onKeyDown={(e) => e.stopPropagation()}>
+                    <select aria-label="Image fit" className="h-6 flex-1 cursor-pointer rounded-[5px] bg-[#383838] px-1.5 text-[11.5px] text-white outline-none" value={paint.fit ?? 'FILL'} onChange={(e) => onChange({ fit: e.target.value as Paint['fit'] }, false)} onKeyDown={(e) => e.stopPropagation()}>
                       <option value="FILL">Fill</option>
                       <option value="FIT">Fit</option>
                     </select>
-                    <button type="button" className="h-7 rounded-[5px] bg-[#383838] px-2.5 text-[11.5px] hover:bg-[#444]" onClick={onPickImage}>
+                    <button type="button" className="h-6 rounded-[5px] bg-[#383838] px-2.5 text-[11.5px] hover:bg-[#444]" onClick={onPickImage}>
                       Choose image…
                     </button>
                   </div>
@@ -436,7 +447,7 @@ export function PaintPopover({
               )}
             </div>
             {swatches.length > 0 && type !== 'IMAGE' && (
-              <div className="border-t border-[#3a3a3a] p-3">
+              <div className="border-t border-[#3a3a3a] p-4">
                 <div className="mb-2 text-[11px] text-[#9a9a9a]">On this page</div>
                 <div data-swatches className="grid grid-cols-8 gap-1.5">
                   {swatches.slice(0, 32).map((c) => (
@@ -517,3 +528,10 @@ export function SwatchPopover({ color, opacity, onPick, onOpacity, onCommit, swa
   );
 }
 
+
+/** a darker shade of a #rrggbb colour (k = brightness kept) */
+function shade(hex: string, k: number): string {
+  const n = parseInt(hex.replace('#', '').slice(0, 6).padEnd(6, '0'), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k));
+  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+}

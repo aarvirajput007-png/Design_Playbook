@@ -1719,10 +1719,18 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
     ...styles.map((s) => ({ id: s.id, name: s.name, color: s.color, kind: 'style' as const })),
     ...(store?.vars ?? []).filter((v) => v.type === 'COLOR').map((v) => ({ id: v.id, name: v.name, color: String(Object.values(v.values)[0] ?? '#000000'), kind: 'variable' as const })),
   ];
-  const addPaint = () =>
+  const addPaint = () => {
     ap.set((x) => ({
       [kind]: [...(same ? paints : x[kind]), solid(kind === 'fills' ? (x[kind].length ? '#000000' : x.type === 'TEXT' ? '#000000' : '#D9D9D9') : '#000000', kind === 'fills' && x[kind].length ? 0.2 : 1)],
     }));
+    // open the new paint's editor, anchored to its row (the new paint is listed first)
+    requestAnimationFrame(() => {
+      const sw = document.querySelector<HTMLElement>(`aside [data-paint-kind="${kind}"]`);
+      const r = sw?.getBoundingClientRect();
+      const panel = sw?.closest('aside')?.getBoundingClientRect();
+      if (r) setPop({ i: Number(sw!.dataset.paintSwatch), x: panel ? panel.left : r.left, y: r.top });
+    });
+  };
   return (
     <Section
       title={title}
@@ -1759,6 +1767,7 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                 <button
                   type="button"
                   data-paint-swatch={i}
+                  data-paint-kind={kind}
                   aria-label={`${kind === 'fills' ? 'Fill' : 'Stroke'} colour`}
                   className="relative size-4 shrink-0 overflow-hidden rounded-[3px] border border-white/10"
                   style={{ background: 'repeating-conic-gradient(#666 0% 25%, #999 0% 50%) 50% / 6px 6px' }}
@@ -1777,9 +1786,10 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
                 ) : p.type === 'IMAGE' ? (
                   <button
                     className="flex-1 text-left text-[11px] text-white"
-                    onClick={() => {
-                      editIdx.current = i;
-                      imgInput.current?.click();
+                    onClick={(e) => {
+                      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                      const panel = (e.currentTarget as HTMLElement).closest('aside')?.getBoundingClientRect();
+                      setPop({ i, x: panel ? panel.left : r.left, y: r.top });
                     }}
                   >
                     Image
@@ -1876,19 +1886,6 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
           update(editIdx.current, { type: 'IMAGE', src, fit: 'FILL', opacity: 1 });
         }}
       />
-      {kind === 'fills' && same && paints.some((p) => p.type === 'IMAGE') && (
-        <div className="flex items-center gap-2 text-[11px] text-[#b3b3b3]">
-          <ImageIcon size={12} />
-          <Select
-            value={paints.find((p) => p.type === 'IMAGE')?.fit ?? 'FILL'}
-            options={[
-              { value: 'FILL', label: 'Fill' },
-              { value: 'FIT', label: 'Fit' },
-            ]}
-            onChange={(v) => update(paints.findIndex((p) => p.type === 'IMAGE'), { fit: v })}
-          />
-        </div>
-      )}
     </Section>
   );
 }
