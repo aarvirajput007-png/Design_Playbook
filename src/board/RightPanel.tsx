@@ -2953,9 +2953,12 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
   // a query matches squashed ("navbar" finds "Nav bar") or word by word in any order ("ios nav" finds the iOS nav bar)
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hay = (b: BarSpec) => squash(`${b.label} ${b.name} ${b.role ?? ''} ${b.platform ?? ''} ${hint(b)} ${b.at} ${b.h}`);
-  const hit = (b: BarSpec) => (platform === 'All' || b.kind === 'copy' || b.platform === platform) && (!needle || hay(b).includes(needle) || words.every((w) => hay(b).includes(w)));
+  const hitIn = (b: BarSpec, p: 'All' | BarPlatform) => (p === 'All' || b.kind === 'copy' || b.platform === p) && (!needle || hay(b).includes(needle) || words.every((w) => hay(b).includes(w)));
+  const hit = (b: BarSpec) => hitIn(b, platform);
   const groups = BAR_ROLES.map((r) => ({ role: r, bars: all.filter((b) => (b.role ?? 'In this file') === r && hit(b)) })).filter((g) => g.bars.length);
   const flat = groups.flatMap((g) => g.bars);
+  // each tab says what it would show for the current query before you click it (B's counts, borrowed)
+  const tabCount = (p: 'All' | BarPlatform) => all.filter((b) => hitIn(b, p)).length;
   const close = (refocus = true) => {
     setOpen(false);
     setQ('');
@@ -2976,9 +2979,18 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
   // the bar's own name only when it says more than the group heading ("Top app bar" under Navigation; not "Status bar" under Status bar)
   const detail = (b: BarSpec) => (b.platform && b.label.toLowerCase() !== (b.role ?? '').toLowerCase() ? b.label : null);
   const W = 272;
-  // tall enough that, with the file's bars on top, the Tab bar heading and its first row show and the next row is cut
-  // half-way (a peek that says "more below"); with fewer rows the card hugs its content
-  const MAX_H = 512;
+  // Fixed frame: the card's height is set once, when it opens, from the unfiltered All list, and then never changes, for
+  // any filter, query or empty state. Its top edge, search and tabs stay under the pointer; rows sit at the top of the list
+  // with quiet space below, and the footer count says what is showing. Chrome: search 36 + tabs 40 + footer 28.
+  // The cap is the old 512 plus the footer, so the list keeps its old view: with the file's bars on top, the Tab bar
+  // heading and its first row show and the next row is cut half-way (a peek that says "more below").
+  const MAX_H = 540;
+  const CHROME_H = 36 + 40 + 28;
+  const allListH = () => {
+    const roles = BAR_ROLES.filter((r) => all.some((b) => (b.role ?? 'In this file') === r));
+    return 8 + roles.length * (24 + 4) + all.length * 28; // py-1, each group's 24px heading and 4px tail, 28px rows
+  };
+  const [frameH, setFrameH] = useState(0);
   const [more, setMore] = useState(false);
   const pointer = useRef('');
   const measure = () => {
@@ -2991,6 +3003,7 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
   const below = anchor ? window.innerHeight - anchor.bottom - 12 : 0;
   const flip = !!anchor && below < 280 && anchor.top > below;
   const maxH = anchor ? Math.min(MAX_H, flip ? anchor.top - 12 : below) : MAX_H;
+  const cardH = Math.min(maxH, frameH);
   return (
     <div className="relative">
       <button
@@ -3002,6 +3015,7 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
         onClick={(ev) => {
           const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
           setAnchor({ x: r.left, top: r.top, bottom: r.bottom, w: r.width });
+          setFrameH(CHROME_H + allListH());
           setHi(0);
           setOpen((o) => !o);
         }}
@@ -3016,7 +3030,7 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
           <div
             data-bar-picker
             className="fixed z-[71] flex flex-col overflow-hidden rounded-[8px] bg-[#1e1e1e] text-[12px] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
-            style={{ left: Math.max(8, Math.min(anchor.x + anchor.w - W, window.innerWidth - W - 8)), ...(flip ? { bottom: window.innerHeight - anchor.top + 4 } : { top: anchor.bottom + 4 }), width: W, maxHeight: maxH }}
+            style={{ left: Math.max(8, Math.min(anchor.x + anchor.w - W, window.innerWidth - W - 8)), ...(flip ? { bottom: window.innerHeight - anchor.top + 4 } : { top: anchor.bottom + 4 }), width: W, height: cardH }}
             onPointerDown={(ev) => ev.stopPropagation()}
           >
             <label className="flex h-9 shrink-0 items-center gap-2 border-b border-white/10 px-3">
@@ -3045,13 +3059,16 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
                 </button>
               )}
             </label>
-            <div className="shrink-0 border-b border-white/10 px-2 py-1.5" onMouseDown={(ev) => ev.preventDefault()}>
+            <div className="flex h-10 shrink-0 flex-col justify-center border-b border-white/10 px-2" onMouseDown={(ev) => ev.preventDefault()}>
               <Seg>
                 {BAR_PLATFORMS.map((p) => (
                   <SegBtn key={p.id} active={platform === p.id} onClick={() => setFilter(p.id)} title={p.id === 'All' ? 'All platforms' : p.id}>
                     <span className="flex items-center gap-1 text-[11px]">
                       {p.id !== 'All' && <PlatformMark platform={p.id} size={12} />}
                       {p.id}
+                      <span data-bar-count className={`text-[10px] tabular-nums ${platform === p.id ? 'text-[#b3b3b3]' : 'text-[#8c8c8c]'}`}>
+                        {tabCount(p.id)}
+                      </span>
                     </span>
                   </SegBtn>
                 ))}
@@ -3107,6 +3124,16 @@ function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => voi
               ))}
             </div>
             {more && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-3 bg-gradient-to-t from-[#1e1e1e] to-transparent" />}
+            </div>
+            <div data-bar-footer aria-live="polite" className="flex h-7 shrink-0 items-center border-t border-white/10 px-3 text-[11px] text-[#8c8c8c]">
+              {platform === 'All' && !needle ? (
+                <span>{all.length} bars</span>
+              ) : (
+                <span>
+                  <span className="font-medium text-[#e6e6e6] tabular-nums">{flat.length}</span> of {all.length}
+                  {platform !== 'All' && ` · ${platform}`}
+                </span>
+              )}
             </div>
           </div>
         </>
