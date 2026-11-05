@@ -22,6 +22,9 @@ export interface DesignScreen {
   before?: (p: { k: Kit }) => ReactNode;
   changes?: { added: string[]; changed: string[]; kept: string[] };
   pins: DesignPin[];
+  /** which page this screen shows (e.g. 'stock-desktop'): screens with the same page are states of it and must not
+   *  move or resize what they share (continuity check). Without it, pages are detected from shared text. */
+  page?: string;
 }
 /** The final design of a Studio project: screens built in a brand kit, from intent first. */
 export interface FinalDesign {
@@ -35,4 +38,7 @@ export interface FinalDesign {
   /** Arthur's check before handover */
   handover: { served: string[]; open: string[] };
   components: ComponentUse[];
+  /** Continuity exceptions: text on the page that may change size or place between two states of the same
+   *  page (e.g. chart axis labels when the chart narrows), each with the reason. Everything else must stay put. */
+  allowShift?: { text: string; why: string }[];
 }

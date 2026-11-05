@@ -396,6 +396,83 @@ export async function craftScreens(screens: { name: string; C: (p: { k: never })
   return out;
 }
 
+/* ---------- continuity: the same page must not dance between its states ---------- */
+
+export interface Shift {
+  /** the two screens (names) that show the same page */
+  a: string;
+  b: string;
+  /** the text of the element that changed */
+  text: string;
+  change: string;
+}
+
+/** Leaf text on a rendered screen, keyed by its text (repeats numbered), with size, weight and place. */
+function textMap(root: HTMLElement): Map<string, { x: number; y: number; size: number; weight: string }> {
+  const box = root.getBoundingClientRect();
+  const out = new Map<string, { x: number; y: number; size: number; weight: string }>();
+  const seen = new Map<string, number>();
+  root.querySelectorAll<HTMLElement>('*').forEach((el) => {
+    if (el.children.length) return;
+    const t = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 80) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden') return;
+    const n = (seen.get(t) ?? 0) + 1;
+    seen.set(t, n);
+    out.set(n > 1 ? `${t} #${n}` : t, { x: Math.round(r.left - box.left), y: Math.round(r.top - box.top), size: parseFloat(cs.fontSize), weight: cs.fontWeight });
+  });
+  return out;
+}
+
+/**
+ * Render every screen, find pairs that show the same page (most of their text is shared), and report
+ * every shared element whose size, weight or position changed between them. A drawer, sheet or dialog
+ * opening may collapse things; what stays must not move or resize. `allowShift` lists the exceptions.
+ */
+export async function continuityCheck(screens: { name: string; page?: string; C: (p: { k: never }) => unknown }[], kit: unknown, allow: { text: string }[] = [], w = 1280, h = 800): Promise<{ pairs: [string, string][]; shifts: Shift[] }> {
+  const maps: { name: string; page?: string; m: ReturnType<typeof textMap> }[] = [];
+  const declared = screens.some((s) => s.page);
+  for (const s of screens) {
+    const host = document.createElement('div');
+    host.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:${h}px;font-optical-sizing:none;`;
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
+    flushSync(() => root.render(<C k={kit} />));
+    await document.fonts?.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    maps.push({ name: s.name, page: s.page, m: textMap(host.firstElementChild as HTMLElement) });
+    root.unmount();
+    host.remove();
+  }
+  const allowed = (t: string) => allow.some((a) => t === a.text || t.startsWith(a.text + ' #'));
+  const pairs: [string, string][] = [];
+  const shifts: Shift[] = [];
+  for (let i = 0; i < maps.length; i++)
+    for (let j = i + 1; j < maps.length; j++) {
+      const A = maps[i];
+      const B = maps[j];
+      const shared = [...A.m.keys()].filter((k) => B.m.has(k));
+      // the same page: declared by the design, or (when nothing is declared) most of the text is shared
+      if (declared ? !A.page || A.page !== B.page : shared.length < 15 || shared.length < Math.min(A.m.size, B.m.size) * 0.5) continue;
+      pairs.push([A.name, B.name]);
+      for (const k of shared) {
+        if (allowed(k)) continue;
+        const a = A.m.get(k)!;
+        const b = B.m.get(k)!;
+        const bits: string[] = [];
+        if (Math.abs(a.size - b.size) > 0.5) bits.push(`size ${a.size}→${b.size}px`);
+        if (a.weight !== b.weight) bits.push(`weight ${a.weight}→${b.weight}`);
+        if (Math.abs(a.x - b.x) > 1 || Math.abs(a.y - b.y) > 1) bits.push(`moved ${a.x},${a.y}→${b.x},${b.y}`);
+        if (bits.length) shifts.push({ a: A.name, b: B.name, text: k, change: bits.join(', ') });
+      }
+    }
+  return { pairs, shifts };
+}
+
 /** Render every screen of a design at 1:1 and lint it. */
 export async function lintScreens(screens: { name: string; C: (p: { k: never }) => unknown }[], kit: unknown) {
   const out = [];

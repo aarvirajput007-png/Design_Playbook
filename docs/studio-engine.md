@@ -66,7 +66,11 @@ the rendered screens and their own profile.
    - **Change requests for Jules**, concrete enough to act on ("Save sits 24px lower on screen 4 than 1–3;
      align to the 24px footer row"). Jules revises; Noor reviews again; the loop ends at 8+ or when Noor and
      Jules disagree, which goes to the owner with both views.
-5. **Consistency across the whole project is Noor's.** Nothing on any screen should make the
+5. **Consistency across the whole project is Noor's — measured, not eyeballed.** Run the
+   continuity gate (Final design, step 7) first; a set with unexplained shifts is not scored.
+   Then compare states side by side yourself: the same element must look and sit the same in every
+   state of a page, not merely pass the rules on each screen alone.
+    Nothing on any screen should make the
    owner ask "why is this one off?". Every review checks each screen against the brain's
    `patterns` and confirmed `learned` rules and against the other screens: the same job handled
    the same way, the same spacing, type, colour roles and action placement. A break is a finding
@@ -246,6 +250,15 @@ Jules builds the final screens in code under `src/studio/designs/<project>.tsx`,
      bar
    Below the bar, the critic's notes go back to Jules; the review loop doesn't start until it
    passes.
+7. **Pass the continuity gate.** Screens that show the same page in different states (drawer
+   open, dialog open, a state change) must not dance: whatever they share keeps its size, weight
+   and place to the pixel; only lower-priority things may collapse. Mark each screen's `page`
+   (e.g. `'stock-desktop'`) and run
+   `node scripts/studio/continuity.mjs /src/studio/designs/<file>.tsx <EXPORT> <kit>`. Any shift
+   fails the set. A shift that is truly intended (a chart's axis labels when the chart narrows)
+   goes in the design's `allowShift` with the reason, and Noor must accept each one. Jules runs it
+   before handing over; Noor runs it again before she scores. The owner should never be the one
+   to notice a page jumping between states.
 
 ## The Board is where the owner sees the design
 
