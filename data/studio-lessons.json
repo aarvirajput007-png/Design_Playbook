@@ -92,5 +92,20 @@
       "jules",
       "noor"
     ]
+  },
+  {
+    "id": "L7",
+    "at": "2026-11-06T13:00:00+05:30",
+    "said": "Nah, very poor if this is the quality I am getting after the work. Too much noise on the screen; they are not calming, it's like so many things thrown at the user.",
+    "wrong": "Adunbox v1 passed every gate yet was noisy: every cell carried two figures with arrows and signs, red and green on nearly every row, monospace across the chrome, a Co-pilot answer stacking headline, chart, drivers, citation, method and three actions at once, and clipped chips. The gates measure correctness, not calm.",
+    "rule": "Calm before complete: each screen has one thing that speaks; everything else is quiet until asked for. Emphasis (colour, weight, size, mono, icons) is spent only where the user must act or decide. Secondary figures, explanations and options are revealed on demand, not shown by default.",
+    "enforced": {
+      "by": "inspection",
+      "what": "Noor's Visual language section: the calm check (count of emphasised elements per viewport, colour on rows, figures per cell, words in the Co-pilot before the first action); a measured gate to follow"
+    },
+    "owner": [
+      "noor",
+      "jules"
+    ]
   }
 ]
