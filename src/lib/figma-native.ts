@@ -809,6 +809,11 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
   // a flow's position orders it in the page's flow list (a fractional index between '!' and '~'); a position the
   // page already uses for another flow drops the pasted one, so each start gets a fresh one past Figma's short keys
   if (n.flow) c.prototypeStartingPoint = { name: n.flow, description: '', position: flowPosition(enc.flows++) };
+  // Figma's constraints (Board MIN/MAX/CENTER/STRETCH/SCALE are Figma's names)
+  if (n.constraints) {
+    c.horizontalConstraint = n.constraints.h;
+    c.verticalConstraint = n.constraints.v;
+  }
   if (n.mask) {
     c.mask = true;
     c.maskType = n.maskType === 'VECTOR' ? 'OUTLINE' : n.maskType === 'LUMINANCE' ? 'LUMINANCE' : 'ALPHA';

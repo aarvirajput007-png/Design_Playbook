@@ -89,6 +89,14 @@ export interface BNode {
   gridCols?: number;
   gridRows?: number;
   rowGap?: number;
+  /** Figma's grid tracks: a size per column / row — fixed px, a share of what is left (fr), or hug the content */
+  gridColSizes?: GridTrack[];
+  gridRowSizes?: GridTrack[];
+  /** a grid child: how many columns / rows it spans (1 when unset) */
+  gridColSpan?: number;
+  gridRowSpan?: number;
+  /** a child of a frame without auto layout: how it follows the frame when the frame resizes (Figma's constraints) */
+  constraints?: { h: Constraint; v: Constraint };
   /** layout guides drawn over a frame (columns, rows, square grid) */
   guides?: LayoutGuide[];
   lockRatio?: boolean;
@@ -308,6 +316,12 @@ export interface BPage {
   /** Figma's prototype settings: the device the player shows screens in, and the colour behind them */
   proto?: { device?: string; bg?: string };
 }
+
+export interface GridTrack {
+  type: 'FIXED' | 'FLEX' | 'HUG';
+  value: number;
+}
+export type Constraint = 'MIN' | 'MAX' | 'CENTER' | 'STRETCH' | 'SCALE';
 
 export interface BoardDoc {
   /** one-off data migrations already applied to this file */

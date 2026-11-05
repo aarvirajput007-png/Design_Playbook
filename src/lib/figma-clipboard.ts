@@ -495,6 +495,13 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     if (nc.maxSize.value.x > 0 && isFinite(nc.maxSize.value.x)) n.maxW = r2(nc.maxSize.value.x);
     if (nc.maxSize.value.y > 0 && isFinite(nc.maxSize.value.y)) n.maxH = r2(nc.maxSize.value.y);
   }
+  // Figma's constraints come in as themselves (top-left is the default and needs no record)
+  {
+    const ok = ['MIN', 'MAX', 'CENTER', 'STRETCH', 'SCALE'];
+    const h = ok.includes(nc.horizontalConstraint) ? nc.horizontalConstraint : 'MIN';
+    const v = ok.includes(nc.verticalConstraint) ? nc.verticalConstraint : 'MIN';
+    if (h !== 'MIN' || v !== 'MIN') n.constraints = { h, v };
+  }
   const lay = (nc.pluginData ?? []).find((p: Any) => p.pluginID === 'form' && p.key === 'layout');
   if (lay) {
     try {

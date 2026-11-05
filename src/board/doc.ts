@@ -1,7 +1,7 @@
 import { measureText, textBaseline } from './measure';
 import { applySystem, unbindFor } from './system';
 import { applyVariables, applyVarProps, unbindVars } from './vars';
-import { isContainer, isFrameish, type BNode, type BoardDoc, type BPage, type Box, type ComponentProp, type NodeType, type PAction, type Paint, type PropValue } from './types';
+import { isContainer, isFrameish, type BNode, type BoardDoc, type BPage, type Box, type ComponentProp, type Constraint, type GridTrack, type NodeType, type PAction, type Paint, type PropValue } from './types';
 
 /* ---------- ids & defaults ---------- */
 
@@ -544,34 +544,99 @@ function layoutGrid(d: Draft, id: string) {
   const f = d.mut(id);
   const [pt, pr, pb, pl] = f.pad;
   const items = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
-  const cols = Math.max(1, f.gridCols ?? 2);
-  const rows = Math.max(1, f.gridRows ?? Math.ceil(items.length / cols), Math.ceil(items.length / cols));
+  const colTracks: GridTrack[] = f.gridColSizes?.length ? f.gridColSizes : Array.from({ length: Math.max(1, f.gridCols ?? 2) }, () => ({ type: 'FLEX' as const, value: 1 }));
+  const cols = colTracks.length;
   const cg = f.gap;
   const rg = f.rowGap ?? f.gap;
-  let colW: number;
-  let rowH: number;
-  if (f.sizeH === 'HUG') {
-    colW = Math.max(1, ...items.filter((c) => c.sizeH !== 'FILL').map((c) => c.w));
-    f.w = pl + pr + colW * cols + cg * (cols - 1);
-  } else colW = Math.max(1, (f.w - pl - pr - cg * (cols - 1)) / cols);
-  if (f.sizeV === 'HUG') {
-    rowH = Math.max(1, ...items.filter((c) => c.sizeV !== 'FILL').map((c) => c.h));
-    f.h = pt + pb + rowH * rows + rg * (rows - 1);
-  } else rowH = Math.max(1, (f.h - pt - pb - rg * (rows - 1)) / rows);
-  items.forEach((c, i) => {
-    const m = d.mut(c.id);
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    if (m.sizeH === 'FILL') m.w = colW;
-    if (m.sizeV === 'FILL') m.h = rowH;
-    if (isContainer(m) || m.type === 'TEXT') layoutNode(d, c.id);
-    const fx = colW - m.w;
-    const fy = rowH - m.h;
-    const ax = f.mainAlign === 'CENTER' ? fx / 2 : f.mainAlign === 'MAX' ? fx : 0;
-    const ay = f.crossAlign === 'CENTER' ? fy / 2 : f.crossAlign === 'MAX' ? fy : 0;
-    m.x = pl + col * (colW + cg) + ax;
-    m.y = pt + row * (rowH + rg) + ay;
-  });
+  // placement: row by row, each item takes the first free cells its span fits (CSS grid auto-flow)
+  const taken: boolean[][] = [];
+  const free = (r: number, c: number, cs: number, rs: number) => {
+    if (c + cs > cols) return false;
+    for (let y = r; y < r + rs; y++) for (let x = c; x < c + cs; x++) if (taken[y]?.[x]) return false;
+    return true;
+  };
+  const place: { id: string; r: number; c: number; cs: number; rs: number }[] = [];
+  let cursor = 0;
+  for (const it of items) {
+    const cs = Math.min(cols, Math.max(1, it.gridColSpan ?? 1));
+    const rs = Math.max(1, it.gridRowSpan ?? 1);
+    let k = cursor;
+    while (!free(Math.floor(k / cols), k % cols, cs, rs)) k++;
+    const r = Math.floor(k / cols);
+    const c = k % cols;
+    for (let y = r; y < r + rs; y++) for (let x = c; x < c + cs; x++) (taken[y] ??= [])[x] = true;
+    place.push({ id: it.id, r, c, cs, rs });
+    cursor = k + cs;
+  }
+  const usedRows = Math.max(1, taken.length, f.gridRows ?? 0);
+  const rowTracks: GridTrack[] = Array.from({ length: usedRows }, (_, i) => f.gridRowSizes?.[i] ?? (f.gridRowSizes?.length ? { type: 'HUG' as const, value: 0 } : { type: f.sizeV === 'HUG' ? ('HUG' as const) : ('FLEX' as const), value: 1 }));
+  // track sizes: fixed first, hug from single-span content, flex shares what is left (all hug when the frame hugs)
+  const solve = (tracks: GridTrack[], inner: number, hugFrame: boolean, contentOf: (i: number) => number, gap: number) => {
+    const out = tracks.map((t, i) => (t.type === 'FIXED' ? t.value : t.type === 'HUG' || hugFrame ? contentOf(i) : 0));
+    const flexSum = hugFrame ? 0 : tracks.reduce((s, t) => s + (t.type === 'FLEX' ? Math.max(0, t.value) : 0), 0);
+    const left = inner - gap * Math.max(0, tracks.length - 1) - out.reduce((s, v) => s + v, 0);
+    if (flexSum > 0) tracks.forEach((t, i) => t.type === 'FLEX' && (out[i] = Math.max(0, (left * Math.max(0, t.value)) / flexSum)));
+    return out;
+  };
+  const byId = new Map(items.map((c) => [c.id, c]));
+  const contentW = (ci: number) => Math.max(0, ...place.filter((p) => p.c === ci && p.cs === 1).map((p) => byId.get(p.id)!).filter((c) => c.sizeH !== 'FILL').map((c) => c.w));
+  const contentH = (ri: number) => Math.max(0, ...place.filter((p) => p.r === ri && p.rs === 1).map((p) => byId.get(p.id)!).filter((c) => c.sizeV !== 'FILL').map((c) => c.h));
+  const colW = solve(colTracks, f.w - pl - pr, f.sizeH === 'HUG', contentW, cg);
+  if (f.sizeH === 'HUG') f.w = pl + pr + colW.reduce((s, v) => s + v, 0) + cg * Math.max(0, cols - 1);
+  // children that fill re-lay out at their cell width before rows measure them
+  for (const p of place) {
+    const m = d.mut(p.id);
+    if (m.sizeH === 'FILL') m.w = colW.slice(p.c, p.c + p.cs).reduce((s, v) => s + v, 0) + cg * (p.cs - 1);
+    if (isContainer(m) || m.type === 'TEXT') layoutNode(d, p.id);
+  }
+  const rowH = solve(rowTracks, f.h - pt - pb, f.sizeV === 'HUG', contentH, rg);
+  if (f.sizeV === 'HUG') f.h = pt + pb + rowH.reduce((s, v) => s + v, 0) + rg * Math.max(0, usedRows - 1);
+  const xOf = (c: number) => pl + colW.slice(0, c).reduce((s, v) => s + v, 0) + cg * c;
+  const yOf = (r: number) => pt + rowH.slice(0, r).reduce((s, v) => s + v, 0) + rg * r;
+  for (const p of place) {
+    const m = d.mut(p.id);
+    const cw = colW.slice(p.c, p.c + p.cs).reduce((s, v) => s + v, 0) + cg * (p.cs - 1);
+    const ch = rowH.slice(p.r, p.r + p.rs).reduce((s, v) => s + v, 0) + rg * (p.rs - 1);
+    if (m.sizeV === 'FILL') {
+      m.h = ch;
+      if (isContainer(m)) layoutNode(d, p.id);
+    }
+    const fx = cw - m.w;
+    const fy = ch - m.h;
+    m.x = xOf(p.c) + (f.mainAlign === 'CENTER' ? fx / 2 : f.mainAlign === 'MAX' ? fx : 0);
+    m.y = yOf(p.r) + (f.crossAlign === 'CENTER' ? fy / 2 : f.crossAlign === 'MAX' ? fy : 0);
+  }
+}
+
+/** Figma's constraints: when a frame without auto layout is resized from (ow × oh), each child follows its rule —
+ *  pinned to the left / right / both edges, centred, or scaled. Children without a rule stay pinned top-left. */
+export function applyConstraints(d: Draft, id: string, ow: number, oh: number) {
+  const f = d.get(id);
+  if (!f || !isFrameish(f) || f.layout !== 'NONE' || (ow === f.w && oh === f.h)) return;
+  const nw = f.w;
+  const nh = f.h;
+  for (const c of f.children) {
+    const k = d.get(c);
+    if (!k?.constraints) continue;
+    const m = d.mut(c);
+    const axis = (rule: Constraint, pos: number, size: number, o: number, n: number): [number, number] => {
+      if (rule === 'MAX') return [pos + (n - o), size];
+      if (rule === 'CENTER') return [pos + (n - o) / 2, size];
+      if (rule === 'STRETCH') return [pos, Math.max(1, size + (n - o))];
+      if (rule === 'SCALE') return [o ? (pos * n) / o : pos, o ? Math.max(1, (size * n) / o) : size];
+      return [pos, size];
+    };
+    const [x, w] = axis(k.constraints.h, k.x, k.w, ow, nw);
+    const [y, h] = axis(k.constraints.v, k.y, k.h, oh, nh);
+    m.x = Math.round(x * 100) / 100;
+    m.y = Math.round(y * 100) / 100;
+    if (w !== k.w) {
+      m.w = Math.round(w * 100) / 100;
+      if (m.type === 'TEXT' && m.sizeH === 'HUG') m.sizeH = 'FIXED';
+    }
+    if (h !== k.h && m.type !== 'TEXT') m.h = Math.round(h * 100) / 100;
+    if (isFrameish(m) && m.layout === 'NONE' && (w !== k.w || h !== k.h)) applyConstraints(d, c, k.w, k.h);
+  }
 }
 
 /** Flow with wrap: a horizontal row breaks into new rows when it runs out of width, a vertical stack into new
