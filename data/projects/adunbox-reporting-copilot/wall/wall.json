@@ -1,0 +1,134 @@
+[
+  {
+    "file": "owner-brightly-attendance-table.png",
+    "product": "Brightly (Dribbble-grade concept, owner pick)",
+    "surface": "Attendance list: KPI cards + data table",
+    "source": "data/taste/refs/saas-attendance-brightly.png (taste id saas-attendance)",
+    "owner": true,
+    "reason": "Kapil, 06 Nov, as the bar for Adunbox Reporting: \"These are also SaaS tools but they are giving a good vibe, clean, structured, not looking dead or boring. They are fulfilling the purpose, but visually they are settling, not dead or boring.\" Studio's directions were better than v1 but 'still lacking the soul of design; the premium bar is a bit up.'",
+    "coverage": ["dense-table", "depth-without-clutter"],
+    "learn": "Four KPI cards on a faint grey fill (no borders shouting) with a single delta line each, then one quiet section title ('Attendance') and a single toolbar row: date stepper left, search + Filter + one dark primary right. Table sits in a rounded container with a tinted header row; 56px rows, two-line identity cell (name + muted email) with avatar, and a mini timeline (in --- 8h 58m --- out) that turns a number into a picture. Colour only where it means something: late times turn orange/red, status is a soft tinted pill with a dot. Everything is left-aligned on one grid; generous outer gutter; neutral near-black primary instead of brand blue.",
+    "avoid": "Stock avatar photos (media-buyer rows don't need faces); 8 rows per page and big pagination would hide our 29-row Total — keep their calm but at our density. Red/green deltas alone fail colour-blind users: pair with arrow + sign."
+  },
+  {
+    "file": "owner-taskory-teams-tasks.png",
+    "product": "Taskory (concept, owner pick)",
+    "surface": "Teams › All tasks: grouped tables",
+    "source": "data/taste/refs/saas-teams-tasks.png (taste id saas-teams-tasks)",
+    "owner": true,
+    "reason": "Kapil, 06 Nov, as the bar for Adunbox Reporting: \"These are also SaaS tools but they are giving a good vibe, clean, structured, not looking dead or boring. They are fulfilling the purpose, but visually they are settling, not dead or boring.\" Studio's directions were better than v1 but 'still lacking the soul of design; the premium bar is a bit up.'",
+    "coverage": ["dense-table", "depth-without-clutter"],
+    "learn": "Warm off-white canvas (#F4F3EF-ish) with a white working sheet inset — depth from two surfaces, not shadows. Large light-weight page title ('Teams') + underline tabs give hierarchy with almost no chrome. Each group is a tinted tray holding a white table card with its own title + count chip + Filter: this is the model for Teams › Buyers drill groups. Inline micro-progress bars and outline type chips give each row texture so the table feels alive without colour fills. Actions: one dark filled button, others outline with icons — clear primary.",
+    "avoid": "Hand-drawn avatar stacks and pastel priority pills are decoration we don't need; type-chips with icons in every row would be noise across 13 metric columns. Don't copy the low data density (6 columns)."
+  },
+  {
+    "file": "owner-taskory-teams-members.png",
+    "product": "Taskory (concept, owner pick)",
+    "surface": "Teams › Team overview: member cards + timeline",
+    "source": "data/taste/refs/saas-teams-members.png (taste id saas-teams-members)",
+    "owner": true,
+    "reason": "Kapil, 06 Nov, as the bar for Adunbox Reporting: \"These are also SaaS tools but they are giving a good vibe, clean, structured, not looking dead or boring. They are fulfilling the purpose, but visually they are settling, not dead or boring.\" Studio's directions were better than v1 but 'still lacking the soul of design; the premium bar is a bit up.'",
+    "coverage": ["depth-without-clutter"],
+    "learn": "Same shell as tasks — proves a system: sidebar on warm grey, white sheet, big title, underline tabs, toolbar with search + Filter + view toggles. Cards use tiny caps labels over values (Department / Joining) — a label/value rhythm we can reuse in the Co-pilot evidence and in confirm sheets. The hour timeline with dashed hour rules and soft bars is a calm way to show 'by the hour' activity — directly relevant to hourly spend/ROI.",
+    "avoid": "Card grid for 29 buyers would not scale (owner's 40-item rule); status pills in three colours per card. Browser chrome in the frame is presentation, not product."
+  },
+  {
+    "file": "vercel-analytics-ranked-panels.png",
+    "product": "Vercel",
+    "surface": "Web Analytics — ranked breakdown panels",
+    "source": "https://vercel.com/docs/analytics (image: front/docs/observability/panels-light-mode.png)",
+    "coverage": ["dense-table", "depth-without-clutter"],
+    "learn": "Each row's value is also a bar: a soft grey fill behind the label sized to the value, so the ranking reads before any number is read — no chart needed. Values right-aligned bold, labels regular; caps 'VISITORS' header right; segmented tabs (Pages/Routes/Hostnames) inside the panel header switch the dimension in place. Last row fades out under 'View All' — the panel signals 'there's more' without pagination.",
+    "avoid": "Monochrome bars carry no win/lose meaning — for ROI/Profit we need sign + a restrained semantic tint. Fading the last row would hide data in a money table; use it only on summary panels."
+  },
+  {
+    "file": "vercel-analytics-kpi-chart.png",
+    "product": "Vercel",
+    "surface": "Web Analytics — KPI tabs over chart",
+    "source": "https://vercel.com/docs/analytics (image: front/docs/analytics/visitor-chart-light.png)",
+    "coverage": ["depth-without-clutter"],
+    "learn": "The KPIs ARE the chart's tabs: Visitors / Page Views / Bounce Rate each show value + small delta chip; the selected one gets an underline and drives the chart. One control row (Production, Last 7 Days, ⋯) right-aligned; the live dot '457 online' adds life in one line. Dotted line segment for the incomplete period is an honest, quiet detail — exactly the 'today so far' hour problem.",
+    "avoid": "Default blue area fill is generic; large empty chart area at our page would push the table below the fold — keep the chart short (≤160px) above the report."
+  },
+  {
+    "file": "mercury-transactions-overview.png",
+    "product": "Mercury",
+    "surface": "Transactions: saved Data Views + summary chart + table",
+    "source": "https://mercury.com/blog/august-2025-product-updates (image 2025-05-27 product-updates detail)",
+    "coverage": ["dense-table", "depth-without-clutter"],
+    "learn": "A single 'Data Views' dropdown holds saved views — the fix for our two rows of truncated chips — followed by Filters and field pills (Date, Keyword, Amount) on ONE row. Summary card pairs the headline number (green, cents superscripted and smaller) with 'vs. last period' and an in/out legend that doubles as values. Table: signed amounts '−$273.20' with sign before currency, right-aligned, cents de-emphasised; merchant logo + name + soft 'Pending' tag; lots of air yet nothing truncated.",
+    "avoid": "Marketing crop at large zoom — don't copy the 20px+ type size; our rows must be ~40px. Green headline for a total only works when the number is good; don't hard-code success colour on totals."
+  },
+  {
+    "file": "mercury-transactions-bulk-edit.png",
+    "product": "Mercury",
+    "surface": "Transactions: multi-select bulk categorise + toast",
+    "source": "https://mercury.com/blog/august-2025-product-updates (image messenger-august bulk-categories)",
+    "coverage": ["dense-table", "confirm-before-change"],
+    "learn": "Selecting rows raises a floating bottom bar ('5 selected · Travel–Ground ▾ · actions') instead of adding a toolbar row; after apply, a dark toast states exactly what happened ('Category applied to 5 transactions') with an inline follow-up. This is the pattern for 'pause 4 ad sets': select → floating bar → confirm → precise receipt with Undo.",
+    "avoid": "No preview of impact before applying — for spend changes the floating bar must open a confirm with the money effect, not apply directly. Saved-view chip 'Uncategorized ×' is fine; don't stack more than one."
+  },
+  {
+    "file": "mercury-agent-approve-transfer.png",
+    "product": "Mercury",
+    "surface": "Agent Controls — approve an AI-requested transfer",
+    "source": "https://mercury.com/blog/introducing-mercury-agent-controls",
+    "coverage": ["confirm-before-change", "insight-panel"],
+    "learn": "The closest real precedent for a co-pilot that proposes a money move: header says who asked and via what ('Jane Black's Agent · Requested via Claude · 2:14 PM'), then a compact ledger card — amount large right, From / To / On behalf of as label-value rows — then one deliberate gesture ('Slide to approve'). Provenance + exact effect + friction proportional to risk.",
+    "avoid": "Slide-to-approve is a mobile gesture; on desktop use a clear primary 'Pause 3 ad sets' button with the same summary. Dark purple brand surface is Mercury's identity, not ours."
+  },
+  {
+    "file": "mercury-agent-activity-log.png",
+    "product": "Mercury",
+    "surface": "Agent Controls — activity log",
+    "source": "https://mercury.com/blog/introducing-mercury-agent-controls",
+    "coverage": ["insight-panel"],
+    "learn": "Agent actions logged as plain sentences with the money in them ('Noel Kim requested a $30,000 transfer from Ops to Payroll'), grouped by Today / Yesterday, actor avatars + time right, tooltip 'Alice Chen via Claude'. Model for the Co-pilot's 'what I did / what you approved' history so leads can audit changes.",
+    "avoid": "Timeline rail with dots is decorative at this density; dark theme. Don't let the log become a second feed competing with the report."
+  },
+  {
+    "file": "datadog-bits-ai-beside-investigation.png",
+    "product": "Datadog",
+    "surface": "Bits AI SRE — chat panel beside the investigation graph",
+    "source": "https://www.datadoghq.com/product/ai/bits-ai-sre/ (image bits-ai-sre_detailedhypothesis.png)",
+    "coverage": ["insight-panel"],
+    "learn": "Assistant docked left at ~30% width, data/work canvas right — the two are linked: the answer names entities as inline chips (flight-db, flight-query-api) that exist in the canvas. Answer structure: one bold-claim sentence, then 'Key findings' bullets each starting with a bold label, then 'What this means'. Composer offers 'Run Action / Run Workflow' — the assistant can act, but through named actions. Validated/invalidated paths are dimmed rather than removed.",
+    "avoid": "Overall density and the flow-graph are too busy for our calm bar; the 1280px marketing capture is soft. Copy the answer structure and entity chips, not the chrome."
+  },
+  {
+    "file": "linear-agent-panel-beside-doc.png",
+    "product": "Linear",
+    "surface": "Agent drafting a project — chat panel beside the document",
+    "source": "https://linear.app/changelog (Create with Agent entry)",
+    "coverage": ["insight-panel"],
+    "learn": "Right-side agent pane at ~25% width on the same surface as the content, separated only by a hairline — the assistant feels part of the page, not a floating widget. Agent's output is a compact summary card ('Reliable airport pickups' with properties) that links into the main canvas; 'Worked for 3 minutes' as quiet provenance. Main content keeps full hierarchy; agent pane uses one step smaller type.",
+    "avoid": "Dark theme and low-contrast greys — owner's bar is light and warm. Linear's purple accent on the primary only; don't import it."
+  },
+  {
+    "file": "linear-agent-edit-review-restore.png",
+    "product": "Linear",
+    "surface": "Agent edit with 'Highlight changes' and 'Restore'",
+    "source": "https://linear.app/changelog (agent-assisted editing entry)",
+    "coverage": ["confirm-before-change", "insight-panel"],
+    "learn": "After the agent edits, the panel states the change in one line ('Added a new Top risks section with three main rollout and execution risks'), offers a 'Highlight changes' toggle to see the diff in place, and a one-click 'Restore'. Reversible-by-default is the right posture for budget/bid changes the Co-pilot makes.",
+    "avoid": "Dark UI, tiny low-contrast type in the capture. Restore is fine for docs; for spend, reversal after money has moved must state what can't be undone."
+  },
+  {
+    "file": "linear-insights-chart-table.png",
+    "product": "Linear",
+    "surface": "Insights — chart + breakdown table + measure/slice panel",
+    "source": "https://linear.app/docs/insights",
+    "coverage": ["dense-table", "insight-panel"],
+    "learn": "One chart over a breakdown table that share the same dimension (assignees as columns ↔ rows), with a narrow right panel to pick Measure / Slice / Segment and see the total ('1,865 issues'). Shows how to let a buyer re-cut the same data without leaving the table: controls in a side rail, not another toolbar row.",
+    "avoid": "Purple gradient backdrop is marketing framing; dark theme; tiny numbers. Take the chart↔table↔control-rail relationship only."
+  },
+  {
+    "file": "amplitude-agent-deep-dive.png",
+    "product": "Amplitude",
+    "surface": "AI agent deep-dive on a chart (steps shown)",
+    "source": "https://amplitude.com/ai",
+    "coverage": ["insight-panel", "depth-without-clutter"],
+    "learn": "The agent anchors to the object it's analysing (chip 'Slack Installs' above the question), then shows its work as a checklist of steps (Get taxonomy context ✓, Grouping by 100+ properties ✓, Correlating… ✓, Synthesizing… —) — life and trust while it thinks, without a spinner. White panel, one blue accent on the send button.",
+    "avoid": "Gradient background and blurred chart behind are marketing staging, not product. Step lists should collapse once the answer lands."
+  }
+]
