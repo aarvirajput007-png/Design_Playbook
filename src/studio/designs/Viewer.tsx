@@ -22,7 +22,7 @@ const op = (id: string) => OPERATIONS.find((o) => o.id === id)!;
 type Rect = { x: number; y: number; w: number; h: number };
 
 /** A screen scaled to its box, with pins measured from the real elements. */
-function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignScreen; kit: Kit; view: 'after' | 'before'; showPins: boolean; pi: number; setPi: (i: number) => void; onRoot?: (el: HTMLElement | null, scale: number) => void; full?: boolean }) {
+function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full, w: SW = SCREEN_W, h: SH = SCREEN_H }: { s: DesignScreen; kit: Kit; view: 'after' | 'before'; showPins: boolean; pi: number; setPi: (i: number) => void; onRoot?: (el: HTMLElement | null, scale: number) => void; full?: boolean; w?: number; h?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -30,18 +30,18 @@ function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignS
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setScale(el.clientWidth / SCREEN_W);
+    const fit = () => setScale(el.clientWidth / SW);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [SW]);
   useLayoutEffect(() => {
     const measure = () => {
       const r = root.current;
       if (!r) return;
       const base = r.getBoundingClientRect();
-      const k = base.width / SCREEN_W;
+      const k = base.width / SW;
       const out: Record<number, Rect> = {};
       r.querySelectorAll<HTMLElement>('[data-pin]').forEach((el) => {
         const b = el.getBoundingClientRect();
@@ -72,8 +72,8 @@ function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignS
   const r = pins && s.pins[pi] && rects[s.pins[pi].n];
   const C = view === 'before' && s.before ? s.before : s.C;
   return (
-    <div ref={box} className={`relative w-full overflow-hidden ${full ? '' : 'rounded-xl ring-1 ring-black/30'}`} style={{ aspectRatio: `${SCREEN_W} / ${SCREEN_H}` }}>
-      <div ref={root} style={{ position: 'absolute', left: 0, top: 0, width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, transformOrigin: '0 0', fontOpticalSizing: 'none' }}>
+    <div ref={box} className={`relative w-full overflow-hidden ${full ? '' : 'rounded-xl ring-1 ring-black/30'}`} style={{ aspectRatio: `${SW} / ${SH}` }}>
+      <div ref={root} style={{ position: 'absolute', left: 0, top: 0, width: SW, height: SH, transform: `scale(${scale})`, transformOrigin: '0 0', fontOpticalSizing: 'none' }}>
         <C k={kit} />
       </div>
       {r && <div className="pointer-events-none absolute rounded-md border-2 border-[#7fd14f] bg-[#9be26b]/10 transition-all duration-300" style={{ left: r.x * scale - 3, top: r.y * scale - 3, width: r.w * scale + 6, height: r.h * scale + 6 }} />}
@@ -229,7 +229,7 @@ export function DesignViewer({ d: current, compact, versions, onBoard }: { d: Fi
       )}
 
       {toolbar}
-      <Stage s={s} kit={kit} view={view} showPins={showPins} pi={pi} setPi={setPi} onRoot={onRoot} />
+      <Stage s={s} kit={kit} view={view} showPins={showPins} pi={pi} setPi={setPi} onRoot={onRoot} w={d.frame?.w} h={d.frame?.h} />
 
       {view === 'before' ? (
         <Changes s={s} />
@@ -277,8 +277,8 @@ export function DesignViewer({ d: current, compact, versions, onBoard }: { d: Fi
             </div>
             <div className="grid min-h-0 flex-1 xl:grid-cols-[minmax(0,1fr)_360px]">
               <div className="min-h-0 overflow-auto p-6">
-                <div className="mx-auto" style={{ maxWidth: SCREEN_W * 1.25 }}>
-                  <Stage s={s} kit={kit} view={view} showPins={showPins} pi={pi} setPi={setPi} />
+                <div className="mx-auto" style={{ maxWidth: (d.frame?.w ?? SCREEN_W) * 1.25 }}>
+                  <Stage s={s} kit={kit} view={view} showPins={showPins} pi={pi} setPi={setPi} w={d.frame?.w} h={d.frame?.h} />
                 </div>
               </div>
               <aside className="min-h-0 overflow-y-auto border-l border-line p-5">

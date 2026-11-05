@@ -1027,10 +1027,10 @@ function verifySizing(frame: BNode, nodes: BNode[], pageId: string) {
 }
 
 /** Render one screen off-screen at 1:1 and convert it. */
-async function screenToNodes(C: FinalDesign['screens'][number]['C'], kit: (typeof KITS)[number], pageId: string, at: { x: number; y: number }, name: string, pinNames: Record<number, string>, styles: Styles) {
+async function screenToNodes(C: FinalDesign['screens'][number]['C'], kit: (typeof KITS)[number], pageId: string, at: { x: number; y: number }, name: string, pinNames: Record<number, string>, styles: Styles, size: { w: number; h: number } = { w: SCREEN_W, h: SCREEN_H }) {
   const host = document.createElement('div');
   // designs render Inter's standard text cut, like the Board and Figma do (no automatic optical sizes)
-  host.style.cssText = `position:fixed;left:-20000px;top:0;width:${SCREEN_W}px;height:${SCREEN_H}px;pointer-events:none;font-optical-sizing:none;`;
+  host.style.cssText = `position:fixed;left:-20000px;top:0;width:${size.w}px;height:${size.h}px;pointer-events:none;font-optical-sizing:none;`;
   document.body.appendChild(host);
   const root = createRoot(host);
   flushSync(() => root.render(<C k={kit} />));
@@ -1071,7 +1071,7 @@ async function screenToNodes(C: FinalDesign['screens'][number]['C'], kit: (typeo
   await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   const top = host.firstElementChild as HTMLElement;
   const hr = host.getBoundingClientRect();
-  const frame = base('FRAME', pageId, { x: at.x, y: at.y, w: SCREEN_W, h: SCREEN_H }, name);
+  const frame = base('FRAME', pageId, { x: at.x, y: at.y, w: size.w, h: size.h }, name);
   frame.clip = true;
   const pins = new Map<Element, string>();
   host.querySelectorAll<HTMLElement>('[data-pin]').forEach((el) => pins.set(el, pinNames[Number(el.dataset.pin)] ?? `Pin ${el.dataset.pin}`));
@@ -1112,9 +1112,9 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
     // screen id → its frame and layers, so the prototype can be wired once every screen exists
     const built: Record<string, { frame: BNode; layers: BNode[] }> = {};
     for (const [si, s] of v.d.screens.entries()) {
-      const at = { x: si * (SCREEN_W + GAP), y: 0 };
+      const at = { x: si * ((v.d.frame?.w ?? SCREEN_W) + GAP), y: 0 };
       const pinNames = Object.fromEntries(s.pins.map((pin, i) => [pin.n, `${i + 1} · ${techName(pin.tech)}`]));
-      const { frame, nodes: ns, pinBoxes } = await screenToNodes(s.C, kit, pageId, at, /^\d+[a-z][a-z-]* · |^\d+ · /.test(s.name) ? s.name : `${String(si + 1).padStart(2, '0')} · ${s.name}`, pinNames, styles);
+      const { frame, nodes: ns, pinBoxes } = await screenToNodes(s.C, kit, pageId, at, /^\d+[a-z][a-z-]* · |^\d+ · /.test(s.name) ? s.name : `${String(si + 1).padStart(2, '0')} · ${s.name}`, pinNames, styles, v.d.frame);
       frame.madeBy = madeBy;
       nodes[frame.id] = frame;
       for (const n of ns) nodes[n.id] = n;

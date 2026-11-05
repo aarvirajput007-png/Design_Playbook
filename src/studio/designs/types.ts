@@ -83,4 +83,6 @@ export interface FinalDesign {
   /** the clickable prototype (Elena), built into the Board on export */
   prototype?: Prototype;
   waivers?: { check: 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type' | 'iris'; match: string; why: string }[];
+  /** the screen size when it isn't the default 1280×800 (e.g. a 1440×900 desktop app) */
+  frame?: { w: number; h: number };
 }
