@@ -86,6 +86,18 @@ is an entry id, an alias, or a Simple Icons slug. Never typeset a brand name or 
 stand-in for a mark. If the mark is missing, import it first (Find a logo → Wikimedia Commons) and
 say so in the handover; a mark that cannot be found is reported, not faked.
 
+## The design loop: draw first, judge by eye, then check (since 06 Nov)
+
+Lesson L7. Adunbox v1 went through five planning documents and one long build, passed every gate, and the owner rated it 4–5: "not premium, flat, too cluttered, no taste, dead". Gates prove a screen is correct, not that it is good. So screens are made in this order:
+
+1. **Reference wall.** Kai collects 10–15 real, best-in-class screens of the same kind of product (shipped UI from the company's own site, docs or changelog — never mockups), saved in `data/projects/<id>/wall/` with `wall.json` (`file, product, surface, source, learn, avoid`). They are images, looked at, not described. The owner's Taste set is used too, but the wall is the same genre.
+2. **The edit.** Before anyone draws, Noor's only job is to cut (`noor-cut.md`): per screen one job, one thing that speaks, what stays quiet, what is cut or moved behind a click, and a budget (colours carrying meaning, emphasised elements per viewport, words before the first action, buttons visible). Acceptance criteria that don't belong to these screens are deferred by name, so nobody crams them in.
+3. **Draw first.** Three designers, independently and in parallel, each build the same 3–4 key screens (~25 min). No planning documents before this; they come after the owner picks.
+4. **Visual verdict.** Arthur puts each draft beside the wall and scores it by eye out of 10 against the owner's bar: a first version must be a 7. Anything under 7 goes back with notes — it never reaches the gates. 2–3 rounds of visual critique.
+5. **Iris as a lens.** At most 5 techniques per screen and 8 per design (the gate fails more): each one must let the screen drop something, never add an element per technique.
+6. **Owner picks** from the Board (each direction on its own page).
+7. **Then** the full screen set, documents (flows, prototype plan), gates, prototype and Noor's inspection — as in "Final design" below.
+
 ## Art direction (Noor)
 
 Noor is the art director: Noor sets the visual direction and reviews against it, and never draws screens
