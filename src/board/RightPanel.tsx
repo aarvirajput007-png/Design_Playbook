@@ -2257,8 +2257,8 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
   // a flow lives on its starting frame (so copying the frame, to Figma or back, carries it)
   const flows = screens.filter((s) => doc.nodes[s].flow).map((s) => ({ start: s, name: doc.nodes[s].flow! }));
   const flowsSection = (
-    <Section title="Flows" onAdd={n && screens.includes(n.id) && !n.flow ? () => st.edit((d) => setProps(d, n.id, { flow: `Flow ${flows.length + 1}` })) : undefined}>
-      {flows.length === 0 && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">{n && screens.includes(n.id) ? 'Add a flow starting point to this frame with +.' : 'Select a top-level frame to make it a flow starting point. Press ▷ to play.'}</div>}
+    <Section title="Flow starting point" onAdd={n && screens.includes(n.id) && !n.flow ? () => st.edit((d) => setProps(d, n.id, { flow: `Flow ${flows.length + 1}` })) : undefined}>
+      {flows.length === 0 && <div className="text-[11px] leading-relaxed text-[#8c8c8c]">{n && screens.includes(n.id) ? 'Make this frame a flow starting point with +. Drag the ⊕ node on a layer onto a frame to connect them.' : 'Select a top-level frame to make it a flow starting point. Press ▷ to play.'}</div>}
       {flows.map((f) => (
         <div key={f.start} className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
           <Play size={11} className="shrink-0 text-[#b3b3b3]" />

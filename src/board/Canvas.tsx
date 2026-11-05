@@ -29,7 +29,8 @@ import {
   type Draft,
 } from './doc';
 import { NodeView } from './render';
-import { destinationsOf, hotspots, reactionsOf, useProtoMode } from './proto';
+import { destinationsOf, hotspots, newReaction, reactionsOf, useProtoMode } from './proto';
+import { screensOf } from './Player';
 import { evalNumber, isTextEntry } from './ui';
 import { systemDefaults } from './system';
 import { gridOf, neighbourGaps, onGrid, roundTo, sizeStats, spacingSnap, spacingStats, type GapMark, type SizeStat } from './spacing';
@@ -49,7 +50,9 @@ type Drag =
   | { kind: 'resize'; handle: Handle; px: number; py: number; ids: string[] }
   | { kind: 'line-end'; end: 0 | 1; id: string }
   | { kind: 'rotate'; ids: string[]; cx: number; cy: number; a0: number }
-  | { kind: 'pencil'; pts: [number, number][]; parent: string };
+  | { kind: 'pencil'; pts: [number, number][]; parent: string }
+  /** Figma's connection node: dragged from a layer onto a frame, it makes an On click → Navigate to interaction */
+  | { kind: 'noodle'; from: string };
 
 interface PenPt {
   x: number;
@@ -167,6 +170,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const drag = useRef<Drag | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [marquee, setMarquee] = useState<Box | null>(null);
+  /** a connection being dragged from a layer's node: cursor in page space and the frame under it */
+  const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null } | null>(null);
   const [guides, setGuides] = useState<{ x?: number[]; y?: number[]; lines: [number, number, number, number][] }>({ lines: [] });
   const [insertLine, setInsertLine] = useState<[number, number, number, number] | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -463,6 +468,20 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     }
     if (dr.kind === 'pan') {
       st.setCamera({ ...dr.cam, x: dr.cam.x + e.clientX - dr.sx, y: dr.cam.y + e.clientY - dr.sy });
+      return;
+    }
+    if (dr.kind === 'noodle') {
+      // the destination is a top-level frame other than the one the layer lives in
+      const screens = screensOf(d0, st.pageRef.current);
+      const own = screens.find((s) => {
+        for (let c = d0.nodes[dr.from]; c; c = d0.nodes[c.parent]) if (c.id === s) return true;
+        return false;
+      });
+      const target = screens.filter((s) => s !== own).reverse().find((s) => {
+        const b = absBox(d0, s);
+        return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+      }) ?? null;
+      setNoodle({ from: dr.from, x: p.x, y: p.y, target });
       return;
     }
     if (dr.kind === 'pencil') {
@@ -946,6 +965,22 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     }
     if (!dr) return;
     const p = toPage(e.clientX, e.clientY);
+    if (dr.kind === 'noodle') {
+      const target = noodle?.target ?? null;
+      setNoodle(null);
+      if (target) {
+        st.edit((d) => {
+          const n = d.get(dr.from);
+          if (!n) return;
+          const r = newReaction('ON_CLICK');
+          const a = r.actions[0];
+          if (a.type === 'NODE') a.destination = target;
+          setProps(d, dr.from, { reactions: [...reactionsOf(n), r], link: undefined, linkMode: undefined });
+        });
+        st.setSelection([dr.from]);
+      }
+      return;
+    }
     if (dr.kind === 'pencil') {
       setPencil(null);
       finishPencil(dr.pts, dr.parent);
@@ -1421,6 +1456,24 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                 }),
             ),
           )}
+        {noodle &&
+          doc.nodes[noodle.from] &&
+          (() => {
+            const a = absBox(doc, noodle.from);
+            const x1 = sx(a.x + a.w);
+            const y1 = sy(a.y + a.h / 2);
+            const x2 = sx(noodle.x);
+            const y2 = sy(noodle.y);
+            const c = Math.max(40, Math.abs(x2 - x1) / 2);
+            return (
+              <g data-proto-drag>
+                {noodle.target && doc.nodes[noodle.target] && <polygon points={poly(noodle.target)} fill="rgba(13,153,255,0.08)" stroke={BLUE} strokeWidth={2} />}
+                <path d={`M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`} fill="none" stroke={BLUE} strokeWidth={2} />
+                <circle cx={x1} cy={y1} r={4} fill={BLUE} />
+                <circle cx={x2} cy={y2} r={4} fill={BLUE} />
+              </g>
+            );
+          })()}
         {hover && doc.nodes[hover] && !selection.includes(hover) && !drag.current && <polygon points={poly(hover)} fill="none" stroke={tint(doc.nodes[hover])} strokeWidth={2} />}
         {st.layerHover && st.layerHover !== hover && doc.nodes[st.layerHover] && pageOfNode(doc, st.layerHover) === page.id && <polygon points={poly(st.layerHover)} fill="none" stroke={tint(doc.nodes[st.layerHover])} strokeWidth={2} />}
         {selNodes.map((n) => (
@@ -1557,6 +1610,61 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           }}
         />
       )}
+
+      {/* Prototype mode: Figma's flow label above each starting frame — click it to play from there */}
+      {proto &&
+        screensOf(doc, page.id)
+          .filter((s) => doc.nodes[s]?.flow)
+          .map((s) => {
+            const b = absBox(doc, s);
+            return (
+              <button
+                key={s}
+                data-overlay-ui
+                data-flow-label={s}
+                className="absolute z-10 flex h-6 -translate-y-full items-center gap-1.5 rounded-[5px] bg-[#0d99ff] pl-2 pr-1.5 text-[11px] font-medium text-white shadow hover:bg-[#2aa5ff]"
+                style={{ left: sx(b.x), top: sy(b.y) - 22 }}
+                title="Play this flow"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  st.setSelection([s]);
+                  runAction(ctx, 'view.present');
+                }}
+              >
+                {doc.nodes[s].flow}
+                <span className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-white/20 text-[9px]">▶</span>
+              </button>
+            );
+          })}
+
+      {/* Prototype mode: Figma's connection node on the selected (or hovered) layer — drag it onto a frame */}
+      {proto &&
+        !noodle &&
+        !st.editingText &&
+        (() => {
+          const h = single ?? (hover && doc.nodes[hover] && pageOfNode(doc, hover) === page.id ? doc.nodes[hover] : null);
+          if (!h) return null;
+          const b = absBox(doc, h.id);
+          return (
+            <div
+              data-overlay-ui
+              data-proto-node={h.id}
+              title="Drag to a frame to add an interaction"
+              className="absolute z-10 flex h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 cursor-crosshair items-center justify-center rounded-full border-2 border-white bg-[#0d99ff] text-[13px] font-semibold leading-none text-white shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
+              style={{ left: sx(b.x + b.w), top: sy(b.y + b.h / 2) }}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                ref.current!.setPointerCapture(e.pointerId);
+                const p = toPage(e.clientX, e.clientY);
+                drag.current = { kind: 'noodle', from: h.id };
+                setNoodle({ from: h.id, x: p.x, y: p.y, target: null });
+              }}
+            >
+              +
+            </div>
+          );
+        })()}
 
       {/* size pill */}
       {selBox && !st.editingText && (
