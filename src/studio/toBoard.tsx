@@ -1114,7 +1114,7 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
     for (const [si, s] of v.d.screens.entries()) {
       const at = { x: si * (SCREEN_W + GAP), y: 0 };
       const pinNames = Object.fromEntries(s.pins.map((pin, i) => [pin.n, `${i + 1} · ${techName(pin.tech)}`]));
-      const { frame, nodes: ns, pinBoxes } = await screenToNodes(s.C, kit, pageId, at, /^\d+[a-z]? · /.test(s.name) ? s.name : `${String(si + 1).padStart(2, '0')} · ${s.name}`, pinNames, styles);
+      const { frame, nodes: ns, pinBoxes } = await screenToNodes(s.C, kit, pageId, at, /^\d+[a-z][a-z-]* · |^\d+ · /.test(s.name) ? s.name : `${String(si + 1).padStart(2, '0')} · ${s.name}`, pinNames, styles);
       frame.madeBy = madeBy;
       nodes[frame.id] = frame;
       for (const n of ns) nodes[n.id] = n;
