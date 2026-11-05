@@ -41,3 +41,17 @@ export const paintUI = {
   },
 };
 export const usePaintUI = () => useSyncExternalStore(paintUI.subscribe, paintUI.get);
+
+/** Whether the space bar is held (space-drag pans the canvas): the paint popover and the canvas handles let such a
+ *  press through to the canvas instead of treating it as a click outside or a handle drag. */
+let space = false;
+if (typeof window !== 'undefined') {
+  const typing = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLElement && t.isContentEditable);
+  window.addEventListener('keydown', (e) => e.code === 'Space' && !typing(e.target) && (space = true), true);
+  window.addEventListener('keyup', (e) => e.code === 'Space' && (space = false), true);
+  window.addEventListener('blur', () => (space = false));
+}
+export const spaceHeld = () => space;
+
+/** A press that pans the canvas rather than acting on what is under it: middle button, or space held. */
+export const isPanPress = (e: { button: number }) => e.button === 1 || space;

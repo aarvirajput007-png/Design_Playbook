@@ -416,7 +416,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const onPointerDown = (e: React.PointerEvent) => {
     // a press on the canvas itself (not on a connection, node or card — those stop propagation) drops the picked connections
     if (linkSelRef.current.length) setLinkSel([]);
-    if ((e.target as HTMLElement).closest('[data-overlay-ui]')) return;
+    // overlays take their own presses; a pan press over the paint handles still pans (Figma: space / middle drag)
+    if ((e.target as HTMLElement).closest('[data-overlay-ui]') && !((e.button === 1 || space) && (e.target as HTMLElement).closest('[data-paint-handles]'))) return;
     // a click on the canvas leaves vector edit mode, as in Figma
     if (vedit) {
       setVedit(null);

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { ArrowDown, ArrowLeftRight, ArrowRight, Ban, Check, CircleCheck, Contrast, Droplet, Grid2x2, Image as ImageIcon, Minus, Pipette, Plus, RotateCw, SlidersHorizontal, Square, Target, X } from 'lucide-react';
 import type { BoardDoc, Paint } from './types';
 import { NodeCopy } from './render';
-import { paintUI, usePaintUI, type PaintEdit } from './paintui';
+import { isPanPress, paintUI, usePaintUI, type PaintEdit } from './paintui';
 import { ADJUSTMENTS, adjustFilter, cropFromFill, hasAdjust, type AdjustKey } from './paintgeo';
 
 /* ---------- colour maths ---------- */
@@ -208,6 +208,7 @@ export function ColorEditor({ color, opacity, onChange, onEnd, areaOverlay }: { 
 type Stop = { pos: number; color: string; opacity: number };
 function GradientBar({ stops, selected, onSelect, onChange, onEnd }: { stops: Stop[]; selected: number; onSelect: (i: number) => void; onChange: (s: Stop[]) => void; onEnd: () => void }) {
   const bar = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState<number | null>(null); // the stop being dragged: its position shows above it
   const sorted = [...stops].map((s, i) => ({ ...s, i })).sort((a, b) => a.pos - b.pos);
   const css = `linear-gradient(to right, ${sorted.map((s) => `${rgba(s.color, s.opacity)} ${s.pos * 100}%`).join(', ')}), ${CHECKER}`;
   const addAt = (x: number) => {
@@ -245,17 +246,24 @@ function GradientBar({ stops, selected, onSelect, onChange, onEnd }: { stops: St
             e.preventDefault();
             e.stopPropagation();
             onSelect(i);
+            setDragging(i);
             const box = bar.current!.getBoundingClientRect();
             const move = (ev: PointerEvent) => onChange(stops.map((x, j) => (j === i ? { ...x, pos: Math.round(clamp((ev.clientX - box.left) / box.width) * 100) / 100 } : x)));
             const up = () => {
               window.removeEventListener('pointermove', move);
               window.removeEventListener('pointerup', up);
+              setDragging(null);
               onEnd();
             };
             window.addEventListener('pointermove', move);
             window.addEventListener('pointerup', up);
           }}
         >
+          {dragging === i && (
+            <div data-gradient-drag-label className="pointer-events-none absolute z-10 bottom-[calc(100%+4px)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-[#0D99FF] px-[6px] py-[3px] text-[11px] font-medium leading-[14px] text-white tabular-nums">
+              {Math.round(s.pos * 100)}%
+            </div>
+          )}
           <div className="mx-auto h-full w-[14px] rounded-[4px] border-2 shadow-[0_1px_3px_rgba(0,0,0,.4)]" style={{ borderColor: i === selected ? '#0D99FF' : '#ffffff', background: rgba(s.color, 1) }} />
         </div>
       ))}
@@ -563,6 +571,35 @@ export function PaintPopover({
     window.addEventListener('keydown', k, true);
     return () => window.removeEventListener('keydown', k, true);
   }); // re-bound each render: it reads the latest paint and selection
+  // Non-modal, as Figma's: the canvas keeps panning and zooming under the open popover (space-drag, middle mouse,
+  // trackpad scroll all reach it) and the painted layer can still be dragged; any other press outside closes it
+  // (that press is used up, so clicking the swatch that opened it doesn't reopen it).
+  const closeRef = useRef({ close, onEnd, picking, node: target?.node ?? board?.node });
+  closeRef.current = { close, onEnd, picking, node: target?.node ?? board?.node };
+  useEffect(() => {
+    const swallow = (e: Event) => (e.preventDefault(), e.stopPropagation());
+    const down = (e: PointerEvent) => {
+      const c = closeRef.current;
+      if (c.picking) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest?.('[data-paint-popover], [data-stop-picker], [data-paint-menu], [data-menu-scrim], [data-hex-suggest], [data-paint-handles]')) return;
+      if (isPanPress(e) || e.button === 2) return;
+      // a press on the painted layer itself (or its selection handles) goes to the canvas: the layer moves, the popover stays
+      if (c.node && t?.closest?.('[data-board-canvas]')) {
+        const el = document.querySelector(`[data-board-canvas] [data-node="${CSS.escape(c.node)}"]`);
+        const r = el?.getBoundingClientRect();
+        if (r && e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) return;
+      }
+      swallow(e);
+      const once = (ev: Event) => (swallow(ev), window.removeEventListener('click', once, true));
+      window.addEventListener('click', once, true);
+      window.addEventListener('pointerup', () => setTimeout(() => window.removeEventListener('click', once, true), 0), { once: true, capture: true });
+      c.onEnd();
+      c.close();
+    };
+    window.addEventListener('pointerdown', down, true);
+    return () => window.removeEventListener('pointerdown', down, true);
+  }, []);
   // pattern source picking: the next click on a layer on the canvas becomes the source
   useEffect(() => {
     if (!picking || !board) return;
@@ -636,7 +673,6 @@ export function PaintPopover({
   const src = paint.type === 'PATTERN' && paint.source && doc ? doc.nodes[paint.source] : undefined;
   return (
     <>
-      <div className="fixed inset-0 z-[80]" style={{ pointerEvents: picking ? 'none' : undefined }} onPointerDown={() => (onEnd(), close())} />
       <div ref={ref} data-paint-popover className="fixed z-[81] flex max-h-[calc(100vh-16px)] flex-col overflow-y-auto rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={box} onPointerDown={(e) => e.stopPropagation()}>
         {/* header: Custom / Libraries, close */}
         <div className="flex h-11 shrink-0 items-center gap-1 border-b border-[#3a3a3a] px-2">

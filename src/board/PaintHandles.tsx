@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { createPortal } from 'react-dom';
 import { absPos, toLocal } from './doc';
 import { cropFromFill, gradHandles, isRadialKind, type Pt } from './paintgeo';
-import { paintUI, usePaintUI } from './paintui';
+import { isPanPress, paintUI, usePaintUI } from './paintui';
 import type { Store } from './store';
 import { stopsOf, type BoardDoc, type Paint } from './types';
 
@@ -98,7 +98,7 @@ export function PaintHandles({ st, host, sx, sy, zoom }: { st: Store; host: RefO
   if (!out.length) return null;
   // a portal's events still bubble to the canvas through React: they stop here
   return createPortal(
-    <div data-paint-handles data-overlay-ui style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 80, clipPath: `inset(${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px)` }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
+    <div data-paint-handles data-overlay-ui style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 80, clipPath: `inset(${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px)` }} onPointerDown={(e) => !isPanPress(e) && e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
       {out}
     </div>,
     document.body,
@@ -132,6 +132,8 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
   const uy = ay / len;
   const angle = (Math.atan2(ay, ax) * 180) / Math.PI;
   const stops = stopsOf(paint);
+  // Figma's blue readout while dragging: a stop's position in %, an end's angle in degrees
+  const [label, setLabel] = useState<{ x: number; y: number; text: string } | null>(null);
   /** write handles (and the older fields that follow them) as one live step */
   const write = (hs: Pt[], extra: Partial<Paint> = {}) =>
     st.live((d) => {
@@ -152,6 +154,8 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
       });
     });
   const begin = (e: React.PointerEvent, move: (f: Pt, ev: PointerEvent) => void, click?: () => void) => {
+    // middle button / space held: the press pans the canvas (it bubbles on to it), as over any layer in Figma
+    if (isPanPress(e) || e.button !== 0) return false;
     e.preventDefault();
     e.stopPropagation();
     st.begin();
@@ -167,11 +171,21 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
       st.end(true);
+      setLabel(null);
       if (!moved) click?.();
     };
     window.addEventListener('pointermove', mv);
     window.addEventListener('pointerup', up);
+    return true;
   };
+  /** Figma's angle readout for a vector in layer pixels: 0° straight down, negative turning towards the right. */
+  const degOf = (dx: number, dy: number) => {
+    let d = (Math.atan2(dx, -dy) * 180) / Math.PI - 180;
+    while (d <= -180) d += 360;
+    while (d > 180) d -= 360;
+    return `${Math.round(d) === 0 ? 0 : Math.round(d)}°`;
+  };
+  const scrPx = (q: Pt) => scr({ x: q.x / (w || 1), y: q.y / (h || 1) });
   // px helpers in layer space
   const P = (f: Pt) => ({ x: f.x * w, y: f.y * h });
   const F = (p: Pt) => ({ x: p.x / (w || 1), y: p.y / (h || 1) });
@@ -193,6 +207,8 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
         const L = Math.hypot(e2.x - s.x, e2.y - s.y) || 1;
         const k = { x: s.x - ((e2.y - s.y) / L) * (L / 2), y: s.y + ((e2.x - s.x) / L) * (L / 2) };
         write([F(s), F(e2), F(k)]);
+        const at = scrPx(which === 0 ? s : e2);
+        setLabel({ x: at.x + 16, y: at.y + 12, text: degOf(e2.x - s.x, e2.y - s.y) });
         return;
       }
       if (which === 0) {
@@ -206,6 +222,8 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
         const L1 = Math.hypot(q.x - h0.x, q.y - h0.y) || 1;
         const u = { x: (q.x - h0.x) / L1, y: (q.y - h0.y) / L1 };
         write([F(h0), F(q), F({ x: h0.x - u.y * L2, y: h0.y + u.x * L2 })]);
+        const at = scrPx(q);
+        setLabel({ x: at.x + 16, y: at.y + 12, text: degOf(q.x - h0.x, q.y - h0.y) });
       } else {
         // the second radius only changes its length
         const L1 = Math.hypot(h1.x - h0.x, h1.y - h0.y) || 1;
@@ -216,9 +234,11 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
     });
   const project = (cx: number, cy: number) => Math.max(0, Math.min(1, ((cx - a.x) * ux + (cy - a.y) * uy) / len));
   const dragStop = (i: number) => (e: React.PointerEvent) => {
+    if (isPanPress(e) || e.button !== 0) return;
     paintUI.setStop(i);
     begin(e, (_f, ev) => {
       const t = r4(project(ev.clientX, ev.clientY));
+      setLabel({ x: a.x + ux * len * t + uy * 17 + 22, y: a.y + uy * len * t - ux * 17 - 34, text: `${Math.round(t * 100)}%` });
       st.live((d) => {
         const m = d.mut(id);
         m.fills = m.fills.map((f, j) => (j === index ? { ...f, stops: stopsOf(f).map((s, k) => (k === i ? { ...s, pos: t } : s)) } : f));
@@ -226,6 +246,7 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
     });
   };
   const addOnAxis = (e: React.PointerEvent) => {
+    if (isPanPress(e) || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     const t = r4(project(e.clientX, e.clientY));
@@ -283,6 +304,11 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
           </div>
         );
       })}
+      {label && (
+        <div data-gradient-drag-label className="pointer-events-none fixed z-[86] whitespace-nowrap rounded-[4px] px-[6px] py-[3px] text-[11px] font-medium leading-[14px] text-white tabular-nums" style={{ left: label.x, top: label.y, background: BLUE }}>
+          {label.text}
+        </div>
+      )}
     </div>
   );
 }
