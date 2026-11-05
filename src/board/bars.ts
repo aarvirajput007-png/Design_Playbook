@@ -1,8 +1,8 @@
 // "Add a bar": real platform bars with their content — a status bar shows a time and the signal, wifi and
 // battery glyphs, a nav bar its back link and title — instead of an empty white frame.
-import { makeNode, solid, type Draft } from './doc';
+import { cloneSubtree, insertClones, isPageId, makeNode, solid, type Draft } from './doc';
 import { uniqueAmong } from './spacing';
-import type { BNode } from './types';
+import type { BNode, BoardDoc } from './types';
 
 export interface BarSpec {
   label: string;
@@ -12,8 +12,73 @@ export interface BarSpec {
   /** what the bar is, for grouping in the picker */
   role?: 'Status bar' | 'Navigation' | 'Tab bar' | 'Title' | 'Header';
   platform?: 'iOS' | 'Android' | 'Web';
-  /** which content to build */
-  kind: 'ios-status' | 'ios-nav' | 'ios-large' | 'ios-tab' | 'android-status' | 'android-top' | 'android-nav' | 'web-header' | 'web-compact' | 'plain';
+  /** which content to build; `copy` duplicates a bar already in the file (see `sourceId`) */
+  kind: 'ios-status' | 'ios-nav' | 'ios-large' | 'ios-tab' | 'android-status' | 'android-top' | 'android-nav' | 'web-header' | 'web-compact' | 'plain' | 'copy';
+  /** for `copy`: the node to duplicate, content included */
+  sourceId?: string;
+}
+
+/** The bars already in the file: a picker row per visible bar/header/nav layer that spans (nearly) its frame's width,
+ *  so picking one gives that bar again rather than an empty frame of its height. "Sidebar" or a narrow "Progress bar"
+ *  is not a bar in this sense. Top or bottom comes from where the source sits in its own frame, not from its name. */
+export function barsInFile(doc: BoardDoc, limit = 4): BarSpec[] {
+  const out: BarSpec[] = [];
+  const seen = new Set<string>();
+  for (const n of Object.values(doc.nodes)) {
+    if (!n.visible || n.mainRef || n.type === 'TEXT' || !/bar|header|nav/i.test(n.name) || isPageId(doc, n.parent)) continue;
+    const h = Math.round(n.h * 100) / 100;
+    if (h < 4) continue;
+    const parent = doc.nodes[n.parent];
+    if (!parent || n.w < parent.w * 0.8 || /sidebar|progress|scroll/i.test(n.name)) continue;
+    const key = `${n.name}@${h}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ label: n.name, name: n.name, h, at: n.y + n.h / 2 > parent.h / 2 ? 'bottom' : 'top', kind: 'copy', sourceId: n.id });
+  }
+  return out.slice(0, limit);
+}
+
+/** A layer that reads as a bar: full width (≥ 80% of the frame) and named like one. */
+const isBarLike = (n: BNode | undefined, f: BNode) => !!n && n.visible && n.w >= f.w * 0.8 && n.h <= f.h / 2 && /bar|header|nav|title/i.test(n.name);
+
+/** Where a new bar goes so it stacks with the bars already there instead of covering them: a top bar under the frame's
+ *  top bars (status bar, then nav bar), a bottom bar above its bottom bars. In auto layout that is the child index; in a
+ *  free frame it is the y. */
+function edge(d: Draft, f: BNode, at: BarSpec['at'], h: number): { y: number; index?: number } {
+  const kids = f.children.map((c) => d.doc.nodes[c]);
+  if (f.layout !== 'NONE') {
+    if (at === 'bottom') return { y: 0 };
+    let i = 0;
+    while (i < kids.length && isBarLike(kids[i], f)) i++;
+    return { y: 0, index: i };
+  }
+  const near = (a: number, b: number) => Math.abs(a - b) < 1;
+  if (at === 'top') {
+    let y = 0;
+    for (let k; (k = kids.find((c) => isBarLike(c, f) && near(c!.y, y))); ) y = k!.y + k!.h;
+    return { y };
+  }
+  let bottom = f.h;
+  for (let k; (k = kids.find((c) => isBarLike(c, f) && near(c!.y + c!.h, bottom))); ) bottom = k!.y;
+  return { y: bottom - h };
+}
+
+/** Duplicates the bar `spec.sourceId` into `parentId` at the frame's top or bottom edge, full width. */
+function copyBar(d: Draft, parentId: string, spec: BarSpec): string | null {
+  const src = spec.sourceId ? d.get(spec.sourceId) : undefined;
+  if (!src) return null;
+  const f = d.get(parentId)!;
+  const at = edge(d, f, spec.at, src.h);
+  const clones = cloneSubtree(d.doc, src.id, parentId);
+  const root = clones[0];
+  root.name = uniqueAmong(d.doc, parentId, src.name.replace(/ \d+$/, ''));
+  root.x = 0;
+  root.y = at.y;
+  root.w = f.w;
+  root.absolute = false;
+  if (f.layout === 'V') root.sizeH = 'FILL';
+  insertClones(d, clones, at.index);
+  return root.id;
 }
 
 export const BAR_GROUPS: { group: string; bars: BarSpec[] }[] = [
@@ -37,8 +102,8 @@ export const BAR_GROUPS: { group: string; bars: BarSpec[] }[] = [
   {
     group: 'Web',
     bars: [
-      { label: 'Header', h: 64, at: 'top', name: 'Header', kind: 'web-header', role: 'Header', platform: 'Web' },
-      { label: 'Header, compact', h: 56, at: 'top', name: 'Header', kind: 'web-compact', role: 'Header', platform: 'Web' },
+      { label: 'Regular', h: 64, at: 'top', name: 'Header', kind: 'web-header', role: 'Header', platform: 'Web' },
+      { label: 'Compact', h: 56, at: 'top', name: 'Header', kind: 'web-compact', role: 'Header', platform: 'Web' },
     ],
   },
 ];
@@ -100,10 +165,14 @@ function statusGlyphs(d: Draft, parent: string, color: string, scale = 1) {
 
 /** Builds the bar with its content inside `parentId`, returns the bar's id. */
 export function buildBar(d: Draft, parentId: string, spec: BarSpec): string {
+  if (spec.kind === 'copy') {
+    const copied = copyBar(d, parentId, spec);
+    if (copied) return copied;
+  }
   const f = d.get(parentId)!;
   const role = spec.at === 'bottom' && /top bar|header/i.test(spec.name) ? 'Bottom bar' : spec.at === 'top' && /bottom bar|footer/i.test(spec.name) ? 'Top bar' : spec.name;
-  const box: Box = { x: 0, y: spec.at === 'top' ? 0 : f.h - spec.h, w: f.w, h: spec.h };
-  const index = spec.at === 'top' && f.layout !== 'NONE' ? 0 : undefined;
+  const { y, index } = edge(d, f, spec.at, spec.h);
+  const box: Box = { x: 0, y, w: f.w, h: spec.h };
   const name = uniqueAmong(d.doc, parentId, role);
   let bar: BNode;
   switch (spec.kind) {

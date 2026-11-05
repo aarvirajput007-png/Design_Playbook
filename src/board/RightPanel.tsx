@@ -60,14 +60,11 @@ import {
   ToggleLeft,
   Undo2,
   Variable,
-  BatteryMedium,
   Globe,
-  Heading1,
   History,
-  PanelBottom,
-  PanelTop,
   Plus,
   Search,
+  X,
 } from 'lucide-react';
 import { ACTIONS, fitBox, keyLabel, runAction, type EditorCtx } from './actions';
 import { absBox, addAutoLayout, addProp, addVariantProperty, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propOwnerOf, propsOf, removeProp, renameVariantProperty, setProperties, setProps, solid, uid, updateProp, variantName, variantProps, type Draft } from './doc';
@@ -83,7 +80,8 @@ import type { BPage, BoardDoc, ComponentProp, PAction, PropValue, Reaction, Tran
 import { isColor as isColorValue, type VarValue } from './vars';
 import { fits } from './vars';
 import { ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
-import { BAR_GROUPS, buildBar, type BarSpec } from './bars';
+import { BAR_GROUPS, barsInFile, buildBar, type BarSpec } from './bars';
+import { siAndroid, siApple } from 'simple-icons';
 import { fxUI } from './fxui';
 import { download, exportNode } from './exporter';
 import { fileToDataUrl } from './Canvas';
@@ -2819,35 +2817,102 @@ function SpacingSection({ ctx }: { ctx: EditorCtx }) {
 /* ---------- fit calculator for the selected container ---------- */
 
 /** "Add a bar": a searchable list grouped by what the bar is, each row tagged with its platform. */
-function BarPicker({ usedHeights, onPick }: { usedHeights: { v: number; names: string[] }[]; onPick: (b: BarSpec) => void }) {
+type BarPlatform = NonNullable<BarSpec['platform']>;
+/** One monochrome mark per platform, the same in every row (law of similarity): the Apple and Android logos (simple-icons,
+ *  one currentColor path on a 24-unit box) and lucide's Globe for the web, so the mark names the platform at a glance and
+ *  the word beside it confirms. `hint` feeds the search: "iphone" finds the iOS rows. */
+const BAR_PLATFORMS: { id: 'All' | BarPlatform; hint: string }[] = [
+  { id: 'All', hint: '' },
+  { id: 'iOS', hint: 'iphone apple notch safe area' },
+  { id: 'Android', hint: 'material google' },
+  { id: 'Web', hint: 'website site desktop browser' },
+];
+const BRAND_PATH: Partial<Record<BarPlatform, string>> = { iOS: siApple.path, Android: siAndroid.path };
+/** The row's mark: the platform's logo, or a clock for a bar copied from this file. Drawn a touch smaller than lucide's
+ *  stroke icons because a filled logo carries more ink than an outline at the same size. */
+function PlatformMark({ platform, size = 14, className }: { platform?: BarPlatform; size?: number; className?: string }) {
+  const d = platform && BRAND_PATH[platform];
+  if (d)
+    return (
+      <svg width={size - 1} height={size - 1} viewBox="0 0 24 24" fill="currentColor" aria-hidden className={`shrink-0 ${className ?? ''}`}>
+        <path d={d} />
+      </svg>
+    );
+  const Icon = platform === 'Web' ? Globe : History;
+  return <Icon size={size} aria-hidden className={`shrink-0 ${className ?? ''}`} />;
+}
+/** Group order follows a screen top to bottom; the file's own bars come first because they are the likeliest repeat. */
+const BAR_ROLES = ['In this file', 'Status bar', 'Navigation', 'Title', 'Header', 'Tab bar'];
+const squash = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+
+function BarPicker({ doc, onPick }: { doc: BoardDoc; onPick: (b: BarSpec) => void }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
-  const [anchor, setAnchor] = useState<{ x: number; y: number; w: number } | null>(null);
-  const all: BarSpec[] = [
-    ...usedHeights.map((u) => ({ label: u.names[0], name: u.names[0], h: u.v, at: /tab|bottom|navigation bar/i.test(u.names[0]) ? 'bottom' : 'top', kind: 'plain', role: 'Used in this file', platform: undefined }) as unknown as BarSpec),
-    ...BAR_GROUPS.flatMap((g) => g.bars),
-  ];
-  const needle = q.trim().toLowerCase();
-  const hit = (b: BarSpec) => !needle || `${b.label} ${b.role ?? ''} ${b.platform ?? ''} ${b.h}`.toLowerCase().includes(needle);
-  const roles = ['Used in this file', 'Status bar', 'Navigation', 'Tab bar', 'Title', 'Header'];
-  const groups = roles.map((r) => ({ role: r, bars: all.filter((b) => (b.role ?? 'Used in this file') === r && hit(b)) })).filter((g) => g.bars.length);
-  const first = groups[0]?.bars[0];
-  const pick = (b: BarSpec) => {
-    onPick(b);
+  const [platform, setPlatform] = useState<'All' | BarPlatform>('All');
+  const [hi, setHi] = useState(0);
+  const [anchor, setAnchor] = useState<{ x: number; top: number; bottom: number; w: number } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const presets = BAR_GROUPS.flatMap((g) => g.bars);
+  // a bar in the file that is exactly a preset (same name, same height) stays in its preset group only
+  const used = useMemo(() => barsInFile(doc).filter((u) => !presets.some((p) => p.name === u.name && p.h === u.h)), [doc]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all: BarSpec[] = [...used, ...presets];
+  const needle = squash(q);
+  const hint = (b: BarSpec) => BAR_PLATFORMS.find((p) => p.id === b.platform)?.hint ?? '';
+  // the filter narrows the presets, never the person's own bars: a copied bar has no platform and passes every filter
+  // a query matches squashed ("navbar" finds "Nav bar") or word by word in any order ("ios nav" finds the iOS nav bar)
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = (b: BarSpec) => squash(`${b.label} ${b.name} ${b.role ?? ''} ${b.platform ?? ''} ${hint(b)} ${b.at} ${b.h}`);
+  const hit = (b: BarSpec) => (platform === 'All' || b.kind === 'copy' || b.platform === platform) && (!needle || hay(b).includes(needle) || words.every((w) => hay(b).includes(w)));
+  const groups = BAR_ROLES.map((r) => ({ role: r, bars: all.filter((b) => (b.role ?? 'In this file') === r && hit(b)) })).filter((g) => g.bars.length);
+  const flat = groups.flatMap((g) => g.bars);
+  const close = (refocus = true) => {
     setOpen(false);
     setQ('');
+    setHi(0);
+    if (refocus) triggerRef.current?.focus();
   };
-  const PLATFORM: Record<string, { bg: string; fg: string }> = { iOS: { bg: '#3a3a3a', fg: '#e6e6e6' }, Android: { bg: 'rgba(61,220,132,0.18)', fg: '#7BE0A6' }, Web: { bg: 'rgba(13,153,255,0.2)', fg: '#7cc4ff' } };
-  const RoleIcon = ({ role }: { role: string }) => (role === 'Status bar' ? <BatteryMedium size={13} /> : role === 'Tab bar' ? <PanelBottom size={13} /> : role === 'Header' ? <Globe size={13} /> : role === 'Title' ? <Heading1 size={13} /> : role === 'Navigation' ? <PanelTop size={13} /> : <History size={13} />);
+  const pick = (b: BarSpec) => {
+    onPick(b);
+    close(false);
+  };
+  const setFilter = (p: 'All' | BarPlatform) => {
+    setPlatform(p);
+    setHi(0);
+  };
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`[data-bar-option][data-index="${hi}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [hi]);
+  // the bar's own name only when it says more than the group heading ("Top app bar" under Navigation; not "Status bar" under Status bar)
+  const detail = (b: BarSpec) => (b.platform && b.label.toLowerCase() !== (b.role ?? '').toLowerCase() ? b.label : null);
+  const W = 272;
+  // tall enough that, with the file's bars on top, the Tab bar heading and its first row show and the next row is cut
+  // half-way (a peek that says "more below"); with fewer rows the card hugs its content
+  const MAX_H = 512;
+  const [more, setMore] = useState(false);
+  const pointer = useRef('');
+  const measure = () => {
+    const el = listRef.current;
+    setMore(!!el && el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+  };
+  useEffect(() => {
+    if (open) measure();
+  }, [open, q, platform, anchor]); // eslint-disable-line react-hooks/exhaustive-deps
+  const below = anchor ? window.innerHeight - anchor.bottom - 12 : 0;
+  const flip = !!anchor && below < 280 && anchor.top > below;
+  const maxH = anchor ? Math.min(MAX_H, flip ? anchor.top - 12 : below) : MAX_H;
   return (
     <div className="relative">
       <button
+        ref={triggerRef}
+        type="button"
         data-add-bar
-        className="flex h-7 w-full items-center gap-1.5 rounded-[5px] border border-transparent px-2 text-left text-[11px] text-white hover:border-[#4a4a4a]"
-        style={{ background: C.field }}
+        className="flex h-7 w-full items-center gap-1.5 rounded-[5px] border border-transparent px-2 text-left text-[11px] text-white outline-none hover:border-[#4a4a4a] focus-visible:border-[#0D99FF]"
+        style={{ background: C.field, ...(open ? { borderColor: C.blue } : {}) }}
         onClick={(ev) => {
           const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
-          setAnchor({ x: r.left, y: r.bottom, w: r.width });
+          setAnchor({ x: r.left, top: r.top, bottom: r.bottom, w: r.width });
+          setHi(0);
           setOpen((o) => !o);
         }}
       >
@@ -2857,45 +2922,101 @@ function BarPicker({ usedHeights, onPick }: { usedHeights: { v: number; names: s
       </button>
       {open && anchor && (
         <>
-          <div className="fixed inset-0 z-[70]" onPointerDown={() => (setOpen(false), setQ(''))} />
-          <div data-bar-picker className="fixed z-[71] flex max-h-[380px] flex-col overflow-hidden rounded-[10px] bg-[#1e1e1e] text-[12px] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10" style={{ left: Math.max(8, Math.min(anchor.x, window.innerWidth - 280)), top: Math.min(anchor.y + 4, window.innerHeight - 390), width: 272 }} onPointerDown={(ev) => ev.stopPropagation()}>
+          <div className="fixed inset-0 z-[70]" onPointerDown={(ev) => (ev.stopPropagation(), close(false))} />
+          <div
+            data-bar-picker
+            className="fixed z-[71] flex flex-col overflow-hidden rounded-[8px] bg-[#1e1e1e] text-[12px] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
+            style={{ left: Math.max(8, Math.min(anchor.x + anchor.w - W, window.innerWidth - W - 8)), ...(flip ? { bottom: window.innerHeight - anchor.top + 4 } : { top: anchor.bottom + 4 }), width: W, maxHeight: maxH }}
+            onPointerDown={(ev) => ev.stopPropagation()}
+          >
             <label className="flex h-9 shrink-0 items-center gap-2 border-b border-white/10 px-3">
-              <Search size={13} className="text-[#9a9a9a]" />
+              <Search size={13} className="shrink-0 text-[#8c8c8c]" />
               <input
                 autoFocus
-                className="w-full bg-transparent text-[12px] outline-none placeholder:text-[#8c8c8c]"
-                placeholder="Search bars"
+                aria-label="Search bars"
+                className="w-full bg-transparent text-[12px] text-white outline-none"
                 value={q}
-                onChange={(ev) => setQ(ev.target.value)}
+                onChange={(ev) => (setQ(ev.target.value), setHi(0))}
                 onKeyDown={(ev) => {
                   ev.stopPropagation();
-                  if (ev.key === 'Enter' && first) pick(first);
-                  if (ev.key === 'Escape') (setOpen(false), setQ(''));
+                  if (ev.key === 'ArrowDown') (ev.preventDefault(), setHi((i) => Math.min(i + 1, flat.length - 1)));
+                  else if (ev.key === 'ArrowUp') (ev.preventDefault(), setHi((i) => Math.max(i - 1, 0)));
+                  else if (ev.key === 'Home') (ev.preventDefault(), setHi(0));
+                  else if (ev.key === 'End') (ev.preventDefault(), setHi(flat.length - 1));
+                  else if (ev.key === 'Enter') {
+                    const b = flat[hi] ?? flat[0];
+                    if (b) pick(b);
+                  } else if (ev.key === 'Escape' || ev.key === 'Tab') (ev.preventDefault(), close());
                 }}
               />
+              {q && (
+                <button type="button" className="grid size-5 shrink-0 place-items-center rounded text-[#8c8c8c] hover:bg-[#3a3a3a] hover:text-white" aria-label="Clear search" onMouseDown={(ev) => ev.preventDefault()} onClick={() => (setQ(''), setHi(0))}>
+                  <X size={12} />
+                </button>
+              )}
             </label>
-            <div className="min-h-0 flex-1 overflow-y-auto py-1">
-              {groups.length === 0 && <div className="px-3 py-2 text-[#8c8c8c]">Nothing matches “{q}”.</div>}
+            <div className="shrink-0 border-b border-white/10 px-2 py-1.5" onMouseDown={(ev) => ev.preventDefault()}>
+              <Seg>
+                {BAR_PLATFORMS.map((p) => (
+                  <SegBtn key={p.id} active={platform === p.id} onClick={() => setFilter(p.id)} title={p.id === 'All' ? 'All platforms' : p.id}>
+                    <span className="flex items-center gap-1 text-[11px]">
+                      {p.id !== 'All' && <PlatformMark platform={p.id} size={12} />}
+                      {p.id}
+                    </span>
+                  </SegBtn>
+                ))}
+              </Seg>
+            </div>
+            <div className="relative flex min-h-0 flex-1 flex-col">
+            <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto py-1" onScroll={measure}>
+              {groups.length === 0 && (
+                <div className="px-3 py-2 text-[11px] leading-[18px] text-[#8c8c8c]">
+                  <div>
+                    No {platform === 'All' ? '' : `${platform} `}bar matches “{q.trim()}”.
+                  </div>
+                  <div>Try iOS, Android, Web, or a height like 44.</div>
+                </div>
+              )}
               {groups.map((g) => (
                 <div key={g.role} className="pb-1">
-                  <div className="flex h-7 items-center gap-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-wide text-[#8c8c8c]">
-                    <RoleIcon role={g.role} /> {g.role}
-                  </div>
-                  {g.bars.map((b) => (
-                    <button key={`${b.kind}-${b.label}-${b.h}`} data-bar-option className="flex h-7 w-full items-center gap-2 px-3 text-left hover:bg-[#0d99ff] hover:text-white" onClick={() => pick(b)}>
-                      {b.platform ? (
-                        <span className="w-[52px] shrink-0 rounded-[4px] px-1.5 py-[1px] text-center text-[10px] font-medium" style={{ background: PLATFORM[b.platform].bg, color: PLATFORM[b.platform].fg }}>
-                          {b.platform}
+                  <div className="flex h-6 items-center px-3 text-[10px] font-semibold uppercase tracking-[0.04em] text-[#8c8c8c]">{g.role}</div>
+                  {g.bars.map((b) => {
+                    const i = flat.indexOf(b);
+                    const on = i === hi;
+                    const sub = detail(b);
+                    return (
+                      <button
+                        key={`${b.kind}-${b.sourceId ?? b.label}-${b.h}`}
+                        type="button"
+                        data-bar-option
+                        data-index={i}
+                        className={`flex h-7 w-full items-center gap-2 px-3 text-left ${on ? 'bg-[#0d99ff] text-white' : 'text-[#e6e6e6]'}`}
+                        // follow the pointer only when it really moved: arrow keys scroll the list under a still pointer, and the
+                        // enter/move events the browser sends after that scroll must not pull the highlight back
+                        onMouseMove={(ev) => {
+                          const at = `${ev.clientX},${ev.clientY}`;
+                          if (at === pointer.current) return;
+                          pointer.current = at;
+                          if (i !== hi) setHi(i);
+                        }}
+                        onMouseDown={(ev) => ev.preventDefault()}
+                        onClick={() => pick(b)}
+                      >
+                        <span className="grid w-[18px] shrink-0 place-items-center">
+                          <PlatformMark platform={b.platform} className={on ? 'text-white' : 'text-[#b3b3b3]'} />
                         </span>
-                      ) : (
-                        <span className="w-[52px] shrink-0 text-center text-[10px] text-[#8c8c8c]">file</span>
-                      )}
-                      <span className="min-w-0 flex-1 truncate">{b.label}</span>
-                      <span className="tabular-nums text-[#9a9a9a]">{b.h}</span>
-                    </button>
-                  ))}
+                        <span className="min-w-0 flex-1 truncate">
+                          {b.platform ?? b.label}
+                          {sub && <span className={`ml-1.5 text-[11px] ${on ? 'text-white/70' : 'text-[#b3b3b3]'}`}>{sub}</span>}
+                        </span>
+                        <span className={`shrink-0 text-[11px] tabular-nums ${on ? 'text-white/80' : 'text-[#8c8c8c]'}`}>{b.h}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               ))}
+            </div>
+            {more && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-3 bg-gradient-to-t from-[#1e1e1e] to-transparent" />}
             </div>
           </div>
         </>
@@ -2922,7 +3043,6 @@ function FitSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   const padV = pad ?? defaultPad;
   // 4 is the finest on-grid step in a 4/8 system, so 12, 20, 28 all count as clean widths
   const r = fit(n.w, padV, itemW, gapV, UNIT, want);
-  const usedHeights = sizeStats(doc).filter((x) => x.axis === 'h' && x.names.some((nm) => /bar|header|nav/i.test(nm))).slice(0, 4);
 
   const arrange = (cols: number, gapUse = gapV, padUse = padV) =>
     st.edit((d) => {
@@ -3005,7 +3125,7 @@ function FitSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
         <SmallBtn onClick={() => fillRow(want)}>Repeat “{kids[0].name}” to {want}</SmallBtn>
       )}
       <Sub>Add a bar</Sub>
-      <BarPicker usedHeights={usedHeights} onPick={addBar} />
+      <BarPicker doc={doc} onPick={addBar} />
     </Section>
   );
 }
