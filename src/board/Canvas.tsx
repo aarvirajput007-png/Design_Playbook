@@ -980,6 +980,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         }
         if (single.type === 'GROUP') resizeChildrenProportionally(d, single.id, w / single.w, hh / single.h);
         setProps(d, single.id, patch);
+        // a variant resized past its set's edge grows the set (Figma); the set itself resizes freely
+        if (d.get(single.parent)?.type === 'COMPONENT_SET') fitSet(d, single.parent);
         return;
       }
       // several: scale every box inside the selection bounds

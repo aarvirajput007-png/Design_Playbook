@@ -305,6 +305,8 @@ export interface BPage {
 }
 
 export interface BoardDoc {
+  /** one-off data migrations already applied to this file */
+  migrations?: string[];
   id: string;
   name: string;
   pages: BPage[];

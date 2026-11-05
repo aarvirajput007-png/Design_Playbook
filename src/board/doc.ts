@@ -64,7 +64,7 @@ export function makeNode(type: NodeType, parent: string, box: Partial<Box> = {},
     strokeAlign: line || type === 'VECTOR' ? 'CENTER' : 'INSIDE',
     radius: type === 'SECTION' ? 0 : 0,
     effects: [],
-    clip: frameish && type !== 'COMPONENT_SET',
+    clip: frameish, // a component set clips too: resized smaller, it crops its variants (Figma)
     layout: 'NONE',
     gap: 10,
     pad: [0, 0, 0, 0],
@@ -125,6 +125,14 @@ export class Draft {
   /** Every layer this edit copied so far (added, mutated or removed). */
   touchedIds(): string[] {
     return [...this.touched];
+  }
+  /** Touched layers that are new or whose box changed — the ones a parent must fit around. */
+  movedIds(): string[] {
+    return [...this.touched].filter((id) => {
+      const now = this.doc.nodes[id];
+      const was = this.base.nodes[id];
+      return !!now && (!was || now.x !== was.x || now.y !== was.y || now.w !== was.w || now.h !== was.h || now.parent !== was.parent);
+    });
   }
   /** The top-level layers whose layout this edit can affect. A layer that only moved (x/y) inside a page
    *  or a frame without auto layout affects nothing: moving a frame never re-lays out its children. */
@@ -724,17 +732,21 @@ export function normalize(d: Draft, opts: { incremental?: boolean; /** false dur
   // an edit re-lays out only the top-level layers it can affect; everything else re-lays out the board
   if (opts.incremental) for (const id of d.layoutRoots()) layoutNode(d, id);
   else for (const p of d.doc.pages) for (const id of [...p.children]) layoutNode(d, id);
-  // a component set always contains its variants (Figma: the set grows when a variant is moved or resized past its edge)
-  const sets = new Set<string>();
-  if (opts.incremental) {
-    for (const id of d.touchedIds()) {
+  // a component set grows to contain a variant that was moved, resized or added (Figma); resizing the set itself
+  // is the user's call — smaller than its variants, it crops them
+  if (opts.fitSets !== false && opts.incremental) {
+    const sets = new Set<string>();
+    for (const id of d.movedIds()) {
       const n = d.get(id);
-      if (!n) continue;
-      if (n.type === 'COMPONENT_SET') sets.add(id);
-      else if (d.get(n.parent)?.type === 'COMPONENT_SET') sets.add(n.parent);
+      if (n && n.type !== 'COMPONENT_SET' && d.get(n.parent)?.type === 'COMPONENT_SET') sets.add(n.parent);
     }
-  } else for (const n of Object.values(d.doc.nodes)) if (n.type === 'COMPONENT_SET') sets.add(n.id);
-  if (opts.fitSets !== false) for (const id of sets) fitSet(d, id);
+    for (const id of sets) fitSet(d, id);
+  }
+  if (!opts.incremental && !d.doc.migrations?.includes('setClip')) {
+    // files from before sets clipped: give every set Figma's default
+    for (const n of Object.values(d.doc.nodes)) if (n.type === 'COMPONENT_SET' && !n.clip) d.mut(n.id).clip = true;
+    d.doc.migrations = [...(d.doc.migrations ?? []), 'setClip'];
+  }
   d.settle();
 }
 
