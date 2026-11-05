@@ -2,6 +2,39 @@
   "about": "Kapil's taste set. Each reference is kept for specific traits, not as a perfect design: 'take' is what to borrow, 'issues' is what not to copy. 'yourRating' is filled by Kapil only (looks / works out of 10, plus why). Claude's notes are observations, not ratings.",
   "references": [
     {
+      "id": "adunbox-reporting-ai",
+      "name": "Adunbox – Reporting AI (Facebook Report + Co-pilot)",
+      "kind": "web · product UI + prototype",
+      "source": "Kapil's own work, made with the Figma MCP and Claude (06 Nov 2026)",
+      "files": [
+        "refs/adunbox-reporting-ai-1.png",
+        "refs/adunbox-reporting-ai-2.png",
+        "refs/adunbox-reporting-ai-3.png",
+        "refs/adunbox-reporting-ai-4.png",
+        "refs/adunbox-reporting-ai-5.png",
+        "refs/adunbox-reporting-ai-6.png",
+        "refs/adunbox-reporting-ai-7.png"
+      ],
+      "addedAt": "2026-11-06",
+      "traits": [
+        "Dense, real data: a full reporting table with totals, sort, saved views and filters — nothing placeholder",
+        "One component language across table, chips, count badges, tabs and the Co-pilot panel",
+        "An AI side panel that brings work, not chat: Brief (151 items to review, grouped Pause/Play/Clone with money impact), Ask, Activity",
+        "Every state designed: brief, answer loading (skeleton + what it's reading), answer with evidence table, confirm with selectable rows and reversible note",
+        "Motion and prototype states close to the real product"
+      ],
+      "take": [
+        "Lead an AI answer with the number that matters (spent $7,650, brought back $5,100) and the evidence rows, then one primary action",
+        "Money impact on every suggestion ($255 stopped / day) and the reversibility line ('Pause keeps every setting')",
+        "Saved-view chips with counts as the first filter layer",
+        "Monospace for every number column; tabular alignment",
+        "The confirm step as a checklist of affected rows with an honest estimate (ROI after pause +4.1 pts)"
+      ],
+      "issues": [],
+      "note": "Owner: 'this is still a very good quality work' — the concrete bar the Studio team must meet or beat. Rating to be filled by Kapil.",
+      "yourRating": null
+    },
+    {
       "id": "entrepreneurship-digitaltransformation-l",
       "name": "#Entrepreneurship #DigitalTransformation #LeadGeneration #WordPress #BrandingDes",
       "kind": "video",
