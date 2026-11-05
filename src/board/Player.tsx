@@ -64,6 +64,44 @@ function applyRuntime(doc: BoardDoc, rt: Runtime, screens: string[]): BoardDoc {
 const SPRING_DUR: Record<string, number> = { GENTLE: 0.6, QUICK: 0.35, BOUNCY: 0.7, SLOW: 1 };
 const durationOf = (t: Transition) => (SPRING_DUR[t.easing] ?? t.duration) * 1000;
 
+/** The names from `root`'s child down to `id`, joined — how Smart animate matches layers across variants. */
+function namePath(doc: BoardDoc, id: string, root: string): string {
+  const parts: string[] = [];
+  for (let c = doc.nodes[id]; c && c.id !== root; c = doc.nodes[c.parent]) parts.unshift(c.name);
+  return parts.join('/');
+}
+
+/** Runs one animation for a transition: a keyframe per progress sample for a spring, two ends for a curve. */
+function animateWith(el: Element, t: Transition, at: (p: number) => Keyframe, scale = 1): Animation {
+  const spring = springOf(t);
+  const sf = spring ? springFrames(spring) : null;
+  const ms = sf ? sf.ms : durationOf(t);
+  const frames = sf ? sf.frames.map((p, i) => ({ ...at(p), offset: i / (sf.frames.length - 1) })) : [at(0), at(1)];
+  return el.animate(frames, { duration: ms * scale, easing: sf ? 'linear' : easingCss(t), fill: 'both' });
+}
+const clamp01 = (p: number) => Math.max(0, Math.min(1, p));
+/** The top visible solid fill of a layer, as rgb numbers, if it has one. */
+function solidOf(n: BNode): [number, number, number, number] | null {
+  const f = [...n.fills].reverse().find((p) => p.visible && p.type === 'SOLID');
+  if (!f) return null;
+  const h = f.color.replace('#', '').padEnd(6, '0');
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), f.opacity];
+}
+const mixRgb = (a: [number, number, number, number], b: [number, number, number, number], p: number) => {
+  const q = clamp01(p);
+  return `rgba(${Math.round(a[0] + (b[0] - a[0]) * q)},${Math.round(a[1] + (b[1] - a[1]) * q)},${Math.round(a[2] + (b[2] - a[2]) * q)},${(a[3] + (b[3] - a[3]) * q).toFixed(3)})`;
+};
+/** An overlay's entrance for a transition: where it comes from and how it fades, as keyframes of progress. */
+function overlayEntrance(t: Transition, w: number, h: number): (p: number) => Keyframe {
+  const [ox, oy] = offset(t.direction, w, h);
+  const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
+  if (t.type === 'DISSOLVE' || t.type === 'SMART_ANIMATE') return (p) => ({ opacity: clamp01(p) });
+  if (t.type === 'MOVE_IN' || t.type === 'PUSH') return (p) => ({ transform: `translate(${lerp(ox, 0, p)}px, ${lerp(oy, 0, p)}px)` });
+  if (t.type === 'SLIDE_IN') return (p) => ({ transform: `translate(${lerp(ox * 0.3, 0, p)}px, ${lerp(oy * 0.3, 0, p)}px)`, opacity: clamp01(lerp(0, 1, p)) });
+  if (t.type === 'MOVE_OUT' || t.type === 'SLIDE_OUT') return (p) => ({ transform: `translate(${lerp(-ox, 0, p)}px, ${lerp(-oy, 0, p)}px)`, opacity: clamp01(p) });
+  return (p) => ({ opacity: clamp01(p) });
+}
+
 /** Offscreen offset for a screen moving in `direction` (Figma: the arrow is the direction of movement). */
 function offset(dir: Transition['direction'], w: number, h: number): [number, number] {
   switch (dir) {
@@ -105,6 +143,12 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   const rtRef = useRef(rt);
   rtRef.current = rt;
   const [stage, setStage] = useState<Stage>({ prev: null, transition: null, key: 0 });
+  /** the transition each overlay opened with (played when it mounts) */
+  const overlayFx = useRef(new Map<string, Transition>());
+  const prevOverlays = useRef<string[]>([]);
+  /** a Change to in flight: the instance's layers measured before the variant switched, to animate from */
+  const pendingFlip = useRef<{ inst: string; rects: Map<string, DOMRect>; t: Transition } | null>(null);
+  const kRef = useRef(1);
   const [hint, setHint] = useState(false);
   const [pw, setPw] = useState(() => {
     const f = start ? doc.nodes[start] : null;
@@ -145,6 +189,26 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     [update],
   );
 
+  /** Plays an overlay's exit (its entrance in reverse) before taking it out of the stack. */
+  const closeOverlay = useCallback((id: string | undefined, t: Transition | undefined, then: () => void) => {
+    const el = id ? stageRef.current?.querySelector<HTMLElement>(`[data-overlay="${id}"]`) : null;
+    const box = el?.querySelector<HTMLElement>('[data-overlay-box]');
+    if (!el || !box || !t || t.type === 'INSTANT') return then();
+    const o = id ? doc.nodes[id!] : null;
+    const at = overlayEntrance(t, o?.w ?? 0, o?.h ?? 0);
+    const anim = animateWith(box, t, (p) => at(1 - p));
+    const bd = el.querySelector<HTMLElement>('[data-backdrop]');
+    if (bd) animateWith(bd, t, (p) => ({ opacity: clamp01(1 - p) * (parseFloat(bd.style.opacity || '0.25') || 0.25) }));
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      then();
+    };
+    anim.finished.then(finish).catch(finish);
+    window.setTimeout(finish, (springOf(t) ? springFrames(springOf(t)!).ms : durationOf(t)) + 60);
+  }, [doc]);
+
   const run = useCallback(
     (actions: PAction[], at: string) => {
       for (const a of actions) {
@@ -153,14 +217,36 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           if (a.navigation === 'CHANGE_TO') {
             if (!dest) continue;
             const inst = instanceForChange(shown, at, dest);
-            if (inst) update((r) => ({ ...r, variants: { ...r.variants, [inst]: dest } }));
+            if (!inst) continue;
+            // Figma animates a variant change with the action's transition: the instance's matching layers move,
+            // resize and recolour from where they were (measured now, animated after the switch)
+            const t = a.transition;
+            const instEl = stageRef.current?.querySelector<HTMLElement>(`[data-node="${inst}"]`);
+            if (t && t.type !== 'INSTANT' && instEl) {
+              const rects = new Map<string, DOMRect>();
+              rects.set('', instEl.getBoundingClientRect());
+              for (const el of instEl.querySelectorAll<HTMLElement>('[data-node]')) {
+                const id = el.getAttribute('data-node')!;
+                const path = namePath(shown, id, inst);
+                if (path && !rects.has(path)) rects.set(path, el.getBoundingClientRect());
+              }
+              pendingFlip.current = { inst, rects, t };
+            }
+            update((r) => ({ ...r, variants: { ...r.variants, [inst]: dest } }));
           } else if (a.navigation === 'NAVIGATE') {
             if (a.resetComponents) update((r) => ({ ...r, variants: {} })); // Figma's "Reset component state"
             if (dest && screens.includes(dest)) go(dest, a.transition, true);
           } else if (a.navigation === 'OVERLAY') {
-            if (dest && doc.nodes[dest]) update((r) => ({ ...r, overlays: [...r.overlays.filter((o) => o !== dest), dest] }));
+            if (dest && doc.nodes[dest]) {
+              if (a.transition) overlayFx.current.set(dest, a.transition);
+              update((r) => ({ ...r, overlays: [...r.overlays.filter((o) => o !== dest), dest] }));
+            }
           } else if (a.navigation === 'SWAP') {
-            if (dest && doc.nodes[dest]) update((r) => ({ ...r, overlays: [...r.overlays.slice(0, -1), dest] }));
+            if (dest && doc.nodes[dest]) {
+              if (a.transition) overlayFx.current.set(dest, a.transition);
+              const top = rtRef.current.overlays[rtRef.current.overlays.length - 1];
+              closeOverlay(top, a.transition, () => update((r) => ({ ...r, overlays: [...r.overlays.filter((o) => o !== top && o !== dest), dest] })));
+            }
           } else if (a.navigation === 'SCROLL_TO') {
             if (!dest) continue;
             const stageEl = stageRef.current;
@@ -180,7 +266,8 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
             go(dest, a.transition, false);
           }
         } else if (a.type === 'CLOSE') {
-          update((r) => ({ ...r, overlays: r.overlays.slice(0, -1) }));
+          const top = rtRef.current.overlays[rtRef.current.overlays.length - 1];
+          if (top) closeOverlay(top, a.transition, () => update((r) => ({ ...r, overlays: r.overlays.filter((x) => x !== top) })));
         } else if (a.type === 'URL') {
           if (a.url) window.open(/^https?:/.test(a.url) ? a.url : `https://${a.url}`, '_blank', 'noopener');
         } else if (a.type === 'SET_VARIABLE') {
@@ -193,7 +280,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         }
       }
     },
-    [doc, go, screens, shown, update, varValue],
+    [doc, go, screens, shown, update, varValue, closeOverlay],
   );
 
   /** The innermost layer under the event with a reaction on this trigger (Figma: the top hotspot wins). */
@@ -405,12 +492,18 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         const dy = pa.y - p0.y - (pb.y - p1.y);
         const sx = b.w ? a.w / b.w : 1;
         const sy = b.h ? a.h / b.h : 1;
-        const same = Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 && Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001 && a.rotation === b.rotation && a.opacity === b.opacity;
+        // a changed solid fill (or text colour) blends from the old colour to the new one, as Figma does
+        const ca = solidOf(a);
+        const cb = solidOf(b);
+        const recolour = ca && cb && (ca[0] !== cb[0] || ca[1] !== cb[1] || ca[2] !== cb[2] || ca[3] !== cb[3]) && !b.svg && !['VECTOR', 'POLYGON', 'STAR', 'LINE', 'ARROW'].includes(b.type);
+        const same = Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 && Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001 && a.rotation === b.rotation && a.opacity === b.opacity && !recolour;
         if (same) continue;
         target.style.transformOrigin = '0 0';
+        const colourKey = b.type === 'TEXT' ? 'color' : 'backgroundColor';
         run(target, (p) => ({
           transform: `translate(${lerp(dx, 0, p)}px, ${lerp(dy, 0, p)}px) scale(${lerp(sx, 1, p)}, ${lerp(sy, 1, p)}) rotate(${lerp(a.rotation - b.rotation, 0, p)}deg)`,
           opacity: Math.max(0, Math.min(1, lerp(a.opacity, b.opacity, p))),
+          ...(recolour ? { [colourKey]: mixRgb(ca!, cb!, p) } : {}),
         }));
       }
       if (t.type === 'SMART_ANIMATE') {
@@ -436,6 +529,61 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       anims.forEach((a) => a.cancel());
     };
   }, [stage.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Change to: the instance's layers animate from their measured old boxes to their new ones (FLIP), with the
+  // action's transition; layers new to the variant fade in
+  useLayoutEffect(() => {
+    const pf = pendingFlip.current;
+    if (!pf) return;
+    pendingFlip.current = null;
+    const instEl = stageRef.current?.querySelector<HTMLElement>(`[data-node="${pf.inst}"]`);
+    if (!instEl) return;
+    const k = kRef.current || 1;
+    const anims: Animation[] = [];
+    const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
+    const els: [HTMLElement, string][] = [[instEl, ''], ...[...instEl.querySelectorAll<HTMLElement>('[data-node]')].map((el): [HTMLElement, string] => [el, namePath(shown, el.getAttribute('data-node')!, pf.inst)])];
+    const seen = new Set<string>();
+    for (const [el, path] of els) {
+      if (seen.has(path)) continue;
+      seen.add(path);
+      const was = pf.rects.get(path);
+      if (!was) {
+        if (pf.t.type === 'SMART_ANIMATE' || pf.t.type === 'DISSOLVE') anims.push(animateWith(el, pf.t, (p) => ({ opacity: clamp01(p) })));
+        continue;
+      }
+      const now = el.getBoundingClientRect();
+      const dx = (was.left - now.left) / k;
+      const dy = (was.top - now.top) / k;
+      const sx = now.width ? was.width / now.width : 1;
+      const sy = now.height ? was.height / now.height : 1;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) continue;
+      if (pf.t.type === 'DISSOLVE') {
+        anims.push(animateWith(el, pf.t, (p) => ({ opacity: clamp01(p) })));
+        continue;
+      }
+      el.style.transformOrigin = '0 0';
+      anims.push(animateWith(el, pf.t, (p) => ({ transform: `translate(${lerp(dx, 0, p)}px, ${lerp(dy, 0, p)}px) scale(${lerp(sx, 1, p)}, ${lerp(sy, 1, p)})` })));
+    }
+    return () => anims.forEach((a) => a.cancel());
+  }, [rt.variants]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // an overlay plays its entrance when it appears: the box with the action's transition, the backdrop fading in
+  useLayoutEffect(() => {
+    const added = rt.overlays.filter((o) => !prevOverlays.current.includes(o));
+    prevOverlays.current = rt.overlays;
+    const anims: Animation[] = [];
+    for (const id of added) {
+      const t = overlayFx.current.get(id);
+      const el = stageRef.current?.querySelector<HTMLElement>(`[data-overlay="${id}"]`);
+      const box = el?.querySelector<HTMLElement>('[data-overlay-box]');
+      if (!t || t.type === 'INSTANT' || !el || !box) continue;
+      const o = doc.nodes[id];
+      anims.push(animateWith(box, t, overlayEntrance(t, o?.w ?? 0, o?.h ?? 0)));
+      const bd = el.querySelector<HTMLElement>('[data-backdrop]');
+      if (bd) anims.push(animateWith(bd, t, (p) => ({ opacity: clamp01(p) * (parseFloat(bd.style.opacity || '0.25') || 0.25) })));
+    }
+    return () => anims.forEach((a) => a.cancel());
+  }, [rt.overlays, doc]);
 
   /* ---------- rendering ---------- */
   const n = rt.cur ? shown.nodes[rt.cur] : null;
@@ -475,8 +623,9 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     const y = pos === 'MANUAL' ? (s.y ?? 0) : /TOP/.test(pos) ? 0 : /BOTTOM/.test(pos) ? H - o.h : (H - o.h) / 2;
     return { position: 'absolute', left: x, top: y, width: o.w, height: o.h, zIndex: 5 };
   };
-  const stageBody = (k: number) =>
-    n ? (
+  const stageBody = (k: number) => {
+    kRef.current = k;
+    return n ? (
       <div
         ref={stageRef}
         data-player-stage
@@ -495,18 +644,18 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
             if (!o) return null;
             const s = o.overlay ?? { position: 'CENTER' as const };
             return (
-              <div key={id} data-screen="overlay" style={{ position: 'absolute', inset: 0, zIndex: 4 }}>
+              <div key={id} data-screen="overlay" data-overlay={id} style={{ position: 'absolute', inset: 0, zIndex: 4 }}>
                 {s.background !== false && (
                   <div
                     data-backdrop
                     style={{ position: 'absolute', inset: 0, background: s.bgColor ?? '#000', opacity: s.bgOpacity ?? 0.25 }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (s.closeOutside !== false) update((r) => ({ ...r, overlays: r.overlays.filter((x) => x !== id) }));
+                      if (s.closeOutside !== false) closeOverlay(id, overlayFx.current.get(id), () => update((r) => ({ ...r, overlays: r.overlays.filter((x) => x !== id) })));
                     }}
                   />
                 )}
-                <div style={overlayBox(id)}>
+                <div data-overlay-box style={overlayBox(id)}>
                   <NodeView id={id} doc={shown} root />
                 </div>
               </div>
@@ -516,6 +665,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         <style>{cursorCss + hintCss}</style>
       </div>
     ) : null;
+  };
 
   const restart = () => {
     reverts.current.clear();
@@ -595,7 +745,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           <button className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" onClick={restart} aria-label="Restart" title="Restart">
             <RotateCcw size={15} />
           </button>
-          <button className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" onClick={() => go(screens[Math.min(screens.length - 1, i + 1)], undefined, true)} aria-label="Next">
+          <button className="grid size-8 place-items-center rounded-md hover:bg-[#383838] disabled:opacity-35" disabled={i >= screens.length - 1} onClick={() => go(screens[Math.min(screens.length - 1, i + 1)], undefined, true)} aria-label="Next">
             <ChevronRight size={16} />
           </button>
           <button className="ml-2 h-8 rounded-md bg-[#383838] px-3 hover:bg-[#444]" onClick={close}>

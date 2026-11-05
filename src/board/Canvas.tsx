@@ -2026,7 +2026,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           {Math.round(guideDrag.v)}
         </Pill>
       )}
-      <GridChip ctx={ctx} />
+      <GridChip ctx={ctx} narrow={size.w < 980} />
       {view.rulers && <Rulers cam={cam} size={size} sel={selBox} onStart={(axis, e) => startGuide(e, axis, null)} />}
 
       {/* hints */}
@@ -2661,11 +2661,11 @@ function GapMarkView({ m, sx, sy }: { m: GapMark; sx: (x: number) => number; sy:
 }
 
 /** Bottom-left: which spacing grid is active, and whether things snap to it. Click to switch. */
-function GridChip({ ctx }: { ctx: EditorCtx }) {
+function GridChip({ ctx, narrow }: { ctx: EditorCtx; narrow?: boolean }) {
   const st = ctx.store;
   const g = gridOf(st.doc);
   return (
-    <div data-overlay-ui className="absolute bottom-4 left-4 z-10 flex h-8 items-center overflow-hidden rounded-lg bg-[#2C2C2C] text-[11px] text-white shadow-lg ring-1 ring-black/30" onPointerDown={(e) => e.stopPropagation()}>
+    <div data-overlay-ui className={`absolute left-4 z-10 flex h-8 items-center overflow-hidden rounded-lg bg-[#2C2C2C] text-[11px] text-white shadow-lg ring-1 ring-black/30 ${narrow ? 'bottom-[76px]' : 'bottom-4'}`} onPointerDown={(e) => e.stopPropagation()}>
       <button className="h-full px-2.5 hover:bg-[#383838]" title="Switch between a 4px and 8px grid" onClick={() => st.edit((d) => (d.doc.grid = { ...g, base: g.base === 4 ? 8 : 4 }))}>
         {g.base}px grid
       </button>

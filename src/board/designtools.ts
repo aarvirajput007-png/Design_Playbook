@@ -262,7 +262,8 @@ function vectorSvg(n: BNode): string {
   const f = n.fills.filter((p) => p.visible).slice(-1)[0];
   const s = n.strokes.filter((p) => p.visible).slice(-1)[0];
   const attrs = `fill="${f ? rgba(f.color, f.opacity) : 'none'}" stroke="${s ? rgba(s.color, s.opacity) : 'none'}" stroke-width="${s ? n.strokeWeight : 0}"`;
-  if (n.svg) return n.svg.replace(/<svg\b/, '<svg width="100%" height="100%"');
+  // the icon's own width/height come off the root first, so the export carries exactly one of each
+  if (n.svg) return n.svg.replace(/<svg\b([^>]*)>/, (_m, attrs: string) => `<svg width="100%" height="100%"${attrs.replace(/\s(width|height)="[^"]*"/g, '')}>`);
   if (n.type === 'VECTOR') {
     const [vw, vh] = n.viewBox ?? [n.w, n.h];
     return `<svg width="100%" height="100%" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none" style="overflow:visible"><path d="${n.path ?? ''}" ${attrs} vector-effect="non-scaling-stroke"/></svg>`;

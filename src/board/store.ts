@@ -193,7 +193,15 @@ export type SaveState = 'saved' | 'saving' | 'local' | 'dirty';
 export function useBoardStore(initial: BoardDoc) {
   const [doc, setDoc] = useState(initial);
   const docRef = useRef(initial);
-  const [pageId, setPageIdState] = useState(initial.pages[0].id);
+  // a file reopens on the page it was left on (Figma does the same)
+  const [pageId, setPageIdState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(`board:page:${initial.id}`);
+      return saved && initial.pages.some((p) => p.id === saved) ? saved : initial.pages[0].id;
+    } catch {
+      return initial.pages[0].id;
+    }
+  });
   const pageRef = useRef(pageId);
   const [selection, setSelState] = useState<string[]>([]);
   const selRef = useRef<string[]>([]);
@@ -439,6 +447,11 @@ export function useBoardStore(initial: BoardDoc) {
       cams.current[pageRef.current] = camRef.current;
       pageRef.current = id;
       setPageIdState(id);
+      try {
+        localStorage.setItem(`board:page:${docRef.current.id}`, id);
+      } catch {
+        /* private mode */
+      }
       setSelection([]);
       setEditingText(null);
       const c = cams.current[id];

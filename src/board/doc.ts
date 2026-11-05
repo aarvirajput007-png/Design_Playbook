@@ -362,7 +362,7 @@ function layoutNode(d: Draft, id: string, opts: { fixW?: boolean; fixH?: boolean
   if (n.type === 'GROUP') return fitGroup(d, id);
   if (!isFrameish(n) || n.layout === 'NONE') return;
   if (n.layout === 'GRID') return layoutGrid(d, id);
-  if (n.layout === 'H' && n.wrap && n.sizeH !== 'HUG') return layoutWrap(d, id);
+  if (n.wrap && ((n.layout === 'H' && n.sizeH !== 'HUG') || (n.layout === 'V' && n.sizeV !== 'HUG'))) return layoutWrap(d, id);
 
   const f = d.mut(id);
   const hz = f.layout === 'H';
@@ -517,7 +517,7 @@ function layoutNode(d: Draft, id: string, opts: { fixW?: boolean; fixH?: boolean
   let gap = f.gap;
   if (f.mainAlign === 'CENTER') cursor += (innerMain - used - gaps) / 2;
   else if (f.mainAlign === 'MAX') cursor += innerMain - used - gaps;
-  else if (f.mainAlign === 'SPACE_BETWEEN') gap = items.length > 1 ? (innerMain - used) / (items.length - 1) : 0;
+  else if (f.mainAlign === 'SPACE_BETWEEN') gap = items.length > 1 ? Math.max(0, (innerMain - used) / (items.length - 1)) : 0; // Figma's Auto gap stops at 0: children overflow rather than overlap
   const base = baseOf(items);
   const maxBase = base ? Math.max(...base) : 0;
   for (const [i, c] of items.entries()) {
@@ -574,40 +574,52 @@ function layoutGrid(d: Draft, id: string) {
   });
 }
 
-/** Horizontal flow with wrap: items break onto new rows when they run out of width. */
+/** Flow with wrap: a horizontal row breaks into new rows when it runs out of width, a vertical stack into new
+ *  columns when it runs out of height (CSS flex-wrap in either direction). */
 function layoutWrap(d: Draft, id: string) {
   const f = d.mut(id);
   const [pt, pr, pb, pl] = f.pad;
+  const hz = f.layout !== 'V';
   const items = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
-  const inner = f.w - pl - pr;
+  // along the flow: w for rows, h for columns; across: the other
+  const main = (c: BNode) => (hz ? c.w : c.h);
+  const cross = (c: BNode) => (hz ? c.h : c.w);
+  const inner = hz ? f.w - pl - pr : f.h - pt - pb;
   const rg = f.rowGap ?? f.gap;
   const lines: BNode[][] = [[]];
   let used = 0;
   for (const c of items) {
     const line = lines[lines.length - 1];
-    if (line.length && used + f.gap + c.w > inner) {
+    if (line.length && used + f.gap + main(c) > inner) {
       lines.push([c]);
-      used = c.w;
+      used = main(c);
     } else {
-      used += (line.length ? f.gap : 0) + c.w;
+      used += (line.length ? f.gap : 0) + main(c);
       line.push(c);
     }
   }
-  let y = pt;
+  let acrossPos = hz ? pt : pl;
   for (const line of lines) {
-    const lh = Math.max(0, ...line.map((c) => c.h));
-    const lw = line.reduce((s, c) => s + c.w, 0) + f.gap * Math.max(0, line.length - 1);
-    let x = pl + (f.mainAlign === 'CENTER' ? (inner - lw) / 2 : f.mainAlign === 'MAX' ? inner - lw : 0);
-    const gap = f.mainAlign === 'SPACE_BETWEEN' && line.length > 1 ? (inner - line.reduce((s, c) => s + c.w, 0)) / (line.length - 1) : f.gap;
+    const lh = Math.max(0, ...line.map(cross));
+    const lw = line.reduce((s, c) => s + main(c), 0) + f.gap * Math.max(0, line.length - 1);
+    let along = (hz ? pl : pt) + (f.mainAlign === 'CENTER' ? (inner - lw) / 2 : f.mainAlign === 'MAX' ? inner - lw : 0);
+    const gap = f.mainAlign === 'SPACE_BETWEEN' && line.length > 1 ? Math.max(0, (inner - line.reduce((s, c) => s + main(c), 0)) / (line.length - 1)) : f.gap;
     for (const c of line) {
       const m = d.mut(c.id);
-      m.x = x;
-      m.y = y + (f.crossAlign === 'CENTER' ? (lh - m.h) / 2 : f.crossAlign === 'MAX' ? lh - m.h : 0);
-      x += m.w + gap;
+      const off = f.crossAlign === 'CENTER' ? (lh - cross(m)) / 2 : f.crossAlign === 'MAX' ? lh - cross(m) : 0;
+      if (hz) {
+        m.x = along;
+        m.y = acrossPos + off;
+      } else {
+        m.y = along;
+        m.x = acrossPos + off;
+      }
+      along += main(m) + gap;
     }
-    y += lh + rg;
+    acrossPos += lh + rg;
   }
-  if (f.sizeV === 'HUG') f.h = Math.max(0.01, y - rg + pb);
+  if (hz && f.sizeV === 'HUG') f.h = Math.max(0.01, acrossPos - rg + pb);
+  if (!hz && f.sizeH === 'HUG') f.w = Math.max(0.01, acrossPos - rg + pr);
 }
 
 /** ⌥⇧⌘R — a frame or group shrinks (or grows) to wrap its children exactly. */

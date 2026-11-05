@@ -41,7 +41,7 @@ export function Toolbar({ ctx }: { ctx: EditorCtx }) {
   const [last, setLast] = useState<Record<number, number>>({});
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <div className="pointer-events-auto absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-[13px] bg-[#2C2C2C] p-1.5 shadow-[0_6px_24px_rgba(0,0,0,.35)] ring-1 ring-black/30" onPointerDown={(e) => e.stopPropagation()}>
+    <div className="pointer-events-auto absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-[13px] bg-[#2C2C2C] p-1.5 shadow-[0_6px_24px_rgba(0,0,0,.35)] ring-1 ring-black/30 [scrollbar-width:none]" onPointerDown={(e) => e.stopPropagation()}>
       {GROUPS.map((g, gi) => {
         const activeIdx = g.findIndex((i) => i.tool === tool);
         const shown = g[activeIdx >= 0 ? activeIdx : (last[gi] ?? 0)];
