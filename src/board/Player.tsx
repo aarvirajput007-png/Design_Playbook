@@ -608,10 +608,25 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       background: role === 'old' ? '#000' : undefined,
     };
     return (
-      <div key={`${role}-${id}`} data-screen={role} data-scroller={ov !== 'NONE' ? '' : undefined} style={style}>
+      <div key={`${role}-${id}`} data-screen={role} data-scroller={ov !== 'NONE' ? '' : undefined} style={style} onScroll={ov !== 'NONE' ? (e) => pinScroll(e.currentTarget, f) : undefined}>
         <NodeView id={id} doc={shown} root />
       </div>
     );
+  };
+  /** Figma's scroll behaviour: Fixed children stay where they are on screen, Sticky ones pin once they reach the top or left. */
+  const pinScroll = (el: HTMLElement, f: BNode) => {
+    const top = el.scrollTop;
+    const left = el.scrollLeft;
+    for (const cid of f.children) {
+      const c = shown.nodes[cid];
+      if (!c?.scrollBehavior) continue;
+      const node = el.querySelector<HTMLElement>(`[data-node="${cid}"]`);
+      if (!node) continue;
+      const dy = c.scrollBehavior === 'FIXED' ? top : Math.max(0, top - c.y);
+      const dx = c.scrollBehavior === 'FIXED' ? left : Math.max(0, left - c.x);
+      node.style.translate = dx || dy ? `${dx}px ${dy}px` : '';
+      node.style.zIndex = '3';
+    }
   };
   const overlayBox = (id: string): CSSProperties => {
     const o = shown.nodes[id];

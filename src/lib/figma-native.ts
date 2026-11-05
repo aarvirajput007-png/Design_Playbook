@@ -810,6 +810,7 @@ function extras(enc: Encoder, n: TreeNode, c: Change) {
   // page already uses for another flow drops the pasted one, so each start gets a fresh one past Figma's short keys
   if (n.flow) c.prototypeStartingPoint = { name: n.flow, description: '', position: flowPosition(enc.flows++) };
   // Figma's constraints (Board MIN/MAX/CENTER/STRETCH/SCALE are Figma's names)
+  if (n.scrollBehavior) c.scrollBehavior = n.scrollBehavior === 'FIXED' ? 'FIXED_WHEN_CHILD_OF_SCROLLING_FRAME' : 'STICKY_SCROLLS';
   if (n.constraints) {
     c.horizontalConstraint = n.constraints.h;
     c.verticalConstraint = n.constraints.v;

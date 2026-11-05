@@ -63,6 +63,7 @@ interface Base {
   baselineShift?: number;
   /** Figma constraints of a child in a frame without auto layout */
   constraints?: { h: 'MIN' | 'MAX' | 'CENTER' | 'STRETCH' | 'SCALE'; v: 'MIN' | 'MAX' | 'CENTER' | 'STRETCH' | 'SCALE' };
+  scrollBehavior?: 'FIXED' | 'STICKY';
   /** TEXT: tabular figures */
   tnum?: boolean;
   /** layer blend mode, CSS names as the Board stores them ('pass-through' for frames that don't isolate) */

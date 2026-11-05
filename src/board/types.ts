@@ -97,6 +97,8 @@ export interface BNode {
   gridRowSpan?: number;
   /** a child of a frame without auto layout: how it follows the frame when the frame resizes (Figma's constraints) */
   constraints?: { h: Constraint; v: Constraint };
+  /** a child of a scrolling frame in the player: stays put (FIXED) or pins at its place once scrolled to (STICKY) — Figma's scroll behaviour */
+  scrollBehavior?: 'FIXED' | 'STICKY';
   /** layout guides drawn over a frame (columns, rows, square grid) */
   guides?: LayoutGuide[];
   lockRatio?: boolean;

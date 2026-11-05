@@ -110,6 +110,7 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     pct: n.pct,
     baselineShift: n.baselineShift,
     constraints: n.constraints,
+    scrollBehavior: n.scrollBehavior,
     props: n.props?.length ? n.props : undefined,
     propRefs: n.propRefs && Object.keys(n.propRefs).length ? n.propRefs : undefined,
     propValues: n.propValues && Object.keys(n.propValues).length ? n.propValues : undefined,
