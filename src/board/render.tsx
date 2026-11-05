@@ -46,8 +46,39 @@ function shadows(n: BNode): string[] {
     if (!e.visible) continue;
     if (e.type === 'DROP_SHADOW') out.push(`${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`);
     if (e.type === 'INNER_SHADOW') out.push(`inset ${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`);
+    if (e.type === 'SMOOTH_SHADOW') for (const l of smoothShadowLayers(e)) out.push(`${l.x}px ${l.y}px ${l.blur}px 0 ${hexA(e.color, l.alpha)}`);
+    if (e.type === 'GLASS') out.push(`inset 0 0 0 1px ${hexA('#ffffff', 0.45)}`, `inset 0 1px 0 0 ${hexA('#ffffff', 0.6)}`);
   }
   return out;
+}
+
+/** A "beautiful shadow": one soft shadow built from several layers that step further and blur more, as the
+ *  Beautiful Shadows plugin and shadows.brumm.af do. Each layer is a plain drop shadow, so Figma can hold it. */
+export function smoothShadowLayers(e: { angle?: number; distance?: number; intensity?: number; softness?: number }): { x: number; y: number; blur: number; alpha: number }[] {
+  const angle = ((e.angle ?? 180) * Math.PI) / 180; // Figma's convention: 180° is a light from above, shadow below
+  const distance = e.distance ?? 18;
+  const intensity = e.intensity ?? 0.1;
+  const softness = e.softness ?? 0.15;
+  const N = 6;
+  const out: { x: number; y: number; blur: number; alpha: number }[] = [];
+  for (let i = 1; i <= N; i++) {
+    const t = Math.pow(i / N, 1.6);
+    const d = distance * t;
+    out.push({
+      x: Math.round(-Math.sin(angle) * d * 100) / 100,
+      y: Math.round(-Math.cos(angle) * d * 100) / 100,
+      blur: Math.round(Math.max(1, d * (0.8 + softness * 4)) * 100) / 100,
+      alpha: Math.round((intensity * (1.4 - 0.8 * t)) / N * 1000) / 1000,
+    });
+  }
+  return out;
+}
+
+/** Grain for a NOISE effect: an SVG turbulence tile, sized by the effect. */
+export function noiseImage(e: { size?: number }): string {
+  const s = Math.max(1, e.size ?? 2);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${80 * s}' height='${80 * s}'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${(0.9 / s).toFixed(3)}' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg).replace(/%23n/g, '%23n')}")`;
 }
 
 export function radiusCss(n: BNode): string | undefined {
@@ -132,7 +163,8 @@ export function nodeStyle(n: BNode, root = false): CSSProperties {
     if (e.type === 'LAYER_BLUR') filters.push(`blur(${e.blur}px)`);
     if (svgShape && e.type === 'DROP_SHADOW') filters.push(`drop-shadow(${e.x}px ${e.y}px ${e.blur / 2}px ${hexA(e.color, e.opacity)})`);
   }
-  const bgBlur = n.effects.find((e) => e.visible && e.type === 'BACKGROUND_BLUR');
+  const bgBlur = n.effects.find((e) => e.visible && (e.type === 'BACKGROUND_BLUR' || e.type === 'GLASS'));
+  const glass = n.effects.find((e) => e.visible && e.type === 'GLASS');
   const s: CSSProperties = {
     position: 'absolute',
     left: root ? 0 : n.x,
@@ -145,8 +177,8 @@ export function nodeStyle(n: BNode, root = false): CSSProperties {
     borderRadius: n.type === 'TEXT' || svgShape ? undefined : radiusCss(n),
     overflow: n.clip && n.type !== 'SECTION' ? 'hidden' : 'visible',
     filter: filters.length ? filters.join(' ') : undefined,
-    backdropFilter: bgBlur ? `blur(${bgBlur.blur}px)` : undefined,
-    mixBlendMode: (n.blend as CSSProperties['mixBlendMode']) || undefined,
+    backdropFilter: bgBlur ? `blur(${bgBlur.blur}px)${glass ? ` saturate(${1 + (glass.size ?? 0.5)}) brightness(${1 + (glass.opacity ?? 0.1) * 0.5})` : ''}` : undefined,
+    mixBlendMode: n.blend && n.blend !== 'pass-through' ? (n.blend as CSSProperties['mixBlendMode']) : undefined,
     boxSizing: 'border-box',
   };
   if (!svgShape && n.type !== 'TEXT') {
@@ -233,6 +265,10 @@ function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root }: Node
         ),
       )}
       {n.type === 'COMPONENT_SET' && <div style={{ position: 'absolute', inset: 0, border: '1px dashed #9747FF', borderRadius: radiusCss(n), pointerEvents: 'none' }} />}
+      {(() => {
+        const nz = n.effects.find((e) => e.visible && e.type === 'NOISE');
+        return nz ? <div data-noise style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), backgroundImage: noiseImage(nz), opacity: nz.opacity, mixBlendMode: 'overlay', pointerEvents: 'none' }} /> : null;
+      })()}
     </div>
   );
 }

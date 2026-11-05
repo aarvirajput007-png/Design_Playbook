@@ -711,7 +711,7 @@ function fitGroup(d: Draft, id: string) {
 }
 
 /** Run after every edit: instances follow their main, groups fit, auto layout flows. */
-export function normalize(d: Draft, opts: { incremental?: boolean } = {}) {
+export function normalize(d: Draft, opts: { incremental?: boolean; /** false during a live drag: the set is fitted when the variant is dropped */ fitSets?: boolean } = {}) {
   // empty groups disappear
   for (const id of Object.keys(d.doc.nodes)) {
     const n = d.get(id);
@@ -734,7 +734,7 @@ export function normalize(d: Draft, opts: { incremental?: boolean } = {}) {
       else if (d.get(n.parent)?.type === 'COMPONENT_SET') sets.add(n.parent);
     }
   } else for (const n of Object.values(d.doc.nodes)) if (n.type === 'COMPONENT_SET') sets.add(n.id);
-  for (const id of sets) fitSet(d, id);
+  if (opts.fitSets !== false) for (const id of sets) fitSet(d, id);
   d.settle();
 }
 

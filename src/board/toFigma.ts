@@ -1,6 +1,7 @@
 import type { FigmaPayload, FrameNode, Paint as FPaint, TreeNode, Effect as FEffect } from '../lib/figma-tree';
 import { reactionsOf } from './proto';
 import { measureText } from './measure';
+import { smoothShadowLayers } from './render';
 import type { BNode, BoardDoc, Paint } from './types';
 
 /** Board layers → the Playbook Figma payload, so ⌘V in Figma gives the same auto layout, not a flattened picture. */
@@ -25,7 +26,13 @@ function paints(ps: Paint[]): FPaint[] {
 function effects(n: BNode): FEffect[] {
   return n.effects
     .filter((e) => e.visible)
-    .map((e) => ({ type: e.type, color: rgba(e.color, e.opacity), x: e.x, y: e.y, blur: e.blur, spread: e.spread }));
+    .flatMap((e): FEffect[] => {
+      // a beautiful shadow is a stack of plain drop shadows in Figma
+      if (e.type === 'SMOOTH_SHADOW') return smoothShadowLayers(e).map((l) => ({ type: 'DROP_SHADOW', color: rgba(e.color, l.alpha), x: l.x, y: l.y, blur: l.blur, spread: 0 }));
+      if (e.type === 'NOISE') return [{ type: 'NOISE', color: rgba(e.color, 1), blur: 0, size: e.size ?? 2, amount: e.opacity }];
+      if (e.type === 'GLASS') return [{ type: 'GLASS', blur: e.blur, size: e.size ?? 0.5, amount: e.opacity }];
+      return [{ type: e.type, color: rgba(e.color, e.opacity), x: e.x, y: e.y, blur: e.blur, spread: e.spread }];
+    });
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -77,6 +84,8 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     sizeH: parentAL || n.type === 'TEXT' || n.layout !== 'NONE' ? n.sizeH : ('FIXED' as const),
     sizeV: parentAL || n.type === 'TEXT' || n.layout !== 'NONE' ? n.sizeV : ('FIXED' as const),
     opacity: n.opacity !== 1 ? n.opacity : undefined,
+    blend: n.blend,
+    fx: n.effects.some((e) => e.type === 'SMOOTH_SHADOW' || e.type === 'NOISE' || e.type === 'GLASS') ? n.effects : undefined,
     bid: n.id,
     mainRef: n.mainRef,
     overrides: n.overrides?.length ? n.overrides : undefined,

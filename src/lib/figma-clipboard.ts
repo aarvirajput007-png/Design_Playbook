@@ -89,7 +89,7 @@ function weightOf(style = ''): number {
 }
 
 const BLEND: Record<string, string> = {
-  MULTIPLY: 'multiply', SCREEN: 'screen', OVERLAY: 'overlay', DARKEN: 'darken', LIGHTEN: 'lighten',
+  MULTIPLY: 'multiply', SCREEN: 'screen', OVERLAY: 'overlay', DARKEN: 'darken', LIGHTEN: 'lighten', LINEAR_BURN: 'plus-darker', LINEAR_DODGE: 'plus-lighter',
   COLOR_DODGE: 'color-dodge', COLOR_BURN: 'color-burn', HARD_LIGHT: 'hard-light', SOFT_LIGHT: 'soft-light',
   DIFFERENCE: 'difference', EXCLUSION: 'exclusion', HUE: 'hue', SATURATION: 'saturation', COLOR: 'color', LUMINOSITY: 'luminosity',
 };
@@ -150,8 +150,22 @@ function effectsOf(list: Any[] | undefined): Effect[] {
       out.push({ id: uid(), type: e.type, visible, x: e.offset?.x ?? 0, y: e.offset?.y ?? 0, blur: e.radius ?? 0, spread: e.spread ?? 0, color: hexOf(e.color), opacity: r2(e.color?.a ?? 1) });
     else if (e.type === 'FOREGROUND_BLUR' || e.type === 'BACKGROUND_BLUR')
       out.push({ id: uid(), type: e.type === 'FOREGROUND_BLUR' ? 'LAYER_BLUR' : 'BACKGROUND_BLUR', visible, x: 0, y: 0, blur: e.radius ?? 0, spread: 0, color: '#000000', opacity: 1 });
+    else if (e.type === 'NOISE') out.push({ id: uid(), type: 'NOISE', visible, x: 0, y: 0, blur: 0, spread: 0, color: e.color ? hexOf(e.color) : '#000000', opacity: r2(e.opacity ?? e.density ?? 0.2), size: e.noiseSize?.x ?? 2 });
+    else if (e.type === 'GLASS') out.push({ id: uid(), type: 'GLASS', visible, x: 0, y: 0, blur: e.refractionRadius ?? e.radius ?? 12, spread: 0, color: '#ffffff', opacity: r2(e.specularIntensity ?? 0.2), size: r2(e.refractionIntensity ?? 0.5) });
   }
   return out;
+}
+
+/** Effects the Board sent through plugin data (beautiful shadows and the like) come back as themselves. */
+function ownEffects(nc: Any): Effect[] | null {
+  const p = (nc.pluginData ?? []).find((x: Any) => x.pluginID === 'form' && x.key === 'fx');
+  if (!p?.value) return null;
+  try {
+    const list = JSON.parse(p.value);
+    return Array.isArray(list) ? list.map((e: Effect) => ({ ...e, id: uid() })) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Figma path commands blob → SVG path data (0 close, 1 move, 2 line, 3 quad, 4 cubic; float32 LE). */
@@ -347,7 +361,7 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     strokeWeight: nc.strokeWeight ?? 0,
     strokeAlign: nc.strokeAlign === 'CENTER' ? 'CENTER' : nc.strokeAlign === 'OUTSIDE' ? 'OUTSIDE' : 'INSIDE',
     radius: nc.cornerRadius ?? 0,
-    effects: effectsOf(nc.effects),
+    effects: ownEffects(nc) ?? effectsOf(nc.effects),
     clip: ['FRAME', 'SYMBOL', 'INSTANCE'].includes(type) && !nc.isStateGroup ? nc.frameMaskDisabled !== true : false,
     layout: 'NONE',
     gap: 0,

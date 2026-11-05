@@ -376,7 +376,7 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
             <IconBtn title={lbl('lay.hide')} onClick={() => runAction(ctx, 'lay.hide')}>
               {n.visible ? <Eye size={14} /> : <EyeOff size={14} />}
             </IconBtn>
-            <BlendMenu value={n.blend ?? 'normal'} onChange={(v) => ap.set({ blend: v === 'normal' ? undefined : v })} />
+            <BlendMenu value={n.blend ?? ''} container={isFrameish(n) || n.type === 'GROUP' || n.type === 'SECTION'} onChange={(v) => ap.set({ blend: v === 'normal' || v === 'pass-through' ? undefined : v })} />
           </>
         }
       >
@@ -418,30 +418,45 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
   );
 }
 
-const BLENDS = ['normal', 'darken', 'multiply', 'color-burn', 'lighten', 'screen', 'color-dodge', 'overlay', 'soft-light', 'hard-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'];
-function BlendMenu({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+/** Figma's blend modes, in its groups (Pass through is offered on frames and groups). */
+export const BLEND_GROUPS: { id: string; label: string }[][] = [
+  [{ id: 'pass-through', label: 'Pass through' }, { id: 'normal', label: 'Normal' }],
+  [{ id: 'darken', label: 'Darken' }, { id: 'multiply', label: 'Multiply' }, { id: 'plus-darker', label: 'Plus darker' }, { id: 'color-burn', label: 'Color burn' }],
+  [{ id: 'lighten', label: 'Lighten' }, { id: 'screen', label: 'Screen' }, { id: 'plus-lighter', label: 'Plus lighter' }, { id: 'color-dodge', label: 'Color dodge' }],
+  [{ id: 'overlay', label: 'Overlay' }, { id: 'soft-light', label: 'Soft light' }, { id: 'hard-light', label: 'Hard light' }],
+  [{ id: 'difference', label: 'Difference' }, { id: 'exclusion', label: 'Exclusion' }],
+  [{ id: 'hue', label: 'Hue' }, { id: 'saturation', label: 'Saturation' }, { id: 'color', label: 'Color' }, { id: 'luminosity', label: 'Luminosity' }],
+];
+function BlendMenu({ value, onChange, container }: { value: string; onChange: (v: string) => void; container?: boolean }) {
   const [open, setOpen] = useState(false);
+  const cur = value || (container ? 'pass-through' : 'normal');
   return (
     <div className="relative">
-      <IconBtn title="Blend mode" active={value !== 'normal'} onClick={() => setOpen((o) => !o)}>
+      <IconBtn title="Blend mode" active={cur !== 'normal' && cur !== 'pass-through'} onClick={() => setOpen((o) => !o)}>
         <Droplet size={14} />
       </IconBtn>
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-8 z-50 max-h-[320px] w-[160px] overflow-y-auto rounded-lg bg-[#1E1E1E] py-1.5 shadow-2xl ring-1 ring-black/40">
-            {BLENDS.map((b) => (
-              <button
-                key={b}
-                className="flex h-7 w-full items-center gap-2 px-3 text-left text-[12px] capitalize text-white hover:bg-[#0D99FF]"
-                onClick={() => {
-                  setOpen(false);
-                  onChange(b);
-                }}
-              >
-                <span className="w-3">{b === value ? '✓' : ''}</span>
-                {b.replace('-', ' ')}
-              </button>
+          <div data-blend-menu className="absolute right-0 top-8 z-50 max-h-[420px] w-[170px] overflow-y-auto rounded-lg bg-[#1E1E1E] py-1.5 shadow-2xl ring-1 ring-black/40">
+            {BLEND_GROUPS.map((g, gi) => (
+              <div key={gi} className={gi ? 'mt-1 border-t border-white/10 pt-1' : ''}>
+                {g
+                  .filter((b) => b.id !== 'pass-through' || container)
+                  .map((b) => (
+                    <button
+                      key={b.id}
+                      className="flex h-7 w-full items-center gap-2 px-3 text-left text-[12px] text-white hover:bg-[#0D99FF]"
+                      onClick={() => {
+                        setOpen(false);
+                        onChange(b.id);
+                      }}
+                    >
+                      <span className="w-3">{b.id === cur ? '✓' : ''}</span>
+                      {b.label}
+                    </button>
+                  ))}
+              </div>
             ))}
           </div>
         </>
@@ -1852,10 +1867,21 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
               options={[
                 { value: 'DROP_SHADOW', label: 'Drop shadow' },
                 { value: 'INNER_SHADOW', label: 'Inner shadow' },
+                { value: 'SMOOTH_SHADOW', label: 'Beautiful shadow' },
                 { value: 'LAYER_BLUR', label: 'Layer blur' },
                 { value: 'BACKGROUND_BLUR', label: 'Background blur' },
+                { value: 'NOISE', label: 'Noise' },
+                { value: 'GLASS', label: 'Glass' },
               ]}
-              onChange={(v) => upd(e.id, { type: v })}
+              onChange={(v) =>
+                upd(e.id, {
+                  type: v,
+                  // sensible starting values per kind, as Figma and the Beautiful Shadows plugin give
+                  ...(v === 'SMOOTH_SHADOW' ? { angle: e.angle ?? 180, distance: e.distance ?? 18, intensity: e.intensity ?? 0.1, softness: e.softness ?? 0.15 } : {}),
+                  ...(v === 'NOISE' ? { size: e.size ?? 2, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
+                  ...(v === 'GLASS' ? { blur: e.blur || 12, size: e.size ?? 0.5, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
+                })
+              }
               width="100%"
             />
             <IconBtn title={e.visible ? 'Hide' : 'Show'} onClick={() => upd(e.id, { visible: !e.visible })}>
@@ -1865,14 +1891,37 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
           </div>
           {open === e.id && (
             <div className="grid grid-cols-2 gap-1.5 rounded-[5px] bg-[#232323] p-2">
-              {e.type.includes('SHADOW') && (
+              {(e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && (
                 <>
                   <NumField label="X" value={e.x} onChange={(v) => upd(e.id, { x: v }, true)} onCommit={ap.commit} />
                   <NumField label="Y" value={e.y} onChange={(v) => upd(e.id, { y: v }, true)} onCommit={ap.commit} />
                 </>
               )}
-              <NumField label="B" title="Blur" value={e.blur} min={0} onChange={(v) => upd(e.id, { blur: v }, true)} onCommit={ap.commit} />
-              {e.type.includes('SHADOW') && <NumField label="S" title="Spread" value={e.spread} onChange={(v) => upd(e.id, { spread: v }, true)} onCommit={ap.commit} />}
+              {e.type === 'SMOOTH_SHADOW' && (
+                <>
+                  {/* the Beautiful Shadows controls: light angle, distance, intensity, softness */}
+                  <NumField label="A" title="Light angle (180° = from above)" value={e.angle ?? 180} suffix="°" decimals={0} min={0} max={360} onChange={(v) => upd(e.id, { angle: v }, true)} onCommit={ap.commit} />
+                  <NumField label="D" title="Distance" value={e.distance ?? 18} decimals={0} min={0} onChange={(v) => upd(e.id, { distance: v }, true)} onCommit={ap.commit} />
+                  <NumField label="☀" title="Intensity" value={Math.round((e.intensity ?? 0.1) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { intensity: v / 100 }, true)} onCommit={ap.commit} />
+                  <NumField label="◌" title="Softness" value={Math.round((e.softness ?? 0.15) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { softness: v / 100 }, true)} onCommit={ap.commit} />
+                </>
+              )}
+              {e.type === 'NOISE' && (
+                <>
+                  <NumField label="Size" value={e.size ?? 2} decimals={1} min={0.5} max={16} onChange={(v) => upd(e.id, { size: v }, true)} onCommit={ap.commit} />
+                  <NumField label="Amt" title="Amount" value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { opacity: v / 100 }, true)} onCommit={ap.commit} />
+                </>
+              )}
+              {e.type === 'GLASS' && (
+                <>
+                  <NumField label="B" title="Blur" value={e.blur} min={0} onChange={(v) => upd(e.id, { blur: v }, true)} onCommit={ap.commit} />
+                  <NumField label="Ref" title="Refraction" value={Math.round((e.size ?? 0.5) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { size: v / 100 }, true)} onCommit={ap.commit} />
+                </>
+              )}
+              {(e.type === 'LAYER_BLUR' || e.type === 'BACKGROUND_BLUR' || e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && (
+                <NumField label="B" title="Blur" value={e.blur} min={0} onChange={(v) => upd(e.id, { blur: v }, true)} onCommit={ap.commit} />
+              )}
+              {(e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && <NumField label="S" title="Spread" value={e.spread} onChange={(v) => upd(e.id, { spread: v }, true)} onCommit={ap.commit} />}
               {e.type.includes('SHADOW') && (
                 <div className="col-span-2 flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
                   <Swatch color={e.color} opacity={e.opacity} onPick={(c) => upd(e.id, { color: c, colorVar: undefined }, true)} />

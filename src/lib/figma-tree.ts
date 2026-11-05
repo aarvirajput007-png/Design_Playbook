@@ -12,12 +12,16 @@ export type Paint =
   /** a raster image (data: or same-origin URL); embedded into the Figma paste */
   | { type: 'IMAGE'; src: string; fit: 'FILL' | 'FIT'; opacity?: number };
 export interface Effect {
-  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'BACKGROUND_BLUR' | 'LAYER_BLUR';
+  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'BACKGROUND_BLUR' | 'LAYER_BLUR' | 'NOISE' | 'GLASS';
   color?: RGBA;
   x?: number;
   y?: number;
   blur: number;
   spread?: number;
+  /** NOISE grain size; GLASS refraction 0–1 */
+  size?: number;
+  /** NOISE amount / GLASS strength 0–1 */
+  amount?: number;
 }
 type Sizing = 'FIXED' | 'HUG' | 'FILL';
 interface Base {
@@ -57,6 +61,10 @@ interface Base {
   baselineShift?: number;
   /** TEXT: tabular figures */
   tnum?: boolean;
+  /** layer blend mode, CSS names as the Board stores them ('pass-through' for frames that don't isolate) */
+  blend?: string;
+  /** the Board's own effects when some have no Figma equivalent (a beautiful shadow pastes as its layers); restored on the way back */
+  fx?: import('../board/types').Effect[];
   /** this layer masks the siblings above it */
   mask?: boolean;
   maskType?: 'ALPHA' | 'VECTOR' | 'LUMINANCE';

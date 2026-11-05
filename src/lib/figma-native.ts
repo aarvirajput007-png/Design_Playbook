@@ -131,7 +131,11 @@ function paintOf(p: Exclude<Paint, { type: 'IMAGE' }>): Change {
 
 function effects(list: Effect[]): Change[] {
   return list.map((e) =>
-    e.type === 'BACKGROUND_BLUR' || e.type === 'LAYER_BLUR'
+    e.type === 'NOISE'
+      ? { type: 'NOISE', visible: true, blendMode: 'NORMAL', color: color(e.color ?? { r: 0, g: 0, b: 0, a: 1 }), noiseSize: { x: e.size ?? 2, y: e.size ?? 2 }, density: e.amount ?? 0.2, opacity: e.amount ?? 0.2, noiseType: 'MONOTONE' }
+      : e.type === 'GLASS'
+      ? { type: 'GLASS', visible: true, blendMode: 'NORMAL', radius: e.blur, refractionRadius: e.blur, refractionIntensity: e.size ?? 0.5, specularIntensity: e.amount ?? 0.2, specularAngle: 180 }
+      : e.type === 'BACKGROUND_BLUR' || e.type === 'LAYER_BLUR'
       ? { type: e.type === 'LAYER_BLUR' ? 'FOREGROUND_BLUR' : 'BACKGROUND_BLUR', radius: e.blur, visible: true, blendMode: 'NORMAL' }
       : {
           type: e.type,
@@ -832,10 +836,20 @@ function base(n: TreeNode, guid: GUID, parent: GUID, index: number, x: number, y
     name: n.name,
     visible: !n.hidden,
     opacity: n.opacity ?? 1,
+    ...(n.blend && BLEND_OUT[n.blend] ? { blendMode: BLEND_OUT[n.blend] } : {}),
     size: { x: Math.max(0.01, n.w), y: Math.max(0.01, n.h) },
     transform: { ...IDENTITY, m02: x, m12: y },
+    // effects Figma can't hold as themselves travel in plugin data and come back on a paste into Form
+    ...(n.fx ? { pluginData: [{ pluginID: 'form', key: 'fx', value: JSON.stringify(n.fx) }] } : {}),
   };
 }
+
+/** The Board's CSS blend names → Figma's. */
+const BLEND_OUT: Record<string, string> = {
+  'pass-through': 'PASS_THROUGH', normal: 'NORMAL', darken: 'DARKEN', multiply: 'MULTIPLY', 'plus-darker': 'LINEAR_BURN', 'color-burn': 'COLOR_BURN',
+  lighten: 'LIGHTEN', screen: 'SCREEN', 'plus-lighter': 'LINEAR_DODGE', 'color-dodge': 'COLOR_DODGE', overlay: 'OVERLAY', 'soft-light': 'SOFT_LIGHT', 'hard-light': 'HARD_LIGHT',
+  difference: 'DIFFERENCE', exclusion: 'EXCLUSION', hue: 'HUE', saturation: 'SATURATION', color: 'COLOR', luminosity: 'LUMINOSITY',
+};
 
 /** Fill / Hug / Fixed and absolute positioning inside an auto-layout parent. */
 function childSizing(c: Change, n: TreeNode, parent: FrameNode | null) {

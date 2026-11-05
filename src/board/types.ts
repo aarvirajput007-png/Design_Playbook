@@ -38,7 +38,7 @@ export interface Effect {
   id: string;
   /** bound colour variable for the shadow colour */
   colorVar?: string;
-  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR';
+  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'SMOOTH_SHADOW' | 'NOISE' | 'GLASS';
   visible: boolean;
   x: number;
   y: number;
@@ -46,6 +46,13 @@ export interface Effect {
   spread: number;
   color: string;
   opacity: number;
+  /** SMOOTH_SHADOW ("Beautiful shadow"): light angle in degrees, distance in px, intensity and softness 0–1; drawn as a stack of shadows */
+  angle?: number;
+  distance?: number;
+  intensity?: number;
+  softness?: number;
+  /** NOISE: grain size in px; GLASS: refraction strength 0–1 (both use `blur` for the blur radius and `opacity` for strength) */
+  size?: number;
 }
 
 export interface BNode {

@@ -384,7 +384,7 @@ export function useBoardStore(initial: BoardDoc) {
       if (!tx.current) return undefined;
       const d = new Draft(tx.current.doc);
       const r = fn(d);
-      normalize(d, { incremental: true });
+      normalize(d, { incremental: true, fitSets: false });
       docRef.current = d.doc;
       setDoc(d.doc);
       return r;

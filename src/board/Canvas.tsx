@@ -27,6 +27,8 @@ import {
   baseName,
   unionBox,
   type Draft,
+  fitSet,
+  variantProps,
 } from './doc';
 import { NodeView } from './render';
 import { hotspots, navigations, newReaction, protoMode, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
@@ -127,11 +129,17 @@ function containerAt(doc: BoardDoc, pageId: string, px: number, py: number, excl
   return found;
 }
 
-/** Where a drag of these layers can land: a variant never leaves its set (the set grows instead), a main
- *  component may be dropped into a set, everything else goes to the frame under the pointer. */
+/** Where a drag of these layers can land: a variant stays in its set while the pointer is over the set (the set
+ *  fits it on drop) and leaves it as a component of its own otherwise (Figma); a main component may be dropped
+ *  into a set; everything else goes to the frame under the pointer. */
 function dropContainerAt(doc: BoardDoc, pageId: string, px: number, py: number, ids: string[], altFrom?: Record<string, string>): string {
   const first = doc.nodes[ids[0]];
-  if (first && doc.nodes[first.parent]?.type === 'COMPONENT_SET') return first.parent;
+  if (first && doc.nodes[first.parent]?.type === 'COMPONENT_SET') {
+    const b = absBox(doc, first.parent);
+    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) return first.parent;
+    const out = containerAt(doc, pageId, px, py, new Set([...ids, first.parent]), false, false);
+    return out === first.parent ? first.parent : out;
+  }
   // mains may land in a set; so may the ⌥-drag copy of a variant (it becomes a variant again)
   const intoSet = ids.every((i) => doc.nodes[i]?.type === 'COMPONENT' || (altFrom && altFrom[i] && doc.nodes[doc.nodes[altFrom[i]]?.parent]?.type === 'COMPONENT_SET'));
   return containerAt(doc, pageId, px, py, new Set(ids), false, intoSet);
@@ -1199,6 +1207,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         st.setSelection(dr.ids);
         return;
       }
+      const leftSets = new Set<string>();
       for (const id of dr.ids) {
         const n = d.get(id)!;
         if (insideInstance(d.doc, id)) continue;
@@ -1208,12 +1217,25 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
             const { anchor } = insertionLine(d.doc, target, p, exclude);
             index = anchor ? d.kids(target).indexOf(anchor) : undefined;
           }
+          const fromSet = n.type === 'COMPONENT' && d.get(n.parent)?.type === 'COMPONENT_SET' ? d.get(n.parent)! : null;
           reparent(d, id, target, index);
           d.mut(id).absolute = false;
+          if (fromSet) {
+            // Figma: a variant dragged out of its set becomes a component named "Set/Variant"
+            const values = Object.values(variantProps(n.name));
+            d.mut(id).name = `${fromSet.name}/${values.length ? values.join(', ') : n.name}`;
+            leftSets.add(fromSet.id);
+          }
         } else if (n.absolute && alParent) {
           // dragged out and dropped back over its own frame
           d.mut(id).absolute = false;
         }
+      }
+      // a set with no variants left is gone; a set a variant moved inside fits it again
+      for (const s of leftSets) if (!d.get(s)?.children.length) d.remove(s);
+      for (const id of dr.ids) {
+        const n = d.get(id);
+        if (n && d.get(n.parent)?.type === 'COMPONENT_SET') fitSet(d, n.parent);
       }
     });
   }
