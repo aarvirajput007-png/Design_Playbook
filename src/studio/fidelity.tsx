@@ -310,6 +310,20 @@ function bgBehind(el: Element): [number, number, number] | null {
 const chroma = (c: [number, number, number, number]) => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
 
 /** Score one rendered screen against the reference bar (Banani-level product UI, good real-world sites). */
+/** Visible at all: inside the screen and not clipped away by an overflow-hidden ancestor (a drawer parked off
+ *  the edge, a sheet below the phone, the hidden step of a sliding row). Geometry, not aria-hidden: a dimmed page
+ *  behind a dialog is still visible and still counts. */
+function inView(el: Element, root: Element): boolean {
+  const r = el.getBoundingClientRect();
+  const hit = (b: DOMRect) => r.right > b.left + 0.5 && r.left < b.right - 0.5 && r.bottom > b.top + 0.5 && r.top < b.bottom - 0.5;
+  if (!hit(root.getBoundingClientRect())) return false;
+  for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement) {
+    const o = getComputedStyle(a);
+    if ((o.overflowX !== 'visible' || o.overflowY !== 'visible') && !hit(a.getBoundingClientRect())) return false;
+  }
+  return true;
+}
+
 /** Covered by something painted above it (an open drawer, a scrim, a dialog). Only knowable when the
  *  screen is mounted on-screen; off-screen nothing counts as covered. */
 function covered(el: Element): boolean {
@@ -330,7 +344,7 @@ export function craftCheck(root: HTMLElement): Craft {
     const el = n.parentElement!;
     if (!t || !el || el.closest('[aria-hidden="true"]')) continue;
     const r = el.getBoundingClientRect();
-    if (r.width < 1 || getComputedStyle(el).visibility === 'hidden' || covered(el)) continue;
+    if (r.width < 1 || getComputedStyle(el).visibility === 'hidden' || covered(el) || !inView(el, root)) continue;
     texts.push({ el, fs: parseFloat(getComputedStyle(el).fontSize), words: t.split(/\s+/).length, text: t });
   }
   const words = texts.reduce((s, t) => s + t.words, 0);
@@ -369,7 +383,7 @@ export function craftCheck(root: HTMLElement): Craft {
     const boxed = (parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0) || (rgbOf(cs.backgroundColor)?.[3] ?? 0) > 0.9 && cs.backgroundColor !== getComputedStyle(e.parentElement ?? e).backgroundColor;
     if (!boxed || !e.textContent?.trim()) return;
     // inset measured to the ink: the nearest glyph to the left and top edges
-    const g = [e, ...e.querySelectorAll('*')].flatMap((d) => glyphRects(d));
+    const g = [e, ...e.querySelectorAll('*')].flatMap((d) => glyphRects(d)).filter((q) => q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom);
     if (!g.length) return;
     const bw = parseFloat(cs.borderLeftWidth) || 0;
     const il = Math.min(...g.map((q) => q.left)) - r.left - bw;
@@ -436,7 +450,7 @@ function textMap(root: HTMLElement): Map<string, { x: number; y: number; size: n
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden') return;
+    if (cs.visibility === 'hidden' || !inView(el, root)) return;
     const n = (seen.get(t) ?? 0) + 1;
     seen.set(t, n);
     out.set(n > 1 ? `${t} #${n}` : t, { x: Math.round(r.left - box.left), y: Math.round(r.top - box.top), size: parseFloat(cs.fontSize), weight: cs.fontWeight });
