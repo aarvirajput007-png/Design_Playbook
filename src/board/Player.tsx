@@ -474,6 +474,16 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       const p0 = absPos(doc, stage.prev);
       const p1 = absPos(doc, rt.cur);
       const matched = new Set<string>();
+      // how far each matched layer moves on screen; a child already rides on its moving parent, so it only
+      // animates the part of the move that's its own (otherwise a nested layer travels twice as far)
+      const moved = new Map<string, { dx: number; dy: number }>();
+      const ownMove = (nid: string, dx: number, dy: number) => {
+        for (let up = doc.nodes[nid]?.parent; up && doc.nodes[up]; up = doc.nodes[up].parent) {
+          const m = moved.get(up);
+          if (m) return { dx: dx - m.dx, dy: dy - m.dy };
+        }
+        return { dx, dy };
+      };
       for (const [path, nid] of after) {
         const oid = before.get(path);
         const target = newEl.querySelector<HTMLElement>(`[data-node="${nid}"]`);
@@ -488,8 +498,9 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         if (!a || !b) continue;
         const pa = absPos(doc, oid);
         const pb = absPos(doc, nid);
-        const dx = pa.x - p0.x - (pb.x - p1.x);
-        const dy = pa.y - p0.y - (pb.y - p1.y);
+        const fullX = pa.x - p0.x - (pb.x - p1.x);
+        const fullY = pa.y - p0.y - (pb.y - p1.y);
+        const { dx, dy } = ownMove(nid, fullX, fullY);
         const sx = b.w ? a.w / b.w : 1;
         const sy = b.h ? a.h / b.h : 1;
         // a changed solid fill (or text colour) blends from the old colour to the new one, as Figma does
@@ -498,6 +509,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         const recolour = ca && cb && (ca[0] !== cb[0] || ca[1] !== cb[1] || ca[2] !== cb[2] || ca[3] !== cb[3]) && !b.svg && !['VECTOR', 'POLYGON', 'STAR', 'LINE', 'ARROW'].includes(b.type);
         const same = Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 && Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001 && a.rotation === b.rotation && a.opacity === b.opacity && !recolour;
         if (same) continue;
+        moved.set(nid, { dx: fullX, dy: fullY });
         target.style.transformOrigin = '0 0';
         const colourKey = b.type === 'TEXT' ? 'color' : 'backgroundColor';
         run(target, (p) => ({
@@ -507,10 +519,16 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         }));
       }
       if (t.type === 'SMART_ANIMATE') {
-        // the old screen: matched layers vanish at once (their twins animate), the rest fade out
+        // the old screen: matched layers vanish at once (their twins animate), the rest fade out — including
+        // old-only layers inside a matched one, so visibility (which children can override), not opacity
         for (const oid of matched) {
           const el2 = oldEl.querySelector<HTMLElement>(`[data-node="${oid}"]`);
-          if (el2) el2.style.opacity = '0';
+          if (el2) el2.style.visibility = 'hidden';
+        }
+        for (const [, oid] of before) {
+          if (matched.has(oid)) continue;
+          const el2 = oldEl.querySelector<HTMLElement>(`[data-node="${oid}"]`);
+          if (el2) el2.style.visibility = 'visible';
         }
         oldEl.style.zIndex = '2';
         run(oldEl, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
