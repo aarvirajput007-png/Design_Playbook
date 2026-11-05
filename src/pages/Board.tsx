@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { anchorComments } from '../board/comments';
-import { Copy, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
+import { Copy, Home, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useToast } from '../lib/toast';
 import { useHash } from '../lib/route';
 import { ACTIONS, CLIP_PREFIX, buildClip, fallbackClip, fitBox, matches, pageBounds, pasteClip, readClipText, rememberClip, runAction, type EditorCtx } from '../board/actions';
@@ -39,16 +39,121 @@ export function BoardPage() {
   const hash = useHash();
   const id = hash.replace(/^#\/?/, '').split('?')[0].split('/')[1];
   useBoardFonts();
-  return id ? <EditorLoader key={id} id={id} /> : <Files />;
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <FileTabs current={id ?? null} />
+      <div className="min-h-0 flex-1">{id ? <EditorLoader key={id} id={id} /> : <Files />}</div>
+    </div>
+  );
 }
 
 const open = (id: string | null) => (window.location.hash = id ? `/board/${id}` : '/board');
+
+/* ---------- open files as tabs, like Figma's tab bar: several files open, one in view ---------- */
+
+type FileTab = { id: string; name: string };
+const TABS_KEY = 'form.board.tabs';
+let tabs: FileTab[] = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(TABS_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((t) => t && typeof t.id === 'string') : [];
+  } catch {
+    return [];
+  }
+})();
+const tabSubs = new Set<() => void>();
+const tabStore = {
+  get: () => tabs,
+  subscribe: (f: () => void) => {
+    tabSubs.add(f);
+    return () => void tabSubs.delete(f);
+  },
+  set(next: FileTab[]) {
+    tabs = next;
+    try {
+      localStorage.setItem(TABS_KEY, JSON.stringify(next));
+    } catch {
+      /* private mode */
+    }
+    tabSubs.forEach((f) => f());
+  },
+  /** a file that is open (or just renamed) has a tab */
+  upsert(id: string, name: string) {
+    const t = tabs.find((x) => x.id === id);
+    if (t && t.name === name) return;
+    tabStore.set(t ? tabs.map((x) => (x.id === id ? { ...x, name } : x)) : [...tabs, { id, name }]);
+  },
+  close(id: string) {
+    tabStore.set(tabs.filter((x) => x.id !== id));
+  },
+};
+const useTabs = () => useSyncExternalStore(tabStore.subscribe, tabStore.get);
+
+function FileTabs({ current }: { current: string | null }) {
+  const list = useTabs();
+  const closeTab = (id: string) => {
+    const i = list.findIndex((t) => t.id === id);
+    tabStore.close(id);
+    // closing the file in view shows its neighbour, or the file browser when it was the last one
+    if (id === current) {
+      const rest = list.filter((t) => t.id !== id);
+      open(rest[Math.min(i, rest.length - 1)]?.id ?? null);
+    }
+  };
+  return (
+    <div data-file-tabs className="flex h-9 shrink-0 items-stretch border-b border-line bg-panel text-[12px]">
+      <button className={`grid w-10 shrink-0 place-items-center border-r border-line text-muted hover:text-ink ${current ? '' : 'bg-surface text-ink'}`} title="All files" aria-label="All files" onClick={() => open(null)}>
+        <Home size={14} />
+      </button>
+      <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto">
+        {list.map((t) => (
+          <div
+            key={t.id}
+            data-file-tab={t.id}
+            role="tab"
+            aria-selected={t.id === current}
+            className={`group flex max-w-[220px] min-w-[120px] cursor-default items-center gap-2 border-r border-line pl-3 pr-1.5 ${t.id === current ? 'bg-surface text-ink' : 'text-muted hover:bg-hover hover:text-ink'}`}
+            onClick={() => t.id !== current && open(t.id)}
+            onAuxClick={(e) => e.button === 1 && closeTab(t.id)}
+            title={t.name}
+          >
+            <span className="min-w-0 flex-1 truncate">{t.name}</span>
+            <button
+              className={`grid size-5 shrink-0 place-items-center rounded text-muted hover:bg-line hover:text-ink ${t.id === current ? '' : 'opacity-0 group-hover:opacity-100'}`}
+              aria-label={`Close ${t.name}`}
+              onClick={(e) => (e.stopPropagation(), closeTab(t.id))}
+            >
+              <X size={12} />
+            </button>
+          </div>
+        ))}
+      </div>
+      <button className="grid w-10 shrink-0 place-items-center border-l border-line text-muted hover:text-ink" title="Open another file" aria-label="Open another file" onClick={() => open(null)}>
+        <Plus size={14} />
+      </button>
+    </div>
+  );
+}
 
 /* ---------- file browser ---------- */
 
 function Files() {
   const [list, setList] = useState<BoardDoc[] | null>(null);
+  const toast = useToast();
   const [menu, setMenu] = useState<string | null>(null);
+  /** the file being renamed in place, with the name as typed so far */
+  const [naming, setNaming] = useState<{ id: string; name: string } | null>(null);
+  const rename = async () => {
+    if (!naming) return;
+    const name = naming.name.trim();
+    const was = list?.find((b) => b.id === naming.id)?.name;
+    setNaming(null);
+    if (!name || name === was) return;
+    // the name is board metadata: a patch with no layers, so the open file (if any) keeps its version
+    const r = await boardApi.patch(naming.id, { nodes: {}, meta: { name } });
+    if (r !== 'ok') toast('Could not rename: the file is being edited elsewhere');
+    load();
+  };
   // Figma's file browser: one click selects, double-click or Enter opens
   const [picked, setPicked] = useState<string | null>(null);
   const load = useCallback(() => void boardApi.list().then(setList), []);
@@ -58,13 +163,15 @@ function Files() {
     await boardApi.save(d);
     open(d.id);
   };
+  const sorted = list ? [...list].sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')) : null;
   return (
-    <div className="px-8 pb-12 max-lg:px-6">
+    <div className="h-full overflow-y-auto px-8 pb-12 pt-6 max-lg:px-6" onClick={() => setPicked(null)}>
       <div className="mb-5 flex items-center gap-3">
-        <button className="btn btn-primary" onClick={create}>
+        <h1 className="text-[20px] font-semibold tracking-[-0.01em]">Drafts</h1>
+        {sorted && <span className="text-[12.5px] text-muted">{sorted.length} file{sorted.length === 1 ? '' : 's'}</span>}
+        <button className="btn btn-primary ml-auto" onClick={create}>
           <Plus size={15} /> New design file
         </button>
-        <span className="text-[12.5px] text-muted">Frames, sections, components, auto layout — with Figma’s shortcuts.</span>
       </div>
       {list === null ? (
         <div className="text-[13px] text-muted">Loading…</div>
@@ -74,14 +181,14 @@ function Files() {
         </button>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
-          {list.map((b) => {
+          {sorted!.map((b) => {
             const page = b.pages[0];
             return (
               <div key={b.id} className="group relative">
                 <button
-                  className={`block w-full overflow-hidden rounded-xl border-2 bg-surface text-left outline-none transition-[border-color,box-shadow] ${picked === b.id ? 'border-[#2f80ed] shadow-[0_0_0_3px_rgba(47,128,237,0.25)]' : 'border-line hover:border-[#4a5352]'}`}
-                  onClick={() => setPicked(b.id)}
-                  onDoubleClick={() => open(b.id)}
+                  className={`block w-full overflow-hidden border-2 bg-surface text-left outline-none transition-[border-color,box-shadow] ${naming?.id === b.id ? 'rounded-t-xl border-b-0 border-[#2f80ed]' : 'rounded-xl'} ${picked === b.id || naming?.id === b.id ? 'border-[#2f80ed] shadow-[0_0_0_3px_rgba(47,128,237,0.25)]' : 'border-line hover:border-[#4a5352]'}`}
+                  onClick={(e) => (e.stopPropagation(), setPicked(b.id))}
+                  onDoubleClick={() => (tabStore.upsert(b.id, b.name), open(b.id))}
                   onKeyDown={(e) => e.key === 'Enter' && open(b.id)}
                   onFocus={() => setPicked(b.id)}
                   aria-pressed={picked === b.id}
@@ -90,13 +197,34 @@ function Files() {
                   <div className="h-[150px] overflow-hidden" style={{ background: page?.bg ?? '#F5F5F5' }}>
                     {page && <Thumb doc={b} ids={page.children} width={300} height={150} bg={page.bg} />}
                   </div>
-                  <div className="border-t border-line px-3.5 py-3">
-                    <div className="truncate text-[13.5px] font-medium">{b.name}</div>
-                    <div className="mt-0.5 text-[11.5px] text-muted">
-                      {b.pages.length} page{b.pages.length === 1 ? '' : 's'} · edited {timeAgo(b.updatedAt)}
+                  {naming?.id !== b.id && (
+                    <div className="border-t border-line px-3.5 py-3">
+                      <div className="truncate text-[13.5px] font-medium">{b.name}</div>
+                      <div className="mt-0.5 text-[11.5px] text-muted">
+                        Edited {timeAgo(b.updatedAt)} · {b.pages.length} page{b.pages.length === 1 ? '' : 's'}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </button>
+                {naming?.id === b.id && (
+                  /* outside the card button: a field inside a button is not focusable on its own */
+                  <div className="rounded-b-xl border-2 border-t-0 border-[#2f80ed] bg-surface px-3.5 py-2.5">
+                    <input
+                      className="field h-8 text-[13.5px] font-medium"
+                      autoFocus
+                      value={naming.name}
+                      aria-label="File name"
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => setNaming({ id: b.id, name: e.target.value })}
+                      onBlur={rename}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                        if (e.key === 'Escape') setNaming(null);
+                      }}
+                    />
+                    <div className="mt-1 text-[11.5px] text-muted">Enter to save · Esc to cancel</div>
+                  </div>
+                )}
                 <button className="icon-btn absolute right-2 top-2 bg-panel/80 opacity-0 group-hover:opacity-100" onClick={() => setMenu(menu === b.id ? null : b.id)} aria-label="File options">
                   <MoreHorizontal size={15} />
                 </button>
@@ -104,6 +232,15 @@ function Files() {
                   <>
                     <div className="fixed inset-0 z-30" onClick={() => setMenu(null)} />
                     <div className="absolute right-2 top-11 z-40 w-[170px] rounded-lg border border-line bg-hover py-1 shadow-xl">
+                      <button
+                        className="flex h-8 w-full items-center gap-2 px-3 text-[12.5px] hover:bg-surface"
+                        onClick={() => {
+                          setMenu(null);
+                          setNaming({ id: b.id, name: b.name });
+                        }}
+                      >
+                        <Pencil size={13} /> Rename
+                      </button>
                       <button
                         className="flex h-8 w-full items-center gap-2 px-3 text-[12.5px] hover:bg-surface"
                         onClick={async () => {
@@ -175,6 +312,8 @@ function EditorLoader({ id }: { id: string }) {
 function Editor({ initial }: { initial: BoardDoc }) {
   const st = useBoardStore(initial);
   useSystemFonts(st.doc);
+  // the open file has a tab, named after it (renames follow)
+  useEffect(() => tabStore.upsert(initial.id, st.doc.name), [initial.id, st.doc.name]);
   // the Variables view (left rail › Variables, ⌥5, or from any picker)
   const [varsView, setVarsView] = useState<{ kits?: boolean } | null>(null);
   useEffect(() => {

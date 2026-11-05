@@ -68,8 +68,9 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
   // An AppShell-level clear also fires after the detail's mount effect on a fresh page load
   // and wipes the hero the detail just set.
   const hash = useHash();
-  // an open board is a full-bleed editor: no hero, no page scroll
-  const fullBleed = page === 'board' && /^#\/?board\/[^/?]+/.test(hash);
+  // the Board is full-bleed throughout: its file tabs, the file browser and an open editor fill the page
+  const fullBleed = page === 'board';
+  void hash;
   const current = NAV.find((n) => n.id === page)!;
   const h = hero ?? current;
 
