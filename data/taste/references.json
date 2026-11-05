@@ -267,6 +267,60 @@
       ],
       "kapilNote": "Stands out on colour, typography and assets. Video not available; only a still.",
       "yourRating": null
+    },
+    {
+      "id": "saas-attendance",
+      "name": "Attendance table (Brightly)",
+      "kind": "web · SaaS data table",
+      "files": [
+        "refs/saas-attendance-brightly.png"
+      ],
+      "addedAt": "2026-11-06",
+      "traits": [
+        "structure",
+        "calm",
+        "craft"
+      ],
+      "take": [],
+      "issues": [],
+      "kapilNote": "Kapil, 06 Nov, as the bar for Adunbox Reporting: \"These are also SaaS tools but they are giving a good vibe, clean, structured, not looking dead or boring. They are fulfilling the purpose, but visually they are settling, not dead or boring.\" Studio's directions were better than v1 but 'still lacking the soul of design; the premium bar is a bit up.'",
+      "yourRating": null
+    },
+    {
+      "id": "saas-teams-tasks",
+      "name": "Teams · all tasks (Taskory)",
+      "kind": "web · SaaS data table",
+      "files": [
+        "refs/saas-teams-tasks.png"
+      ],
+      "addedAt": "2026-11-06",
+      "traits": [
+        "structure",
+        "calm",
+        "craft"
+      ],
+      "take": [],
+      "issues": [],
+      "kapilNote": "Kapil, 06 Nov, as the bar for Adunbox Reporting: \"These are also SaaS tools but they are giving a good vibe, clean, structured, not looking dead or boring. They are fulfilling the purpose, but visually they are settling, not dead or boring.\" Studio's directions were better than v1 but 'still lacking the soul of design; the premium bar is a bit up.'",
+      "yourRating": null
+    },
+    {
+      "id": "saas-teams-members",
+      "name": "Teams · members and timeline (Taskory)",
+      "kind": "web · SaaS data table",
+      "files": [
+        "refs/saas-teams-members.png"
+      ],
+      "addedAt": "2026-11-06",
+      "traits": [
+        "structure",
+        "calm",
+        "craft"
+      ],
+      "take": [],
+      "issues": [],
+      "kapilNote": "Kapil, 06 Nov, as the bar for Adunbox Reporting: \"These are also SaaS tools but they are giving a good vibe, clean, structured, not looking dead or boring. They are fulfilling the purpose, but visually they are settling, not dead or boring.\" Studio's directions were better than v1 but 'still lacking the soul of design; the premium bar is a bit up.'",
+      "yourRating": null
     }
   ]
 }
