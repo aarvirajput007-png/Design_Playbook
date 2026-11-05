@@ -1650,6 +1650,35 @@ export function combineAsVariants(d: Draft, ids: string[]): string | null {
     used.add(v);
     cm.name = `Property 1=${v}`;
   });
+  // Figma keeps component properties when components become variants: they move up to the set (properties
+  // are read from the set), keeping their ids so every layer bound to them stays bound; same-named
+  // properties of the same type across variants become one
+  const merged: NonNullable<BNode['props']> = [...(d.get(set)!.props ?? [])];
+  const remap = new Map<string, string>();
+  for (const c of comps) {
+    const cm = d.mut(c);
+    for (const pr of cm.props ?? []) {
+      const twin = merged.find((m) => m.name === pr.name && m.type === pr.type);
+      if (twin) remap.set(pr.id, twin.id);
+      else merged.push(pr);
+    }
+    delete cm.props;
+  }
+  if (merged.length) d.mut(set).props = merged;
+  if (remap.size)
+    for (const c of comps) {
+      const stack = [c];
+      while (stack.length) {
+        const id = stack.pop()!;
+        const n = d.get(id);
+        if (!n) continue;
+        if (n.propRefs && Object.values(n.propRefs).some((r) => r && remap.has(r))) {
+          const m = d.mut(id);
+          m.propRefs = Object.fromEntries(Object.entries(m.propRefs!).map(([k, r]) => [k, r && remap.has(r) ? remap.get(r) : r]));
+        }
+        stack.push(...(n.children ?? []));
+      }
+    }
   return set;
 }
 
