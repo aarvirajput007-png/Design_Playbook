@@ -105,6 +105,37 @@ a break, and **Trend talks** below the room lists them all.
   project, checkable in a review), and a `verdict`: adopt, adapt, watch (a fad to see out) or
   avoid. Copying a trend wholesale is never the outcome; adapting its idea to the brand is.
 
+## Illustration requests (families)
+
+The owner asks for illustrations from Illustrations → Families: an instruction ("empty states for
+the watchlist and alerts"), what it's for ("Finance app"), a count and reference images. Requests
+queue in `data/illustration-families.json` (`requests`, shape `src/illustrations/familyTypes.ts`);
+reference files and finished pieces live in `data/illustration-families/`. Each specialist is a
+separate agent, as everywhere else.
+
+1. **Maya — brief.** The list of pieces: for each, the screen it sits on, what it must show
+   (the meaning, not decoration: an empty watchlist shows what a watchlist is for), and its size.
+   Set the request to `working`.
+2. **Noor — the family.** Decide whether the request joins an existing family (same product,
+   same feel) or starts a new one. For a new one, write the `sheet` from the references: their
+   *feel* (proportions, shapes, line, light, texture, expression, how meaning is carried), never
+   their drawings, characters or compositions. The palette comes from the project's kit where
+   there is one, so illustration and interface share colours. List what never appears.
+3. **Jules — draw.** Each piece as hand-built SVG: flat layered shapes in the sheet's palette
+   only (no raster, no filters, no text), a `viewBox`, named groups/ids per part so the layers
+   read well when pasted, and every shape a real path the owner can recolour or reshape in the
+   Board or Figma. Same construction rules on every piece: that's what makes a family.
+4. **Arthur — critique.** Does each piece carry its meaning at a glance at its real size? Is
+   anything a near-copy of a reference? Notes go back to Jules.
+5. **Noor — the gate.** Every piece scored out of 10 against the sheet and against the rest of
+   the family, side by side. Below 8 goes back to Jules or is dropped; nothing off-family ships.
+   Passing pieces are written to `items` with `family`, `score`, `meaning`, `by`.
+6. Set the request to `done` with a one-line `note` (what was made, what was dropped and why).
+
+The owner may move a piece to another family (`movedBy: "owner"`); Noor treats that as a signal
+about the family's edges and updates the sheet if it reveals one. Every piece copies as SVG and
+pastes into the Board (editable vector layers, recolourable fills, vector edit mode) or Figma.
+
 ## Stage requests
 
 | Request kind | Who | Writes |

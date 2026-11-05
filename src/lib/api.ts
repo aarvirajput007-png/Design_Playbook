@@ -1,5 +1,6 @@
 import type { Project, TeamProfile } from '../studio/types';
 import type { TrendTalks, TrendTalkRequest } from '../studio/trends';
+import type { IllusFamilies, IllusItem, IllusRequest } from '../illustrations/familyTypes';
 import type { PatternLogic, PatternRef, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, UxLaw } from '../types';
 
 async function json<T>(res: Response): Promise<T> {
@@ -31,6 +32,12 @@ export const api = {
   team: () => fetch('/api/team').then(json<Record<string, TeamProfile>>),
   trendTalks: () => fetch('/api/trend-talks').then(json<TrendTalks>),
   requestTrendTalk: (topic: string) => fetch('/api/trend-talks/requests', send('POST', { topic })).then(json<TrendTalkRequest>),
+  illusFamilies: () => fetch('/api/illustration-families').then(json<IllusFamilies>),
+  illusRef: (f: File) => fetch(`/api/illustration-families/refs?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f }).then(json<{ file: string }>),
+  illusRequest: (r: { brief: string; for: string; count: number; refs: string[] }) => fetch('/api/illustration-families/requests', send('POST', r)).then(json<IllusRequest>),
+  illusWithdraw: (id: string) => fetch(`/api/illustration-families/requests/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
+  illusMove: (id: string, patch: { family?: string; name?: string }) => fetch(`/api/illustration-families/items/${id}`, send('PATCH', patch)).then(json<IllusItem>),
+  illusRemove: (id: string) => fetch(`/api/illustration-families/items/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
   withdrawTrendTalk: (id: string) => fetch(`/api/trend-talks/requests/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
   saveTeam: (id: string, profile: Omit<TeamProfile, 'updatedAt'>) => fetch(`/api/team/${id}`, send('PUT', profile)).then(json<TeamProfile>),
   resetTeam: (id: string) => fetch(`/api/team/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
