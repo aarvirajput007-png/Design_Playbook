@@ -29,7 +29,7 @@ import {
   type Draft,
 } from './doc';
 import { NodeView } from './render';
-import { hotspots, navigations, newReaction, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
+import { hotspots, navigations, newReaction, protoMode, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
 import { InteractionCard } from './RightPanel';
 import { screensOf } from './Player';
 import { evalNumber, isTextEntry } from './ui';
@@ -54,7 +54,7 @@ type Drag =
   | { kind: 'pencil'; pts: [number, number][]; parent: string }
   /** Figma's connection node: dragged from a layer onto a frame, it makes an On click → Navigate to interaction on every
    *  selected layer (`ids`); dragging an existing connection's end (`edit`) re-routes it, or removes it on empty canvas */
-  | { kind: 'noodle'; from: string; ids: string[]; side: Side; edit?: { rid: string; path: number[] } }
+  | { kind: 'noodle'; from: string; ids: string[]; side: Side; /** existing connections being re-routed together (dropped on empty canvas: removed) */ edits?: Link[] }
   /** a flow label dragged onto another top-level frame moves the starting point; onto empty canvas removes it */
   | { kind: 'flow'; from: string; sx: number; sy: number; started: boolean };
 
@@ -175,10 +175,20 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const [hover, setHover] = useState<string | null>(null);
   const [marquee, setMarquee] = useState<Box | null>(null);
   /** a connection being dragged from a layer's node: cursor in page space and the frame under it */
-  const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null; side: Side; edit?: { rid: string; path: number[] } } | null>(null);
+  const [noodle, setNoodle] = useState<{ from: string; x: number; y: number; target: string | null; side: Side; edits?: Link[] } | null>(null);
+  /** connections selected on the canvas (click, ⇧-click, or a marquee across them): moved, re-routed or deleted together */
+  const [linkSel, setLinkSel] = useState<Link[]>([]);
+  const linkSelRef = useRef(linkSel);
+  linkSelRef.current = linkSel;
+  /** where the Interaction card was dragged to (screen px), until another connection is focused */
+  const [cardPos, setCardPos] = useState<{ x: number; y: number } | null>(null);
+  const cardDrag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
+
   /** which edge of the hovered / selected layer carries the connection node: the one nearest the cursor (Figma) */
   const [nodeSide, setNodeSide] = useState<Side>('r');
   const pui = useProtoUI();
+  // the card's dragged position lasts until another connection is focused
+  useEffect(() => setCardPos(null), [pui.focus, pui.focusSeq]);
   const [flowDrag, setFlowDrag] = useState<{ from: string; x: number; y: number; target: string | null } | null>(null);
   const [guides, setGuides] = useState<{ x?: number[]; y?: number[]; lines: [number, number, number, number][] }>({ lines: [] });
   const [insertLine, setInsertLine] = useState<[number, number, number, number] | null>(null);
@@ -248,6 +258,29 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         e.preventDefault();
       }
       if (e.key === 'Alt') setAlt(true);
+      // Prototype mode: Delete removes the selected connections (not the layers); Escape closes the Interaction card
+      if (protoMode.get() && linkSelRef.current.length && (e.key === 'Delete' || e.key === 'Backspace')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const links = linkSelRef.current;
+        st.edit((d) => {
+          for (const host of new Set(links.map((l) => l.host))) {
+            const n = d.get(host);
+            if (!n) continue;
+            const rs = reactionsOf(n).filter((r) => !links.some((l) => l.host === host && l.rid === r.id));
+            setProps(d, host, { reactions: rs.length ? rs : undefined });
+          }
+        });
+        setLinkSel([]);
+        protoUI.focus(null);
+        return;
+      }
+      if (protoMode.get() && e.key === 'Escape' && protoUI.get().focus) {
+        e.stopImmediatePropagation();
+        setLinkSel([]);
+        protoUI.focus(null);
+        return;
+      }
       if (penRef.current && (e.key === 'Enter' || e.key === 'Escape')) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -350,6 +383,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
 
   /* ---------- pointer down ---------- */
   const onPointerDown = (e: React.PointerEvent) => {
+    // a press on the canvas itself (not on a connection, node or card — those stop propagation) drops the picked connections
+    if (linkSelRef.current.length) setLinkSel([]);
     if ((e.target as HTMLElement).closest('[data-overlay-ui]')) return;
     // clicking the canvas ends text editing and takes focus back from any panel control
     const focused = document.activeElement as HTMLElement | null;
@@ -490,7 +525,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       const screens = screensOf(d0, st.pageRef.current);
       const own = screenOf(d0, dr.from, screens);
       const target = screenAt(d0, screens.filter((s) => s !== own), p);
-      setNoodle({ from: dr.from, x: p.x, y: p.y, target, side: dr.side, edit: dr.edit });
+      setNoodle({ from: dr.from, x: p.x, y: p.y, target, side: dr.side, edits: dr.edits });
       return;
     }
     if (dr.kind === 'flow') {
@@ -985,18 +1020,26 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     if (dr.kind === 'noodle') {
       const target = noodle?.target ?? null;
       setNoodle(null);
-      if (dr.edit) {
-        // an existing connection dragged to another frame goes there; dropped on empty canvas it is removed (Figma)
-        const { rid, path } = dr.edit;
+      if (dr.edits) {
+        // existing connections dragged to another frame go there together; dropped on empty canvas they are removed (Figma)
+        const edits = dr.edits;
         st.edit((d) => {
-          const n = d.get(dr.from);
-          if (!n) return;
-          const rs = reactionsOf(n);
-          const next = target ? rs.map((r) => (r.id !== rid ? r : retarget(r, path, target))) : rs.filter((r) => r.id !== rid);
-          setProps(d, dr.from, { reactions: next.length ? next : undefined });
+          for (const host of new Set(edits.map((l) => l.host))) {
+            const n = d.get(host);
+            if (!n) continue;
+            let rs = reactionsOf(n);
+            for (const l of edits.filter((x) => x.host === host)) rs = target ? rs.map((r) => (r.id !== l.rid ? r : retarget(r, l.path, target))) : rs.filter((r) => r.id !== l.rid);
+            setProps(d, host, { reactions: rs.length ? rs : undefined });
+          }
         });
-        st.setSelection([dr.from]);
-        if (target) protoUI.focus(rid);
+        if (target) {
+          st.setSelection([...new Set(edits.map((l) => l.host))]);
+          setLinkSel(edits);
+          protoUI.focus(edits[0].rid);
+        } else {
+          setLinkSel([]);
+          protoUI.focus(null);
+        }
       } else if (target) {
         let focus: string | null = null;
         st.edit((d) => {
@@ -1020,6 +1063,22 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         protoUI.focus(focus);
       }
       return;
+    }
+    if (dr.kind === 'marquee' && proto && marquee && marquee.w > 2 && marquee.h > 2) {
+      const d0 = st.docRef.current;
+      const inside = (pt: [number, number]) => pt[0] >= marquee.x && pt[0] <= marquee.x + marquee.w && pt[1] >= marquee.y && pt[1] <= marquee.y + marquee.h;
+      const links = allLinks(d0, st.pageRef.current).filter((l) => {
+        const a = absBox(d0, l.host);
+        const b = absBox(d0, l.dst);
+        const [s1, s2] = facing(a, b);
+        return inside(edgePt(a, s1)) || inside(edgePt(b, s2)) || inside([(edgePt(a, s1)[0] + edgePt(b, s2)[0]) / 2, (edgePt(a, s1)[1] + edgePt(b, s2)[1]) / 2]);
+      });
+      if (links.length) {
+        setLinkSel(links);
+        st.setSelection([...new Set(links.map((l) => l.host))]);
+        protoUI.focus(links[0].rid);
+        return;
+      }
     }
     if (dr.kind === 'flow') {
       const fd = flowDrag;
@@ -1390,7 +1449,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   /* ---------- overlay geometry ---------- */
   const selNodes = selection.map((i) => doc.nodes[i]).filter(Boolean);
   const single = selNodes.length === 1 ? selNodes[0] : null;
-  const showHandles = !st.editingText && selNodes.length > 0 && (tool === 'MOVE' || tool === 'SCALE') && !moving;
+  // the Prototype tab has no resize handles (Figma): the connection nodes and ends take that place
+  const showHandles = !st.editingText && selNodes.length > 0 && (tool === 'MOVE' || tool === 'SCALE') && !moving && !proto;
   const selBox = selNodes.length ? unionBox(selNodes.map((n) => absBox(doc, n.id))) : null;
 
   const poly = (id: string) =>
@@ -1490,13 +1550,15 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         {dropTarget && doc.nodes[dropTarget] && <polygon points={poly(dropTarget)} fill="none" stroke={BLUE} strokeWidth={2} />}
         {/* prototype connections: hotspot → destination, drawn while the Prototype tab is open (Figma's noodles) */}
         {proto &&
-          hotspots(doc, page.id).flatMap((h) =>
-            reactionsOf(h).flatMap((r) =>
-              navigations(r).flatMap(({ act, path }) => {
+          // picked connections draw last, so their ends sit on top where several connections share an edge
+          hotspots(doc, page.id)
+            .flatMap((h) =>
+              reactionsOf(h).flatMap((r) =>
+                navigations(r).flatMap(({ act, path }) => {
                 const ai = path.join('.');
                 const dst = act.destination!;
                 if (!doc.nodes[dst] || pageOfNode(doc, dst) !== page.id) return [];
-                if (noodle?.edit && noodle.from === h.id && noodle.edit.rid === r.id && noodle.edit.path.join('.') === ai) return []; // being re-routed: drawn live below
+                if (noodle?.edits?.some((l) => sameLink(l, { host: h.id, rid: r.id, path, dst }))) return []; // being re-routed: drawn live below
                 const a = absBox(doc, h.id);
                 const bb = absBox(doc, dst);
                 const [s1, s2] = facing(a, bb);
@@ -1507,9 +1569,11 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                 const x2 = sx(px2);
                 const y2 = sy(py2);
                 const d = curve(x1, y1, s1, x2, y2, s2);
-                const lit = selection.includes(h.id);
-                return [
-                  <g key={`${h.id}-${r.id}-${ai}`} data-proto-link className={lit ? 'opacity-100' : 'opacity-80'}>
+                const me: Link = { host: h.id, rid: r.id, path, dst };
+                const picked = linkSel.some((l) => sameLink(l, me));
+                const lit = picked || (!linkSel.length && selection.includes(h.id));
+                return [[picked, (
+                  <g key={`${h.id}-${r.id}-${ai}`} data-proto-link data-proto-picked={picked || undefined} className={lit ? 'opacity-100' : 'opacity-80'}>
                     {/* clicking a connection selects its hotspot and opens the interaction's details (Figma) */}
                     <path
                       d={d}
@@ -1519,11 +1583,14 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                       style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
                       onPointerDown={(e) => {
                         e.stopPropagation();
-                        st.setSelection([h.id]);
-                        protoUI.focus(r.id);
+                        // ⇧-click adds to the selected connections (Figma); a click selects just this one
+                        const next = e.shiftKey ? (picked ? linkSel.filter((l) => !sameLink(l, me)) : [...linkSel, me]) : [me];
+                        setLinkSel(next);
+                        st.setSelection([...new Set(next.map((l) => l.host))]);
+                        protoUI.focus(next.length ? (e.shiftKey ? me.rid : r.id) : null);
                       }}
                     />
-                    <path d={d} fill="none" stroke={BLUE} strokeWidth={lit ? 2.5 : 2} />
+                    <path d={d} fill="none" stroke={picked ? '#5fb8ff' : BLUE} strokeWidth={lit ? 2.5 : 2} />
                     <circle cx={x1} cy={y1} r={4} fill="#fff" stroke={BLUE} strokeWidth={2} />
                     <polygon points={arrowhead(x2, y2, s2)} fill={BLUE} />
                     {/* the end of a connection drags to another frame, or off the frames to remove it (Figma) */}
@@ -1538,15 +1605,19 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                         e.stopPropagation();
                         ref.current!.setPointerCapture(e.pointerId);
                         const p = toPage(e.clientX, e.clientY);
-                        drag.current = { kind: 'noodle', from: h.id, ids: [h.id], side: s1, edit: { rid: r.id, path } };
-                        setNoodle({ from: h.id, x: p.x, y: p.y, target: dst, side: s1, edit: { rid: r.id, path } });
+                        // dragging a selected connection's end moves every selected connection
+                        const edits = picked ? linkSel : [me];
+                        drag.current = { kind: 'noodle', from: h.id, ids: [h.id], side: s1, edits };
+                        setNoodle({ from: h.id, x: p.x, y: p.y, target: dst, side: s1, edits });
                       }}
                     />
-                  </g>,
-                ];
-              }),
-            ),
-          )}
+                  </g>
+                )] as [boolean, ReactNode]];
+                }),
+              ),
+            )
+            .sort((a, b) => Number(a[0]) - Number(b[0]))
+            .map(([, el]) => el)}
         {/* Prototype mode: the hovered layer's matches in other frames — what Smart animate will pair it with (Figma) */}
         {proto &&
           hover &&
@@ -1557,17 +1628,24 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         {noodle &&
           doc.nodes[noodle.from] &&
           (() => {
+            const x2 = sx(noodle.x);
+            const y2 = sy(noodle.y);
+            const s2: Side = noodle.side === 'l' ? 'r' : noodle.side === 'r' ? 'l' : noodle.side === 't' ? 'b' : 't';
+            const starts: [string, Side][] = noodle.edits?.length ? noodle.edits.map((l) => [l.host, noodle.side] as [string, Side]) : [[noodle.from, noodle.side]];
             const a = absBox(doc, noodle.from);
             const [px1, py1] = edgePt(a, noodle.side);
             const x1 = sx(px1);
             const y1 = sy(py1);
-            const x2 = sx(noodle.x);
-            const y2 = sy(noodle.y);
-            const s2: Side = noodle.side === 'l' ? 'r' : noodle.side === 'r' ? 'l' : noodle.side === 't' ? 'b' : 't';
             return (
               <g data-proto-drag>
                 {noodle.target && doc.nodes[noodle.target] && <polygon points={poly(noodle.target)} fill="rgba(13,153,255,0.08)" stroke={BLUE} strokeWidth={2} />}
-                <path d={curve(x1, y1, noodle.side, x2, y2, s2)} fill="none" stroke={BLUE} strokeWidth={2} />
+                {starts.map(([host, side], i) => {
+                  if (!doc.nodes[host]) return null;
+                  const hb = absBox(doc, host);
+                  const s1 = noodle.target ? facing(hb, absBox(doc, noodle.target))[0] : side;
+                  const [hx, hy] = edgePt(hb, s1);
+                  return <path key={i} d={curve(sx(hx), sy(hy), s1, x2, y2, s2)} fill="none" stroke={BLUE} strokeWidth={2} />;
+                })}
                 <circle cx={x1} cy={y1} r={4} fill={BLUE} />
                 <circle cx={x2} cy={y2} r={4} fill={BLUE} />
               </g>
@@ -1759,6 +1837,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
                 const p = toPage(e.clientX, e.clientY);
                 // several selected hotspots connect together when one node is dragged (Figma's bulk connections)
                 const ids = selection.includes(h.id) ? selection.filter((i) => doc.nodes[i]) : [h.id];
+                setLinkSel([]);
+                protoUI.focus(null);
                 drag.current = { kind: 'noodle', from: h.id, ids, side: nodeSide };
                 setNoodle({ from: h.id, x: p.x, y: p.y, target: null, side: nodeSide });
               }}
@@ -1781,19 +1861,56 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           const dstBox = nav && doc.nodes[nav.act.destination!] ? absBox(doc, nav.act.destination!) : null;
           const side = dstBox ? facing(a, dstBox)[0] : nodeSide;
           const [ax, ay] = edgePt(a, side);
-          // below the hotspot, centred on the connection's edge, so the card never covers a connection end
-          const left = Math.max(8, Math.min(size.w - 308, sx(ax) - 150));
-          const top = Math.max(8, Math.min(size.h - 420, Math.max(sy(ay), sy(a.y + a.h)) + 12));
+          // below the hotspot, centred on the connection's edge, so the card never covers a connection end — unless dragged elsewhere
+          const left = cardPos ? cardPos.x : Math.max(8, Math.min(size.w - 328, sx(ax) - 160));
+          const top = cardPos ? cardPos.y : Math.max(8, Math.min(size.h - 420, Math.max(sy(ay), sy(a.y + a.h)) + 12));
           const write = (rs: Reaction[]) => st.edit((d) => setProps(d, host.id, { reactions: rs.length ? rs : undefined, link: undefined, linkMode: undefined }));
+          const screensHere = screensOf(doc, page.id);
+          const dsts = linkSel.map((l) => l.dst);
+          const selected =
+            linkSel.length > 1
+              ? {
+                  count: linkSel.length,
+                  destination: dsts.every((x) => x === dsts[0]) ? dsts[0] : null,
+                  mixed: !dsts.every((x) => x === dsts[0]),
+                  options: screensHere.map((s) => ({ value: s, label: doc.nodes[s].name })),
+                  onRetarget: (dst: string) => {
+                    const links = linkSel;
+                    st.edit((d) => {
+                      for (const hid of new Set(links.map((l) => l.host))) {
+                        const n = d.get(hid);
+                        if (!n) continue;
+                        let rs = reactionsOf(n);
+                        for (const l of links.filter((x) => x.host === hid)) rs = rs.map((x) => (x.id !== l.rid ? x : retarget(x, l.path, dst)));
+                        setProps(d, hid, { reactions: rs });
+                      }
+                    });
+                    setLinkSel(links.map((l) => ({ ...l, dst })));
+                  },
+                }
+              : undefined;
           return (
             <div data-overlay-ui className="absolute z-20" style={{ left, top }}>
               <InteractionCard
                 ctx={ctx}
                 node={host}
                 r={r}
+                selected={selected}
+                onHeaderPointerDown={(e) => {
+                  e.stopPropagation();
+                  cardDrag.current = { sx: e.clientX, sy: e.clientY, x: left, y: top };
+                  const move = (ev: PointerEvent) => cardDrag.current && setCardPos({ x: cardDrag.current.x + ev.clientX - cardDrag.current.sx, y: cardDrag.current.y + ev.clientY - cardDrag.current.sy });
+                  const up = () => {
+                    cardDrag.current = null;
+                    window.removeEventListener('pointermove', move);
+                    window.removeEventListener('pointerup', up);
+                  };
+                  window.addEventListener('pointermove', move);
+                  window.addEventListener('pointerup', up);
+                }}
                 onChange={(nr) => write(reactionsOf(host).map((x) => (x.id === r.id ? nr : x)))}
-                onRemove={() => (write(reactionsOf(host).filter((x) => x.id !== r.id)), protoUI.focus(null))}
-                onClose={() => protoUI.focus(null)}
+                onRemove={() => (write(reactionsOf(host).filter((x) => x.id !== r.id)), setLinkSel([]), protoUI.focus(null))}
+                onClose={() => (setLinkSel([]), protoUI.focus(null))}
               />
             </div>
           );
@@ -1940,6 +2057,13 @@ function measureLines(a: Box, b: Box) {
 }
 
 type Side = 'l' | 'r' | 't' | 'b';
+/** One connection on the canvas: a navigation (by its index path) of a reaction on a hotspot, and where it goes. */
+type Link = { host: string; rid: string; path: number[]; dst: string };
+const sameLink = (a: Link, b: Link) => a.host === b.host && a.rid === b.rid && a.path.join('.') === b.path.join('.');
+/** Every connection drawn on a page. */
+function allLinks(doc: BoardDoc, pageId: string): Link[] {
+  return hotspots(doc, pageId).flatMap((h) => reactionsOf(h).flatMap((r) => navigations(r).filter(({ act }) => doc.nodes[act.destination!] && pageOfNode(doc, act.destination!) === pageId).map(({ act, path }) => ({ host: h.id, rid: r.id, path, dst: act.destination! }))));
+}
 /** A box's edge midpoint. */
 function edgePt(b: Box, s: Side): [number, number] {
   return s === 'l' ? [b.x, b.y + b.h / 2] : s === 'r' ? [b.x + b.w, b.y + b.h / 2] : s === 't' ? [b.x + b.w / 2, b.y] : [b.x + b.w / 2, b.y + b.h];

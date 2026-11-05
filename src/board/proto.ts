@@ -23,18 +23,19 @@ export const TRIGGERS: { type: TriggerType; label: string }[] = [
 ];
 
 export type ActionKind = 'NAVIGATE' | 'CHANGE_TO' | 'BACK' | 'SCROLL_TO' | 'URL' | 'OVERLAY' | 'SWAP' | 'CLOSE' | 'SET_VARIABLE' | 'SET_VARIABLE_MODE' | 'CONDITIONAL';
-export const ACTION_KINDS: { kind: ActionKind; label: string }[] = [
-  { kind: 'NAVIGATE', label: 'Navigate to' },
-  { kind: 'CHANGE_TO', label: 'Change to' },
-  { kind: 'BACK', label: 'Back' },
-  { kind: 'SCROLL_TO', label: 'Scroll to' },
-  { kind: 'URL', label: 'Open link' },
-  { kind: 'OVERLAY', label: 'Open overlay' },
-  { kind: 'SWAP', label: 'Swap overlay' },
-  { kind: 'CLOSE', label: 'Close overlay' },
-  { kind: 'SET_VARIABLE', label: 'Set variable' },
-  { kind: 'SET_VARIABLE_MODE', label: 'Set variable mode' },
-  { kind: 'CONDITIONAL', label: 'Conditional' },
+/** Figma's action list, in its groups: navigation, overlays, variables. */
+export const ACTION_KINDS: { kind: ActionKind; label: string; group: 'nav' | 'overlay' | 'vars' }[] = [
+  { kind: 'NAVIGATE', label: 'Navigate to', group: 'nav' },
+  { kind: 'CHANGE_TO', label: 'Change to', group: 'nav' },
+  { kind: 'BACK', label: 'Back', group: 'nav' },
+  { kind: 'SCROLL_TO', label: 'Scroll to', group: 'nav' },
+  { kind: 'URL', label: 'Open link', group: 'nav' },
+  { kind: 'OVERLAY', label: 'Open overlay', group: 'overlay' },
+  { kind: 'SWAP', label: 'Swap overlay', group: 'overlay' },
+  { kind: 'CLOSE', label: 'Close overlay', group: 'overlay' },
+  { kind: 'SET_VARIABLE', label: 'Set variable', group: 'vars' },
+  { kind: 'SET_VARIABLE_MODE', label: 'Set variable mode', group: 'vars' },
+  { kind: 'CONDITIONAL', label: 'Conditional', group: 'vars' },
 ];
 
 export const TRANSITIONS: { type: TransitionType; label: string; directional?: boolean }[] = [

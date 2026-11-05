@@ -762,7 +762,7 @@ function actionOut(enc: Encoder, a: PAction): Change | null {
     const dest = a.destination ? enc.pre.get(a.destination) : undefined;
     if (!dest) return null; // the destination isn't in this copy
     const nav = a.navigation === 'CHANGE_TO' ? 'SWAP_STATE' : a.navigation;
-    return { connectionType: 'INTERNAL_NODE', navigationType: nav, transitionNodeID: dest, transitionPreserveScroll: !!a.preserveScroll, ...transitionFields(a.transition) };
+    return { connectionType: 'INTERNAL_NODE', navigationType: nav, transitionNodeID: dest, transitionPreserveScroll: !!a.preserveScroll, transitionResetInteractiveComponents: !!a.resetComponents, transitionResetScrollPosition: !!a.resetScroll, ...transitionFields(a.transition) };
   }
   if (a.type === 'BACK') return { connectionType: 'BACK', ...transitionFields(a.transition) };
   if (a.type === 'CLOSE') return { connectionType: 'CLOSE', ...transitionFields(a.transition) };

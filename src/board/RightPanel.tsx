@@ -51,6 +51,15 @@ import {
   Hexagon,
   ArrowRightToLine,
   RectangleHorizontal,
+  Anchor,
+  ArrowLeftRight,
+  GitBranch,
+  Layers,
+  Repeat,
+  SquareX,
+  ToggleLeft,
+  Undo2,
+  Variable,
 } from 'lucide-react';
 import { ACTIONS, fitBox, keyLabel, runAction, type EditorCtx } from './actions';
 import { absBox, addAutoLayout, addProp, addVariantProperty, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propOwnerOf, propsOf, removeProp, renameVariantProperty, setProperties, setProps, solid, uid, updateProp, variantName, variantProps, type Draft } from './doc';
@@ -60,7 +69,7 @@ import { ToolsSection } from './Tools';
 import { EffectPicker, Popover, TextStylePicker } from './SystemPanel';
 import { BindNum, ModeTags, SelectionColors, StringVar, VarPill, VisibilityVar, bindVar, paintVarPicker } from './Bind';
 import { VariablePicker } from './VarPicker';
-import { ACTION_KINDS, DEVICES, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary, useProtoUI } from './proto';
+import { ACTION_KINDS, DEVICES, DIRECTIONS, EASINGS, TRANSITIONS, TRIGGERS, actionOfKind, animated, instant, kindOf, newReaction, protoMode, reactionsOf, springFrames, springOf, summary, useProtoUI, type ActionKind } from './proto';
 import { screensOf } from './Player';
 import type { BPage, BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, type VarValue } from './vars';
@@ -699,7 +708,7 @@ function ChildFlow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   const hz = parent.layout === 'H';
   const mainHug = hz ? n.sizeH === 'HUG' : n.sizeV === 'HUG';
   return (
-    <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+    <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
       <span>Align self</span>
       <Select
         value={n.alignSelf ?? 'AUTO'}
@@ -1226,7 +1235,7 @@ function PropBindings({ ctx, n, mainId }: { ctx: EditorCtx; n: BNode; mainId: st
         <Diamond size={10} /> Component properties
       </div>
       {fields.map((f) => (
-        <div key={f.field} className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+        <div key={f.field} className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
           <span>{f.label}</span>
           <Select
             value={n.propRefs?.[f.field] ?? ''}
@@ -1324,7 +1333,7 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
         <div className="mt-2 flex flex-col gap-1.5">
           <div className="text-[11px] text-[#8c8c8c]">Current variant</div>
           {Object.entries(variantProps(n.name)).map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <div key={k} className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
               <span className="truncate">{k}</span>
               <TextField value={v} onCommit={(nv) => setValue(k, nv)} />
             </div>
@@ -1345,7 +1354,7 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
           {propsOf(doc, main.id).map((p) => {
             const value = instance.propValues?.[p.id] ?? p.default;
             return (
-              <div key={p.id} className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+              <div key={p.id} className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <span className="grid size-4 shrink-0 place-items-center rounded-[3px] bg-[#2F3B4E] text-[9px] font-semibold text-[#9cc9f5]">{PROP_GLYPH[p.type]}</span>
                   <span className="truncate">{p.name}</span>
@@ -2013,12 +2022,12 @@ function TransitionEditor({ t, onChange }: { t: Transition; onChange: (t: Transi
   const def = TRANSITIONS.find((x) => x.type === t.type);
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+      <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
         <span>Animation</span>
         <Select value={t.type} options={TRANSITIONS.map((x) => ({ value: x.type, label: x.label }))} onChange={(v) => onChange(v === 'INSTANT' ? { ...t, type: 'INSTANT' } : { ...animated(v), duration: t.duration, easing: t.easing, direction: t.direction ?? 'LEFT', matchLayers: t.matchLayers })} />
       </div>
       {def?.directional && (
-        <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+        <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
           <span>Direction</span>
           <Seg>
             {DIRECTIONS.map((d) => (
@@ -2035,7 +2044,7 @@ function TransitionEditor({ t, onChange }: { t: Transition; onChange: (t: Transi
         </label>
       )}
       {t.type !== 'INSTANT' && (
-        <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+        <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
           <span>Curve</span>
           <Select value={t.easing} options={EASINGS.map((e) => ({ value: e.id, label: e.label }))} onChange={(v) => onChange({ ...t, easing: v })} />
         </div>
@@ -2048,7 +2057,7 @@ function TransitionEditor({ t, onChange }: { t: Transition; onChange: (t: Transi
         </div>
       )}
       {t.type !== 'INSTANT' && !EASINGS.find((e) => e.id === t.easing)?.spring && (
-        <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+        <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
           <span>Duration</span>
           <NumField value={Math.round(t.duration * 1000)} suffix="ms" decimals={0} step={10} min={0} max={10000} onChange={(v) => onChange({ ...t, duration: v / 1000 })} />
         </div>
@@ -2107,17 +2116,17 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0 }: { ctx: Ed
     return screens.filter((s) => s !== own).map((s) => ({ value: s, label: doc.nodes[s].name }));
   };
   const row = (label: string, control: ReactNode) => (
-    <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+    <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
       <span>{label}</span>
       {control}
     </div>
   );
   const opts = destOptions();
   return (
-    <div className="flex flex-col gap-1.5 rounded-[6px] border p-2" style={{ borderColor: C.line }}>
-      <div className="grid grid-cols-[1fr_1.3fr_auto] items-center gap-2 text-[11px] text-[#e6e6e6]">
+    <div className="proto-action flex flex-col gap-1.5 rounded-[6px] border p-2" style={{ borderColor: C.line }}>
+      <div className="proto-row grid grid-cols-[1fr_1.3fr_auto] items-center gap-2 text-[11px] text-[#e6e6e6]">
         <span>Action</span>
-        <Select value={kind} options={ACTION_KINDS.map((k) => ({ value: k.kind, label: k.label }))} onChange={(k) => onChange(actionOfKind(k, a))} />
+        <ActionMenu value={kind} onPick={(k) => onChange(actionOfKind(k, a))} />
         <RemoveBtn title="Remove action" onClick={onRemove} />
       </div>
       {a.type === 'NODE' && (
@@ -2181,23 +2190,137 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0 }: { ctx: Ed
   );
 }
 
-/** Figma's floating "Interaction" card: the details of one connection, shown on the canvas beside it. */
-export function InteractionCard({ ctx, node, r, onChange, onRemove, onClose }: { ctx: EditorCtx; node: BNode; r: Reaction; onChange: (r: Reaction) => void; onRemove: () => void; onClose: () => void }) {
+const ACTION_ICONS: Record<ActionKind, typeof ArrowRight> = {
+  NAVIGATE: ArrowRight,
+  CHANGE_TO: Repeat,
+  BACK: Undo2,
+  SCROLL_TO: Anchor,
+  URL: Link2,
+  OVERLAY: Layers,
+  SWAP: ArrowLeftRight,
+  CLOSE: SquareX,
+  SET_VARIABLE: Variable,
+  SET_VARIABLE_MODE: ToggleLeft,
+  CONDITIONAL: GitBranch,
+};
+
+/** Figma's action list: a grouped menu with icons, opened from a field (showing the current action) or from the card's +. */
+export function ActionMenu({ value, onPick, trigger, align = 'left' }: { value?: ActionKind; onPick: (k: ActionKind) => void; trigger?: ReactNode; align?: 'left' | 'right' }) {
+  const [open, setOpen] = useState(false);
+  const cur = ACTION_KINDS.find((k) => k.kind === value);
+  const Icon = cur ? ACTION_ICONS[cur.kind] : null;
+  const groups: ('nav' | 'overlay' | 'vars')[] = ['nav', 'overlay', 'vars'];
   return (
-    <div data-interaction-card className="w-[300px] rounded-[10px] bg-[#2c2c2c] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" onPointerDown={(e) => e.stopPropagation()}>
-      <div className="flex h-9 items-center gap-0.5 border-b border-[#3a3a3a] pl-3 pr-1.5 text-[12px] font-semibold">
+    <div className="relative min-w-0">
+      {trigger ? (
+        <button type="button" data-action-menu-trigger className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Add action" onClick={() => setOpen((o) => !o)}>
+          {trigger}
+        </button>
+      ) : (
+        <button type="button" data-action-menu-trigger className="flex h-7 w-full min-w-0 items-center gap-1.5 rounded-[5px] border border-transparent px-2 text-left text-[11px] text-white hover:border-[#4a4a4a]" style={{ background: C.field }} onClick={() => setOpen((o) => !o)}>
+          {Icon && <Icon size={12} className="shrink-0 text-[#b3b3b3]" />}
+          <span className="min-w-0 flex-1 truncate">{cur?.label ?? 'Action'}</span>
+          <ChevronDown size={11} className="shrink-0 text-[#b3b3b3]" />
+        </button>
+      )}
+      {open && (
+        <>
+          <div className="fixed inset-0 z-40" onPointerDown={(e) => (e.stopPropagation(), setOpen(false))} />
+          <div data-action-menu className={`absolute z-50 mt-1 w-[200px] rounded-[8px] bg-[#1e1e1e] py-1.5 text-[12px] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10 ${align === 'right' ? 'right-0' : 'left-0'}`}>
+            {groups.map((g, gi) => (
+              <div key={g} className={gi ? 'mt-1 border-t border-white/10 pt-1' : ''}>
+                {ACTION_KINDS.filter((k) => k.group === g).map((k) => {
+                  const KIcon = ACTION_ICONS[k.kind];
+                  return (
+                    <button
+                      key={k.kind}
+                      type="button"
+                      className={`flex h-7 w-full items-center gap-2.5 px-3 text-left hover:bg-[#0d99ff] hover:text-white ${k.kind === value ? 'text-white' : ''}`}
+                      onClick={() => (setOpen(false), onPick(k.kind))}
+                    >
+                      <KIcon size={13} className="shrink-0" />
+                      <span className="flex-1">{k.label}</span>
+                      {k.kind === value && <span className="text-[10px]">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** One row of the Interaction card: label, control, and a slot for a remove button so every control lines up. */
+export const CARD_ROW = 'grid grid-cols-[84px_1fr_22px] items-center gap-x-2 text-[11px] text-[#e6e6e6]';
+
+/** Figma's floating "Interaction" card: the details of one connection, shown on the canvas beside it and movable by its header. */
+export function InteractionCard({
+  ctx,
+  node,
+  r,
+  onChange,
+  onRemove,
+  onClose,
+  onHeaderPointerDown,
+  selected,
+}: {
+  ctx: EditorCtx;
+  node: BNode;
+  r: Reaction;
+  onChange: (r: Reaction) => void;
+  onRemove: () => void;
+  onClose: () => void;
+  onHeaderPointerDown?: (e: React.PointerEvent) => void;
+  /** several connections selected together: how many, their shared destination (or mixed), and how to retarget them all */
+  selected?: { count: number; destination: string | null; mixed: boolean; options: { value: string; label: string }[]; onRetarget: (dst: string) => void };
+}) {
+  const [stateOpen, setStateOpen] = useState(false);
+  const nav = r.actions.find((a): a is Extract<PAction, { type: 'NODE' }> => a.type === 'NODE' && a.navigation === 'NAVIGATE');
+  const setNav = (p: Partial<Extract<PAction, { type: 'NODE' }>>) => onChange({ ...r, actions: r.actions.map((a) => (a === nav ? { ...a, ...p } : a)) });
+  return (
+    <div data-interaction-card className="w-[320px] rounded-[10px] bg-[#2c2c2c] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex h-9 cursor-grab select-none items-center gap-0.5 border-b border-[#3a3a3a] pl-3 pr-1.5 text-[12px] font-semibold active:cursor-grabbing" data-card-handle onPointerDown={onHeaderPointerDown}>
         <span className="flex-1">Interaction</span>
-        <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Add action" onClick={() => onChange({ ...r, actions: [...r.actions, actionOfKind('NAVIGATE')] })}>
-          +
-        </button>
-        <RemoveBtn title="Remove interaction" onClick={onRemove} />
-        <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Close" aria-label="Close" onClick={onClose}>
-          ×
-        </button>
+        <div onPointerDown={(e) => e.stopPropagation()} className="flex items-center gap-0.5">
+          <ActionMenu align="right" trigger={<span className="text-[15px] leading-none">+</span>} onPick={(k) => onChange({ ...r, actions: [...r.actions, actionOfKind(k)] })} />
+          <RemoveBtn title="Remove interaction" onClick={onRemove} />
+          <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Close (Esc)" aria-label="Close" onClick={onClose}>
+            ×
+          </button>
+        </div>
       </div>
-      <div className="px-1.5 py-1.5">
+      {selected && selected.count > 1 && (
+        <div className="border-b border-[#3a3a3a] px-3 py-2">
+          <div className={CARD_ROW}>
+            <span>{selected.count} connections</span>
+            <Select value={selected.destination ?? ''} mixed={selected.mixed} options={selected.options} onChange={(v) => selected.onRetarget(v)} />
+            <span />
+          </div>
+        </div>
+      )}
+      <div className="px-3 py-2">
         <ReactionEditor ctx={ctx} node={node} r={r} open bare onOpen={() => {}} onChange={onChange} onRemove={onRemove} />
       </div>
+      {nav && (
+        <div className="border-t border-[#3a3a3a] px-3 py-2">
+          <button type="button" className="flex h-6 w-full items-center gap-1.5 text-[11px] text-[#e6e6e6]" onClick={() => setStateOpen((o) => !o)}>
+            <ChevronDown size={11} className={`text-[#b3b3b3] transition-transform ${stateOpen ? '' : '-rotate-90'}`} /> State
+          </button>
+          {stateOpen && (
+            <div className="mt-1 flex flex-col gap-1.5 pl-4 text-[11px] text-[#e6e6e6]">
+              <label className="flex items-center gap-1.5">
+                <input type="checkbox" checked={!!nav.resetComponents} onChange={(e) => setNav({ resetComponents: e.target.checked })} /> Reset component state
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input type="checkbox" checked={!!nav.resetScroll} onChange={(e) => setNav({ resetScroll: e.target.checked, preserveScroll: e.target.checked ? false : nav.preserveScroll })} /> Reset scroll position
+              </label>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -2208,6 +2331,9 @@ function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }
   const [capturing, setCapturing] = useState(false);
   return (
     <div className="rounded-[6px]" style={{ background: open && !bare ? '#2c2c2c' : undefined }}>
+      {bare && (
+        <style>{`[data-interaction-card] .proto-row{display:grid;grid-template-columns:84px 1fr 22px;align-items:center;column-gap:8px}[data-interaction-card] .proto-row>:nth-child(2):last-child{grid-column:2/4}[data-interaction-card] .proto-action{border:0!important;padding:8px 0 0;margin-top:4px;border-top:1px solid #3a3a3a!important;border-radius:0}`}</style>
+      )}
       {!bare && (
         <div className="flex h-7 items-center gap-1.5 rounded-[5px] px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]">
           <button className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={onOpen}>
@@ -2219,24 +2345,24 @@ function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }
       )}
       {open && (
         <div className="flex flex-col gap-2 px-1.5 pb-2 pt-1">
-          <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
             <span>Trigger</span>
             <Select value={t.type} options={TRIGGERS.map((x) => ({ value: x.type, label: x.label }))} onChange={(v: TriggerType) => onChange({ ...r, trigger: { type: v, ...(v === 'AFTER_TIMEOUT' ? { timeout: t.timeout ?? 0.8 } : {}), ...(t.delay ? { delay: t.delay } : {}) } })} />
           </div>
           {t.type === 'AFTER_TIMEOUT' && (
-            <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
               <span>Delay</span>
               <NumField value={Math.round((t.timeout ?? 0) * 1000)} suffix="ms" decimals={0} step={100} min={0} max={60000} onChange={(v) => onChange({ ...r, trigger: { ...t, timeout: v / 1000 } })} />
             </div>
           )}
           {['MOUSE_ENTER', 'MOUSE_LEAVE', 'MOUSE_DOWN', 'MOUSE_UP'].includes(t.type) && (
-            <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
               <span>Delay</span>
               <NumField value={Math.round((t.delay ?? 0) * 1000)} suffix="ms" decimals={0} step={50} min={0} max={10000} onChange={(v) => onChange({ ...r, trigger: { ...t, delay: v / 1000 } })} />
             </div>
           )}
           {t.type === 'ON_KEY_DOWN' && (
-            <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
               <span>Key</span>
               <button
                 className="h-7 rounded-[5px] px-2 text-left text-[11px]"
@@ -2317,7 +2443,7 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
     return (
       <>
         <Section title="Prototype settings">
-          <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
             <span>Device</span>
             <Select value={proto.device ?? 'none'} options={DEVICES.map((x) => ({ value: x.id, label: x.label }))} onChange={(v) => setProto({ device: v === 'none' ? undefined : v })} />
             <span>Background</span>
@@ -2353,7 +2479,7 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
       </Section>
       {isFrameish(n) && (
         <Section title="Scroll behavior">
-          <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
             <span>Overflow</span>
             <Select
               value={n.overflow ?? 'NONE'}
@@ -2376,7 +2502,7 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
       {isScreen && (
         <Section title="Overlay">
           <div className="text-[11px] leading-relaxed text-[#8c8c8c]">How this frame opens when an interaction uses “Open overlay”.</div>
-          <div className="grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+          <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
             <span>Position</span>
             <Select value={ov.position} options={OVERLAY_POSITIONS.map((p) => ({ value: p.id, label: p.label }))} onChange={(v) => st.edit((d) => setProps(d, n.id, { overlay: { ...ov, position: v } }))} />
           </div>

@@ -155,6 +155,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
             const inst = instanceForChange(shown, at, dest);
             if (inst) update((r) => ({ ...r, variants: { ...r.variants, [inst]: dest } }));
           } else if (a.navigation === 'NAVIGATE') {
+            if (a.resetComponents) update((r) => ({ ...r, variants: {} })); // Figma's "Reset component state"
             if (dest && screens.includes(dest)) go(dest, a.transition, true);
           } else if (a.navigation === 'OVERLAY') {
             if (dest && doc.nodes[dest]) update((r) => ({ ...r, overlays: [...r.overlays.filter((o) => o !== dest), dest] }));

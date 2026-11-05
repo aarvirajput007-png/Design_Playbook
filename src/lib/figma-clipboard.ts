@@ -612,7 +612,7 @@ function actionIn(a: Any, idOf: (g: Any) => string | null): PAction | null {
     const navigation = nav === 'SWAP_STATE' ? 'CHANGE_TO' : nav === 'OVERLAY' || nav === 'SWAP' || nav === 'SCROLL_TO' ? nav : 'NAVIGATE';
     const destination = idOf(a.transitionNodeID);
     if (!destination) return null;
-    return { type: 'NODE', navigation, destination, transition: transitionIn(a), ...(a.transitionPreserveScroll ? { preserveScroll: true } : {}) };
+    return { type: 'NODE', navigation, destination, transition: transitionIn(a), ...(a.transitionPreserveScroll ? { preserveScroll: true } : {}), ...(a.transitionResetInteractiveComponents ? { resetComponents: true } : {}), ...(a.transitionResetScrollPosition ? { resetScroll: true } : {}) };
   }
   if (ct === 'BACK') return { type: 'BACK', transition: transitionIn(a) };
   if (ct === 'CLOSE') return { type: 'CLOSE', transition: transitionIn(a) };

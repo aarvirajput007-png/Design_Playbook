@@ -221,7 +221,7 @@ export interface Transition {
 
 export type Navigation = 'NAVIGATE' | 'OVERLAY' | 'SWAP' | 'SCROLL_TO' | 'CHANGE_TO';
 export type PAction =
-  | { type: 'NODE'; navigation: Navigation; destination: string | null; transition?: Transition; preserveScroll?: boolean }
+  | { type: 'NODE'; navigation: Navigation; destination: string | null; transition?: Transition; preserveScroll?: boolean; /** Figma's State options on a navigation: put interactive components back to their first variant, scroll back to the top */ resetComponents?: boolean; resetScroll?: boolean }
   | { type: 'BACK'; transition?: Transition }
   | { type: 'CLOSE'; transition?: Transition }
   | { type: 'URL'; url: string }
