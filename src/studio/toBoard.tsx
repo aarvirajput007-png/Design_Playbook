@@ -1260,6 +1260,10 @@ export function wirePrototype(proto: Prototype, built: Record<string, { frame: B
   const start = built[proto.start];
   if (start) start.frame.flow = proto.flowName;
   else missing.push(`start screen ${proto.start}`);
+  for (const f of proto.flows ?? []) {
+    if (built[f.start]) built[f.start].frame.flow = f.name;
+    else missing.push(`start screen ${f.start}`);
+  }
   proto.links.forEach((l, i) => {
     const src = built[l.from.screen];
     const layer = src?.layers.find((n) => n.name === l.from.layer) ?? (src?.frame.name === l.from.layer ? src.frame : undefined);

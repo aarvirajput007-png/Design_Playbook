@@ -51,6 +51,8 @@ export interface Prototype {
   /** the screen the flow starts on */
   start: string;
   flowName: string;
+  /** more flows, each starting on its own screen (e.g. the mobile flow) */
+  flows?: { start: string; name: string }[];
   links: ProtoLink[];
   /** layers that look clickable but stay static in this prototype, each with why */
   static?: { layer: string; why: string }[];

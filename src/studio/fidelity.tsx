@@ -878,6 +878,7 @@ export const MOTION_MS = [100, 150, 200, 250, 300, 400];
 
 interface ProtoSpec {
   start: string;
+  flows?: { start: string; name: string }[];
   links: { from: { screen: string; layer: string }; action: 'navigate' | 'overlay' | 'back' | 'close'; to?: string; animation: { ms: number; easing: string } }[];
   static?: { layer: string; why: string }[];
   offFlow?: { screen: string; why: string }[];
@@ -916,7 +917,7 @@ export async function prototypeCheck(d: { screens: { id: string; name: string; C
   const ids = new Set(d.screens.map((s) => s.id));
   const name = (id: string) => d.screens.find((s) => s.id === id)?.name.slice(0, 2) ?? id;
   const wiring: string[] = [];
-  if (!ids.has(p.start)) wiring.push(`start screen "${p.start}" doesn't exist`);
+  for (const st of [p.start, ...(p.flows ?? []).map((f) => f.start)]) if (!ids.has(st)) wiring.push(`start screen "${st}" doesn't exist`);
   for (const l of p.links) {
     if (!ids.has(l.from.screen)) wiring.push(`link from unknown screen "${l.from.screen}"`);
     else if (!layers[l.from.screen].has(l.from.layer)) wiring.push(`${name(l.from.screen)}: no layer named "${l.from.layer}"`);
@@ -926,14 +927,15 @@ export async function prototypeCheck(d: { screens: { id: string; name: string; C
   }
   // reachable from the start, and every reached screen can be left
   const off = new Set((p.offFlow ?? []).map((o) => o.screen));
-  const reach = new Set([p.start]);
+  const starts = [p.start, ...(p.flows ?? []).map((f) => f.start)];
+  const reach = new Set(starts);
   for (let grew = true; grew; ) {
     grew = false;
     for (const l of p.links) if (reach.has(l.from.screen) && l.to && !reach.has(l.to)) (reach.add(l.to), (grew = true));
   }
   const flow: string[] = [];
   for (const s of d.screens) if (!off.has(s.id) && !reach.has(s.id)) flow.push(`${name(s.id)} can't be reached from the start`);
-  for (const id of reach) if (id !== p.start && !p.links.some((l) => l.from.screen === id && (l.action === 'back' || l.action === 'close' || (l.to && l.to !== id)))) flow.push(`${name(id)} has no way back or out`);
+  for (const id of reach) if (!starts.includes(id) && !p.links.some((l) => l.from.screen === id && (l.action === 'back' || l.action === 'close' || (l.to && l.to !== id)))) flow.push(`${name(id)} has no way back or out`);
   // one motion scale
   const EASES = ['ease-out', 'ease-in-out', 'ease-in', 'linear', 'gentle'];
   const motion = p.links.filter((l) => !MOTION_MS.includes(l.animation.ms) || !EASES.includes(l.animation.easing)).map((l) => `${name(l.from.screen)} › ${l.from.layer}: ${l.animation.ms}ms ${l.animation.easing} is off the motion scale (${MOTION_MS.join('/')}ms)`);
