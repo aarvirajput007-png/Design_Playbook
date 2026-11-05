@@ -10,6 +10,7 @@ import { ADUNBOX_REPORTING_DESIGN } from './adunboxReporting';
 import { ADUNBOX_DIR_A } from './adunboxReporting.dir-a';
 import { ADUNBOX_DIR_B } from './adunboxReporting.dir-b';
 import { ADUNBOX_DIR_C } from './adunboxReporting.dir-c';
+import { ADUNBOX_STYLE_FRAME } from './adunboxStyleFrame';
 import { ADUNBOX_DIR_A_R1 } from './adunboxReporting.dir-a.r1';
 import { ADUNBOX_DIR_B_R1 } from './adunboxReporting.dir-b.r1';
 import { ADUNBOX_DIR_C_R1 } from './adunboxReporting.dir-c.r1';
@@ -42,6 +43,7 @@ export const DESIGN_VERSIONS: Record<string, DesignVersion[]> = {
     { label: 'v1 · first build', d: T3_DESIGN_V1, team: ['jules'], at: '2026-11-03T23:08:00+05:30' },
   ],
   'adunbox-reporting-copilot': [
+    { label: 'Style frame · round 3 (approve first)', d: ADUNBOX_STYLE_FRAME, team: ['noor'], at: '2026-11-06T17:30:00+05:30' },
     { label: 'Round 2 · A · two sheets, the table reacts', d: ADUNBOX_DIR_A, team: ['jules'], at: '2026-11-06T15:40:00+05:30' },
     { label: 'Round 2 · B · two trays on one sheet', d: ADUNBOX_DIR_B, team: ['jules'], at: '2026-11-06T15:35:00+05:30' },
     { label: 'Round 2 · C · one sheet, one voice', d: ADUNBOX_DIR_C, team: ['jules'], at: '2026-11-06T15:35:00+05:30' },
