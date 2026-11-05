@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Hexagon, Unlink, X } from 'lucide-react';
+import { Hexagon, Minus, Unlink, X } from 'lucide-react';
+import { PMenu } from './ProtoControls';
 import type { EditorCtx } from './actions';
 import { setProps } from './doc';
 import { VariablePicker, VarIcon, ModeMenu, modeTags } from './VarPicker';
-import { NumField, Sub } from './ui';
+import { IconBtn, NumField, Sub } from './ui';
 import { SwatchPopover } from './ColorPicker';
 import { fits, isColor, leafOf, modeCtx, resolveVar, type BindKey, type Variable } from './vars';
 import type { BNode, Paint } from './types';
@@ -213,7 +214,7 @@ export function SelectionColors({ ctx, ids }: { ctx: EditorCtx; ids: string[] })
 
 /* ---------- variable modes on a layer / page ---------- */
 
-export function ModeTags({ ctx, target }: { ctx: EditorCtx; target: { kind: 'nodes'; ids: string[] } | { kind: 'page'; id: string } }) {
+export function ModeTags({ ctx, target, slot }: { ctx: EditorCtx; target: { kind: 'nodes'; ids: string[] } | { kind: 'page'; id: string }; /** Figma's page: 'button' is the icon-only Apply variable mode in the header, 'rows' the explicit modes (collection, mode menu, remove) */ slot?: 'button' | 'rows' }) {
   const st = ctx.store;
   const store = st.doc.variables;
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -221,6 +222,13 @@ export function ModeTags({ ctx, target }: { ctx: EditorCtx; target: { kind: 'nod
   const modes = holder?.modes ?? {};
   const multi = (store?.collections ?? []).some((c) => c.modes.length > 1);
   if (!multi) return null;
+  const setMode = (colId: string, modeId: string) =>
+    st.edit((d) => {
+      if (target.kind === 'page') {
+        const p = d.page(target.id)!;
+        p.modes = { ...(p.modes ?? {}), [colId]: modeId };
+      } else target.ids.forEach((i) => setProps(d, i, { modes: { ...(d.get(i)?.modes ?? {}), [colId]: modeId } }));
+    });
   const clear = (colId: string) =>
     st.edit((d) => {
       if (target.kind === 'page') {
@@ -235,6 +243,35 @@ export function ModeTags({ ctx, target }: { ctx: EditorCtx; target: { kind: 'nod
           setProps(d, i, { modes: Object.keys(m).length ? m : undefined });
         });
     });
+  if (slot === 'button')
+    return (
+      <>
+        <button type="button" data-mode-apply className="grid size-6 place-items-center rounded-[5px] text-[#e6e6e6] hover:bg-[#3a3a3a]" title="Apply variable mode" aria-label="Apply variable mode" onClick={(e) => setMenu(anchorAt(e))}>
+          <ModeGlyph />
+        </button>
+        {menu && <ModeMenu ctx={ctx} anchor={menu} close={() => setMenu(null)} targets={target} />}
+      </>
+    );
+  if (slot === 'rows')
+    return (
+      <>
+        {Object.entries(modes).map(([c, m]) => {
+          const col = store!.collections.find((x) => x.id === c);
+          if (!col || !col.modes.some((x) => x.id === m)) return null;
+          return (
+            <div key={c} data-mode-row={col.name} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+              <span className="truncate text-[11px] text-[#9a9a9a]" title={col.name}>
+                {col.name}
+              </span>
+              <PMenu name={`mode-${col.name}`} value={m} width={160} groups={[{ items: col.modes.map((x) => ({ value: x.id, label: x.name })) }]} onPick={(v) => setMode(c, v)} />
+              <IconBtn title="Remove variable mode" onClick={() => clear(c)}>
+                <Minus size={14} />
+              </IconBtn>
+            </div>
+          );
+        })}
+      </>
+    );
   return (
     <>
       <Sub
@@ -268,6 +305,17 @@ export function ModeTags({ ctx, target }: { ctx: EditorCtx; target: { kind: 'nod
 }
 
 export { modeTags };
+
+/** Figma's Apply variable mode glyph: two overlapping rounded squares (light / dark). */
+function ModeGlyph() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2">
+      <rect x="2" y="2" width="8" height="8" rx="2" />
+      <path d="M6 13.5h5.5a2 2 0 0 0 2-2V6" />
+      <path d="M10 6h1.5" />
+    </svg>
+  );
+}
 
 /** Boolean variables drive visibility (Figma: right-click the eye → apply variable). */
 export function VisibilityVar({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {

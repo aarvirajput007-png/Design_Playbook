@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export type Page = 'board' | 'studio' | 'library' | 'kits' | 'icons' | 'illustrations' | 'styles' | 'calculator' | 'guidelines' | 'iris' | 'discover';
-const PAGES: Page[] = ['board', 'studio', 'library', 'kits', 'icons', 'illustrations', 'styles', 'calculator', 'guidelines', 'iris', 'discover'];
+export type Page = 'board' | 'taste' | 'studio' | 'library' | 'kits' | 'icons' | 'illustrations' | 'styles' | 'calculator' | 'guidelines' | 'iris' | 'discover';
+const PAGES: Page[] = ['board', 'taste', 'studio', 'library', 'kits', 'icons', 'illustrations', 'styles', 'calculator', 'guidelines', 'iris', 'discover'];
 
 function read(): Page {
   // first path segment only: #/guidelines/forms is the guidelines page

@@ -1,16 +1,17 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, Brush, Calculator, PenTool, ChevronLeft, Compass, Eye, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes, UsersRound } from 'lucide-react';
+import { BookOpen, Brush, Calculator, Droplets, PenTool, ChevronLeft, Compass, Eye, LayoutGrid, Palette, PanelLeftClose, PanelLeftOpen, Rocket, Shapes, UsersRound } from 'lucide-react';
 import { useHash, type Page } from '../lib/route';
 import { FormMark } from './FormLogo';
 
 const NAV: { id: Page; label: string; icon: typeof LayoutGrid; kicker: string; headline: string; sub: string }[] = [
   { id: 'board', label: 'Board', icon: PenTool, kicker: 'Design files', headline: 'Design it here.', sub: 'A Figma-style canvas — frames, sections, components, auto layout — with the same shortcuts. Copies into Figma as real auto layout.' },
+  { id: 'taste', label: 'Taste', icon: Droplets, kicker: 'Your visual language', headline: 'Read the taste, not the picture.', sub: 'Bring pins, images or videos. Measure their colour, read their type, assets and wow move, then turn the taste into a system the Board and every screen follow.' },
   { id: 'studio', label: 'Studio', icon: UsersRound, kicker: 'Six specialists, one brief', headline: 'From requirement to approach.', sub: 'Bring a PRD or a hallway conversation. The team questions it, explores two directions and argues it out before you decide.' },
   { id: 'library', label: 'Library', icon: LayoutGrid, kicker: 'Curated component library', headline: 'Build smarter interfaces.', sub: 'Production-ready patterns with the spacing, states and logic behind each one.' },
   { id: 'kits', label: 'Kits', icon: Rocket, kicker: 'Start from zero', headline: 'The first screens, solved.', sub: 'Complete flows — sign-in, onboarding, checkout — in order, ready to paste and adapt.' },
-  { id: 'icons', label: 'Icons', icon: Shapes, kicker: 'One consistent family', headline: 'Every glyph, every platform.', sub: 'Lucide icons tuned for web, iOS and Android — outline, tinted, solid and sketch.' },
-  { id: 'illustrations', label: 'Illustrations', icon: Brush, kicker: 'Your design shelf', headline: 'Art for the in-between.', sub: 'Saved references and reels, plus the recolourable Form collection.' },
-  { id: 'styles', label: 'Styles', icon: Palette, kicker: 'Complete visual systems', headline: 'Styles that belong together.', sub: 'Type, colour, shape and components from one family — shown as full pages.' },
+  { id: 'icons', label: 'Icons', icon: Shapes, kicker: 'One consistent family', headline: 'Every glyph, every platform.', sub: 'Lucide icons tuned for web, iOS and Android — outline, tinted, solid and sketch — plus the logo set.' },
+  { id: 'illustrations', label: 'Illustrations', icon: Brush, kicker: 'Your design shelf', headline: 'Art for the in-between.', sub: 'Saved references and reels, the recolourable Form collection, and 180 working motion interactions.' },
+  { id: 'styles', label: 'Styles', icon: Palette, kicker: 'Complete visual systems', headline: 'Styles that belong together.', sub: 'Type, colour, shape and components from one family — shown as full pages, plus 120 homepage designs.' },
   { id: 'calculator', label: 'Calculator', icon: Calculator, kicker: 'Frames, grids, spacing', headline: 'Numbers that line up.', sub: 'Layout maths that lands on the pixel, with the working shown.' },
   { id: 'guidelines', label: 'Guidelines', icon: BookOpen, kicker: 'Foundations and patterns', headline: 'Defaults, with reasons.', sub: 'Every rule comes with the why behind it — and the case where it stops applying.' },
   { id: 'iris', label: 'Iris', icon: Eye, kicker: 'Why designs work', headline: 'See the move behind the design.', sub: 'Four operations, the techniques that serve them, the law behind each one, and real work that uses it.' },

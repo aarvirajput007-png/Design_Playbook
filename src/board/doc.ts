@@ -25,6 +25,7 @@ const NAMES: Partial<Record<NodeType, string>> = {
   VECTOR: 'Vector',
   TEXT: 'Text',
   IMAGE: 'Image',
+  SLICE: 'Slice',
 };
 
 /** Figma numbers new layers per kind: Frame 1, Frame 2, Rectangle 1… */
@@ -92,7 +93,18 @@ export function makeNode(type: NodeType, parent: string, box: Partial<Box> = {},
   if (type === 'POLYGON') n.points = extra.points ?? 3;
   if (type === 'STAR') {
     n.points = extra.points ?? 5;
-    n.innerRadius = extra.innerRadius ?? 0.38;
+    n.innerRadius = extra.innerRadius ?? 0.382;
+  }
+  if (type === 'SECTION') {
+    // Figma's section: white, 2px corners, a 1px black stroke at 10% inside
+    n.radius = extra.radius ?? 2;
+    n.strokes = extra.strokes ?? [{ ...solid('#000000'), opacity: 0.1 }];
+    n.strokeAlign = extra.strokeAlign ?? 'INSIDE';
+  }
+  if (type === 'SLICE') {
+    // an export region: draws nothing
+    n.fills = extra.fills ?? [];
+    n.strokes = [];
   }
   if (type === 'COMPONENT_SET') {
     n.fills = [];
@@ -351,6 +363,14 @@ const marginAlong = (c: BNode, horizontal: boolean) => (c.margin ? (horizontal ?
 const marginLead = (c: BNode, horizontal: boolean) => (c.margin ? (horizontal ? c.margin[3] : c.margin[0]) : 0);
 
 /** fixW / fixH: lay out at the size already set on that axis (a hugging frame its parent just shrank), instead of hugging. */
+/** An auto-layout frame's padding as the layout sees it: with Inside stroke "Included", its visible stroke takes room too
+ *  (all of an inside stroke, half of a centred one). */
+export function padOf(f: BNode): [number, number, number, number] {
+  if (!f.strokesIncluded || !f.strokes.some((p) => p.visible) || f.strokeAlign === 'OUTSIDE') return f.pad;
+  const s = f.strokeAlign === 'CENTER' ? f.strokeWeight / 2 : f.strokeWeight;
+  return f.pad.map((p) => p + s) as [number, number, number, number];
+}
+
 function layoutNode(d: Draft, id: string, opts: { fixW?: boolean; fixH?: boolean } = {}) {
   const n = d.get(id);
   if (!n) return;
@@ -375,7 +395,7 @@ function layoutNode(d: Draft, id: string, opts: { fixW?: boolean; fixH?: boolean
 
   const f = d.mut(id);
   const hz = f.layout === 'H';
-  const [pt, pr, pb, pl] = f.pad;
+  const [pt, pr, pb, pl] = padOf(f);
   const flow = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
   const mainOf = (c: BNode) => (hz ? c.w : c.h);
   const crossOf = (c: BNode) => (hz ? c.h : c.w);
@@ -549,9 +569,12 @@ function layoutNode(d: Draft, id: string, opts: { fixW?: boolean; fixH?: boolean
 }
 
 /** Grid flow: equal tracks; children fill their cell when set to Fill, otherwise sit at the cell's start. */
+/** The last laid-out tracks of each grid frame (frame-relative), for the canvas's track highlight. Not saved. */
+export const gridGeometry = new Map<string, { x: number[]; w: number[]; y: number[]; h: number[] }>();
+
 function layoutGrid(d: Draft, id: string) {
   const f = d.mut(id);
-  const [pt, pr, pb, pl] = f.pad;
+  const [pt, pr, pb, pl] = padOf(f);
   const items = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
   const colTracks: GridTrack[] = f.gridColSizes?.length ? f.gridColSizes : Array.from({ length: Math.max(1, f.gridCols ?? 2) }, () => ({ type: 'FLEX' as const, value: 1 }));
   const cols = colTracks.length;
@@ -566,7 +589,17 @@ function layoutGrid(d: Draft, id: string) {
   };
   const place: { id: string; r: number; c: number; cs: number; rs: number }[] = [];
   let cursor = 0;
-  for (const it of items) {
+  // children pinned to a cell go first; the rest flow around them (CSS grid)
+  const pinned = (it: BNode) => it.gridCol != null && it.gridRow != null;
+  for (const it of items.filter(pinned)) {
+    const cs = Math.min(cols, Math.max(1, it.gridColSpan ?? 1));
+    const rs = Math.max(1, it.gridRowSpan ?? 1);
+    const c = Math.max(0, Math.min(cols - cs, Math.round(it.gridCol!)));
+    const r = Math.max(0, Math.round(it.gridRow!));
+    for (let y = r; y < r + rs; y++) for (let x = c; x < c + cs; x++) (taken[y] ??= [])[x] = true;
+    place.push({ id: it.id, r, c, cs, rs });
+  }
+  for (const it of items.filter((x) => !pinned(x))) {
     const cs = Math.min(cols, Math.max(1, it.gridColSpan ?? 1));
     const rs = Math.max(1, it.gridRowSpan ?? 1);
     let k = cursor;
@@ -613,6 +646,7 @@ function layoutGrid(d: Draft, id: string) {
   if (f.sizeV === 'HUG') f.h = pt + pb + rowH.reduce((s, v) => s + v, 0) + rg * Math.max(0, usedRows - 1);
   const xOf = (c: number) => pl + colW.slice(0, c).reduce((s, v) => s + v, 0) + cg * c;
   const yOf = (r: number) => pt + rowH.slice(0, r).reduce((s, v) => s + v, 0) + rg * r;
+  gridGeometry.set(id, { x: colW.map((_, i) => xOf(i)), w: colW, y: rowH.map((_, i) => yOf(i)), h: rowH });
   for (const p of place) {
     const m = d.mut(p.id);
     const cw = colW.slice(p.c, p.c + p.cs).reduce((s, v) => s + v, 0) + cg * (p.cs - 1);
@@ -623,8 +657,67 @@ function layoutGrid(d: Draft, id: string) {
     }
     const fx = cw - m.w;
     const fy = ch - m.h;
-    m.x = xOf(p.c) + (f.mainAlign === 'CENTER' ? fx / 2 : f.mainAlign === 'MAX' ? fx : 0);
-    m.y = yOf(p.r) + (f.crossAlign === 'CENTER' ? fy / 2 : f.crossAlign === 'MAX' ? fy : 0);
+    // a child's own cell alignment (Figma's six grid-child buttons) wins over the grid's
+    const ah = m.gridAlignH ?? f.mainAlign;
+    const av = m.gridAlignV ?? f.crossAlign;
+    m.x = xOf(p.c) + (ah === 'CENTER' ? fx / 2 : ah === 'MAX' ? fx : 0);
+    m.y = yOf(p.r) + (av === 'CENTER' ? fy / 2 : av === 'MAX' ? fy : 0);
+  }
+}
+
+/** The grid a set of layers already forms: rows are layers whose vertical extents overlap, columns the longest row. */
+export function inferGrid(kids: BNode[]): { cols: number; rows: number; order: string[] } {
+  const sorted = [...kids].sort((a, b) => a.y - b.y || a.x - b.x);
+  const rows: BNode[][] = [];
+  for (const k of sorted) {
+    const row = rows[rows.length - 1];
+    const bottom = row ? Math.min(...row.map((r) => r.y + r.h)) : -Infinity;
+    if (row && k.y < bottom - 0.5) row.push(k);
+    else rows.push([k]);
+  }
+  for (const r of rows) r.sort((a, b) => a.x - b.x);
+  return { cols: Math.max(1, ...rows.map((r) => r.length)), rows: Math.max(1, rows.length), order: rows.flat().map((k) => k.id) };
+}
+
+function fitTracks(tracks: GridTrack[] | undefined, n: number): GridTrack[] | undefined {
+  if (!tracks?.length) return tracks;
+  return Array.from({ length: n }, (_, i) => tracks[i] ?? { type: 'FLEX' as const, value: 1 });
+}
+
+/** Figma's grid dimensions (the C × R picker, or Flow → Grid). The frame only grows, so its tracks are at least as
+ *  large as its children (a 250px stack of 230px children at 3 columns becomes 730px wide); on conversion the children
+ *  fill their cells and the frame stops hugging. Typed tracks keep their sizes; a track count change pads with 1fr. */
+export function setGridDims(d: Draft, id: string, cols: number, rows: number) {
+  const n0 = d.get(id);
+  if (!n0 || !isFrameish(n0)) return;
+  const converting = n0.layout !== 'GRID';
+  const f = d.mut(id);
+  cols = Math.max(1, Math.round(cols));
+  rows = Math.max(1, Math.round(rows));
+  f.layout = 'GRID';
+  f.wrap = false;
+  f.gridCols = cols;
+  f.gridRows = rows;
+  f.gridColSizes = fitTracks(f.gridColSizes, cols);
+  f.gridRowSizes = fitTracks(f.gridRowSizes, rows);
+  if (f.rowGap == null) f.rowGap = f.gap;
+  const kids = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
+  if (!kids.length) return;
+  const [pt, pr, pb, pl] = f.pad;
+  const usedRows = Math.max(rows, Math.ceil(kids.length / cols));
+  const flexCols = !f.gridColSizes?.length || f.gridColSizes.every((t) => t.type === 'FLEX');
+  const flexRows = !f.gridRowSizes?.length || f.gridRowSizes.every((t) => t.type === 'FLEX');
+  const maxW = Math.max(...kids.map((k) => k.w));
+  const maxH = Math.max(...kids.map((k) => k.h));
+  if (flexCols) f.w = Math.max(f.w, Math.round(pl + pr + cols * maxW + f.gap * (cols - 1)));
+  if (flexRows) f.h = Math.max(f.h, Math.round(pt + pb + usedRows * maxH + (f.rowGap ?? f.gap) * (usedRows - 1)));
+  if (!converting) return;
+  f.sizeH = 'FIXED';
+  f.sizeV = 'FIXED';
+  for (const k of kids) {
+    const m = d.mut(k.id);
+    m.sizeH = 'FILL';
+    if (k.type !== 'TEXT') m.sizeV = 'FILL';
   }
 }
 
@@ -663,7 +756,7 @@ export function applyConstraints(d: Draft, id: string, ow: number, oh: number) {
  *  columns when it runs out of height (CSS flex-wrap in either direction). */
 function layoutWrap(d: Draft, id: string) {
   const f = d.mut(id);
-  const [pt, pr, pb, pl] = f.pad;
+  const [pt, pr, pb, pl] = padOf(f);
   const hz = f.layout !== 'V';
   const items = f.children.map((c) => d.get(c)!).filter((c) => c && c.visible && !c.absolute);
   // along the flow: w for rows, h for columns; across: the other
@@ -711,7 +804,8 @@ function layoutWrap(d: Draft, id: string) {
 export function resizeToFit(d: Draft, ids: string[]) {
   for (const id of ids) {
     const n = d.get(id);
-    if (!n || !isFrameish(n) || !n.children.length) continue;
+    // a section resizes to its content too (Figma's Resize to fit on a section)
+    if (!n || !(isFrameish(n) || n.type === 'SECTION') || !n.children.length) continue;
     if (n.layout !== 'NONE') {
       const m = d.mut(id);
       m.sizeH = 'HUG';

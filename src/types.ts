@@ -148,3 +148,22 @@ export interface PatternLogic {
   /** Replacement notes for variations whose note lacks concrete values, keyed by variation id. */
   notes?: Record<string, string>;
 }
+
+/** A brand mark in the logo set: a file of your own (Commons import or upload) or a Simple Icons slug. */
+export interface LogoEntry {
+  id: string;
+  name: string;
+  /** other names designers search by, e.g. "jio" for Reliance Jio */
+  aliases: string[];
+  /** file name under data/logos/ */
+  file?: string;
+  /** Simple Icons slug when the entry points at that set instead of a file */
+  slug?: string;
+  source: 'commons' | 'upload' | 'simple-icons';
+  credit?: { title?: string; url?: string; license?: string; author?: string };
+  addedAt: string;
+}
+export interface LogoLibrary {
+  yours: LogoEntry[];
+  simple: { slug: string; title: string; hex: string }[];
+}

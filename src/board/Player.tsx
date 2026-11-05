@@ -352,6 +352,26 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   );
 
   /** The innermost layer under the event with a reaction on this trigger (Figma: the top hotspot wins). */
+  /** The layer the pointer is really on: the topmost element at the point that is visible. A layer that's invisible
+   *  (opacity 0 on it or anything above it, or visibility hidden), such as a parked opacity-0 scrim, lets the pointer
+   *  through to what's under it, as in Figma. */
+  const pointAt = useCallback((x: number, y: number, fallback: EventTarget | null): HTMLElement | null => {
+    const stageEl = stageRef.current;
+    if (!stageEl) return fallback as HTMLElement | null;
+    const invisible = (el: HTMLElement) => {
+      if (getComputedStyle(el).visibility === 'hidden') return true;
+      for (let u: HTMLElement | null = el; u && u !== stageEl; u = u.parentElement) if (parseFloat(getComputedStyle(u).opacity) === 0) return true;
+      return false;
+    };
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (!(el instanceof HTMLElement || el instanceof SVGElement) || !stageEl.contains(el) || el === stageEl) continue;
+      const h = (el instanceof HTMLElement ? el : el.closest<HTMLElement>('[data-node]')) ?? null;
+      if (!h || invisible(h)) continue;
+      return h;
+    }
+    return fallback as HTMLElement | null;
+  }, []);
+
   const hit = useCallback(
     (target: EventTarget | null, type: TriggerType): { id: string; reactions: Reaction[] } | null => {
       let el = target as HTMLElement | null;
@@ -397,13 +417,13 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
 
   const onClick = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('[data-backdrop]')) return;
-    if (!fire(hit(e.target, 'ON_CLICK')) && opts.hints) {
+    if (!fire(hit(pointAt(e.clientX, e.clientY, e.target), 'ON_CLICK')) && opts.hints) {
       setHint(true);
       window.setTimeout(() => setHint(false), 700);
     }
   };
   const onPointerDown = (e: React.PointerEvent) => {
-    const el = e.target as HTMLElement;
+    const el = pointAt(e.clientX, e.clientY, e.target);
     const drag = hit(el, 'ON_DRAG');
     press.current = { id: drag?.id ?? '', x: e.clientX, y: e.clientY, dragged: false };
     fire(hit(el, 'MOUSE_DOWN'));
@@ -414,7 +434,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     if (press.current && !press.current.dragged && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) press.current.dragged = true;
     // hover: which hotspots contain the pointer now vs before
     const now = new Set<string>();
-    let el = e.target as HTMLElement | null;
+    let el = pointAt(e.clientX, e.clientY, e.target);
     while (el && el !== stageRef.current) {
       const id = el.dataset?.node;
       if (id && reactionsFor(shown, id).some((r) => ['ON_HOVER', 'MOUSE_ENTER', 'MOUSE_LEAVE'].includes(r.trigger.type))) {
@@ -434,7 +454,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     hovered.current = now;
   };
   const onPointerUp = (e: React.PointerEvent) => {
-    const el = e.target as HTMLElement;
+    const el = pointAt(e.clientX, e.clientY, e.target);
     fire(hit(el, 'MOUSE_UP'));
     revert('press');
     if (press.current?.dragged && press.current.id) fire({ id: press.current.id, reactions: reactionsFor(shown, press.current.id).filter((r) => r.trigger.type === 'ON_DRAG') });
@@ -587,7 +607,9 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         const target = newEl.querySelector<HTMLElement>(`[data-node="${nid}"]`);
         if (!target) continue;
         if (!oid) {
-          if (t.type === 'SMART_ANIMATE') run(target, (p) => ({ opacity: Math.max(0, Math.min(1, p)) }));
+          // a layer only on the new screen fades in from nothing to its own opacity (a parked opacity-0 layer stays unseen)
+          const own = doc.nodes[nid]?.opacity ?? 1;
+          if (t.type === 'SMART_ANIMATE' && own > 0) run(target, (p) => ({ opacity: own * Math.max(0, Math.min(1, p)) }));
           continue;
         }
         matched.add(oid);
@@ -608,7 +630,9 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
         const same = Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 && Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001 && a.rotation === b.rotation && a.opacity === b.opacity && !recolour;
         if (same) continue;
         moved.set(nid, { dx: fullX, dy: fullY });
+        const origin = target.style.transformOrigin;
         target.style.transformOrigin = '0 0';
+        cleanups.push(() => void (target.style.transformOrigin = origin));
         const colourKey = b.type === 'TEXT' ? 'color' : 'backgroundColor';
         run(target, (p) => ({
           transform: `translate(${lerp(dx, 0, p)}px, ${lerp(dy, 0, p)}px) scale(${lerp(sx, 1, p)}, ${lerp(sy, 1, p)}) rotate(${lerp(a.rotation - b.rotation, 0, p)}deg)`,
@@ -633,10 +657,14 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           if (matched.has(oid)) continue;
           const el2 = oldEl.querySelector<HTMLElement>(`[data-node="${oid}"]`);
           if (!el2) continue;
-          el2.style.visibility = 'visible';
-          // fade only the outermost old-only layer (a nested one rides on its parent's fade)
+          // fade only the outermost old-only layer (a nested one rides on its parent's fade and inherits its
+          // visibility; marking it visible too would leave it painting crisp on the old screen, over everything)
           const par = doc.nodes[oid]?.parent;
           if (!par || par === stage.prev || matched.has(par)) {
+            // it fades out from its own opacity; one that was already invisible stays so
+            const own = doc.nodes[oid]?.opacity ?? 1;
+            if (own <= 0) continue;
+            el2.style.visibility = 'visible';
             // keep its place in the layer order: fade a copy inside the new screen, under the layers that were
             // above it (an Ask AI pill fades under the drawer sliding in, not over it), as Figma does
             const twinPar = par === stage.prev ? rt.cur : par ? newOf.get(par) : undefined;
@@ -652,8 +680,8 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
               else (el2.parentElement && host.querySelector(':scope > *') ? host.firstElementChild!.parentElement! : host).appendChild(clone);
               cleanups.push(() => clone.remove());
               el2.style.visibility = 'hidden';
-              run(clone, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
-            } else run(el2, (p) => ({ opacity: Math.max(0, 1 - p) }), 0.6);
+              run(clone, (p) => ({ opacity: own * Math.max(0, 1 - p) }), 0.6);
+            } else run(el2, (p) => ({ opacity: own * Math.max(0, 1 - p) }), 0.6);
           }
         }
         // the frames' own fills: when they differ, the old one cross-fades out under the new screen's layers
@@ -673,7 +701,11 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     const finish = () => {
       if (done) return;
       done = true;
+      // nothing of the transition outlives it: every animation (fill: both) is dropped, so each layer shows exactly
+      // as the static screen says, and copies and inline styles go
+      anims.forEach((a) => a.cancel());
       cleanups.forEach((f) => f());
+      cleanups.length = 0;
       setStage((s) => (s.prev ? { ...s, prev: null, transition: null } : s));
     };
     Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(finish);

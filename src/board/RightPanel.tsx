@@ -1,4 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { SlidersHorizontal as AlSettingsIcon } from 'lucide-react';
+import { gridUI, useGridUI } from './gridui';
+import { fontEntry, loadFont } from './fonts';
+import { AxesCard, FontPicker } from './FontPicker';
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -73,7 +78,7 @@ import {
   X,
 } from 'lucide-react';
 import { ACTIONS, fitBox, keyLabel, runAction, type EditorCtx } from './actions';
-import { absBox, resizeChildrenProportionally, addAutoLayout, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propsOf, setProps, solid, uid, variantName, variantProps, type Draft, descendants } from './doc';
+import { absBox, gridGeometry, inferGrid, setGridDims, resizeChildrenProportionally, addAutoLayout, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propsOf, setProps, solid, uid, variantName, variantProps, type Draft, descendants } from './doc';
 import { FRAME_PRESETS } from './presets';
 import { DATASETS, guessDataset } from './content';
 import { ToolsSection } from './Tools';
@@ -85,14 +90,16 @@ import { ACTION_KINDS, BRANCH_GROUPS, DIRECTIONS, MENU_GROUPS, TRANSITIONS, TRIG
 import { ColourValueField, CurveEditor, DeviceSettings, DurationField, EasingField, ExprField, Floating, FlowHeadingActions, FlowRow, OverlayFields, PMenu, TriggerField, VarTargetField } from './ProtoControls';
 import { screensOf } from './Player';
 import type { BPage, BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
-import { isColor as isColorValue, type VarValue } from './vars';
+import { isColor as isColorValue, resolveVar, type VarValue } from './vars';
 import { fits } from './vars';
 import { ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
 import { BAR_GROUPS, barsInFile, buildBar, type BarSpec } from './bars';
-import { HexCombo, PaintPopover, pageSwatches, type ContrastInfo, type LibraryColor } from './ColorPicker';
+import { HexCombo, PaintPopover, pageSwatches, setLibrarySource, type ContrastInfo, type LibraryColor } from './ColorPicker';
 import { siAndroid, siApple } from 'simple-icons';
 import { fxUI } from './fxui';
-import { download, exportNode } from './exporter';
+import { EffectTypeMenu, FigItem, FigMenu, FxIcon, StrokeRow, fxLabel, newEffect, spreadAllowed } from './StrokeControls';
+import { ExportSection } from './ExportPanel';
+import { GroupLayout, LineEnds, RadiusField, ShapeRow, forwardKids, takesRadius } from './ShapeControls';
 import { fileToDataUrl } from './Canvas';
 import { AddBtn, C, HexField, IconBtn, NumField, RemoveBtn, Section, Seg, SegBtn, Select, Sub, Swatch, TextField } from './ui';
 import { gradientCss, smoothShadowLayers } from './render';
@@ -127,6 +134,7 @@ const TYPE_LABEL: Record<string, string> = {
   VECTOR: 'Vector',
   TEXT: 'Text',
   IMAGE: 'Image',
+  SLICE: 'Slice',
 };
 
 /** The value once it has stopped changing for `ms`: whole-board checks wait until a drag or typing pauses. */
@@ -142,6 +150,26 @@ function useSettled<T>(value: T, ms = 400): T {
 export function RightPanel({ ctx, onPresent }: { ctx: EditorCtx; onPresent: () => void }) {
   const st = ctx.store;
   const [tab, setTab] = useState<'design' | 'prototype' | 'check'>('design');
+  // the catalogue fonts this file uses load with it (the font browser loads the rest on demand)
+  useEffect(() => {
+    const seen = new Set<string>();
+    for (const n of Object.values(st.doc.nodes)) if (n.fontFamily && !seen.has(n.fontFamily)) (seen.add(n.fontFamily), loadFont(n.fontFamily));
+  }, [st.doc.nodes]);
+  // every simple colour swatch (guides, shadows, …) lists this file's colour styles and variables under Libraries
+  setLibrarySource(() => {
+    const d = st.docRef.current;
+    const vs = d.variables;
+    return [
+      ...(d.colorStyles ?? []).map((s) => ({ id: s.id, name: s.name, color: s.color, kind: 'style' as const })),
+      ...(vs?.vars ?? [])
+        .filter((v) => v.type === 'COLOR')
+        .map((v) => {
+          const r = resolveVar(vs!, v.id, {});
+          return isColorValue(r) ? { id: v.id, name: v.name, color: r.c, opacity: r.a, kind: 'variable' as const } : null;
+        })
+        .filter((x): x is NonNullable<typeof x> => !!x),
+    ];
+  });
   // the canvas draws prototype connections while the Prototype tab is open, like Figma
   useEffect(() => {
     protoMode.set(tab === 'prototype');
@@ -260,9 +288,16 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
   const doc = st.doc;
   const nodes = st.selection.map((i) => doc.nodes[i]).filter(Boolean);
   const ap = useApply(ctx, st.selection);
+  const gridOpen = useGridUI();
+  // selecting something else closes grid settings, and the canvas stops drawing its tracks
+  useEffect(() => {
+    if (gridOpen && !(st.selection.length === 1 && st.selection[0] === gridOpen.node)) gridUI.set(null);
+  }, [gridOpen, st.selection]);
   if (st.tool === 'FRAME') return <FramePresets ctx={ctx} />;
   if (!nodes.length) return <PageDesign ctx={ctx} />;
   const n = nodes[0];
+  // Figma's grid settings replace the Design panel while the grid is selected
+  if (gridOpen && nodes.length === 1 && n.id === gridOpen.node && n.layout === 'GRID') return <GridSettings ctx={ctx} n={n} />;
   const same = <K extends keyof BNode>(k: K) => nodes.every((x) => JSON.stringify(x[k]) === JSON.stringify(n[k]));
   const allText = nodes.every((x) => x.type === 'TEXT');
   const frame = nodes.length === 1 && isFrameish(n) && n.type !== 'COMPONENT_SET' ? n : null;
@@ -271,17 +306,37 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
     const p = doc.nodes[x.parent];
     return !!p && isFrameish(p) && p.layout !== 'NONE';
   });
-  const radiusOK = nodes.every((x) => ['RECTANGLE', 'FRAME', 'COMPONENT', 'INSTANCE', 'COMPONENT_SET', 'IMAGE', 'POLYGON', 'STAR'].includes(x.type));
+  // a group forwards its layers' shared properties (Figma): radius, count, ratio, fill and stroke edit the layers inside
+  const fwd = forwardKids(doc, nodes);
+  const shapeNodes = fwd ?? nodes;
+  const radiusOK = fwd ? fwd.some(takesRadius) : nodes.every((x) => takesRadius(x) || x.type === 'ELLIPSE');
+  const cornersOK = !fwd && nodes.length === 1 && takesRadius(n) && !['POLYGON', 'STAR', 'ELLIPSE'].includes(n.type);
   const line = n.type === 'LINE' || n.type === 'ARROW';
+  const slice = nodes.every((x) => x.type === 'SLICE');
+  const section = nodes.every((x) => x.type === 'SECTION');
   const lbl = (id: string) => {
     const a = ACTIONS.find((x) => x.id === id)!;
     return `${a.label}${a.keys?.[0] ? ` (${keyLabel(a.keys[0])})` : ''}`;
   };
-  const alignBtn = (id: string, Icon: typeof AlignLeft) => (
-    <SegBtn key={id} title={lbl(id)} onClick={() => runAction(ctx, id)} disabled={parentAL}>
-      <Icon size={14} />
-    </SegBtn>
-  );
+  // a grid child: the six buttons align it inside its cell (Figma), instead of arranging layers
+  const gridKid = nodes.every((x) => doc.nodes[x.parent]?.layout === 'GRID' && !x.absolute);
+  const CELL: Record<string, Partial<BNode>> = { 'arr.alignLeft': { gridAlignH: 'MIN' }, 'arr.alignHC': { gridAlignH: 'CENTER' }, 'arr.alignRight': { gridAlignH: 'MAX' }, 'arr.alignTop': { gridAlignV: 'MIN' }, 'arr.alignVC': { gridAlignV: 'CENTER' }, 'arr.alignBottom': { gridAlignV: 'MAX' } };
+  const cellOn = (id: string) => {
+    const [k, v] = Object.entries(CELL[id])[0] as ['gridAlignH' | 'gridAlignV', string];
+    const p = doc.nodes[n.parent];
+    const dflt = k === 'gridAlignH' ? p?.mainAlign : p?.crossAlign;
+    return nodes.every((x) => (x[k] ?? (dflt === 'CENTER' || dflt === 'MAX' ? dflt : 'MIN')) === v);
+  };
+  const alignBtn = (id: string, Icon: typeof AlignLeft) =>
+    gridKid ? (
+      <SegBtn key={id} title={lbl(id).replace(/^Align/, 'Align in cell:')} active={cellOn(id)} onClick={() => ap.set(CELL[id])}>
+        <Icon size={14} />
+      </SegBtn>
+    ) : (
+      <SegBtn key={id} title={lbl(id)} onClick={() => runAction(ctx, id)} disabled={parentAL}>
+        <Icon size={14} />
+      </SegBtn>
+    );
 
   return (
     <div>
@@ -306,9 +361,10 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
           <NumField label="X" value={n.x} mixed={!same('x')} disabled={parentAL} onChange={(v) => ap.setLive({ x: v })} onCommit={ap.commit} />
           <NumField label="Y" value={n.y} mixed={!same('y')} disabled={parentAL} onChange={(v) => ap.setLive({ y: v })} onCommit={ap.commit} />
         </div>
-        <Sub>Rotation</Sub>
-        <div className="grid grid-cols-2 gap-2">
-          <NumField label="∟" title="Rotation" value={n.rotation} mixed={!same('rotation')} suffix="°" onChange={(v) => ap.setLive({ rotation: ((((v + 180) % 360) + 360) % 360) - 180 })} onCommit={ap.commit} />
+        {/* Figma's sections don't rotate; Figma counts rotation anticlockwise (a down-right line reads -45°) */}
+        {!section && <Sub>Rotation</Sub>}
+        {!section && <div className="grid grid-cols-2 gap-2">
+          <NumField label="∟" title="Rotation" value={n.rotation ? -n.rotation : 0} mixed={!same('rotation')} suffix="°" onChange={(v) => ap.setLive({ rotation: ((((-v + 180) % 360) + 360) % 360) - 180 })} onCommit={ap.commit} />
           <Seg>
             <SegBtn title="Rotate 90°" onClick={() => runAction(ctx, 'lay.rotate90')}>
               <RotateCw size={14} />
@@ -320,7 +376,7 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
               <FlipVertical2 size={14} />
             </SegBtn>
           </Seg>
-        </div>
+        </div>}
         {inAnyAL && (
           <label className="flex items-center gap-2 text-[11px] text-[#e6e6e6]">
             <input type="checkbox" checked={!!n.absolute} onChange={(e) => ap.set({ absolute: e.target.checked })} /> Ignore auto layout
@@ -340,24 +396,23 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
                 <LayoutPanelLeft size={14} />
               </IconBtn>
             </>
+          ) : section && nodes.length === 1 ? (
+            <IconBtn title={lbl('lay.fit')} onClick={() => runAction(ctx, 'lay.fit')} disabled={!n.children.length}>
+              <Shrink size={14} />
+            </IconBtn>
           ) : undefined
         }
       >
         {frame && <FlowControls ctx={ctx} n={frame} />}
+        {nodes.length === 1 && n.type === 'GROUP' && <GroupLayout ctx={ctx} n={n} />}
         <Sub>Dimensions</Sub>
         <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
           <SizeField ctx={ctx} nodes={nodes} axis="w" />
-          {!line ? <SizeField ctx={ctx} nodes={nodes} axis="h" /> : <span />}
+          {!line ? <SizeField ctx={ctx} nodes={nodes} axis="h" /> : <NumField label="H" title="Height" value={0} disabled onChange={() => {}} />}
           <IconBtn title="Constrain proportions" active={!!n.lockRatio} onClick={() => ap.set((x) => ({ lockRatio: !x.lockRatio }))}>
             {n.lockRatio ? <Link2 size={14} /> : <Unlink2 size={14} />}
           </IconBtn>
         </div>
-        {nodes.length === 1 && (n.type === 'POLYGON' || n.type === 'STAR') && (
-          <div className="grid grid-cols-2 gap-2">
-            <NumField label="#" title="Count" value={n.points ?? 3} min={3} max={60} onChange={(v) => ap.setLive({ points: Math.round(v) })} onCommit={ap.commit} />
-            {n.type === 'STAR' && <NumField label="%" title="Ratio" value={Math.round((n.innerRadius ?? 0.38) * 100)} min={1} max={100} onChange={(v) => ap.setLive({ innerRadius: v / 100 })} onCommit={ap.commit} />}
-          </div>
-        )}
         {nodes.length === 1 && <MinMaxRow ctx={ctx} n={n} />}
         {nodes.length === 1 && <ChildFlow ctx={ctx} n={n} />}
         {frame && frame.layout !== 'NONE' && <AutoLayoutControls ctx={ctx} n={frame} />}
@@ -366,7 +421,7 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
             <input type="checkbox" checked={n.clip} onChange={(e) => ap.set({ clip: e.target.checked })} /> Clip content
           </label>
         )}
-        {nodes.length === 1 && !n.mainRef && n.type !== 'SECTION' && (
+        {nodes.length === 1 && !n.mainRef && n.type !== 'SECTION' && n.type !== 'SLICE' && (
           <div className="flex items-center gap-2 text-[11px] text-[#e6e6e6]">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={!!n.mask} onChange={() => runAction(ctx, 'lay.mask')} /> Use as mask
@@ -387,10 +442,11 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
         )}
       </Section>
 
-      <Section
+      {!slice && <Section
         title="Appearance"
         actions={
           <>
+            <ModeTags ctx={ctx} target={{ kind: 'nodes', ids: nodes.map((x) => x.id) }} slot="button" />
             <IconBtn title={lbl('lay.hide')} onClick={() => runAction(ctx, 'lay.hide')}>
               {n.visible ? <Eye size={14} /> : <EyeOff size={14} />}
             </IconBtn>
@@ -403,12 +459,8 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
           <Sub>{radiusOK ? 'Corner radius' : ''}</Sub>
           <span />
           <BindNum ctx={ctx} nodes={nodes} k="opacity" label={<Blend size={11} />} title="Opacity" value={Math.round(n.opacity * 100)} mixed={!same('opacity')} min={0} max={100} suffix="%" onChange={(v) => ap.setLive({ opacity: v / 100 })} onCommit={ap.commit} />
-          {radiusOK ? (
-            <BindNum ctx={ctx} nodes={nodes} k="radius" label={<SquareRoundCorner size={11} />} title="Corner radius" value={n.radius} mixed={!same('radius') || !!n.radii} min={0} onChange={(v) => ap.setLive({ radius: v, radii: undefined })} onCommit={ap.commit} />
-          ) : (
-            <span />
-          )}
-          {radiusOK && nodes.length === 1 ? (
+          {radiusOK ? <RadiusField ctx={ctx} nodes={shapeNodes} /> : <span />}
+          {cornersOK ? (
             <IconBtn title="Individual corners" active={!!n.radii} onClick={() => ap.set((x) => ({ radii: x.radii ? undefined : [x.radius, x.radius, x.radius, x.radius] }))}>
               <Scan size={14} />
             </IconBtn>
@@ -416,18 +468,20 @@ function DesignTab({ ctx }: { ctx: EditorCtx }) {
             <span />
           )}
         </div>
-        {radiusOK && nodes.length === 1 && n.radii && <Corners ctx={ctx} n={n} />}
+        {cornersOK && n.radii && <Corners ctx={ctx} n={n} />}
+        <ShapeRow ctx={ctx} nodes={shapeNodes} />
         <VisibilityVar ctx={ctx} nodes={nodes} />
-        <ModeTags ctx={ctx} target={{ kind: 'nodes', ids: nodes.map((x) => x.id) }} />
-      </Section>
+        <ModeTags ctx={ctx} target={{ kind: 'nodes', ids: nodes.map((x) => x.id) }} slot="rows" />
+      </Section>}
 
       {allText && <TextSection ctx={ctx} nodes={nodes} />}
       <ContentSection ctx={ctx} nodes={nodes} />
 
-      {!line && n.type !== 'GROUP' && <Paints ctx={ctx} nodes={nodes} kind="fills" title="Fill" />}
-      {n.type !== 'GROUP' && n.type !== 'SECTION' && <Paints ctx={ctx} nodes={nodes} kind="strokes" title="Stroke" />}
-      {n.type !== 'SECTION' && <Effects ctx={ctx} nodes={nodes} />}
-      <SelectionColors ctx={ctx} ids={nodes.map((x) => x.id)} />
+      {/* a group's Fill and Stroke edit the layers inside it (Figma forwards them) */}
+      {!line && !slice && (fwd ? fwd.length > 0 : true) && <Paints ctx={ctx} nodes={fwd ?? nodes} kind="fills" title="Fill" />}
+      {!slice && (fwd ? fwd.length > 0 : true) && <Paints ctx={ctx} nodes={fwd ?? nodes} kind="strokes" title="Stroke" />}
+      {n.type !== 'SECTION' && !slice && <Effects ctx={ctx} nodes={nodes} />}
+      {!slice && <SelectionColors ctx={ctx} ids={nodes.map((x) => x.id)} />}
       {frame && <ToolsSection ctx={ctx} n={frame} />}
       {frame && <FitSection ctx={ctx} n={frame} />}
       {frame && <GuidesSection ctx={ctx} n={frame} />}
@@ -488,16 +542,30 @@ function FlowControls({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   const ap = useApply(ctx, [n.id]);
   const setFlow = (flow: 'NONE' | 'V' | 'H' | 'GRID') => {
     if (flow === n.layout) return;
+    if (flow === 'GRID') {
+      // Figma: the grid takes the arrangement the layers already have (a stack is one column), children in reading order
+      ctx.store.edit((d) => {
+        if (n.layout === 'NONE') addAutoLayout(d, [n.id]);
+        const f = d.get(n.id)!;
+        const kids = f.children.map((c) => d.get(c)!).filter((k) => k && k.visible && !k.absolute);
+        const g = inferGrid(kids);
+        const flow = new Set(g.order);
+        let i = 0;
+        d.mut(n.id).children = f.children.map((c) => (flow.has(c) ? g.order[i++] : c));
+        setGridDims(d, n.id, g.cols, g.rows);
+      });
+      return;
+    }
     if (n.layout === 'NONE' && flow !== 'NONE') {
       // turning it on: Figma's ⇧A guesses gap & padding from the layout, then we pick the direction
       ctx.store.edit((d) => {
         addAutoLayout(d, [n.id]);
-        setProps(d, n.id, { layout: flow, ...(flow === 'GRID' ? { gridCols: Math.max(1, Math.min(n.children.length, 2)), rowGap: d.get(n.id)!.gap } : {}) });
+        setProps(d, n.id, { layout: flow });
       });
       return;
     }
     if (flow === 'NONE') return runAction(ctx, 'lay.remove');
-    ap.set({ layout: flow, wrap: false, ...(flow === 'GRID' && !n.gridCols ? { gridCols: 2, rowGap: n.gap } : {}) });
+    ap.set({ layout: flow, wrap: false });
   };
   return (
     <>
@@ -705,7 +773,16 @@ function SizeField({ ctx, nodes, axis }: { ctx: EditorCtx; nodes: BNode[]; axis:
                   className="flex h-7 w-full items-center gap-2 px-3 text-left text-[12px] text-white hover:bg-[#0D99FF]"
                   onClick={() => {
                     setMenu(false);
-                    ap.set((x) => ({ [k]: has ? undefined : Math.round(x[axis]) }) as Partial<BNode>);
+                    ap.set((x) => {
+                      const patch = { [k]: has ? undefined : Math.round(x[axis]) } as Partial<BNode>;
+                      // a min / max can't coexist with a resizing constraint (Figma disables those): fall back to Left / Top
+                      const ck = axis === 'w' ? 'h' : 'v';
+                      if (!has && x.constraints && (x.constraints[ck] === 'STRETCH' || x.constraints[ck] === 'SCALE')) {
+                        const next = { ...x.constraints, [ck]: 'MIN' as const };
+                        patch.constraints = next.h === 'MIN' && next.v === 'MIN' ? undefined : next;
+                      }
+                      return patch;
+                    });
                   }}
                 >
                   <span className="w-3" />
@@ -767,6 +844,9 @@ function ChildFlow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   // a child of a frame without auto layout (or placed absolutely): Figma's constraints
   if (parent && isFrameish(parent) && (parent.layout === 'NONE' || n.absolute)) {
     const c = n.constraints ?? { h: 'MIN' as const, v: 'MIN' as const };
+    // Figma: a min / max size rules out the constraints that resize the layer (Left & right, Scale)
+    const lockW = n.minW != null || n.maxW != null;
+    const lockH = n.minH != null || n.maxH != null;
     const setC = (patch: Partial<NonNullable<BNode['constraints']>>) => {
       const next = { ...c, ...patch };
       ap.set({ constraints: next.h === 'MIN' && next.v === 'MIN' ? undefined : next });
@@ -774,19 +854,28 @@ function ChildFlow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
     return (
       <div data-constraints className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
         <span>Horizontal</span>
-        <Select value={c.h} options={[{ value: 'MIN', label: 'Left' }, { value: 'MAX', label: 'Right' }, { value: 'STRETCH', label: 'Left & right' }, { value: 'CENTER', label: 'Center' }, { value: 'SCALE', label: 'Scale' }]} onChange={(v) => setC({ h: v })} />
+        <Select value={c.h} options={[{ value: 'MIN', label: 'Left' }, { value: 'MAX', label: 'Right' }, { value: 'STRETCH', label: 'Left & right', disabled: lockW }, { value: 'CENTER', label: 'Center' }, { value: 'SCALE', label: 'Scale', disabled: lockW }]} onChange={(v) => setC({ h: v })} />
         <span>Vertical</span>
-        <Select value={c.v} options={[{ value: 'MIN', label: 'Top' }, { value: 'MAX', label: 'Bottom' }, { value: 'STRETCH', label: 'Top & bottom' }, { value: 'CENTER', label: 'Center' }, { value: 'SCALE', label: 'Scale' }]} onChange={(v) => setC({ v: v })} />
+        <Select value={c.v} options={[{ value: 'MIN', label: 'Top' }, { value: 'MAX', label: 'Bottom' }, { value: 'STRETCH', label: 'Top & bottom', disabled: lockH }, { value: 'CENTER', label: 'Center' }, { value: 'SCALE', label: 'Scale', disabled: lockH }]} onChange={(v) => setC({ v: v })} />
       </div>
     );
   }
   // a grid child: how many columns and rows it spans
   if (parent && parent.layout === 'GRID' && !n.absolute) {
+    const pinned = n.gridCol != null && n.gridRow != null;
     return (
-      <div data-grid-span className="grid grid-cols-2 gap-1.5">
-        <NumField label="↔" title="Column span" value={n.gridColSpan ?? 1} min={1} max={48} decimals={0} onChange={(v) => ap.set({ gridColSpan: Math.round(v) > 1 ? Math.round(v) : undefined })} />
-        <NumField label="↕" title="Row span" value={n.gridRowSpan ?? 1} min={1} max={48} decimals={0} onChange={(v) => ap.set({ gridRowSpan: Math.round(v) > 1 ? Math.round(v) : undefined })} />
-      </div>
+      <>
+        <div data-grid-span className="grid grid-cols-2 gap-1.5">
+          <NumField label={<Columns3 size={11} />} title="Column span" value={n.gridColSpan ?? 1} min={1} max={48} decimals={0} onChange={(v) => ap.set({ gridColSpan: Math.round(v) > 1 ? Math.round(v) : undefined })} />
+          <NumField label={<Rows3 size={11} />} title="Row span" value={n.gridRowSpan ?? 1} min={1} max={48} decimals={0} onChange={(v) => ap.set({ gridRowSpan: Math.round(v) > 1 ? Math.round(v) : undefined })} />
+        </div>
+        {/* which cell: Auto flows with the others; a column and row pins it there */}
+        <div data-grid-cell-place className="grid grid-cols-[1fr_1fr_auto] items-center gap-1.5">
+          <NumField label="C" title="Column (1 = first)" value={(n.gridCol ?? 0) + 1} mixed={!pinned} min={1} max={(parent.gridColSizes?.length || parent.gridCols || 2)} decimals={0} onChange={(v) => ap.set({ gridCol: Math.round(v) - 1, gridRow: n.gridRow ?? 0 })} />
+          <NumField label="R" title="Row (1 = first)" value={(n.gridRow ?? 0) + 1} mixed={!pinned} min={1} max={200} decimals={0} onChange={(v) => ap.set({ gridRow: Math.round(v) - 1, gridCol: n.gridCol ?? 0 })} />
+          {pinned ? <button className="h-7 rounded-[5px] px-1.5 text-[10.5px] text-[#9a9a9a] hover:bg-[#3a3a3a] hover:text-white" title="Back to auto placement" onClick={() => ap.set({ gridCol: undefined, gridRow: undefined })}>Auto</button> : <span className="px-1.5 text-[10.5px] text-[#8c8c8c]">Auto</span>}
+        </div>
+      </>
     );
   }
   if (!parent || parent.layout === 'NONE' || parent.layout === 'GRID' || n.absolute) return null;
@@ -814,6 +903,241 @@ function ChildFlow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   );
 }
 
+/** Figma's grid tile: the C × R dimensions in place of the alignment pad; click for the dimensions picker. */
+function GridTile({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
+  const [at, setAt] = useState<DOMRect | null>(null);
+  const [hover, setHover] = useState<{ c: number; r: number } | null>(null);
+  const cols = n.gridCols ?? 2;
+  const geo = gridGeometry.get(n.id);
+  const rows = Math.max(n.gridRows ?? 1, geo?.h.length ?? 1);
+  const C = Math.max(8, cols);
+  const R = Math.max(6, rows);
+  const pick = (c: number, r: number) => {
+    ctx.store.edit((d) => setGridDims(d, n.id, c, r));
+    setAt(null);
+  };
+  useEscape(!!at, () => setAt(null));
+  const shown = hover ?? { c: cols, r: rows };
+  return (
+    <div>
+      <Sub>Grid</Sub>
+      <button
+        data-grid-tile
+        title="Grid dimensions"
+        className="relative mt-2 grid size-[76px] overflow-hidden rounded-[5px] border border-[#444] bg-[#2c2c2c] hover:border-[#5a5a5a]"
+        style={{ gridTemplateColumns: `repeat(${Math.min(cols, 6)}, 1fr)`, gridTemplateRows: `repeat(${Math.min(rows, 6)}, 1fr)` }}
+        onClick={(e) => setAt(at ? null : e.currentTarget.getBoundingClientRect())}
+      >
+        {Array.from({ length: Math.min(cols, 6) * Math.min(rows, 6) }, (_, i) => (
+          <span key={i} className="border-b border-r border-[#3a3a3a]" />
+        ))}
+        <span className="absolute inset-0 grid place-items-center text-[11px] text-white">
+          <span className="rounded bg-[#2c2c2c] px-1">
+            {cols} × {rows}
+          </span>
+        </span>
+      </button>
+      {at &&
+        createPortal(
+          <>
+            <div className="fixed inset-0 z-[69]" onPointerDown={() => setAt(null)} />
+            <div data-grid-picker data-board-popover className="fixed z-[70] rounded-[13px] bg-[#2c2c2c] p-3 text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left: Math.max(8, at.left - 8), top: Math.min(at.bottom + 6, window.innerHeight - (R * 18 + 90)) }} onPointerDown={(e) => e.stopPropagation()} onMouseLeave={() => setHover(null)}>
+              <div className="mb-2 text-[11px] text-[#b3b3b3]" data-grid-picker-label>
+                {shown.c} × {shown.r}
+              </div>
+              <div className="grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${C}, 16px)` }}>
+                {Array.from({ length: C * R }, (_, i) => {
+                  const c = (i % C) + 1;
+                  const r = Math.floor(i / C) + 1;
+                  const on = c <= shown.c && r <= shown.r;
+                  return <button key={i} data-grid-cell={`${c}x${r}`} aria-label={`${c} by ${r}`} className="size-4 rounded-[3px] border" style={{ borderColor: on ? '#0D99FF' : '#4a4a4a', background: on ? 'rgba(13,153,255,0.3)' : 'transparent' }} onMouseEnter={() => setHover({ c, r })} onClick={() => pick(c, r)} />;
+                })}
+              </div>
+              <button
+                data-grid-settings-open
+                className="mt-3 flex h-7 w-full items-center justify-center rounded-[5px] text-[11px] text-white hover:bg-[#3a3a3a]"
+                onClick={() => {
+                  setAt(null);
+                  gridUI.set({ node: n.id, track: null });
+                }}
+              >
+                Open grid settings
+              </button>
+            </div>
+          </>,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+/** Figma's grid settings: the Design panel becomes a Columns / Rows table with a sizing menu and value per track. */
+function GridSettings({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
+  const ap = useApply(ctx, [n.id]);
+  const ui = useGridUI();
+  const geo = gridGeometry.get(n.id);
+  const nCols = n.gridColSizes?.length || n.gridCols || 2;
+  const nRows = Math.max(n.gridRowSizes?.length ?? 0, n.gridRows ?? 1, geo?.h.length ?? 1);
+  const colTracks: GridTrack[] = Array.from({ length: nCols }, (_, i) => n.gridColSizes?.[i] ?? { type: 'FLEX', value: 1 });
+  const rowTracks: GridTrack[] = Array.from({ length: nRows }, (_, i) => n.gridRowSizes?.[i] ?? (n.gridRowSizes?.length ? { type: 'HUG', value: 0 } : { type: n.sizeV === 'HUG' ? 'HUG' : 'FLEX', value: 1 }));
+  const setTracks = (axis: 'col' | 'row', t: GridTrack[], live = false) => {
+    const flexOnly = t.every((x) => x.type === 'FLEX' && x.value === 1);
+    const patch: Partial<BNode> = axis === 'col' ? { gridColSizes: flexOnly ? undefined : t, gridCols: t.length } : { gridRowSizes: flexOnly ? undefined : t, gridRows: t.length };
+    (live ? ap.setLive : ap.set)(patch);
+  };
+  const section = (axis: 'col' | 'row') => {
+    const tracks = axis === 'col' ? colTracks : rowTracks;
+    const sizes = axis === 'col' ? geo?.w : geo?.h;
+    const upd = (i: number, t: GridTrack, live = false) => setTracks(axis, tracks.map((x, j) => (j === i ? t : x)), live);
+    return (
+      <div className="border-b px-3 py-3" style={{ borderColor: C.line }} data-grid-section={axis}>
+        <div className="mb-2 flex items-center text-[11px] font-semibold text-white">
+          {axis === 'col' ? 'Columns' : 'Rows'}
+          <span className="ml-auto">
+            <AddBtn title={`Add ${axis === 'col' ? 'column' : 'row'}`} onClick={() => setTracks(axis, [...tracks, { type: 'FLEX', value: 1 }])} />
+          </span>
+        </div>
+        <div className="flex flex-col gap-1">
+          {tracks.map((t, i) => {
+            const on = ui?.track?.axis === axis && ui.track.i === i;
+            return (
+              <div key={i} data-grid-track={`${axis}${i}`} className="grid grid-cols-[18px_1fr_1fr_24px] items-center gap-1.5 rounded-[5px] px-1 py-0.5" style={{ background: on ? 'rgba(13,153,255,0.18)' : undefined }} onPointerDown={() => gridUI.set({ node: n.id, track: { axis, i } })}>
+                <span className="text-center text-[11px] text-[#b3b3b3]">{i + 1}</span>
+                <Select
+                  value={t.type}
+                  options={[
+                    { value: 'FLEX', label: 'Fill' },
+                    { value: 'HUG', label: 'Hug' },
+                    { value: 'FIXED', label: 'Fixed' },
+                  ]}
+                  onChange={(v) => upd(i, v === 'FIXED' ? { type: 'FIXED', value: Math.round(sizes?.[i] ?? 100) } : v === 'FLEX' ? { type: 'FLEX', value: 1 } : { type: 'HUG', value: 0 })}
+                  width="100%"
+                />
+                {t.type === 'HUG' ? (
+                  <div className="flex h-7 items-center rounded-[5px] px-2 text-[11px] text-[#8c8c8c]" style={{ background: C.field }}>
+                    Auto
+                  </div>
+                ) : (
+                  <NumField value={t.value} min={t.type === 'FLEX' ? 0.1 : 0} suffix={t.type === 'FLEX' ? 'fr' : undefined} onChange={(v) => upd(i, { ...t, value: v }, true)} onCommit={ap.commit} />
+                )}
+                {tracks.length > 1 ? <RemoveBtn title={`Remove ${axis === 'col' ? 'column' : 'row'}`} onClick={() => setTracks(axis, tracks.filter((_, j) => j !== i))} /> : <span />}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+  useEscape(true, () => gridUI.set(null));
+  return (
+    <div data-grid-settings data-board-popover>
+      <div className="flex h-11 items-center border-b px-3 text-[12px] font-semibold text-white" style={{ borderColor: C.line }}>
+        Grid
+        <button aria-label="Close grid settings" className="ml-auto grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => gridUI.set(null)}>
+          <X size={14} />
+        </button>
+      </div>
+      {section('col')}
+      {section('row')}
+    </div>
+  );
+}
+
+/** Escape closes a panel popover before the canvas sees it. */
+function useEscape(on: boolean, fn: () => void) {
+  const ref = useRef(fn);
+  ref.current = fn;
+  useEffect(() => {
+    if (!on) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('[data-paint-popover]')) return;
+      e.stopImmediatePropagation();
+      ref.current();
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, [on]);
+}
+
+/** Figma's auto layout settings (the sliders icon by the gap): stroke inclusion, canvas stacking, text baseline,
+ *  auto spacing and layout version, each enabled only where it applies. */
+function AutoLayoutSettingsBtn({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
+  const ap = useApply(ctx, [n.id]);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  useEscape(!!at, () => setAt(null));
+  const hz = n.layout === 'H';
+  const doc = ctx.store.doc;
+  const hasText = n.children.some((c) => doc.nodes[c]?.type === 'TEXT' || doc.nodes[c]?.children.some((k) => doc.nodes[k]?.type === 'TEXT'));
+  const baselineOK = hz && hasText;
+  const between = n.mainAlign === 'SPACE_BETWEEN';
+  const W = 240;
+  const row = (label: string, key: string, control: ReactNode, disabled?: boolean) => (
+    <div className="grid grid-cols-[96px_1fr] items-center gap-2 text-[11px]" data-al-setting={key} style={{ opacity: disabled ? 0.45 : 1 }}>
+      <span className="text-[#b3b3b3]">{label}</span>
+      {control}
+    </div>
+  );
+  // the preview: three items in this direction, the stroke and stacking as set
+  const preview = (
+    <div className="grid h-[104px] place-items-center border-b" style={{ borderColor: '#3a3a3a', background: '#262626' }}>
+      <div className="relative flex rounded-[3px]" style={{ flexDirection: hz || n.layout === 'GRID' ? 'row' : 'column', padding: n.strokesIncluded ? 8 : 4, outline: '2px solid #0D99FF', outlineOffset: -2, gap: n.layout === 'GRID' ? 4 : -6, alignItems: n.crossAlign === 'BASELINE' && hz ? 'baseline' : 'flex-start' }}>
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="block size-6 rounded-[3px] border border-[#2c2c2c]" style={{ background: ['#7a7a7a', '#9a9a9a', '#bdbdbd'][i], zIndex: n.reverseZ ? 3 - i : i }} />
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <>
+      <IconBtn title="Auto layout settings" active={!!at} onClick={(e?: React.MouseEvent) => {
+        if (at) return setAt(null);
+        const el = (e?.currentTarget as HTMLElement | undefined) ?? document.querySelector<HTMLElement>('aside [data-al-settings-btn]');
+        const r = el?.getBoundingClientRect();
+        const panel = el?.closest('aside')?.getBoundingClientRect();
+        setAt({ x: panel ? panel.left : (r?.left ?? 900), y: r?.top ?? 200 });
+      }}>
+        <span data-al-settings-btn className="grid place-items-center">
+          <AlSettingsIcon size={13} />
+        </span>
+      </IconBtn>
+      {at &&
+        createPortal(
+          <div data-al-settings data-board-popover data-overlay-ui className="fixed z-[70] overflow-hidden rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left: Math.max(8, at.x - W - 8), top: Math.max(8, Math.min(at.y - 40, window.innerHeight - 360)), width: W }} onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+            <div className="flex h-11 items-center border-b border-[#3a3a3a] pl-4 pr-2 text-[11px] font-semibold">
+              Auto layout settings
+              <button aria-label="Close" className="ml-auto grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => setAt(null)}>
+                <X size={14} />
+              </button>
+            </div>
+            {preview}
+            <div className="flex flex-col gap-2 px-4 py-3">
+              {row('Inside stroke', 'stroke', <Select value={n.strokesIncluded ? 'IN' : 'EX'} options={[{ value: 'IN', label: 'Included' }, { value: 'EX', label: 'Excluded' }]} onChange={(v) => ap.set({ strokesIncluded: v === 'IN' || undefined })} width="100%" />)}
+              {row('Canvas stacking', 'stacking', <Select value={n.reverseZ ? 'FIRST' : 'LAST'} options={[{ value: 'FIRST', label: 'First on top' }, { value: 'LAST', label: 'Last on top' }]} onChange={(v) => ap.set({ reverseZ: v === 'FIRST' || undefined })} width="100%" />)}
+              {row(
+                'Align text baseline',
+                'baseline',
+                <div className="flex justify-end">
+                  <Seg>
+                    <SegBtn title="Off" active={n.crossAlign !== 'BASELINE'} disabled={!baselineOK} onClick={() => ap.set({ crossAlign: n.crossAlign === 'BASELINE' ? 'MIN' : n.crossAlign })}>
+                      <Minus size={12} />
+                    </SegBtn>
+                    <SegBtn title="Align text baseline" active={n.crossAlign === 'BASELINE'} disabled={!baselineOK} onClick={() => ap.set({ crossAlign: 'BASELINE' })}>
+                      <Check size={12} />
+                    </SegBtn>
+                  </Seg>
+                </div>,
+                !baselineOK,
+              )}
+              {row('Auto spacing', 'spacing', <Select value="BETWEEN" options={[{ value: 'BETWEEN', label: 'Between' }]} onChange={() => {}} width="100%" />, !between)}
+              {row('Layout', 'version', <Select value={n.layoutLegacy ? 'LEGACY' : 'UPDATED'} options={[{ value: 'UPDATED', label: 'Updated' }, { value: 'LEGACY', label: 'Legacy' }]} onChange={(v) => ap.set({ layoutLegacy: v === 'LEGACY' || undefined })} width="100%" />)}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
 function AutoLayoutControls({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   const ap = useApply(ctx, [n.id]);
   const [split, setSplit] = useState(n.pad[0] !== n.pad[2] || n.pad[1] !== n.pad[3]);
@@ -826,6 +1150,9 @@ function AutoLayoutControls({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   return (
     <>
       <div className="grid grid-cols-[76px_1fr] gap-2">
+        {grid ? (
+          <GridTile ctx={ctx} n={n} />
+        ) : (
         <div>
           <Sub>Alignment</Sub>
           <div className="mt-2 grid size-[76px] grid-cols-3 grid-rows-3 rounded-[5px] bg-[#383838] p-1">
@@ -846,26 +1173,24 @@ function AutoLayoutControls({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
             })}
           </div>
         </div>
-        <div className="flex flex-col gap-2">
+        )}
+        <div className="flex min-w-0 flex-col gap-2">
           {grid ? (
             <>
-              <Sub>Grid</Sub>
-              <div className="mt-1 grid grid-cols-2 gap-1.5">
-                <NumField label="C" title="Columns" value={n.gridCols ?? 2} min={1} max={48} onChange={(v) => ap.setLive({ gridCols: Math.round(v) })} onCommit={ap.commit} />
-                <NumField label="R" title="Rows (minimum)" value={n.gridRows ?? 1} min={1} max={48} onChange={(v) => ap.setLive({ gridRows: Math.round(v) })} onCommit={ap.commit} />
-                <BindNum ctx={ctx} nodes={[n]} k="gap" label="↔" title="Column gap" value={n.gap} onChange={(v) => ap.setLive({ gap: v })} onCommit={ap.commit} />
-                <BindNum ctx={ctx} nodes={[n]} k="rowGap" label="↕" title="Row gap" value={n.rowGap ?? n.gap} onChange={(v) => ap.setLive({ rowGap: v })} onCommit={ap.commit} />
-              </div>
-              <TrackField label="Columns" tracks={n.gridColSizes} count={n.gridCols ?? 2} onChange={(t) => ap.set({ gridColSizes: t, gridCols: t?.length ?? n.gridCols })} />
-              <TrackField label="Rows" tracks={n.gridRowSizes} count={n.gridRows ?? 1} onChange={(t) => ap.set({ gridRowSizes: t, ...(t ? { gridRows: t.length } : {}) })} />
+              <Sub right={<AutoLayoutSettingsBtn ctx={ctx} n={n} />}>Gap</Sub>
+              <BindNum ctx={ctx} nodes={[n]} k="gap" label={<Columns3 size={11} />} title="Horizontal gap between columns" value={n.gap} onChange={(v) => ap.setLive({ gap: v })} onCommit={ap.commit} />
+              <BindNum ctx={ctx} nodes={[n]} k="rowGap" label={<Rows3 size={11} />} title="Vertical gap between rows" value={n.rowGap ?? n.gap} onChange={(v) => ap.setLive({ rowGap: v })} onCommit={ap.commit} />
             </>
           ) : (
             <>
               <Sub
                 right={
-                  <button className="text-[10.5px] text-[#9a9a9a] hover:text-white" title="Space between" onClick={() => ap.set({ mainAlign: between ? 'MIN' : 'SPACE_BETWEEN' })}>
-                    {between ? 'Auto ✓' : 'Auto'}
-                  </button>
+                  <span className="flex items-center gap-1">
+                    <button className="text-[10.5px] text-[#9a9a9a] hover:text-white" title="Space between" onClick={() => ap.set({ mainAlign: between ? 'MIN' : 'SPACE_BETWEEN' })}>
+                      {between ? 'Auto ✓' : 'Auto'}
+                    </button>
+                    <AutoLayoutSettingsBtn ctx={ctx} n={n} />
+                  </span>
                 }
               >
                 Gap
@@ -882,6 +1207,12 @@ function AutoLayoutControls({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
           )}
         </div>
       </div>
+      {grid && (
+        <>
+          <TrackField label="Columns" tracks={n.gridColSizes} count={n.gridCols ?? 2} onChange={(t) => ap.set({ gridColSizes: t, gridCols: t?.length ?? n.gridCols })} />
+          <TrackField label="Rows" tracks={n.gridRowSizes} count={n.gridRows ?? 1} onChange={(t) => ap.set({ gridRowSizes: t, ...(t ? { gridRows: t.length } : {}) })} />
+        </>
+      )}
       <UsedSpacing ctx={ctx} label="Gap" onPick={(v) => ap.set({ gap: v, ...(n.mainAlign === 'SPACE_BETWEEN' ? { mainAlign: 'MIN' as const } : {}) })} />
       <Sub
         right={
@@ -922,71 +1253,203 @@ function Corners({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
 }
 
 /** Layout guide (UI3's name for layout grids): columns, rows or a square grid. */
+function guideLabel(g: LayoutGuide, n: BNode): string {
+  if (g.type === 'GRID') return `Grid ${g.size}px`;
+  const word = g.type === 'COLUMNS' ? 'column' : 'row';
+  const stretch = (g.align ?? 'STRETCH') === 'STRETCH';
+  const total = g.type === 'COLUMNS' ? n.w : n.h;
+  const track = stretch ? (total - g.margin * 2 - g.gutter * (g.count - 1)) / Math.max(1, g.count) : g.width ?? 0;
+  return `${g.count} ${word}${g.count === 1 ? '' : 's'} (${Math.round(track * 100) / 100}px)`;
+}
+
 function GuidesSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   const ap = useApply(ctx, [n.id]);
-  const [open, setOpen] = useState<string | null>(null);
+  // the guide whose floating editor is open, and the row it opened from
+  const [open, setOpen] = useState<{ id: string; x: number; y: number; h: number; fresh?: boolean } | null>(null);
   const guides = n.guides ?? [];
-  const addGuide = () => ap.set((x) => ({ guides: [...(x.guides ?? []), { id: uid(), type: 'COLUMNS', visible: true, count: 12, gutter: 20, margin: 20, size: 10, color: '#FF0000', opacity: 0.1 }] }));
+  const openFor = (id: string, el: HTMLElement | null, fresh?: boolean) => {
+    const r = el?.getBoundingClientRect();
+    const panel = el?.closest('aside')?.getBoundingClientRect();
+    setOpen({ id, x: panel ? panel.left : (r?.left ?? window.innerWidth - 260), y: r?.top ?? 200, h: r?.height ?? 28, fresh });
+  };
+  // Figma: Add creates "Grid 10px", red at 10%, and opens its editor with Size focused
+  const addGuide = () => {
+    const id = uid();
+    ap.set((x) => ({ guides: [...(x.guides ?? []), { id, type: 'GRID', visible: true, count: 5, gutter: 20, margin: 0, size: 10, color: '#FF0000', opacity: 0.1 }] }));
+    requestAnimationFrame(() => openFor(id, document.querySelector<HTMLElement>(`aside [data-guide-row="${id}"]`), true));
+  };
   const upd = (id: string, patch: Partial<LayoutGuide>, live = false) => (live ? ap.setLive : ap.set)((x) => ({ guides: (x.guides ?? []).map((g) => (g.id === id ? { ...g, ...patch } : g)) }));
+  const cur = open ? guides.find((g) => g.id === open.id) : undefined;
   return (
-    <Section
-      title="Layout guide"
-      onAdd={guides.length ? undefined : addGuide}
-      actions={<AddBtn title="Add layout guide" onClick={addGuide} />}
-    >
+    <Section title="Layout guide" onAdd={guides.length ? undefined : addGuide} actions={<AddBtn title="Add layout guide" onClick={addGuide} />}>
       {guides.map((g) => (
-        <div key={g.id} className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-1">
-            <button className="grid size-7 place-items-center rounded-[5px] hover:bg-[#3a3a3a]" title="Guide settings" onClick={() => setOpen(open === g.id ? null : g.id)}>
-              {g.type === 'GRID' ? <Grid2x2 size={13} /> : g.type === 'COLUMNS' ? <Columns3 size={13} /> : <Rows3 size={13} />}
-            </button>
-            <Select
-              value={g.type}
-              options={[
-                { value: 'COLUMNS', label: `Columns (${g.count})` },
-                { value: 'ROWS', label: `Rows (${g.count})` },
-                { value: 'GRID', label: `Grid (${g.size}px)` },
-              ]}
-              onChange={(v) => upd(g.id, { type: v })}
-              width="100%"
-            />
-            <IconBtn title={g.visible ? 'Hide' : 'Show'} onClick={() => upd(g.id, { visible: !g.visible })}>
-              {g.visible ? <Eye size={13} /> : <EyeOff size={13} />}
-            </IconBtn>
-            <RemoveBtn title="Remove" onClick={() => ap.set((x) => ({ guides: (x.guides ?? []).filter((y) => y.id !== g.id) }))} />
-          </div>
-          {open === g.id && (
-            <div className="grid grid-cols-2 gap-1.5 rounded-[5px] bg-[#232323] p-2">
-              {g.type === 'GRID' ? (
-                <NumField label="▦" title="Size" value={g.size} min={1} onChange={(v) => upd(g.id, { size: v }, true)} onCommit={ap.commit} />
-              ) : (
-                <>
-                  <NumField label="#" title="Count" value={g.count} min={1} max={100} onChange={(v) => upd(g.id, { count: Math.round(v) }, true)} onCommit={ap.commit} />
-                  <NumField label="G" title="Gutter" value={g.gutter} min={0} onChange={(v) => upd(g.id, { gutter: v }, true)} onCommit={ap.commit} />
-                  <NumField label="M" title="Margin" value={g.margin} min={0} onChange={(v) => upd(g.id, { margin: v }, true)} onCommit={ap.commit} />
-                </>
-              )}
-              <div className="col-span-2 flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
-                <Swatch color={g.color} opacity={g.opacity} onPick={(c) => upd(g.id, { color: c }, true)} />
-                <HexField color={g.color} onChange={(c) => upd(g.id, { color: c })} />
-                <span className="text-[11px] text-[#9a9a9a]">{Math.round(g.opacity * 100)}%</span>
-              </div>
-            </div>
-          )}
+        <div key={g.id} data-guide-row={g.id} className="flex items-center gap-1 rounded-[5px]" style={{ background: open?.id === g.id ? 'rgba(13,153,255,0.18)' : undefined }}>
+          <button
+            className="grid size-7 shrink-0 place-items-center rounded-[5px] hover:bg-[#3a3a3a]"
+            title="Guide settings"
+            data-guide-open
+            onClick={(e) => (open?.id === g.id ? setOpen(null) : openFor(g.id, e.currentTarget.closest('[data-guide-row]') as HTMLElement))}
+          >
+            {g.type === 'GRID' ? <Grid2x2 size={13} /> : g.type === 'COLUMNS' ? <Columns3 size={13} /> : <Rows3 size={13} />}
+          </button>
+          <button
+            className="flex h-7 min-w-0 flex-1 items-center rounded-[5px] px-2 text-left text-[11px] text-white hover:bg-[#3a3a3a]"
+            style={{ opacity: g.visible ? 1 : 0.5 }}
+            data-guide-label
+            onClick={(e) => (open?.id === g.id ? setOpen(null) : openFor(g.id, e.currentTarget.closest('[data-guide-row]') as HTMLElement))}
+          >
+            <span className="truncate">{guideLabel(g, n)}</span>
+          </button>
+          <IconBtn title={g.visible ? 'Hide layout guide' : 'Show layout guide'} onClick={() => upd(g.id, { visible: !g.visible })}>
+            {g.visible ? <Eye size={13} /> : <EyeOff size={13} />}
+          </IconBtn>
+          <RemoveBtn
+            title="Remove layout guide"
+            onClick={() => {
+              if (open?.id === g.id) setOpen(null);
+              ap.set((x) => ({ guides: (x.guides ?? []).filter((y) => y.id !== g.id) }));
+            }}
+          />
         </div>
       ))}
-      {guides.length > 0 && <div className="text-[10.5px] text-[#8c8c8c]">⌃G shows or hides every guide</div>}
+      {open && cur && <GuideEditor key={cur.id} n={n} g={cur} at={open} upd={upd} commit={ap.commit} close={() => setOpen(null)} />}
     </Section>
+  );
+}
+
+/** Figma's floating layout-guide editor: type menu + close, then the fields that type has. */
+function GuideEditor({ n, g, at, upd, commit, close }: { n: BNode; g: LayoutGuide; at: { x: number; y: number; h: number; fresh?: boolean }; upd: (id: string, patch: Partial<LayoutGuide>, live?: boolean) => void; commit: () => void; close: () => void }) {
+  const W = 240;
+  const ref = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(at.y);
+  useLayoutEffect(() => {
+    // bottom-aligned with the guide's row, kept on screen (Figma)
+    const h = ref.current?.offsetHeight ?? 160;
+    setTop(Math.max(8, Math.min(at.y + at.h + 40 - h, window.innerHeight - h - 8)));
+  }, [at.y, at.h, g.type, g.align]);
+  useEffect(() => {
+    if (!at.fresh) return;
+    const el = ref.current?.querySelector<HTMLInputElement>('[data-guide-field="size"] input, [data-guide-field="count"] input');
+    el?.focus();
+    el?.select();
+  }, [at.fresh]);
+  useEffect(() => {
+    const k = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape' || document.querySelector('[data-paint-popover]')) return;
+      ev.stopImmediatePropagation();
+      commit();
+      close();
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, [commit, close]);
+  const cols = g.type === 'COLUMNS';
+  const align = g.align ?? 'STRETCH';
+  const total = cols ? n.w : n.h;
+  const stretchTrack = Math.max(1, Math.round(((total - g.margin * 2 - g.gutter * (g.count - 1)) / Math.max(1, g.count)) * 100) / 100);
+  const row = (label: string, field: string, control: ReactNode) => (
+    <div className="grid grid-cols-[72px_1fr] items-center gap-2 text-[11px]" data-guide-field={field}>
+      <span className="text-[#b3b3b3]">{label}</span>
+      {control}
+    </div>
+  );
+  const typeOptions = cols
+    ? [
+        { value: 'MIN' as const, label: 'Left' },
+        { value: 'MAX' as const, label: 'Right' },
+        { value: 'CENTER' as const, label: 'Center' },
+        { value: 'STRETCH' as const, label: 'Stretch' },
+      ]
+    : [
+        { value: 'MIN' as const, label: 'Top' },
+        { value: 'MAX' as const, label: 'Bottom' },
+        { value: 'CENTER' as const, label: 'Center' },
+        { value: 'STRETCH' as const, label: 'Stretch' },
+      ];
+  return createPortal(
+    <div
+      ref={ref}
+      data-guide-editor
+      data-board-popover
+      data-overlay-ui
+      className="fixed z-[70] rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40"
+      style={{ left: Math.max(8, at.x - W - 8), top, width: W }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <div className="flex h-11 items-center gap-1 border-b border-[#3a3a3a] pl-3 pr-2">
+        <Select
+          value={g.type}
+          options={[
+            { value: 'GRID', label: 'Grid' },
+            { value: 'COLUMNS', label: 'Columns' },
+            { value: 'ROWS', label: 'Rows' },
+          ]}
+          onChange={(v) => upd(g.id, v === 'GRID' ? { type: v } : { type: v, align: g.type === 'GRID' ? 'STRETCH' : g.align })}
+          width={92}
+        />
+        <button aria-label="Close" className="ml-auto grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => (commit(), close())}>
+          <X size={14} />
+        </button>
+      </div>
+      <div className="flex flex-col gap-2 px-3 py-3">
+        {g.type === 'GRID' ? (
+          row('Size', 'size', <NumField value={g.size} min={1} max={1000} onChange={(v) => upd(g.id, { size: v }, true)} onCommit={commit} />)
+        ) : (
+          <>
+            {row('Count', 'count', <NumField value={g.count} min={1} max={1000} decimals={0} onChange={(v) => upd(g.id, { count: Math.round(v) }, true)} onCommit={commit} />)}
+          </>
+        )}
+        {row(
+          'Color',
+          'color',
+          <div className="flex h-7 min-w-0 items-center gap-1.5 rounded-[5px] bg-[#383838] px-1.5">
+            <Swatch color={g.color} opacity={g.opacity} onPick={(c) => upd(g.id, { color: c }, true)} onOpacity={(o) => upd(g.id, { opacity: Math.round(o * 100) / 100 }, true)} onCommit={commit} />
+            <div className="min-w-0 flex-1">
+              <HexField color={g.color} onChange={(c) => upd(g.id, { color: c })} />
+            </div>
+            <NumField value={Math.round(g.opacity * 100)} min={0} max={100} decimals={0} suffix="%" width={44} onChange={(v) => upd(g.id, { opacity: v / 100 }, true)} onCommit={commit} />
+          </div>,
+        )}
+        {g.type !== 'GRID' && (
+          <>
+            {row('Type', 'type', <Select value={align} options={typeOptions} onChange={(v) => upd(g.id, { align: v, ...(v !== 'STRETCH' && g.width == null ? { width: stretchTrack } : {}) })} width="100%" />)}
+            {row(
+              cols ? 'Width' : 'Height',
+              'width',
+              align === 'STRETCH' ? (
+                <div className="flex h-7 items-center rounded-[5px] bg-[#383838] px-2 text-[11px] text-[#8c8c8c]" title="Stretch sizes the tracks to fill">
+                  Auto
+                </div>
+              ) : (
+                <NumField value={g.width ?? stretchTrack} min={1} max={10000} onChange={(v) => upd(g.id, { width: v }, true)} onCommit={commit} />
+              ),
+            )}
+            {row(align === 'STRETCH' ? 'Margin' : 'Offset', 'offset', <NumField value={align === 'CENTER' ? 0 : g.margin} min={0} max={10000} disabled={align === 'CENTER'} onChange={(v) => upd(g.id, { margin: v }, true)} onCommit={commit} />)}
+            {row('Gutter', 'gutter', <NumField value={g.gutter} min={0} max={10000} onChange={(v) => upd(g.id, { gutter: v }, true)} onCommit={commit} />)}
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }
 
 /** Pressing F shows Figma's frame presets in place of the design properties. */
 function FramePresets({ ctx }: { ctx: EditorCtx }) {
   const st = ctx.store;
-  const [open, setOpen] = useState<string | null>('Desktop');
+  // Figma opens the Phone list first
+  const [open, setOpen] = useState<string | null>('Phone');
   const add = (name: string, w: number, h: number) => {
     const doc = st.docRef.current;
     const page = st.pageRef.current;
+    // Figma: with a frame selected, a preset resizes that frame instead of adding one
+    const picked = st.selRef.current.length === 1 ? doc.nodes[st.selRef.current[0]] : null;
+    if (picked && picked.type === 'FRAME') {
+      st.edit((d) => setProps(d, picked.id, { w, h }));
+      st.setTool('MOVE');
+      return;
+    }
     const tops = childrenOf(doc, page).map((id) => doc.nodes[id]).filter(Boolean);
     // to the right of everything on the page, top-aligned with the first row — where Figma puts it
     let x: number;
@@ -1014,16 +1477,18 @@ function FramePresets({ ctx }: { ctx: EditorCtx }) {
       <div className="px-4 pb-2 pt-3 text-[13px] font-semibold">Frame</div>
       {FRAME_PRESETS.map((g) => (
         <div key={g.group} className="border-b" style={{ borderColor: C.line }}>
-          <button className="flex h-10 w-full items-center gap-2 px-3 text-left text-[12px] text-white hover:bg-[#333]" onClick={() => setOpen(open === g.group ? null : g.group)}>
-            <span className="w-3 text-[9px] text-[#b3b3b3]">{open === g.group ? '▼' : '▶'}</span>
+          <button data-preset-group={g.group} aria-expanded={open === g.group} className="flex h-8 w-full items-center gap-1 px-2 text-left text-[11px] text-white hover:bg-[#333]" onClick={() => setOpen(open === g.group ? null : g.group)}>
+            <svg width="12" height="12" viewBox="0 0 12 12" className="shrink-0 text-[#b3b3b3]" style={{ transform: open === g.group ? 'rotate(90deg)' : undefined }}>
+              <path d="M4.5 3.5 8 6l-3.5 2.5Z" fill="currentColor" />
+            </svg>
             {g.group}
           </button>
           {open === g.group && (
             <div className="pb-2">
               {g.items.map(([name, w, h]) => (
-                <button key={name} className="flex h-9 w-full items-center px-3 pl-8 text-left text-[12px] text-white hover:bg-[#383838]" onClick={() => add(name, w, h)}>
+                <button key={name} data-preset={name} className="flex h-8 w-full items-center pl-6 pr-4 text-left text-[11px] text-white hover:bg-[#383838]" onClick={() => add(name, w, h)}>
                   <span className="truncate">{name}</span>
-                  <span className="ml-auto pl-3 text-[11px] text-[#9a9a9a] tabular-nums">
+                  <span className="ml-auto pl-3 text-[11px] text-[#8c8c8c] tabular-nums">
                     {w}×{h}
                   </span>
                 </button>
@@ -1235,10 +1700,19 @@ function SingleHeader({ ctx, n, nodes }: { ctx: EditorCtx; n: BNode; nodes: BNod
           <span className="truncate">{title}</span>
         )}
         <div className="ml-auto flex items-center">
-          <IconBtn title="Copy CSS" onClick={() => runAction(ctx, 'edit.copyCss')}>
-            <Code2 size={14} />
-          </IconBtn>
-          {!compish && n.type !== 'SECTION' && !insideInst && <ComponentMenu ctx={ctx} nodes={nodes} />}
+          {n.type === 'SECTION' ? (
+            // Figma: a section's header carries its Dev Mode status
+            <IconBtn title={n.devStatus === 'READY_FOR_DEV' ? 'Ready for dev — mark as completed' : n.devStatus === 'COMPLETED' ? 'Completed — clear status' : 'Mark as ready for dev'} active={!!n.devStatus} onClick={() => runAction(ctx, 'sec.devStatus')}>
+              <span data-dev-status={n.devStatus ?? ''} className="grid place-items-center" style={{ color: n.devStatus === 'READY_FOR_DEV' ? '#14AE5C' : undefined }}>
+                {n.devStatus === 'COMPLETED' ? <Check size={14} /> : <Code2 size={14} />}
+              </span>
+            </IconBtn>
+          ) : (
+            <IconBtn title="Copy CSS" onClick={() => runAction(ctx, 'edit.copyCss')}>
+              <Code2 size={14} />
+            </IconBtn>
+          )}
+          {!compish && n.type !== 'SECTION' && n.type !== 'SLICE' && !insideInst && <ComponentMenu ctx={ctx} nodes={nodes} />}
           {/* Figma: Add variant beside a standalone main component's name (it becomes a set) */}
           {n.type === 'COMPONENT' && !ownSet && !insideInst && (
             <IconBtn title="Add variant" onClick={() => runAction(ctx, 'cmp.addVariant')}>
@@ -1401,8 +1875,19 @@ function TextSection({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
   const ap = useApply(ctx, nodes.map((n) => n.id));
   const n = nodes[0];
   const same = <K extends keyof BNode>(k: K) => nodes.every((x) => x[k] === n[k]);
-  const fonts = FONTS.includes(n.fontFamily ?? '') ? FONTS : [n.fontFamily ?? 'Inter', ...FONTS];
   const [picker, setPicker] = useState<{ x: number; y: number } | null>(null);
+  const [fontPop, setFontPop] = useState<{ x: number; y: number } | null>(null);
+  const [axesPop, setAxesPop] = useState<{ x: number; y: number } | null>(null);
+  const fontInfo = fontEntry(n.fontFamily ?? 'Inter');
+  useEffect(() => loadFont(n.fontFamily ?? 'Inter'), [n.fontFamily]);
+  // Figma's style list: the family's weights, each with its italic where the family has one
+  const styleWeights = fontInfo?.weights.length ? fontInfo.weights : WEIGHTS.map((w) => w.value);
+  const wName = (w: number) => WEIGHTS.find((x) => x.value === w)?.label ?? (w >= 950 ? 'Extra Black' : `${w}`);
+  const styleOptions = [
+    ...styleWeights.flatMap((w) => [{ value: `${w}`, label: wName(w) }, ...(fontInfo?.italic !== false ? [{ value: `${w}i`, label: w === 400 ? 'Italic' : `${wName(w)} Italic` }] : [])]),
+  ];
+  const curStyle = `${n.fontWeight ?? 400}${n.italic ? 'i' : ''}`;
+  if (!styleOptions.some((o) => o.value === curStyle)) styleOptions.push({ value: curStyle, label: `${wName(n.fontWeight ?? 400)}${n.italic ? ' Italic' : ''}` });
   const style = n.textStyle ? ctx.store.doc.system?.text.find((t) => t.id === n.textStyle) : undefined;
   const resizing = n.sizeH === 'HUG' ? 'AUTO_W' : n.sizeV === 'HUG' ? 'AUTO_H' : 'FIXED';
   return (
@@ -1441,10 +1926,50 @@ function TextSection({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
           <RectangleHorizontal size={14} />
         </SegBtn>
       </Seg>
-      {n.vars?.fontFamily ? null : <Select value={n.fontFamily ?? 'Inter'} mixed={!same('fontFamily')} options={fonts.map((f) => ({ value: f, label: f }))} onChange={(v) => ap.set({ fontFamily: v })} width="100%" />}
+      {n.vars?.fontFamily ? null : (
+        <div className="flex items-center gap-1">
+          <button
+            data-font-family
+            className="flex h-7 min-w-0 flex-1 items-center rounded-[5px] border border-transparent px-2 text-left text-[11px] text-white hover:border-[#4a4a4a]"
+            style={{ background: C.field, borderColor: fontPop ? '#0D99FF' : undefined }}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const panel = e.currentTarget.closest('aside')?.getBoundingClientRect();
+              setFontPop(fontPop ? null : { x: panel ? panel.left : r.left, y: r.top });
+            }}
+          >
+            <span className="min-w-0 flex-1 truncate">{same('fontFamily') ? (n.fontFamily ?? 'Inter') : 'Mixed'}</span>
+            {!fontEntry(n.fontFamily ?? 'Inter') && <span className="mr-1 text-[#FBC56B]" title="Missing font">!</span>}
+            <ChevronDown size={11} className="shrink-0 text-[#b3b3b3]" />
+          </button>
+          {fontInfo && (fontInfo.variable || fontInfo.axes.length > 0) && (
+            <IconBtn
+              title="Variable font axes"
+              active={!!axesPop || !!(n.fontAxes && Object.keys(n.fontAxes).length)}
+              onClick={(e?: React.MouseEvent) => {
+                const el = (e?.currentTarget as HTMLElement | undefined) ?? document.querySelector<HTMLElement>('aside [data-font-family]');
+                const r = el?.getBoundingClientRect();
+                const panel = el?.closest('aside')?.getBoundingClientRect();
+                setAxesPop(axesPop ? null : { x: panel ? panel.left : (r?.left ?? 900), y: r?.top ?? 300 });
+              }}
+            >
+              <span data-font-axes-btn className="grid place-items-center">
+                <AlSettingsIcon size={13} />
+              </span>
+            </IconBtn>
+          )}
+        </div>
+      )}
+      {fontPop && <FontPicker current={n.fontFamily ?? 'Inter'} anchor={fontPop} close={() => setFontPop(null)} onPick={(f) => ap.set((x) => ({ fontFamily: f, fontAxes: undefined, ...(fontEntry(f) && !fontEntry(f)!.variable && !fontEntry(f)!.weights.includes(x.fontWeight ?? 400) ? { fontWeight: fontEntry(f)!.weights.reduce((b, w) => (Math.abs(w - (x.fontWeight ?? 400)) < Math.abs(b - (x.fontWeight ?? 400)) ? w : b)) } : {}) }))} />}
+      {axesPop && fontInfo && <AxesCard family={fontInfo.family} weight={n.fontWeight ?? 400} axes={n.fontAxes} fontSize={n.fontSize ?? 12} anchor={axesPop} close={() => setAxesPop(null)} onChange={(p) => ap.setLive(p as Partial<BNode>)} onCommit={ap.commit} />}
       <StringVar ctx={ctx} nodes={nodes} k="fontFamily" label="Font" empty="Apply font variable" />
       <div className="grid grid-cols-2 gap-2">
-        <Select value={n.fontWeight ?? 400} mixed={!same('fontWeight')} options={WEIGHTS} onChange={(v) => ap.set({ fontWeight: v })} />
+        <Select
+          value={`${n.fontWeight ?? 400}${n.italic ? 'i' : ''}`}
+          mixed={!same('fontWeight') || !same('italic')}
+          options={styleOptions}
+          onChange={(v) => ap.set({ fontWeight: parseInt(v, 10), italic: v.endsWith('i') || undefined })}
+        />
         <BindNum ctx={ctx} nodes={nodes} k="fontSize" title="Font size" value={n.fontSize ?? 16} mixed={!same('fontSize')} min={1} onChange={(v) => ap.setLive({ fontSize: v })} onCommit={ap.commit} />
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -1753,20 +2278,8 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
           ))}
         </div>
       )}
-      {kind === 'strokes' && paints.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          <NumField label="≡" title="Stroke weight" value={n.strokeWeight} min={0} onChange={(v) => ap.setLive({ strokeWeight: v })} onCommit={ap.commit} />
-          <Select
-            value={n.strokeAlign}
-            options={[
-              { value: 'INSIDE', label: 'Inside' },
-              { value: 'CENTER', label: 'Center' },
-              { value: 'OUTSIDE', label: 'Outside' },
-            ]}
-            onChange={(v) => ap.set({ strokeAlign: v })}
-          />
-        </div>
-      )}
+      {kind === 'strokes' && paints.length > 0 && <StrokeRow nodes={nodes} set={ap.set} setLive={ap.setLive} commit={ap.commit} />}
+      {kind === 'strokes' && paints.length > 0 && <LineEnds ctx={ctx} nodes={nodes} />}
       <input
         ref={imgInput}
         type="file"
@@ -1786,38 +2299,33 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
   );
 }
 
-const FX_KINDS: { value: Effect['type']; label: string }[] = [
-  { value: 'DROP_SHADOW', label: 'Drop shadow' },
-  { value: 'INNER_SHADOW', label: 'Inner shadow' },
-  { value: 'SMOOTH_SHADOW', label: 'Beautiful shadow' },
-  { value: 'LAYER_BLUR', label: 'Layer blur' },
-  { value: 'BACKGROUND_BLUR', label: 'Background blur' },
-  { value: 'NOISE', label: 'Noise' },
-  { value: 'GLASS', label: 'Glass' },
-];
 /** Sensible starting values when an effect changes kind, as Figma and the Beautiful Shadows plugin give. */
 function retype(e: Effect, v: Effect['type']): Partial<Effect> {
   return {
     type: v,
     ...(v === 'SMOOTH_SHADOW' ? { angle: e.angle ?? 180, distance: e.distance ?? 18, intensity: e.intensity ?? 0.1, softness: e.softness ?? 0.15 } : {}),
     // each kind starts from its own valid values; a field one kind uses (size) never leaks into another
-    ...(v === 'NOISE' ? { size: e.type === 'NOISE' ? (e.size ?? 2) : 2, amount: e.type === 'NOISE' ? (e.amount ?? 0.5) : 0.5, opacity: e.type === 'NOISE' ? e.opacity : 0.25 } : {}),
+    ...(v === 'NOISE' ? { size: e.type === 'NOISE' ? (e.size ?? 0.5) : 0.5, amount: e.type === 'NOISE' ? (e.amount ?? 1) : 1, opacity: e.type === 'NOISE' ? e.opacity : 0.25, noiseType: e.noiseType ?? 'MONO' } : {}),
+    ...(v === 'TEXTURE' ? { size: e.type === 'TEXTURE' ? (e.size ?? 0.5) : 0.5, blur: e.type === 'TEXTURE' ? e.blur : 4 } : {}),
     ...(v === 'GLASS' ? { blur: e.type === 'GLASS' ? e.blur : 12, size: e.type === 'GLASS' ? (e.size ?? 0.5) : 0.5, opacity: e.type === 'GLASS' ? e.opacity : 0.2 } : {}),
     ...(v === 'LAYER_BLUR' || v === 'BACKGROUND_BLUR' ? { blur: e.blur || 4 } : {}),
   };
 }
-function FxGlyph({ type }: { type: Effect['type'] }) {
-  if (type === 'NOISE') return <span className="size-3 rounded-[3px] border border-white/60" style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,.7) 0.6px, transparent 0.8px)', backgroundSize: '3px 3px' }} />;
-  if (type === 'GLASS') return <span className="size-3 rounded-[3px] border border-white/70 bg-white/20" />;
-  if (type.includes('BLUR')) return <span className="size-3 rounded-[3px] border border-white/60" style={{ filter: 'blur(1px)' }} />;
-  return <span className="size-3 rounded-[3px] border border-white/60" style={{ boxShadow: type === 'INNER_SHADOW' ? 'inset 1px 1px 0 rgba(255,255,255,.5)' : type === 'SMOOTH_SHADOW' ? '0 2px 3px rgba(255,255,255,.45)' : '1px 1px 0 rgba(255,255,255,.5)' }} />;
-}
-
 /** Figma's effect settings card, beside the panel: one kind's controls, with the kind in its header. */
 function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ctx: EditorCtx; node: BNode; e: Effect; anchor: { x: number; y: number }; close: () => void; upd: (id: string, patch: Partial<Effect>, live?: boolean) => void; commit: () => void; onPickVar: (id: string, x: number, y: number) => void }) {
-  const W = 268;
+  const W = 240;
   // the card is movable by its header (Figma's is), and non-modal: the canvas stays usable, its handles included
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<number | null>(null);
+  const [fxMenu, setFxMenu] = useState<{ which: 'type' | 'blend'; at: DOMRect } | null>(null);
+  // Figma places the card beside the panel level with the row, lifted so it stays inside the window
+  useLayoutEffect(() => {
+    const h = cardRef.current?.offsetHeight ?? 0;
+    let t = anchor.y - 16;
+    if (t + h > window.innerHeight - 16) t = anchor.y + 28 - h;
+    setFit(Math.max(8, Math.min(t, window.innerHeight - 16 - h)));
+  }, [anchor.y, e.type, e.noiseType, e.blurType]);
   const dragRef = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
   const headerDrag = (ev: React.PointerEvent) => {
     ev.stopPropagation();
@@ -1837,6 +2345,8 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
       if (ev.key !== 'Escape') return;
       // a colour popover opened from this card is on top: it closes first, this card stays
       if (document.querySelector('[data-paint-popover]')) return;
+      // a menu opened from this card closes first
+      if (document.querySelector('[data-fig-menu]')) return;
       // Escape is being recorded as a key trigger
       if (document.querySelector('[data-key-capture]')) return;
       ev.stopImmediatePropagation();
@@ -1846,10 +2356,10 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
     window.addEventListener('keydown', k, true);
     return () => window.removeEventListener('keydown', k, true);
   }, [commit, close]);
-  const left = pos ? pos.x : Math.max(8, anchor.x - W - 14);
-  const top = pos ? pos.y : Math.max(8, Math.min(anchor.y - 12, window.innerHeight - 420));
-  const row = (label: string, control: ReactNode) => (
-    <div className="grid grid-cols-[64px_1fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+  const left = pos ? pos.x : Math.max(8, anchor.x - 16 - W - 1);
+  const top = pos ? pos.y : (fit ?? Math.max(8, anchor.y - 16));
+  const row = (label: string, control: ReactNode, key?: string) => (
+    <div key={key} data-fx-row={label || undefined} className="grid grid-cols-[72px_minmax(0,1fr)] items-center text-[11px] text-[#e6e6e6]">
       <span className="text-[#b3b3b3]">{label}</span>
       {control}
     </div>
@@ -1869,8 +2379,25 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
     const map = { down: [{ x: 0.5, y: 0 }, { x: 0.5, y: 1 }], up: [{ x: 0.5, y: 1 }, { x: 0.5, y: 0 }], right: [{ x: 0, y: 0.5 }, { x: 1, y: 0.5 }], left: [{ x: 1, y: 0.5 }, { x: 0, y: 0.5 }] } as const;
     set({ startOffset: map[d][0], endOffset: map[d][1] });
   };
+  const colour2Row = (
+    <div data-fx-colour2 className="flex h-7 min-w-0 items-center gap-1 rounded-[5px] bg-[#383838] pl-1.5">
+      <Swatch color={e.color2 ?? '#ffffff'} opacity={e.opacity2 ?? 0.25} onPick={(c) => live({ color2: c })} onCommit={commit} />
+      <HexField color={e.color2 ?? '#ffffff'} onChange={(c) => set({ color2: c })} />
+      <div className="shrink-0">
+        <NumField value={Math.round((e.opacity2 ?? 0.25) * 100)} suffix="%" decimals={0} min={0} max={100} width={56} onChange={(v) => live({ opacity2: v / 100 })} onCommit={commit} />
+      </div>
+    </div>
+  );
+  const blendable = e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW' || e.type === 'NOISE' || e.type === 'SMOOTH_SHADOW';
+  const isNoise = e.type === 'NOISE';
+  const sizeRows = (label: string) => (
+    <>
+      {row(label, <NumField label="X" value={e.size ?? 0.5} decimals={2} min={0.1} max={100} onChange={(v) => live({ size: v, sizeY: undefined })} onCommit={commit} />, 'sx')}
+      {row('', <NumField label="Y" value={e.sizeY ?? e.size ?? 0.5} decimals={2} disabled onChange={() => {}} />, 'sy')}
+    </>
+  );
   const colourRow = (
-    <div className="flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
+    <div className="flex h-7 min-w-0 items-center gap-1 rounded-[5px] bg-[#383838] pl-1.5">
       <Swatch color={e.color} opacity={e.opacity} onPick={(c) => live({ color: c, colorVar: undefined })} onCommit={commit} />
       {e.colorVar && ctx.store.doc.variables?.vars.find((x) => x.id === e.colorVar) ? (
         <button className="min-w-0 flex-1 truncate text-left text-[11px]" title="Colour variable — click to detach" onClick={() => set({ colorVar: undefined })}>
@@ -1884,26 +2411,60 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
           <Hexagon size={11} />
         </button>
       )}
-      <NumField value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} width={54} onChange={(v) => live({ opacity: v / 100 })} onCommit={commit} />
+      <div className="shrink-0">
+        <NumField value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} width={56} onChange={(v) => live({ opacity: v / 100 })} onCommit={commit} />
+      </div>
     </div>
   );
   return (
     <>
-      <div data-fx-popover className="fixed z-[71] flex flex-col gap-2 rounded-[10px] bg-[#2c2c2c] p-3 text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left, top, width: W }} onPointerDown={(ev) => ev.stopPropagation()}>
-        <div data-fx-handle-bar className="-mx-1 -mt-1 flex h-8 cursor-grab items-center gap-1 active:cursor-grabbing" onPointerDown={headerDrag}>
-          <FxGlyph type={e.type} />
-          <div className="min-w-0 flex-1" onPointerDown={(ev) => ev.stopPropagation()}>
-            <Select value={e.type} options={FX_KINDS} onChange={(v) => set(retype(e, v))} width="100%" />
-          </div>
-          <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" aria-label="Close" onClick={() => (commit(), close())}>
-            ×
+      <div ref={cardRef} data-fx-popover className="fixed z-[71] flex flex-col rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left, top, width: W }} onPointerDown={(ev) => ev.stopPropagation()}>
+        {/* Figma's header: the kind as a dropdown label, the effect's blend mode, close — and the header moves the card */}
+        <div data-fx-handle-bar className="flex h-10 cursor-grab items-center gap-1 border-b border-[#3a3a3a] pl-3 pr-2 active:cursor-grabbing" onPointerDown={headerDrag}>
+          <span className="grid size-4 place-items-center text-[#e6e6e6]">
+            <FxIcon type={e.type} />
+          </span>
+          <button type="button" data-fx-type className="flex h-6 items-center gap-1 rounded-[5px] px-1 text-[11px] font-medium text-white hover:bg-[#3a3a3a]" onPointerDown={(ev) => ev.stopPropagation()} onClick={(ev) => setFxMenu({ which: 'type', at: ev.currentTarget.getBoundingClientRect() })}>
+            {fxLabel(e.type)}
+            <ChevronDown size={11} className="text-[#b3b3b3]" />
+          </button>
+          <span className="flex-1" />
+          {blendable && (
+            <button type="button" title="Blend mode" aria-label="Blend mode" data-fx-blend-open={e.blend ?? 'normal'} className="grid size-6 place-items-center rounded-[5px] text-[#e6e6e6] hover:bg-[#3a3a3a]" style={e.blend && e.blend !== 'normal' ? { color: '#0d99ff' } : undefined} onPointerDown={(ev) => ev.stopPropagation()} onClick={(ev) => setFxMenu({ which: 'blend', at: ev.currentTarget.getBoundingClientRect() })}>
+              <Droplet size={13} />
+            </button>
+          )}
+          <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" aria-label="Close" onPointerDown={(ev) => ev.stopPropagation()} onClick={() => (commit(), close())}>
+            <X size={14} />
           </button>
         </div>
+        {fxMenu?.which === 'type' && <EffectTypeMenu at={fxMenu.at} align="left" showShader={false} current={e.type} close={() => setFxMenu(null)} onPick={(t) => set(retype(e, t))} />}
+        {fxMenu?.which === 'blend' && (
+          <FigMenu at={fxMenu.at} onClose={() => setFxMenu(null)} align="right" width={150} label="Effect blend mode">
+            {BLEND_GROUPS.map((g, gi) => (
+              <div key={gi} className={gi > 0 ? 'mt-1 border-t border-[#383838] pt-1' : ''}>
+                {g
+                  .filter((b) => b.id !== 'pass-through')
+                  .map((b) => (
+                    <FigItem key={b.id} on={(e.blend ?? 'normal') === b.id} onClick={() => (setFxMenu(null), set({ blend: b.id === 'normal' ? undefined : b.id }))}>
+                      {b.label}
+                    </FigItem>
+                  ))}
+              </div>
+            ))}
+          </FigMenu>
+        )}
+        <div className="flex flex-col gap-2 p-4">
         {(e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && (
           <>
-            {row('Position', <div className="grid grid-cols-2 gap-1.5"><NumField label="X" value={e.x} onChange={(v) => live({ x: v })} onCommit={commit} /><NumField label="Y" value={e.y} onChange={(v) => live({ y: v })} onCommit={commit} /></div>)}
-            {row('Blur', <NumField value={e.blur} min={0} onChange={(v) => live({ blur: v })} onCommit={commit} />)}
-            {row('Spread', <NumField value={e.spread} onChange={(v) => live({ spread: v })} onCommit={commit} />)}
+            {/* Figma stacks X over Y */}
+            {row('Position', <NumField label="X" value={e.x} onChange={(v) => live({ x: v })} onCommit={commit} />, 'px')}
+            {row('', <NumField label="Y" value={e.y} onChange={(v) => live({ y: v })} onCommit={commit} />, 'py')}
+            {row('Blur', <NumField label="⁘" title="Blur" value={e.blur} min={0} onChange={(v) => live({ blur: v })} onCommit={commit} />)}
+            {(() => {
+              const ok = e.type === 'INNER_SHADOW' || spreadAllowed(node);
+              return row('Spread', <div title={ok ? undefined : "Spread needs a layer with a visible fill"} data-fx-spread={ok ? 'on' : 'off'}><NumField label="☼" title="Spread" value={ok ? e.spread : 0} disabled={!ok} onChange={(v) => live({ spread: v })} onCommit={commit} /></div>);
+            })()}
             {row('Color', colourRow)}
           </>
         )}
@@ -1946,11 +2507,40 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
             )}
           </>
         )}
-        {e.type === 'NOISE' && (
+        {isNoise && (
           <>
-            {row('Size', <NumField value={e.size ?? 2} decimals={1} min={0.5} max={16} onChange={(v) => live({ size: v })} onCommit={commit} />)}
-            {row('Amount', <NumField value={Math.round((e.amount ?? 0.5) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ amount: v / 100 })} onCommit={commit} />)}
-            {row('Color', colourRow)}
+            <Seg>
+              {(['MONO', 'DUO', 'MULTI'] as const).map((t) => (
+                <SegBtn key={t} active={(e.noiseType ?? 'MONO') === t} onClick={() => set({ noiseType: t, ...(t === 'DUO' && !e.color2 ? { color2: '#ffffff', opacity2: 0.25 } : {}), ...(t === 'MULTI' && (e.noiseType ?? 'MONO') !== 'MULTI' ? { opacity: 0.15 } : {}), ...(t !== 'MULTI' && e.noiseType === 'MULTI' ? { opacity: 0.25 } : {}) })}>
+                  <span className="text-[11px]" data-noise-mode={t}>
+                    {t === 'MONO' ? 'Mono' : t === 'DUO' ? 'Duo' : 'Multi'}
+                  </span>
+                </SegBtn>
+              ))}
+            </Seg>
+            {sizeRows('Noise size')}
+            {row('Density', <NumField label="⁙" title="Density" value={Math.round((e.amount ?? 0.5) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ amount: v / 100 })} onCommit={commit} />)}
+            {e.noiseType === 'MULTI' ? (
+              row('Opacity', <NumField label="◫" title="Opacity" value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ opacity: v / 100 })} onCommit={commit} />)
+            ) : e.noiseType === 'DUO' ? (
+              <>
+                {row('Colors', colourRow, 'c1')}
+                {row('', colour2Row, 'c2')}
+              </>
+            ) : (
+              row('Color', colourRow)
+            )}
+          </>
+        )}
+        {e.type === 'TEXTURE' && (
+          <>
+            {sizeRows('Size')}
+            {row('Radius', <NumField label="☼" title="Radius" value={e.blur} min={0} onChange={(v) => live({ blur: v })} onCommit={commit} />)}
+            <div className="-mx-4 my-1 border-t border-[#3a3a3a]" />
+            <label className="flex h-6 cursor-pointer items-center gap-2 text-[11px]">
+              <input type="checkbox" data-fx-clip checked={!!e.clipToShape} onChange={(ev) => set({ clipToShape: ev.target.checked || undefined })} className="size-3.5 accent-[#0d99ff]" />
+              Clip to shape
+            </label>
           </>
         )}
         {e.type === 'GLASS' && (
@@ -1961,6 +2551,7 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
           </>
         )}
         {node.type === 'TEXT' && isBlur && <div className="text-[10.5px] text-[#8c8c8c]">Blur applies to the text's layer.</div>}
+        </div>
       </div>
     </>
   );
@@ -2021,7 +2612,26 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
     fxUI.set(null);
   }, [n.id]);
   const fxStyle = n.effectStyle ? ctx.store.doc.system?.effects.find((e) => e.id === n.effectStyle) : undefined;
-  const addEffect = () => ap.set((x) => ({ effects: [...x.effects, { id: uid(), type: 'DROP_SHADOW', visible: true, x: 0, y: 4, blur: 4, spread: 0, color: '#000000', opacity: 0.25 }] }));
+  // Figma: + opens the effect-type menu; choosing a type adds it and opens its settings
+  const addRef = useRef<HTMLButtonElement>(null);
+  const [typeMenu, setTypeMenu] = useState<{ at: DOMRect; id?: string } | null>(null);
+  const [pendingOpen, setPendingOpen] = useState<string | null>(null);
+  const addEffect = () => addRef.current && setTypeMenu({ at: addRef.current.getBoundingClientRect() });
+  const pickNew = (t: Effect['type']) => {
+    const id = uid();
+    ap.set((x) => ({ effects: [...x.effects, newEffect(t, id)] }));
+    setPendingOpen(id);
+  };
+  useEffect(() => {
+    if (!pendingOpen) return;
+    const el = document.querySelector(`[data-effect-id="${pendingOpen}"] [data-effect-open]`) as HTMLElement | null;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setOpen(pendingOpen);
+    fxUI.set({ node: n.id, effect: pendingOpen });
+    setFxAnchor({ x: r.left, y: r.top });
+    setPendingOpen(null);
+  }, [pendingOpen, n.effects, n.id]);
   const upd = (id: string, patch: Partial<Effect>, live = false) => (live ? ap.setLive : ap.set)((x) => ({ effects: x.effects.map((e) => (e.id === id ? { ...e, ...patch } : e)) }));
   return (
     <Section
@@ -2032,10 +2642,13 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
           <IconBtn title="Effect styles" active={!!n.effectStyle} onClick={() => setFxPicker(anchorOf())}>
             <Grid2x2 size={14} />
           </IconBtn>
-          <AddBtn title="Add effect" onClick={addEffect} />
+          <button ref={addRef} type="button" title="Add effect" aria-label="Add effect" data-effect-add className="grid h-7 min-w-7 place-items-center rounded-[5px] px-1 text-[#e6e6e6] transition-colors hover:bg-[#3a3a3a]" style={typeMenu && !typeMenu.id ? { background: '#4a4a4a' } : undefined} onClick={addEffect}>
+            <Plus size={14} />
+          </button>
         </>
       }
     >
+      {typeMenu && <EffectTypeMenu at={typeMenu.at} align={typeMenu.id ? 'left' : 'right'} showShader={!typeMenu.id} current={typeMenu.id ? n.effects.find((e) => e.id === typeMenu.id)?.type : undefined} close={() => setTypeMenu(null)} onPick={(t) => (typeMenu.id ? upd(typeMenu.id, retype(n.effects.find((e) => e.id === typeMenu.id)!, t)) : pickNew(t))} />}
       {shadowPick && (
         <VariablePicker
           ctx={ctx}
@@ -2058,7 +2671,7 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
         </div>
       )}
       {n.effects.map((e) => (
-        <div key={e.id} data-effect-row={e.type} className="flex items-center gap-1">
+        <div key={e.id} data-effect-row={e.type} data-effect-id={e.id} className="flex items-center gap-1">
           <button
             data-effect-open
             className="grid size-7 shrink-0 place-items-center rounded-[5px] hover:bg-[#3a3a3a]"
@@ -2072,9 +2685,12 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
               setFxAnchor({ x: r.left, y: r.top });
             }}
           >
-            <FxGlyph type={e.type} />
+            <FxIcon type={e.type} />
           </button>
-          <Select value={e.type} options={FX_KINDS} onChange={(v) => upd(e.id, retype(e, v))} width="100%" />
+          <button type="button" data-effect-type className="flex h-7 min-w-0 flex-1 items-center gap-1 rounded-[5px] bg-[#383838] px-2 text-left text-[11px] text-white hover:ring-1 hover:ring-[#4a4a4a]" onClick={(ev) => setTypeMenu({ at: ev.currentTarget.getBoundingClientRect(), id: e.id })}>
+            <span className="flex-1 truncate">{fxLabel(e.type)}</span>
+            <ChevronDown size={11} className="text-[#b3b3b3]" />
+          </button>
           <IconBtn title={e.visible ? 'Hide' : 'Show'} onClick={() => upd(e.id, { visible: !e.visible })}>
             {e.visible ? <Eye size={13} /> : <EyeOff size={13} />}
           </IconBtn>
@@ -2084,56 +2700,6 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
       {open && n.effects.find((e) => e.id === open) && fxAnchor && (
         <FxPopover ctx={ctx} node={n} e={n.effects.find((e) => e.id === open)!} anchor={fxAnchor} close={() => (setOpen(null), fxUI.set(null))} upd={upd} commit={ap.commit} onPickVar={(id, x, y) => setShadowPick({ id, x, y })} />
       )}
-    </Section>
-  );
-}
-
-const EXPORT_SCALES = [0.5, 0.75, 1, 1.5, 2, 3, 4];
-/** Figma's order for a new row: the next preset scale not already in use */
-const NEXT_SCALES = [1, 2, 3, 4, 0.5, 0.75, 1.5];
-
-function ExportSection({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
-  // export settings live on the layers (undo, save and reload keep them); with several layers selected the
-  // rows show when they agree, and an edit applies to all of them
-  type Row = NonNullable<BNode['exports']>[number];
-  const first = JSON.stringify(nodes[0]?.exports ?? []);
-  const same = nodes.every((n) => JSON.stringify(n.exports ?? []) === first);
-  const rows: Row[] = same ? (nodes[0]?.exports ?? []) : [];
-  const setRows = (f: (r: Row[]) => Row[]) =>
-    ctx.store.edit((d) => {
-      for (const n of nodes) {
-        const next = f(same ? rows : []);
-        d.mut(n.id).exports = next.length ? next : undefined;
-      }
-    });
-  const addRow = () => setRows((r) => [...r, { scale: NEXT_SCALES.find((v) => !r.some((x) => x.scale === v)) ?? 1, format: 'PNG' }]);
-  const run = async () => {
-    const list = rows.length ? rows : [{ scale: 1, format: 'PNG' as const }];
-    for (const n of nodes)
-      for (const r of list) {
-        try {
-          const blob = await exportNode(ctx.store.docRef.current, n.id, r.format, r.scale);
-          download(blob, `${n.name}${r.scale !== 1 ? `@${r.scale}x` : ''}.${r.format.toLowerCase()}`);
-        } catch (err) {
-          ctx.toast((err as Error).message);
-        }
-      }
-  };
-  return (
-    <Section title="Export" onAdd={rows.length ? undefined : addRow} actions={<AddBtn title="Add export setting" onClick={addRow} />}>
-      {rows.map((r, i) => (
-        <div key={i} className="flex items-center gap-1">
-          <Select value={r.scale} options={EXPORT_SCALES.map((v) => ({ value: v, label: `${v}x` }))} onChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, scale: v } : x)))} width="40%" />
-          <Select value={r.format} options={(['PNG', 'JPG', 'SVG'] as const).map((v) => ({ value: v, label: v }))} onChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, format: v } : x)))} width="40%" />
-          <RemoveBtn title="Remove" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} />
-        </div>
-      ))}
-      <button className="h-7 rounded-[5px] border text-[11px] text-white hover:bg-[#3a3a3a]" style={{ borderColor: C.line }} onClick={run}>
-        Export {nodes.length === 1 ? nodes[0].name : `${nodes.length} layers`}
-      </button>
-      <button className="h-7 rounded-[5px] border text-[11px] hover:bg-[#3a3a3a]" style={{ borderColor: C.purple, color: '#d6bcff' }} onClick={() => runAction(ctx, 'edit.copyFigma')}>
-        Copy for Figma (auto layout)
-      </button>
     </Section>
   );
 }
@@ -2151,12 +2717,13 @@ function PageDesign({ ctx }: { ctx: EditorCtx }) {
     });
   return (
     <div>
-      <Section title="Page">
+      <Section title="Page" actions={<ModeTags ctx={ctx} target={{ kind: 'page', id: page.id }} slot="button" />}>
         <div className="flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
           <Swatch color={page.bg} onPick={setPageBg} />
           <HexField color={page.bg} onChange={setPageBg} />
         </div>
-        <ModeTags ctx={ctx} target={{ kind: 'page', id: page.id }} />
+        {/* Figma: an explicit page mode is a row — collection, its mode, remove */}
+        <ModeTags ctx={ctx} target={{ kind: 'page', id: page.id }} slot="rows" />
       </Section>
       <LocalVariables ctx={ctx} />
       <LocalStyles ctx={ctx} />
@@ -2837,6 +3404,18 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
       </>
     );
   }
+  if ((n.type === 'SECTION' || n.type === 'SLICE') && !reactionsOf(n).length)
+    // Figma: a section (or slice) can't start an interaction; its Prototype tab offers only the prototype settings
+    return (
+      <>
+        <Section title="Interactions" />
+        <div className="border-b px-4 py-3" style={{ borderColor: C.line }}>
+          <button data-show-proto-settings className="h-7 w-full rounded-[5px] border text-[11px] text-white hover:bg-[#3a3a3a]" style={{ borderColor: C.line }} onClick={() => st.setSelection([])}>
+            Show prototype settings
+          </button>
+        </div>
+      </>
+    );
   const reactions = reactionsOf(n);
   const write = (rs: Reaction[]) => st.edit((d) => setProps(d, n.id, { reactions: rs.length ? rs : undefined, link: undefined, linkMode: undefined }));
   const isScreen = screens.includes(n.id);

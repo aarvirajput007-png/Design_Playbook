@@ -284,7 +284,7 @@ export const RemoveBtn = ({ onClick, title }: { onClick: () => void; title: stri
   </IconBtn>
 );
 
-export function Select<T extends string | number>({ value, options, onChange, width, mixed }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; width?: number | string; mixed?: boolean }) {
+export function Select<T extends string | number>({ value, options, onChange, width, mixed }: { value: T; options: { value: T; label: string; disabled?: boolean }[]; onChange: (v: T) => void; width?: number | string; mixed?: boolean }) {
   return (
     <select
       className="h-7 min-w-0 cursor-pointer appearance-none rounded-[5px] border border-transparent px-2 text-[11px] text-white outline-none hover:border-[#4a4a4a] focus:!border-[#0D99FF]"
@@ -298,7 +298,7 @@ export function Select<T extends string | number>({ value, options, onChange, wi
     >
       {mixed && <option value="__mixed">Mixed</option>}
       {options.map((o) => (
-        <option key={String(o.value)} value={String(o.value)}>
+        <option key={String(o.value)} value={String(o.value)} disabled={o.disabled}>
           {o.label}
         </option>
       ))}

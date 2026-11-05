@@ -1,6 +1,7 @@
 /** Project overview: five stage cards, the current handoff, the team rail, the discussion and decision trail. */
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Copy, MessagesSquare, Trash2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Brain, Copy, MessagesSquare, Trash2 } from 'lucide-react';
+import { brainSummary, useBrain } from '../brain/Brain';
 import { copyText } from '../lib/copy';
 import { useToast } from '../lib/toast';
 import { SPECIALISTS, STAGES, STAGE_IDS, type Project, type SpecialistId, type StageId } from './types';
@@ -13,7 +14,7 @@ import { Room } from './Room';
 /** a specialist is at work when a stage they own is working, or a discussion round is running */
 export const isWorking = (p: Project, id: SpecialistId) => p.discussion.status === 'running' || STAGES.some((st) => st.owners.includes(id) && p.stages[st.id].status === 'working');
 
-export function Overview({ p, save, onOpen, onDelete, onStory }: { p: Project; save: SaveState; onOpen: (s: StageId, tab?: string) => void; onDelete: () => void; onStory: () => void }) {
+export function Overview({ p, save, onOpen, onDelete, onStory, onBrain }: { p: Project; save: SaveState; onOpen: (s: StageId, tab?: string) => void; onDelete: () => void; onStory: () => void; onBrain: () => void }) {
   const active = activeStage(p);
   return (
     <div className="flex flex-col gap-5 px-8 pb-12 pt-6 max-lg:px-6">
@@ -23,6 +24,9 @@ export function Overview({ p, save, onOpen, onDelete, onStory }: { p: Project; s
         <div className="ml-auto flex items-center gap-2">
           <button className="btn" onClick={onStory}>
             <BookOpen size={15} /> Storyboard
+          </button>
+          <button className="btn" onClick={onBrain}>
+            <Brain size={15} /> Project brain
           </button>
           <button className="btn" onClick={() => onOpen('deliver', 'discussion')}>
             <MessagesSquare size={15} /> Discussion room
@@ -71,13 +75,14 @@ export function Overview({ p, save, onOpen, onDelete, onStory }: { p: Project; s
         })}
       </ol>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-5">
           <Handoff p={p} s={active} onOpen={onOpen} />
           <div className="grid gap-5 lg:grid-cols-2">
             <DiscussionCard p={p} onOpen={() => onOpen('deliver', 'discussion')} />
             <DecisionTrail p={p} />
           </div>
+          <BrainCard id={p.id} onOpen={onBrain} />
         </div>
         <TeamRail p={p} onOpen={onOpen} />
       </div>
@@ -157,7 +162,7 @@ function Handoff({ p, s, onOpen }: { p: Project; s: StageId; onOpen: (s: StageId
   const block = approvalBlock(p, s);
   const allDone = approvedCount(p) === 5;
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-line bg-[linear-gradient(140deg,#1d2421,#191e1e_55%)] p-7">
+    <section className="relative overflow-hidden rounded-2xl border border-line bg-[linear-gradient(140deg,#1d2421,#191e1e_55%)] p-6">
       <span className="pointer-events-none absolute right-6 top-3 select-none font-display text-[120px] font-medium leading-none tracking-[-0.05em] text-[#c5f48b0d]" aria-hidden>
         0{i + 1}
       </span>
@@ -201,15 +206,15 @@ function Handoff({ p, s, onOpen }: { p: Project; s: StageId; onOpen: (s: StageId
 
 function TeamRail({ p, onOpen }: { p: Project; onOpen: (s: StageId) => void }) {
   return (
-    <aside className="rounded-2xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-5 py-4">
+    <aside className="flex flex-col rounded-2xl border border-line bg-surface">
+      <div className="flex items-center justify-between border-b border-line px-6 py-5">
         <h2 className="font-display text-[18px] font-medium tracking-[-0.01em]">Everyone has a job.</h2>
         <span className="rounded-full border border-line px-2 py-[3px] text-[11px] text-muted">6 specialists</span>
       </div>
       <ul className="flex flex-col">
         {SPECIALISTS.map((s) => (
           <li key={s.id} className="border-b border-line last:border-0">
-            <button className="group flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors hover:bg-hover" onClick={() => onOpen(s.stage)}>
+            <button className="group flex w-full items-start gap-3 px-6 py-3.5 text-left transition-colors hover:bg-hover" onClick={() => onOpen(s.stage)}>
               <Avatar id={s.id} size={40} working={isWorking(p, s.id)} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex items-baseline gap-2">
@@ -237,7 +242,7 @@ function DiscussionCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
     concluded: d.conclusion ? `Concluded: the team recommends Direction ${d.conclusion.recommendation}.` : 'Concluded.',
   }[d.status];
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
+    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
       <div className="flex items-center justify-between">
         <span className="label-caps">Expert discussion</span>
         <span className="font-mono text-[11px] text-muted">{d.rounds.length} / 3 rounds</span>
@@ -255,10 +260,46 @@ function DiscussionCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
   );
 }
 
+/** The project brain in one line: what the Board holds and what the team has learned; drift to decide first. */
+function BrainCard({ id, onOpen }: { id: string; onOpen: () => void }) {
+  const { brain } = useBrain(id);
+  const open = brain ? brain.drift.filter((d) => !brain.decisions[d.id]) : [];
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-6">
+      <div className="flex items-center justify-between gap-3">
+        <span className="label-caps">Project brain</span>
+        <button className="flex items-center gap-1 text-[12.5px] font-medium text-muted hover:text-ink" onClick={onOpen}>
+          Open <ArrowUpRight size={13} />
+        </button>
+      </div>
+      {!brain ? (
+        <p className="text-[13px] text-muted">Reading…</p>
+      ) : (
+        <>
+          <p className="text-[13.5px]">{brainSummary(brain)}</p>
+          {open.length > 0 ? (
+            <ul className="flex flex-col gap-1.5 text-[12.5px] text-muted">
+              {open.slice(0, 3).map((d) => (
+                <li key={d.id} className="flex items-start gap-2">
+                  <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />
+                  {d.title}
+                </li>
+              ))}
+              {open.length > 3 && <li className="pl-3.5">and {open.length - 3} more to decide</li>}
+            </ul>
+          ) : (
+            <p className="text-[12.5px] text-muted">{brain.measured ? 'The Board and the brief agree. Every run reads this before the brief.' : 'Fills in once the design lands on the Board; the brief and kit are already here.'}</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function DecisionTrail({ p }: { p: Project }) {
   const list = [...p.decisions].reverse().slice(0, 5);
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
+    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
       <div className="flex items-center justify-between">
         <span className="label-caps">Decision trail</span>
         <span className="font-mono text-[11px] text-muted">{p.decisions.length}</span>

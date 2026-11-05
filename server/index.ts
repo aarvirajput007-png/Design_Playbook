@@ -1,11 +1,19 @@
+// keys live in a local .env (gitignored); missing file is fine
+try { process.loadEnvFile(); } catch { /* no .env */ }
 import express from 'express';
 import type { DiscoverEntry, IconEntry, LibraryItem, PatternRef, UxLaw } from '../src/types.ts';
 import { readJson, writeJson } from './store.ts';
 import { entryId, getDiscover, tagFor } from './discover.ts';
 import { assetsRouter } from './assets.ts';
+import { logosRouter } from './logos.ts';
 import { trendsRouter } from './trends.ts';
 import { illustrationFamiliesRouter } from './illustrationFamilies.ts';
 import { lessonsRouter } from './lessons.ts';
+import { KITS } from '../src/styles/kits.ts';
+import { tasteToKit, type TasteProfile, type TasteLibrary } from '../src/taste/types.ts';
+import { measureBoard, findDrift } from '../src/brain/measure.ts';
+import { tellFromProject } from '../src/brain/told.ts';
+import { boardIdFor, brainFile, type Brain, type LearnedRule, type DriftDecision, type PatternRule, type ProjectStatus } from '../src/brain/types.ts';
 import { appendFile, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -40,7 +48,7 @@ const PROJECTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const STUDIO_IMG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/studio');
 const projectFile = (id: string) => (/^[a-z0-9-]{1,80}$/.test(id) ? path.join(PROJECTS_DIR, `${id}.json`) : null);
 app.get('/api/projects', async (_req, res) => {
-  const files = (await readdir(PROJECTS_DIR).catch(() => [] as string[])).filter((f) => f.endsWith('.json'));
+  const files = (await readdir(PROJECTS_DIR).catch(() => [] as string[])).filter((f) => f.endsWith('.json') && !f.endsWith('.brain.json'));
   const list = [];
   for (const f of files) {
     try {
@@ -61,6 +69,63 @@ app.get('/api/projects/:id', async (req, res) => {
   } catch {
     res.status(404).json({ error: 'No such project' });
   }
+});
+// The project brain: Told (project + kit + taste) and Measured (the Board) are rebuilt whenever
+// either source changed; Learned rules and drift decisions are the only parts written by hand.
+const PROJECT_ID = /^[a-z0-9][a-z0-9-]*$/i;
+async function kitFor(brand: string | undefined) {
+  if (!brand) return null;
+  const kit = KITS.find((k) => k.id === brand);
+  if (kit) return kit;
+  if (brand.startsWith('taste-')) {
+    const profile = await readJson<TasteProfile | null>(`taste/profiles/${brand.slice(6)}.json`, null);
+    return profile ? tasteToKit(profile) : null;
+  }
+  return null;
+}
+async function loadBrain(id: string, refresh: boolean): Promise<Brain | null> {
+  const project = await readJson<import('../src/studio/types.ts').Project | null>(`projects/${id}.json`, null);
+  if (!project) return null;
+  const board = await readJson<import('../src/board/types.ts').BoardDoc | null>(`boards/${boardIdFor(id)}.json`, null);
+  const prev = await readJson<Brain | null>(brainFile(id), null);
+  const stale = refresh || !prev || prev.projectUpdatedAt !== project.updatedAt || (prev.measured?.boardUpdatedAt ?? null) !== (board?.updatedAt ?? null) || !!board !== !!prev.measured;
+  if (!stale) return prev;
+  const [kit, taste] = await Promise.all([kitFor(project.brand), readJson<TasteLibrary>('taste/references.json', { about: '', references: [] })]);
+  const told = tellFromProject(project, kit, taste.references);
+  const measured = board ? measureBoard(board, told.kit) : null;
+  const brain: Brain = {
+    id,
+    version: 1,
+    told,
+    measured,
+    drift: findDrift(told, measured, board?.grid?.base ?? 4),
+    decisions: prev?.decisions ?? {},
+    learned: prev?.learned ?? [],
+    patterns: prev?.patterns ?? [],
+    status: prev?.status,
+    projectUpdatedAt: project.updatedAt,
+    builtAt: new Date().toISOString(),
+  };
+  await writeJson(brainFile(id), brain);
+  return brain;
+}
+app.get('/api/projects/:id/brain', async (req, res) => {
+  if (!PROJECT_ID.test(req.params.id)) return void res.status(400).json({ error: 'Bad project id' });
+  const brain = await loadBrain(req.params.id, req.query.refresh === '1');
+  if (!brain) return void res.status(404).json({ error: 'No such project' });
+  res.json(brain);
+});
+app.put('/api/projects/:id/brain', express.json({ limit: '4mb' }), async (req, res) => {
+  if (!PROJECT_ID.test(req.params.id)) return void res.status(400).json({ error: 'Bad project id' });
+  const brain = await loadBrain(req.params.id, false);
+  if (!brain) return void res.status(404).json({ error: 'No such project' });
+  const body = req.body as { learned?: LearnedRule[]; decisions?: Record<string, DriftDecision>; patterns?: PatternRule[]; status?: ProjectStatus };
+  if (Array.isArray(body.learned)) brain.learned = body.learned;
+  if (Array.isArray(body.patterns)) brain.patterns = body.patterns;
+  if (body.status && typeof body.status === 'object') brain.status = body.status;
+  if (body.decisions && typeof body.decisions === 'object') brain.decisions = body.decisions;
+  await writeJson(brainFile(req.params.id), brain);
+  res.json(brain);
 });
 app.put('/api/projects/:id', express.json({ limit: '12mb' }), async (req, res) => {
   const file = projectFile(req.params.id);
@@ -499,6 +564,7 @@ app.delete('/api/refs/:component/:index', async (req, res) => {
 
 // mounted before the JSON parser so uploads arrive as raw bytes
 app.use('/api/assets', assetsRouter());
+app.use('/api/logos', logosRouter());
 app.use('/api/trend-talks', trendsRouter());
 app.use('/api/illustration-families', illustrationFamiliesRouter());
 app.use('/api/studio-lessons', lessonsRouter());
@@ -630,6 +696,128 @@ app.post('/api/discover/saved', async (req, res) => {
 app.delete('/api/discover/saved/:id', async (req, res) => {
   const saved = await readJson<DiscoverEntry[]>('discover-saved.json', []);
   await writeJson('discover-saved.json', saved.filter((s) => s.id !== req.params.id));
+  res.json({ ok: true });
+});
+
+/* ---------- Taste: references (pins, images, videos) and the taste profiles read from them ---------- */
+
+const TASTE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/taste');
+const TASTE_REFS = path.join(TASTE_DIR, 'refs');
+const TASTE_PROFILES = path.join(TASTE_DIR, 'profiles');
+type TasteLib = { about: string; references: { id: string; files: string[]; [k: string]: unknown }[] };
+const tasteLib = () => readJson<TasteLib>('taste/references.json', { about: '', references: [] });
+const saveTasteLib = async (lib: TasteLib) => (await mkdir(TASTE_DIR, { recursive: true }), writeJson('taste/references.json', lib));
+const tasteSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ref';
+const MEDIA: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm' };
+
+app.get('/api/taste', async (_req, res) => res.json(await tasteLib()));
+
+app.get('/api/taste/file/:name', async (req, res) => {
+  const name = req.params.name;
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  if (!/^[\w.-]{1,120}$/.test(name) || !MEDIA[ext]) return void res.status(400).end();
+  // range requests let the browser seek inside videos (frame sampling)
+  res.sendFile(path.join(TASTE_REFS, name), { headers: { 'Cache-Control': 'no-cache' } }, (e) => e && !res.headersSent && res.status(404).end());
+});
+
+/** Import a Pinterest pin: its full-size image, its video (if any), title and original source. */
+app.post('/api/taste/refs/pin', express.json(), async (req, res) => {
+  const url = String(req.body?.url ?? '');
+  if (!/^https:\/\/([a-z]{2,3}\.)?(www\.)?pinterest\.[a-z.]+\/pin\/\d+/.test(url) && !/^https:\/\/pin\.it\/\w+/.test(url)) return void res.status(400).json({ error: 'Paste a Pinterest pin link (…pinterest.com/pin/123…)' });
+  try {
+    const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
+    const html = await (await fetch(url, { headers: { 'user-agent': UA } })).text();
+    const meta = (p: string) => html.match(new RegExp(`<meta content="([^"]*)"[^>]*property="og:${p}"`))?.[1]?.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
+    const og = meta('image');
+    if (!og) return void res.status(422).json({ error: 'No image found on that pin' });
+    const imgUrl = og.replace(/\/\d+x\//, '/originals/');
+    const title = (meta('title') ?? 'Pinterest reference').split(/\s\[Video\]|\s\|/)[0].trim().slice(0, 80);
+    const source = meta('see_also') ?? null;
+    const videos = [...new Set(html.match(/https:\/\/v\d?\.pinimg\.com\/videos\/[^"\\]+?\.mp4/g) ?? [])];
+    const pick = videos.find((v) => /\/mc\/720p\//.test(v)) ?? videos.find((v) => /expMp4\/.*_720w\.mp4$/.test(v)) ?? videos.find((v) => /av1Mp4-control-v3\/.*_720w\.mp4$/.test(v)) ?? videos.find((v) => /_720w\.mp4$/.test(v) && !/h265|hevc/.test(v));
+    const lib = await tasteLib();
+    let id = tasteSlug(title);
+    while (lib.references.some((r) => r.id === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
+    await mkdir(TASTE_REFS, { recursive: true });
+    const files: string[] = [];
+    const save = async (u: string, name: string) => {
+      const r = await fetch(u, { headers: { 'user-agent': UA } });
+      if (!r.ok) throw new Error(`${r.status}`);
+      await writeFile(path.join(TASTE_REFS, name), Buffer.from(await r.arrayBuffer()));
+      files.push(`refs/${name}`);
+    };
+    if (pick) await save(pick, `${id}.mp4`).catch(() => {});
+    const ext = imgUrl.split('.').pop()?.toLowerCase().replace(/\?.*/, '') ?? 'jpg';
+    await save(imgUrl, `${id}.${MEDIA[ext] ? ext : 'jpg'}`).catch(() => save(og, `${id}.jpg`));
+    const ref = { id, name: title, kind: pick ? 'video' : 'image', pin: url, source, files, addedAt: new Date().toISOString().slice(0, 10), traits: [], take: [], issues: [], yourRating: null };
+    lib.references.unshift(ref);
+    await saveTasteLib(lib);
+    res.json(ref);
+  } catch (e) {
+    res.status(502).json({ error: `Could not read that pin: ${(e as Error).message}` });
+  }
+});
+
+/** Upload an image or video file as a reference. */
+app.post('/api/taste/refs/upload', express.raw({ type: () => true, limit: '80mb' }), async (req, res) => {
+  const name = String(req.query.name ?? 'reference');
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  if (!MEDIA[ext] || !Buffer.isBuffer(req.body) || !req.body.length) return void res.status(400).json({ error: 'Upload a JPG, PNG, WebP, GIF or MP4' });
+  const lib = await tasteLib();
+  let id = tasteSlug(name.replace(/\.[^.]+$/, ''));
+  while (lib.references.some((r) => r.id === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
+  await mkdir(TASTE_REFS, { recursive: true });
+  await writeFile(path.join(TASTE_REFS, `${id}.${ext}`), req.body);
+  const ref = { id, name: name.replace(/\.[^.]+$/, ''), kind: ext === 'mp4' || ext === 'webm' ? 'video' : 'image', files: [`refs/${id}.${ext}`], addedAt: new Date().toISOString().slice(0, 10), traits: [], take: [], issues: [], yourRating: null };
+  lib.references.unshift(ref);
+  await saveTasteLib(lib);
+  res.json(ref);
+});
+
+/** Edit a reference (rename, rating, note). Files and ids can't change here. */
+app.patch('/api/taste/refs/:id', express.json(), async (req, res) => {
+  const lib = await tasteLib();
+  const r = lib.references.find((x) => x.id === req.params.id);
+  if (!r) return void res.status(404).end();
+  const { id: _i, files: _f, ...patch } = req.body ?? {};
+  Object.assign(r, patch);
+  await saveTasteLib(lib);
+  res.json(r);
+});
+
+app.delete('/api/taste/refs/:id', async (req, res) => {
+  const lib = await tasteLib();
+  const r = lib.references.find((x) => x.id === req.params.id);
+  if (!r) return void res.status(404).end();
+  lib.references = lib.references.filter((x) => x !== r);
+  await saveTasteLib(lib);
+  await Promise.all(r.files.map((f) => unlink(path.join(TASTE_DIR, f)).catch(() => {})));
+  res.json({ ok: true });
+});
+
+const profileFile = (id: string) => (/^[a-z0-9-]{1,60}$/.test(id) ? path.join(TASTE_PROFILES, `${id}.json`) : null);
+app.get('/api/taste/profiles', async (_req, res) => {
+  const files = (await readdir(TASTE_PROFILES).catch(() => [] as string[])).filter((f) => f.endsWith('.json'));
+  const all = await Promise.all(files.map((f) => readFile(path.join(TASTE_PROFILES, f), 'utf8').then((t) => JSON.parse(t)).catch(() => null)));
+  res.json(all.filter(Boolean).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))));
+});
+app.get('/api/taste/profiles/:id', async (req, res) => {
+  const f = profileFile(req.params.id);
+  if (!f) return void res.status(400).end();
+  readFile(f, 'utf8').then((t) => res.type('json').send(t), () => res.status(404).end());
+});
+app.put('/api/taste/profiles/:id', express.json({ limit: '2mb' }), async (req, res) => {
+  const f = profileFile(req.params.id);
+  if (!f || req.body?.id !== req.params.id) return void res.status(400).end();
+  await mkdir(TASTE_PROFILES, { recursive: true });
+  await writeFile(`${f}.tmp`, JSON.stringify(req.body, null, 2) + '\n');
+  await rename(`${f}.tmp`, f);
+  res.json(req.body);
+});
+app.delete('/api/taste/profiles/:id', async (req, res) => {
+  const f = profileFile(req.params.id);
+  if (!f) return void res.status(400).end();
+  await unlink(f).catch(() => {});
   res.json({ ok: true });
 });
 

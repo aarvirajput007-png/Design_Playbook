@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, memo } from 'react';
 import { textCss } from './measure';
 import { stopsOf, type BNode, type BoardDoc, type Paint } from './types';
+import { arcPath, capsOf, lineParts, shapePath } from './shapes';
+import { StrokeOverlay, dashesOf, strokeOverlay, svgStrokeAttrs } from './strokes';
 import { adjustFilter, gradientTurned, hasAdjust, imagePlacement, isRadialKind, linearFromHandles, patternTiles, radialFrame } from './paintgeo';
 
 export function hexA(hex: string, a = 1): string {
@@ -93,7 +95,8 @@ const firstVisible = (ps: Paint[]) => ps.filter((p) => p.visible).slice(-1)[0];
 function shadows(n: BNode): string[] {
   const out: string[] = [];
   const st = firstVisible(n.strokes);
-  if (st && n.strokeWeight > 0) {
+  // dashes, individual sides, joins, profiles, dynamic and brush strokes draw in the stroke overlay (strokes.tsx)
+  if (st && n.strokeWeight > 0 && !strokeOverlay(n)) {
     const c = hexA(st.color, st.opacity);
     const w = n.strokeWeight;
     if (n.strokeAlign === 'INSIDE') out.push(`inset 0 0 0 ${w}px ${c}`);
@@ -102,6 +105,8 @@ function shadows(n: BNode): string[] {
   }
   for (const e of n.effects) {
     if (!e.visible) continue;
+    // a shadow with its own blend mode draws as its own layer (see NodeViewImpl)
+    if ((e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && fxBlended(e)) continue;
     if (e.type === 'DROP_SHADOW') out.push(`${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`);
     if (e.type === 'INNER_SHADOW') out.push(`inset ${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`);
     if (e.type === 'SMOOTH_SHADOW') for (const l of smoothShadowLayers(e)) out.push(`${l.x}px ${l.y}px ${l.blur}px 0 ${hexA(e.color, l.alpha)}`);
@@ -145,16 +150,39 @@ export function progressiveMask(w: number, h: number, s: { x: number; y: number 
   return `linear-gradient(${angle.toFixed(1)}deg, transparent ${t(s).toFixed(1)}%, black ${t(e).toFixed(1)}%)`;
 }
 
-/** Grain for a NOISE effect: an SVG turbulence tile, sized by the effect. */
-export function noiseImage(e: { size?: number; color?: string; amount?: number }): string {
-  const s = Math.max(1, e.size ?? 2);
+/** An effect with its own blend mode (Figma's droplet in the effect card). */
+export const fxBlended = (e: { blend?: string }) => !!e.blend && e.blend !== 'normal' && e.blend !== 'pass-through';
+
+/** Grain for a NOISE effect: an SVG turbulence tile, sized by the effect. `multi` draws grain in every colour
+ *  (Figma's Multi); `seed` gives Duo's second colour its own grains. */
+export function noiseImage(e: { size?: number; sizeY?: number; color?: string; amount?: number; multi?: boolean; seed?: number }): string {
+  const s = Math.max(0.5, e.size ?? 2);
+  const sy = Math.max(0.5, e.sizeY ?? s);
   // grains in the effect's colour; the amount (density) decides how many grains show — independent of the colour's opacity
   const h = (e.color ?? '#000000').replace('#', '').padEnd(6, '0');
   const [r, g, b] = [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3));
   const dens = Math.min(1, Math.max(0, e.amount ?? 0.5));
-  const k = 6;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${80 * s}' height='${80 * s}'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${(0.9 / s).toFixed(3)}' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${k} ${(-k * (1 - dens)).toFixed(3)}'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+  // grain alpha from the noise: density moves the threshold, so even 100% stays grain rather than a flat tint
+  const k = 4;
+  const off = (2 * dens - 3).toFixed(3);
+  const tw = Math.round(Math.max(40, 80 * s));
+  const th = Math.round(Math.max(40, 80 * sy));
+  const freq = `${(0.9 / s).toFixed(3)} ${(0.9 / sy).toFixed(3)}`;
+  const seed = e.seed ?? 0;
+  const body = e.multi
+    ? `<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed}' stitchTiles='stitch' result='c'/><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed + 7}' stitchTiles='stitch' result='a'/><feColorMatrix in='c' type='matrix' values='3 0 0 0 -1  0 3 0 0 -1  0 0 3 0 -1  0 0 0 0 1' result='cc'/><feColorMatrix in='a' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${k} 0 0 0 ${off}' result='aa'/><feComposite in='cc' in2='aa' operator='in'/></filter>`
+    : `<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${k} ${off}'/></filter>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${tw}' height='${th}'>${body}<rect width='100%' height='100%' filter='url(#n)'/></svg>`;
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+}
+
+/** A NOISE effect's layers: Mono one colour, Duo two colours with their own grains, Multi every colour. */
+export function noiseLayers(e: { size?: number; sizeY?: number; color: string; opacity: number; amount?: number; noiseType?: string; color2?: string; opacity2?: number }): { image: string; opacity: number }[] {
+  const base = { size: e.size, sizeY: e.sizeY, amount: e.amount ?? 0.5 };
+  if (e.noiseType === 'MULTI') return [{ image: noiseImage({ ...base, multi: true }), opacity: e.opacity }];
+  const out = [{ image: noiseImage({ ...base, color: e.color }), opacity: e.opacity }];
+  if (e.noiseType === 'DUO') out.push({ image: noiseImage({ ...base, color: e.color2 ?? '#ffffff', seed: 11 }), opacity: e.opacity2 ?? 0.25 });
+  return out;
 }
 
 export function radiusCss(n: BNode): string | undefined {
@@ -163,7 +191,10 @@ export function radiusCss(n: BNode): string | undefined {
   return n.radius ? `${n.radius}px` : undefined;
 }
 
-function polyPoints(n: BNode): string {
+/** Layers drawn as SVG: polygons, stars, vectors, lines, and an ellipse that is an arc or a ring. */
+export const drawnAsSvg = (n: BNode) => ['POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type) || (n.type === 'ELLIPSE' && !!n.arc && !!arcPath(n));
+
+export function polyPoints(n: BNode): string {
   const pts: string[] = [];
   const cx = n.w / 2;
   const cy = n.h / 2;
@@ -222,12 +253,22 @@ function SvgShape({ n }: { n: BNode }) {
     const head = Math.max(6, sw * 4);
     return (
       <svg width={Math.max(n.w, 1)} height={hw} style={{ position: 'absolute', left: 0, top: -hw / 2, overflow: 'visible' }}>
-        <line x1={0} y1={hw / 2} x2={n.w} y2={hw / 2} stroke={strokeAttr} strokeWidth={sw} strokeLinecap="butt" />
-        {n.type === 'ARROW' && <polyline points={`${n.w - head},${hw / 2 - head * 0.6} ${n.w},${hw / 2} ${n.w - head},${hw / 2 + head * 0.6}`} fill="none" stroke={strokeAttr} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" />}
+        {(() => {
+          // Figma's start / end points: caps and arrowheads drawn in the stroke colour
+          void head;
+          const lp = lineParts(n.w, sw, capsOf(n));
+          return (
+            <g transform={`translate(0 ${hw / 2})`} data-line-caps={capsOf(n).join(',')}>
+              <path d={lp.body} stroke={strokeOverlay(n) ? 'none' : strokeAttr} strokeWidth={sw} strokeLinecap={n.strokeCap && dashesOf(n) ? svgStrokeAttrs(n).strokeLinecap : 'butt'} strokeDasharray={dashesOf(n)?.join(' ')} fill="none" />
+              {lp.open && <path d={lp.open} fill="none" stroke={strokeAttr} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" />}
+              {lp.solid && st && <path d={lp.solid} fill={strokeAttr} stroke="none" />}
+            </g>
+          );
+        })()}
       </svg>
     );
   }
-  const common = { fill: fillAttr, stroke: strokeAttr, strokeWidth: sw, vectorEffect: 'non-scaling-stroke' as const, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const common = { fill: fillAttr, stroke: strokeOverlay(n) ? 'none' : strokeAttr, strokeWidth: sw, vectorEffect: 'non-scaling-stroke' as const, ...svgStrokeAttrs(n) };
   if (n.type === 'VECTOR') {
     const [vw, vh] = n.viewBox ?? [n.w, n.h];
     return (
@@ -240,7 +281,7 @@ function SvgShape({ n }: { n: BNode }) {
   return (
     <svg width={n.w} height={n.h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
       {defs}
-      <polygon points={polyPoints(n)} {...common} />
+      <path d={shapePath(n) ?? ''} {...common} fillRule="evenodd" />
     </svg>
   );
 }
@@ -250,11 +291,12 @@ export function nodeStyle(n: BNode, root = false, pass?: 'sharp' | 'blur'): CSSP
   if (n.rotation) tr.push(`rotate(${n.rotation}deg)`);
   if (n.flipX) tr.push('scaleX(-1)');
   if (n.flipY) tr.push('scaleY(-1)');
-  const svgShape = ['POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type);
+  const svgShape = drawnAsSvg(n);
   const filters: string[] = [];
   for (const e of n.effects) {
     if (!e.visible) continue;
     // a progressive layer blur draws twice (see NodeViewImpl): the start radius, then the end radius faded in along the ramp
+    if (e.type === 'TEXTURE') filters.push(`url(#${textureId(n)})`);
     if (e.type === 'LAYER_BLUR') {
       const r = e.blurType === 'PROGRESSIVE' ? (pass === 'blur' ? e.blur : e.startBlur ?? 0) : e.blur;
       if (r > 0) filters.push(`blur(${r}px)`);
@@ -284,7 +326,8 @@ export function nodeStyle(n: BNode, root = false, pass?: 'sharp' | 'blur'): CSSP
     const sh = shadows(n);
     if (sh.length) s.boxShadow = sh.join(', ');
   }
-  if (n.type === 'SECTION') {
+  if (n.type === 'SECTION' && !n.strokes.length && !n.radius && !n.radii) {
+    // a section from before sections kept their own radius and stroke: Figma's defaults
     s.borderRadius = 2;
     if (!s.boxShadow) s.boxShadow = 'inset 0 0 0 1px rgba(0,0,0,0.1)';
   }
@@ -525,10 +568,20 @@ function NodeViewImpl({ id: id0, doc, editing, onTextChange, onTextDone, root, p
     const f = firstVisible(n.fills);
     return <div data-node={dn} style={{ ...style, color: f ? hexA(f.color, f.opacity) : undefined, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: fitSvg(n.svg) }} />;
   }
-  const svg = ['POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type);
-  return (
+  const svg = drawnAsSvg(n);
+  // a shadow with its own blend mode is its own layer: a drop shadow just under the layer, an inner shadow over its fills
+  const blendDrop = svg ? [] : n.effects.filter((e) => e.visible && e.type === 'DROP_SHADOW' && fxBlended(e));
+  const blendInner = svg ? [] : n.effects.filter((e) => e.visible && e.type === 'INNER_SHADOW' && fxBlended(e));
+  const texture = n.effects.find((e) => e.visible && e.type === 'TEXTURE');
+  const ovStroke = pass !== 'blur' && strokeOverlay(n);
+  const box: CSSProperties = { position: 'absolute', left: style.left, top: style.top, width: n.w, height: n.h, transform: style.transform, opacity: style.opacity, display: style.display, mixBlendMode: style.mixBlendMode, filter: style.filter };
+  const main = (
     <div data-node={dn} style={style}>
+      {texture && <TextureFilter n={n} e={texture} />}
       {!svg && n.fills.some((f) => complexPaint(f, n.w, n.h)) && <PaintLayers n={n} doc={doc} />}
+      {blendInner.map((e) => (
+        <div key={e.id} data-fx-blend={e.blend} style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', boxShadow: `inset ${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`, mixBlendMode: e.blend as CSSProperties['mixBlendMode'], pointerEvents: 'none' }} />
+      ))}
       {svg && <SvgShape n={n} />}
       {maskedChildren(n, doc).map((grp) =>
         grp.mask ? (
@@ -550,18 +603,53 @@ function NodeViewImpl({ id: id0, doc, editing, onTextChange, onTextDone, root, p
         const g = progressiveMask(n.w, n.h, pb.startOffset ?? { x: 0.5, y: 0 }, pb.endOffset ?? { x: 0.5, y: 1 });
         return <div data-blur-progressive style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), backdropFilter: `blur(${pb.blur}px)`, WebkitBackdropFilter: `blur(${pb.blur}px)`, maskImage: g, WebkitMaskImage: g, pointerEvents: 'none' }} />;
       })()}
-      {(() => {
-        const nz = n.effects.find((e) => e.visible && e.type === 'NOISE');
-        return nz ? <div data-noise style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), backgroundImage: noiseImage({ size: nz.size, color: nz.color, amount: nz.amount ?? 0.5 }), opacity: nz.opacity, pointerEvents: 'none' }} /> : null;
-      })()}
+      {n.effects
+        .filter((e) => e.visible && e.type === 'NOISE')
+        .map((nz) => (
+          // Figma's noise: Mono, Duo (two colours) or Multi, in the effect's own blend mode
+          <div key={nz.id} data-noise={(nz.noiseType ?? 'MONO').toLowerCase()} style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), overflow: 'hidden', mixBlendMode: fxBlended(nz) ? (nz.blend as CSSProperties['mixBlendMode']) : undefined, pointerEvents: 'none' }}>
+            {noiseLayers(nz).map((l, i) => (
+              <div key={i} style={{ position: 'absolute', inset: 0, backgroundImage: l.image, opacity: l.opacity }} />
+            ))}
+          </div>
+        ))}
     </div>
   );
+  if (!blendDrop.length && !ovStroke) return main;
+  return (
+    <>
+      {blendDrop.map((e) => (
+        <div key={e.id} data-fx-blend={e.blend} style={{ ...box, borderRadius: radiusCss(n), boxShadow: `${e.x}px ${e.y}px ${e.blur}px ${e.spread}px ${hexA(e.color, e.opacity)}`, mixBlendMode: e.blend as CSSProperties['mixBlendMode'], pointerEvents: 'none' }} />
+      ))}
+      {main}
+      {ovStroke && <StrokeOverlay n={n} box={box} />}
+    </>
+  );
 }
+
+/** Figma's Texture effect: the layer's edges broken up by grain of the effect's size, `blur` far; clipped to the
+ *  layer's own shape or not. The layer's CSS filter points at this. */
+function TextureFilter({ n, e }: { n: BNode; e: { size?: number; sizeY?: number; blur: number; clipToShape?: boolean } }) {
+  const sx = Math.max(0.1, e.size ?? 0.5);
+  const sy = Math.max(0.1, e.sizeY ?? sx);
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden data-texture>
+      <filter id={textureId(n)} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency={`${(0.35 / sx).toFixed(3)} ${(0.35 / sy).toFixed(3)}`} numOctaves={2} seed={3} result="t" />
+        <feDisplacementMap in="SourceGraphic" in2="t" scale={Math.max(0, e.blur) * 2} xChannelSelector="R" yChannelSelector="G" result="d" />
+        {e.clipToShape && <feComposite in="d" in2="SourceAlpha" operator="in" />}
+      </filter>
+    </svg>
+  );
+}
+export const textureId = (n: { id: string }) => `tex-${n.id.replace(/[^\w-]/g, '')}`;
 
 /** Children in draw order, grouped: the layers above a mask (until the next mask) draw inside it. */
 function maskedChildren(n: BNode, doc: BoardDoc): { mask: BNode | null; ids: string[] }[] {
   const out: { mask: BNode | null; ids: string[] }[] = [];
   let cur: { mask: BNode | null; ids: string[] } = { mask: null, ids: [] };
+  // auto layout's Canvas stacking "First on top" draws the first child last
+  if (n.reverseZ && n.layout !== 'NONE' && !n.children.some((c) => doc.nodes[c]?.mask)) return [{ mask: null, ids: [...n.children].reverse() }];
   for (const c of n.children) {
     const k = doc.nodes[c];
     if (k?.mask && k.visible) {

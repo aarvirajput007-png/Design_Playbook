@@ -1,0 +1,72 @@
+{
+  "id": "nutrition-tracking-app-ilabs",
+  "name": "Nutrition tracking app",
+  "refs": [
+    "nutrition"
+  ],
+  "status": "requested",
+  "measured": {
+    "nutrition": {
+      "palette": [
+        {
+          "hex": "#628F54",
+          "share": 0.59546875,
+          "chroma": 38,
+          "l": 55
+        },
+        {
+          "hex": "#4F7041",
+          "share": 0.1278125,
+          "chroma": 31,
+          "l": 44
+        },
+        {
+          "hex": "#D7FCB0",
+          "share": 0.11671875,
+          "chroma": 41,
+          "l": 95
+        },
+        {
+          "hex": "#FCFCFC",
+          "share": 0.1146875,
+          "chroma": 0,
+          "l": 99
+        },
+        {
+          "hex": "#90B082",
+          "share": 0.01453125,
+          "chroma": 28,
+          "l": 68
+        },
+        {
+          "hex": "#B1C1AC",
+          "share": 0.0096875,
+          "chroma": 12,
+          "l": 76
+        },
+        {
+          "hex": "#EC8C4A",
+          "share": 0.00828125,
+          "chroma": 59,
+          "l": 67
+        },
+        {
+          "hex": "#F5DEC6",
+          "share": 0.0059375,
+          "chroma": 15,
+          "l": 90
+        }
+      ],
+      "neutralShare": 0.12,
+      "darkShare": 0,
+      "lightShare": 0.24,
+      "lightness": 64,
+      "chroma": 37,
+      "colourfulness": 42,
+      "busyness": 2.4,
+      "frames": 1
+    }
+  },
+  "createdAt": "2026-11-04T13:50:32.140Z",
+  "updatedAt": "2026-11-04T13:50:32.140Z"
+}

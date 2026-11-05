@@ -5,11 +5,13 @@ import { PaintHandles, enterCrop } from './PaintHandles';
 import { TeamFaces } from './MadeBy';
 import { serialize } from './pathdata';
 import { anchorAt, commentPos } from './comments';
-import { Columns3, Component, Diamond, LayoutGrid, PanelLeft } from 'lucide-react';
+import { Check, Code2, Columns3, Component, Diamond, LayoutGrid, PanelLeft } from 'lucide-react';
+import { ShapeHandles } from './ShapeHandles';
 import { ACTIONS, keyLabel, runAction, zoomAt, type EditorCtx } from './actions';
 import {
   absBox,
   absPos,
+  gridGeometry,
   ancestors,
   createInstance,
   dupForDrag,
@@ -41,6 +43,7 @@ import { hotspots, navigations, newReaction, overlayActions, patchAction, protoM
 import { OverlayGhost, overlayOf } from './ProtoControls';
 import { InteractionCard } from './RightPanel';
 import { useFxOpen } from './fxui';
+import { useGridUI } from './gridui';
 import { screensOf } from './Player';
 import { evalNumber, isTextEntry } from './ui';
 import { systemDefaults } from './system';
@@ -87,6 +90,7 @@ const CREATE_TYPE: Partial<Record<Tool, NodeType>> = {
   POLYGON: 'POLYGON',
   STAR: 'STAR',
   TEXT: 'TEXT',
+  SLICE: 'SLICE',
 };
 
 const isTopish = (doc: BoardDoc, n: BNode) => isPageId(doc, n.parent) || doc.nodes[n.parent]?.type === 'SECTION';
@@ -1600,6 +1604,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         <PageLayer ids={visibleIds} doc={doc} editing={st.editingText} onTextChange={stableTextChange} onTextDone={stableTextDone} />
       </div>
 
+      {/* grid settings open: the grid's tracks, the picked one highlighted (Figma) */}
+      <GridTracks doc={doc} cam={cam} />
       {/* layout guides ride on the page transform */}
       {view.guides && (
         <div className="pointer-events-none absolute left-0 top-0" style={{ transformOrigin: '0 0', transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.zoom})` }}>
@@ -1771,12 +1777,29 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
             <div
               key={n.id}
               data-overlay-ui
-              className="absolute flex max-w-full items-center rounded-[5px] px-2 py-1 text-[11px] font-medium"
-              style={{ left: left + 8, top: top + 8, maxWidth: Math.max(0, width - 16), background: selected ? BLUE : '#e6e6e6', color: selected ? '#fff' : '#333', cursor: 'default' }}
+              data-section-title={n.id}
+              className="absolute flex max-w-full items-center gap-1.5 text-[11px] font-medium"
+              style={{ left, top: top - 30, maxWidth: Math.max(0, width), cursor: 'default' }}
               onPointerDown={(e) => labelDown(e, n.id)}
               onDoubleClick={() => setLabelRename(n.id)}
             >
-              <span className="truncate">{labelRename === n.id ? <InlineRename n={n} ctx={ctx} done={() => setLabelRename(null)} /> : n.name}</span>
+              {/* Figma: the name in a white chip above the section, then its Dev Mode status */}
+              <span className="truncate rounded-[5px] px-1.5 py-[3px] shadow-[0_0_0_1px_rgba(0,0,0,0.08)]" style={{ background: selected ? BLUE : '#fff', color: selected ? '#fff' : '#000' }}>
+                {labelRename === n.id ? <InlineRename n={n} ctx={ctx} done={() => setLabelRename(null)} /> : n.name}
+              </span>
+              {(selected || n.devStatus) && (
+                <button
+                  type="button"
+                  data-section-dev={n.devStatus ?? ''}
+                  title={n.devStatus === 'READY_FOR_DEV' ? 'Ready for development' : n.devStatus === 'COMPLETED' ? 'Completed' : 'Mark as ready for dev'}
+                  className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[5px] shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+                  style={{ background: n.devStatus === 'READY_FOR_DEV' ? '#14AE5C' : n.devStatus === 'COMPLETED' ? '#e6e6e6' : '#fff', color: n.devStatus === 'READY_FOR_DEV' ? '#fff' : '#333' }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => runAction(ctx, 'sec.devStatus')}
+                >
+                  {n.devStatus === 'COMPLETED' ? <Check size={11} /> : <Code2 size={11} />}
+                </button>
+              )}
             </div>
           );
         if (width < 24) return null;
@@ -1865,6 +1888,9 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         />
       )}
 
+      {/* Figma's shape handles: polygon / star radius, count and ratio; an ellipse's arc */}
+      {showHandles && single && !proto && <ShapeHandles ctx={ctx} n={single} sx={sx} sy={sy} zoom={cam.zoom} />}
+
       {/* Design tab: a progressive blur's two points on the layer while its card is open (Figma's handles) */}
       {fxOpen &&
         !proto &&
@@ -1946,7 +1972,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         !st.editingText &&
         (() => {
           const h = single ?? (hover && doc.nodes[hover] && pageOfNode(doc, hover) === page.id ? doc.nodes[hover] : null);
-          if (!h) return null;
+          // Figma: a section or a slice has no connection node (it can't start an interaction)
+          if (!h || h.type === 'SECTION' || h.type === 'SLICE') return null;
           const b = absBox(doc, h.id);
           const [nx, ny] = edgePt(b, nodeSide);
           return (
@@ -2587,6 +2614,24 @@ function pageOfNode(doc: BoardDoc, id: string): string {
   return cur?.parent;
 }
 
+function GridTracks({ doc, cam }: { doc: BoardDoc; cam: { x: number; y: number; zoom: number } }) {
+  const g = useGridUI();
+  const n = g ? doc.nodes[g.node] : undefined;
+  const geo = n ? gridGeometry.get(n.id) : undefined;
+  if (!g || !n || n.layout !== 'GRID' || !geo) return null;
+  const at = absPos(doc, n.id);
+  const z = cam.zoom;
+  const box = (x: number, y: number, w: number, h: number, on: boolean, key: string) => (
+    <div key={key} style={{ position: 'absolute', left: (at.x + x) * z + cam.x, top: (at.y + y) * z + cam.y, width: w * z, height: h * z, border: `1px ${on ? 'solid' : 'dashed'} ${on ? '#0D99FF' : 'rgba(13,153,255,0.45)'}`, background: on ? 'rgba(13,153,255,0.12)' : undefined }} />
+  );
+  const [pt, , pb] = n.pad;
+  const [, pr, , pl] = n.pad;
+  const out: ReactNode[] = [];
+  geo.x.forEach((x, i) => out.push(box(x, pt, geo.w[i], n.h - pt - pb, g.track?.axis === 'col' && g.track.i === i, `c${i}`)));
+  geo.y.forEach((y, i) => out.push(box(pl, y, n.w - pl - pr, geo.h[i], g.track?.axis === 'row' && g.track.i === i, `r${i}`)));
+  return <div data-grid-tracks className="pointer-events-none absolute inset-0">{out}</div>;
+}
+
 function GuideView({ n, at, zoom }: { n: BNode; at: { x: number; y: number }; zoom: number }) {
   const out: ReactNode[] = [];
   for (const g of n.guides ?? []) {
@@ -2611,9 +2656,13 @@ function GuideView({ n, at, zoom }: { n: BNode; at: { x: number; y: number }; zo
     const cols = g.type === 'COLUMNS';
     const total = cols ? n.w : n.h;
     const count = Math.max(1, g.count);
-    const track = (total - g.margin * 2 - g.gutter * (count - 1)) / count;
+    // Figma's guide Type: Stretch fills between the margins; Left / Right / Center keep a fixed track width
+    const align = g.align ?? 'STRETCH';
+    const track = align === 'STRETCH' ? (total - g.margin * 2 - g.gutter * (count - 1)) / count : Math.max(0, g.width ?? 0);
+    const span = track * count + g.gutter * (count - 1);
+    const first = align === 'STRETCH' || align === 'MIN' ? g.margin : align === 'MAX' ? total - g.margin - span : (total - span) / 2;
     for (let i = 0; i < count; i++) {
-      const start = g.margin + i * (track + g.gutter);
+      const start = first + i * (track + g.gutter);
       out.push(
         <div
           key={`${g.id}-${i}`}

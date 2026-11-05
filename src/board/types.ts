@@ -15,7 +15,9 @@ export type NodeType =
   | 'ARROW'
   | 'VECTOR'
   | 'TEXT'
-  | 'IMAGE';
+  | 'IMAGE'
+  /** Figma's slice: an invisible export region */
+  | 'SLICE';
 
 export type Sizing = 'FIXED' | 'HUG' | 'FILL';
 export type Align = 'MIN' | 'CENTER' | 'MAX' | 'SPACE_BETWEEN';
@@ -72,7 +74,7 @@ export interface Effect {
   id: string;
   /** bound colour variable for the shadow colour */
   colorVar?: string;
-  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'SMOOTH_SHADOW' | 'NOISE' | 'GLASS';
+  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'SMOOTH_SHADOW' | 'NOISE' | 'TEXTURE' | 'GLASS';
   visible: boolean;
   x: number;
   y: number;
@@ -94,6 +96,15 @@ export interface Effect {
   startBlur?: number;
   startOffset?: { x: number; y: number };
   endOffset?: { x: number; y: number };
+  /** the effect's own blend mode (Figma's droplet in the effect card), CSS name; absent = normal */
+  blend?: string;
+  /** NOISE: Figma's Mono / Duo / Multi (absent = Mono); Duo's second colour; size Y (absent = size) */
+  noiseType?: 'MONO' | 'DUO' | 'MULTI';
+  color2?: string;
+  opacity2?: number;
+  sizeY?: number;
+  /** TEXTURE: Figma's texture — grain `size` (and `sizeY`), `blur` as its radius, kept inside the layer's shape or not */
+  clipToShape?: boolean;
 }
 
 export interface BNode {
@@ -116,6 +127,24 @@ export interface BNode {
   strokes: Paint[];
   strokeWeight: number;
   strokeAlign: 'INSIDE' | 'CENTER' | 'OUTSIDE';
+  /** Figma's individual strokes: a weight per side (t r b l); absent = every side uses strokeWeight */
+  strokeSides?: [number, number, number, number];
+  /** Figma's stroke settings (absent = Basic, solid, no cap, miter join at 28.96°, uniform width) */
+  strokeMode?: 'BASIC' | 'DYNAMIC' | 'BRUSH';
+  strokeStyle?: 'SOLID' | 'DASHED' | 'CUSTOM';
+  /** DASHED: [dash, gap]; CUSTOM: dash, gap, dash, gap… */
+  strokeDashes?: number[];
+  strokeCap?: 'NONE' | 'ROUND' | 'SQUARE';
+  strokeJoin?: 'MITER' | 'BEVEL' | 'ROUND';
+  /** Figma's miter angle in degrees (the SVG miter limit is 1 / sin(angle / 2)) */
+  strokeMiter?: number;
+  /** variable width along the path: one of Figma's six width profiles, optionally flipped */
+  strokeProfile?: 'UNIFORM' | 'WEDGE' | 'TAPER' | 'TEARDROP' | 'LENS' | 'ELLIPSE';
+  strokeProfileFlip?: boolean;
+  /** DYNAMIC: frequency, wiggle and smoothen, each 0–1 */
+  strokeDynamic?: { frequency: number; wiggle: number; smoothen: number };
+  /** BRUSH: which brush (stretch or scatter family) and which way it runs */
+  strokeBrush?: { id: string; reverse?: boolean };
   radius: number;
   radii?: [number, number, number, number]; // tl tr br bl when mixed
   effects: Effect[];
@@ -131,6 +160,12 @@ export interface BNode {
   /** a grid child: how many columns / rows it spans (1 when unset) */
   gridColSpan?: number;
   gridRowSpan?: number;
+  /** a grid child: its own alignment inside its cell (unset = the grid's alignment) */
+  gridAlignH?: 'MIN' | 'CENTER' | 'MAX';
+  gridAlignV?: 'MIN' | 'CENTER' | 'MAX';
+  /** a grid child placed in a fixed cell (0-based column / row); unset = auto-flow */
+  gridCol?: number;
+  gridRow?: number;
   /** a child of a frame without auto layout: how it follows the frame when the frame resizes (Figma's constraints) */
   constraints?: { h: Constraint; v: Constraint };
   /** a child of a scrolling frame in the player: stays put (FIXED) or pins at its place once scrolled to (STICKY) — Figma's scroll behaviour */
@@ -154,6 +189,12 @@ export interface BNode {
   /** BASELINE: rows align their children's first text baseline (Figma's "Text baseline") */
   crossAlign: Exclude<Align, 'SPACE_BETWEEN'> | 'BASELINE';
   wrap?: boolean;
+  /** auto layout settings: strokes take up room in the layout (Figma's Inside stroke: Included); unset = Excluded */
+  strokesIncluded?: boolean;
+  /** auto layout settings: Canvas stacking "First on top" (Figma's itemReverseZIndex) */
+  reverseZ?: boolean;
+  /** auto layout settings: Layout "Legacy" (kept for Figma round trips; Form lays out one way) */
+  layoutLegacy?: boolean;
   /* sizing inside an auto-layout parent / hugging own content */
   sizeH: Sizing;
   sizeV: Sizing;
@@ -184,6 +225,8 @@ export interface BNode {
   fontFamily?: string;
   fontSize?: number;
   fontWeight?: number;
+  /** variable-font axes other than weight (Figma's variable font controls): tag → value, e.g. { wdth: 75, opsz: 24 } */
+  fontAxes?: Record<string, number>;
   italic?: boolean;
   underline?: boolean;
   strike?: boolean;
@@ -197,12 +240,19 @@ export interface BNode {
   /* shapes */
   points?: number; // polygon / star
   innerRadius?: number; // star 0..1
+  /** ELLIPSE: Figma's arc (start in degrees clockwise from 3 o'clock, sweep as a fraction of the turn, inner radius ratio); absent = a whole ellipse */
+  arc?: { start: number; sweep: number; inner: number };
+  /** LINE / ARROW: Figma's start and end points (stroke caps and arrowheads); absent = None (an Arrow ends in a line arrow) */
+  startCap?: import('./shapes').Cap;
+  endCap?: import('./shapes').Cap;
+  /** SECTION: Figma's Dev Mode status */
+  devStatus?: 'READY_FOR_DEV' | 'COMPLETED';
   /** VECTOR from the Playbook: raw SVG markup (icons, component artwork); currentColor follows the fill */
   svg?: string;
   path?: string; // VECTOR: path d in a 0..w, 0..h box at creation; scaled by viewBox
   viewBox?: [number, number];
   /** Export settings, as Figma keeps them on the layer */
-  exports?: { scale: number; format: 'PNG' | 'JPG' | 'SVG' }[];
+  exports?: ExportSetting[];
   /** a top-level frame the Studio team made */
   madeBy?: MadeBy;
   /** VECTOR: how overlapping subpaths fill (SVG fill-rule); evenodd cuts holes */
@@ -234,6 +284,26 @@ export interface BNode {
   flow?: string;
   /** the flow's description (Figma: Edit flow description), shown in the player's flow list */
   flowDescription?: string;
+}
+
+/** One export setting, as Figma keeps it: a scale or a fixed width / height, the format, and the format's advanced options. */
+export interface ExportSetting {
+  scale: number;
+  format: 'PNG' | 'JPG' | 'SVG' | 'PDF';
+  /** a fixed width or height instead of the scale (Figma's 512w / 512h) */
+  constraint?: { type: 'WIDTH' | 'HEIGHT'; value: number };
+  /** added to the file name; absent = Figma's default (@2x for a 2x export, nothing at 1x) */
+  suffix?: string;
+  /** Color profile: sRGB (default), Display P3, or the file's own (sRGB) */
+  profile?: 'SRGB' | 'DISPLAY_P3' | 'FILE';
+  /** JPG / PDF quality */
+  quality?: 'LOW' | 'MEDIUM' | 'HIGH';
+  /** PNG / JPG / PDF: Detailed (default) or Basic image resampling */
+  resampling?: 'DETAILED' | 'BASIC';
+  /** PNG / JPG / SVG: leave out layers that overlap this one (default on) */
+  ignoreOverlap?: boolean;
+  /** SVG: layer names as id attributes */
+  includeId?: boolean;
 }
 
 /* ---------- component properties (Figma's boolean / text / instance-swap properties) ---------- */
@@ -363,6 +433,11 @@ export interface LayoutGuide {
   size: number; // GRID cell size
   color: string;
   opacity: number;
+  /** COLUMNS / ROWS: Figma's Type — Left/Top (MIN), Right/Bottom (MAX), Center, Stretch (default). With Stretch
+   *  `margin` is the margin on both sides; with MIN / MAX it is the offset from that edge; Center has none. */
+  align?: 'MIN' | 'MAX' | 'CENTER' | 'STRETCH';
+  /** fixed column width / row height when not stretched */
+  width?: number;
 }
 
 export interface BComment {

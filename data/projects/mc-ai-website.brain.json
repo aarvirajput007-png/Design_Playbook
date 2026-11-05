@@ -1,0 +1,3114 @@
+{
+  "id": "mc-ai-website",
+  "version": 1,
+  "told": {
+    "title": "AI on the Moneycontrol website",
+    "requestType": "addon",
+    "ambition": 3,
+    "brief": {
+      "problem": "Hypothesis, not a stated problem: Moneycontrol web users have to work through dense quote tables, long news and Pro research, and their own portfolio and watchlist numbers to answer simple questions like 'why did this stock move?', 'what does this result mean for me?' or 'what changed in my holdings today?'. AI that summarises, explains and answers in context could cut that effort and give people a reason to value Pro or SuperPro. The business goal behind 'add AI' (engagement, subscription conversion, retention, search, or keeping pace with News18's AI Summary and Ask News18 and with AI-first rivals) has not been stated. The PM must confirm it (q1) before the problem statement is final.",
+      "audience": "Not specified. Likely candidates are free logged-in retail investors who track a watchlist or portfolio, Moneycontrol Pro subscribers (1M+ paying), and MC SuperPro subscribers, whose tier is already marketed as 'intelligence-led' with AI stock alerts on WhatsApp. Logged-out readers coming from search or news are a possible fourth group. Which of these come first, and what each tier gets, is open (q2).",
+      "scope": "Assumed for now: desktop and mobile web only. Surfaces are the markets landing page, stock detail, watchlist, portfolio and news articles, plus how AI features appear on the Pro paywall. The AI provides information only: summaries, explanations and answers grounded in Moneycontrol's own data, with every answer citing its sources. Where possible it should be built from existing library AI components (ai-summary, ai-citations, ai-composer, ai-message, ai-streaming, ai-suggestions, ai-response-actions, ai-usage, ai-command-bar). The exact feature set and entry points are not decided (q5).",
+      "exclusions": "Assumed, not confirmed: native iOS and Android apps; the WhatsApp alert channel (already part of SuperPro); placing trades or executing orders; Moneycontrol Fintech loan and FD applications; changes to Pro or SuperPro pricing; forum moderation. Unless the PM and compliance explicitly say otherwise (q3), the AI must not make buy/sell/hold calls, give price targets, or make suitability statements.",
+      "success": "To be defined with the PM (q1). The metric depends on the goal: AI-feature engagement and repeat use, Pro or SuperPro conversion from AI entry points, time to answer on stock and portfolio questions, or search success. In every case, trust is a guardrail: no uncited market figures, no answers that read as advice, and the ad-supported pages keep their revenue (q8).",
+      "acceptance": [
+        "Every AI answer that states a price, change, ratio or date shows a source citation (quote feed, article or filing) and an 'as of' timestamp. No figure appears without one.",
+        "Asked a direct 'should I buy, sell or hold X' or 'what is the target price' question, the AI declines to recommend. It offers factual context and the standing disclaimer instead, and it does this in 100% of scripted compliance test prompts.",
+        "AI output is visibly labelled as AI-generated wherever it appears, with a persistent disclosure that it is not investment advice. Compliance must sign off the wording.",
+        "Each in-scope surface (stock detail, article, watchlist, portfolio, landing) has a defined AI entry point and defined loading, streaming, empty, error and stale-data states, all built from existing library AI components or documented additions to them.",
+        "Portfolio or watchlist data is used in an AI answer only after explicit user opt-in. The user can see which of their data was used and can switch it off.",
+        "Free, Pro and SuperPro users each see the AI entitlements and limits the PM has confirmed. Where an AI feature is gated, the upgrade path leads to the existing Pro paywall."
+      ]
+    },
+    "intents": [],
+    "kit": {
+      "id": "moneycontrol",
+      "name": "Moneycontrol",
+      "mode": "light",
+      "fonts": {
+        "display": "Inter Tight",
+        "body": "IBM Plex Sans",
+        "mono": "IBM Plex Mono"
+      },
+      "colors": {
+        "bg": "#f4f6f8",
+        "surface": "#ffffff",
+        "raised": "#edf1f5",
+        "ink": "#13222e",
+        "muted": "#5b6b79",
+        "border": "#dfe6ec",
+        "primary": "#0b5aa5",
+        "onPrimary": "#ffffff",
+        "accent": "#b7791f",
+        "glow": "#d9e8fa",
+        "success": "#0e9150",
+        "danger": "#d6382e",
+        "gain": "#0e9150",
+        "loss": "#d6382e"
+      },
+      "radius": {
+        "sm": 6,
+        "md": 10,
+        "lg": 14,
+        "button": 8
+      },
+      "spacing": {
+        "section": 72,
+        "card": 16,
+        "gap": 12
+      }
+    },
+    "taste": [
+      {
+        "id": "minimalist-gym-tracker-and-planner",
+        "name": "Minimalist gym tracker and planner",
+        "file": "refs/minimalist-gym-tracker-and-planner.jpg",
+        "traits": [],
+        "take": [],
+        "rating": null
+      },
+      {
+        "id": "e-magazine-app-motion-ui",
+        "name": "E-magazine App  Motion UI",
+        "file": "refs/e-magazine-app-motion-ui.jpg",
+        "traits": [],
+        "take": [],
+        "rating": null
+      }
+    ]
+  },
+  "measured": {
+    "boardId": "studio-mc-ai-website",
+    "boardUpdatedAt": "2026-11-05T20:23:20.165Z",
+    "measuredAt": "2026-11-05T20:24:32.097Z",
+    "nodes": 3798,
+    "pages": [
+      {
+        "id": "studio-pg-0",
+        "name": "Studio · v3 · art-directed",
+        "screens": 9
+      },
+      {
+        "id": "studio-pg-1",
+        "name": "Studio · v2 · sources dialog",
+        "screens": 5
+      },
+      {
+        "id": "studio-pg-2",
+        "name": "Studio · v1 · first build",
+        "screens": 4
+      }
+    ],
+    "screens": [
+      {
+        "id": "nmw3zjdwy0",
+        "name": "01 · Stock page as today, with a floating Ask AI",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zje3wd1",
+        "name": "01b · Stock page, hint dismissed",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zje6spp",
+        "name": "02 · The answer in the drawer, beside the live price",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjeay14o",
+        "name": "03 · Every state of the answer, in the drawer",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjef41b0",
+        "name": "04a · Mobile web · Step 1 of 3 · The stock page, with Ask AI above the trade bar",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjeja1ku",
+        "name": "06 · 04a-s · Mobile web · The stock page, sheet closed on the sources step",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjemi1uo",
+        "name": "04b · Mobile web · Step 2 of 3 · The answer, in a sheet over the same page",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjepr24a",
+        "name": "04c · Mobile web · Step 3 of 3 · Sources, as a step inside the sheet",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjet12dw",
+        "name": "05 · The sources dialog, opened from “View sources” in the drawer",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · art-directed",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjexn2sv",
+        "name": "01 · Stock page as today, with a floating Ask AI",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · sources dialog",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjf3o333",
+        "name": "02 · Side drawer chat, scoped to the stock",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · sources dialog",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjf7u3gj",
+        "name": "03 · Every state of the AI card",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · sources dialog",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjfc03ot",
+        "name": "04 · Mobile web",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · sources dialog",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjff83t1",
+        "name": "05 · The sources dialog, opened from “View sources” on the card",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · sources dialog",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjfix454",
+        "name": "01 · Stock page as today, with a floating Ask AI",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjflp4fc",
+        "name": "02 · Side drawer chat, scoped to the stock",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjfoy4ss",
+        "name": "03 · Every state of the AI card",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw3zjfrq50m",
+        "name": "04 · Mobile web",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      }
+    ],
+    "components": [],
+    "repeated": [
+      {
+        "role": "Button",
+        "count": 184,
+        "sizes": [
+          "42×28 ×44",
+          "16×16 ×30",
+          "36×36 ×9",
+          "292×40 ×8"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx4s",
+            "name": "Button · Search quotes, news, MFs",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdx513",
+            "name": "Button · AM",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdx82u",
+            "name": "Button · NSE",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Card",
+        "count": 61,
+        "sizes": [
+          "1280×800 ×10",
+          "1280×62 ×5",
+          "1280×46 ×5",
+          "760×540 ×5"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjeay14p",
+            "name": "Card · Every state of the answer S…",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeb117q",
+            "name": "Card · Should I buy more? AI As of…",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjexn2sy",
+            "name": "Card · moneycontrol PRO Markets Wa…",
+            "page": "Studio · v2 · sources dialog"
+          }
+        ]
+      },
+      {
+        "role": "Cite marker",
+        "count": 46,
+        "sizes": [
+          "20×20 ×46"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxiau",
+            "name": "Cite marker",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxib3",
+            "name": "Cite marker",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxibc",
+            "name": "Cite marker",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Point",
+        "count": 29,
+        "sizes": [
+          "383×48 ×12",
+          "320×22 ×12",
+          "334×24 ×5"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxias",
+            "name": "Point",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxib1",
+            "name": "Point",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxiba",
+            "name": "Point",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Icon button",
+        "count": 27,
+        "sizes": [
+          "40×40 ×26",
+          "32×32"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxg9g",
+            "name": "Icon button · Dismiss",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxga5",
+            "name": "Icon button · Close",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43mt",
+            "name": "Icon button · Close",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Badge",
+        "count": 23,
+        "sizes": [
+          "31×20 ×22",
+          "36×20"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxg9u",
+            "name": "Badge · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxhah",
+            "name": "Badge · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43mi",
+            "name": "Badge · AI",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Source row",
+        "count": 18,
+        "sizes": [
+          "320×99 ×8",
+          "574×77 ×4",
+          "320×100 ×4",
+          "574×78 ×2"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zje7512q",
+            "name": "Source row · BSE",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje7613d",
+            "name": "Source row · Reliance Jio",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje7613y",
+            "name": "Source row · Moneycontrol",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Chip",
+        "count": 17,
+        "sizes": [
+          "145×40 ×5",
+          "208×40 ×4",
+          "163×40 ×4",
+          "177×40 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxkc0",
+            "name": "Chip",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxkc5",
+            "name": "Chip",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxkca",
+            "name": "Chip",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "AI answer",
+        "count": 14,
+        "sizes": [
+          "383×394 ×4",
+          "320×266 ×4",
+          "334×182 ×2",
+          "334×124"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxhaf",
+            "name": "AI answer · ready",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43n3",
+            "name": "AI answer · ready",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje71zk",
+            "name": "AI answer · ready",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Status row",
+        "count": 14,
+        "sizes": [
+          "334×20 ×6",
+          "383×20 ×4",
+          "320×20 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxhag",
+            "name": "Status row",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43n4",
+            "name": "Status row",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje71zl",
+            "name": "Status row",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Site button",
+        "count": 12,
+        "sizes": [
+          "59×36 ×8",
+          "121×36 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx93j",
+            "name": "Site button · secondary",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxa3q",
+            "name": "Site button · buy",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjdxa3v",
+            "name": "Site button · sell",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Points",
+        "count": 11,
+        "sizes": [
+          "383×168 ×4",
+          "320×90 ×4",
+          "334×60 ×2",
+          "334×24"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxiar",
+            "name": "Points",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje44nf",
+            "name": "Points",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje72zw",
+            "name": "Points",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Marks",
+        "count": 11,
+        "sizes": [
+          "145×16 ×8",
+          "38×16 ×2",
+          "62×16"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxjbn",
+            "name": "Marks",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje45ob",
+            "name": "Marks",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje7310s",
+            "name": "Marks",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Disclosure",
+        "count": 10,
+        "sizes": [
+          "383×18 ×4",
+          "320×40 ×4",
+          "574×18 ×2"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxlcs",
+            "name": "Disclosure",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje45pg",
+            "name": "Disclosure",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje7411x",
+            "name": "Disclosure",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Bubble",
+        "count": 9,
+        "sizes": [
+          "223×40 ×8",
+          "165×40"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxhab",
+            "name": "Bubble · Question",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43mz",
+            "name": "Bubble · Question",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje71zg",
+            "name": "Bubble · Question",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Chips",
+        "count": 9,
+        "sizes": [
+          "383×88 ×4",
+          "320×40 ×4",
+          "334×40"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxkbz",
+            "name": "Chips · Follow-ups",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje45on",
+            "name": "Chips · Follow-ups",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje73114",
+            "name": "Chips · Follow-ups",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Site header",
+        "count": 8,
+        "sizes": [
+          "1280×64 ×4",
+          "352×56 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx04",
+            "name": "Site header",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3wd5",
+            "name": "Site header",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6tpt",
+            "name": "Site header",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Pro card",
+        "count": 8,
+        "sizes": [
+          "400×331 ×4",
+          "352×182 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxe8r",
+            "name": "Pro card",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje42ls",
+            "name": "Pro card",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje70yg",
+            "name": "Pro card",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Scope chip",
+        "count": 8,
+        "sizes": [
+          "79×28 ×8"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxga0",
+            "name": "Scope chip",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43mo",
+            "name": "Scope chip",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje71z5",
+            "name": "Scope chip",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Conversation",
+        "count": 8,
+        "sizes": [
+          "431×621 ×4",
+          "352×295 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxhaa",
+            "name": "Conversation",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43my",
+            "name": "Conversation",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje71zf",
+            "name": "Conversation",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Composer zone",
+        "count": 8,
+        "sizes": [
+          "431×115 ×4",
+          "352×65 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxkcf",
+            "name": "Composer zone",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje45p3",
+            "name": "Composer zone",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje7311k",
+            "name": "Composer zone",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Composer",
+        "count": 8,
+        "sizes": [
+          "383×48 ×4",
+          "320×48 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxkch",
+            "name": "Composer · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje45p5",
+            "name": "Composer · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje7411m",
+            "name": "Composer · AI",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Scrim",
+        "count": 7,
+        "sizes": [
+          "352×704 ×4",
+          "1280×800 ×3"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zje74126",
+            "name": "Scrim · Sources",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjef91f6",
+            "name": "Scrim",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejd1p0",
+            "name": "Scrim",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Sources list",
+        "count": 6,
+        "sizes": [
+          "352×360 ×4",
+          "574×232 ×2"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zje7512p",
+            "name": "Sources list",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjefc1ir",
+            "name": "Sources list",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejg1sl",
+            "name": "Sources list",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "State",
+        "count": 6,
+        "sizes": [
+          "384×258 ×2",
+          "384×200",
+          "384×186",
+          "384×332"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjeaz14y",
+            "name": "State · Loading",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeaz15k",
+            "name": "State · Ready, data stale",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeb1173",
+            "name": "State · Nothing notable",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Stock page",
+        "count": 4,
+        "sizes": [
+          "1280×800 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx02",
+            "name": "Stock page",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3wd3",
+            "name": "Stock page",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6tpr",
+            "name": "Stock page",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Index strip",
+        "count": 4,
+        "sizes": [
+          "1280×48 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx619",
+            "name": "Index strip",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3xea",
+            "name": "Index strip",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6uqy",
+            "name": "Index strip",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Left column",
+        "count": 4,
+        "sizes": [
+          "832×670 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx82o",
+            "name": "Left column",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3yfp",
+            "name": "Left column",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6vsd",
+            "name": "Left column",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Quote header",
+        "count": 4,
+        "sizes": [
+          "832×170 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx82p",
+            "name": "Quote header",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3yfq",
+            "name": "Quote header",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6vse",
+            "name": "Quote header",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Price",
+        "count": 4,
+        "sizes": [
+          "385×70 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdx936",
+            "name": "Price",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3yg7",
+            "name": "Price",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6wsv",
+            "name": "Price",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Tabs",
+        "count": 4,
+        "sizes": [
+          "832×44 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxa40",
+            "name": "Tabs",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3zh1",
+            "name": "Tabs",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6wtp",
+            "name": "Tabs",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Chart card",
+        "count": 4,
+        "sizes": [
+          "800×440 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxa4m",
+            "name": "Chart card",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje3zhn",
+            "name": "Chart card",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6xub",
+            "name": "Chart card",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Right rail",
+        "count": 4,
+        "sizes": [
+          "400×670 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxd6x",
+            "name": "Right rail",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje41jy",
+            "name": "Right rail",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6zwm",
+            "name": "Right rail",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Day & valuation",
+        "count": 4,
+        "sizes": [
+          "400×307 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxd6y",
+            "name": "Day & valuation",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje41jz",
+            "name": "Day & valuation",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje6zwn",
+            "name": "Day & valuation",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Ask AI layer",
+        "count": 4,
+        "sizes": [
+          "102×40 ×3",
+          "267×146"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxf95",
+            "name": "Ask AI layer",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43m6",
+            "name": "Ask AI layer",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjef91f8",
+            "name": "Ask AI layer",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Drawer layer",
+        "count": 4,
+        "sizes": [
+          "432×800 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxg9q",
+            "name": "Drawer layer",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43me",
+            "name": "Drawer layer",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje71yu",
+            "name": "Drawer layer",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Drawer",
+        "count": 4,
+        "sizes": [
+          "432×800 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjdxg9r",
+            "name": "Drawer · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje43mf",
+            "name": "Drawer · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zje71yv",
+            "name": "Drawer · AI",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Mobile web",
+        "count": 4,
+        "sizes": [
+          "1280×800 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef41b1",
+            "name": "Mobile web",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeja1kv",
+            "name": "Mobile web",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemi1up",
+            "name": "Mobile web",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Frame title",
+        "count": 4,
+        "sizes": [
+          "141×34 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef41b3",
+            "name": "Frame title",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeja1kx",
+            "name": "Frame title",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemi1ur",
+            "name": "Frame title",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Phone",
+        "count": 4,
+        "sizes": [
+          "368×720 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef51b6",
+            "name": "Phone",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejb1l0",
+            "name": "Phone",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemj1uu",
+            "name": "Phone",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Bezel",
+        "count": 4,
+        "sizes": [
+          "368×720 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef51b7",
+            "name": "Bezel",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejb1l1",
+            "name": "Bezel",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemj1uv",
+            "name": "Bezel",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Status bar",
+        "count": 4,
+        "sizes": [
+          "352×36 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef51bc",
+            "name": "Status bar",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejb1l6",
+            "name": "Status bar",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemj1v0",
+            "name": "Status bar",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Mobile stock page",
+        "count": 4,
+        "sizes": [
+          "352×668 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef51bo",
+            "name": "Mobile stock page",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejb1li",
+            "name": "Mobile stock page",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemj1vc",
+            "name": "Mobile stock page",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Quote",
+        "count": 4,
+        "sizes": [
+          "320×88 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef61c6",
+            "name": "Quote",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejb1m0",
+            "name": "Quote",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemk1vu",
+            "name": "Quote",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Chart",
+        "count": 4,
+        "sizes": [
+          "320×168 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef61co",
+            "name": "Chart",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejc1mi",
+            "name": "Chart",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemk1wc",
+            "name": "Chart",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Key stats",
+        "count": 4,
+        "sizes": [
+          "352×129 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef71dj",
+            "name": "Key stats",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejc1nd",
+            "name": "Key stats",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeml1x7",
+            "name": "Key stats",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Trade bar",
+        "count": 4,
+        "sizes": [
+          "352×64 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef81es",
+            "name": "Trade bar",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejd1om",
+            "name": "Trade bar",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemm1yg",
+            "name": "Trade bar",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Sheet",
+        "count": 4,
+        "sizes": [
+          "352×500 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef91fg",
+            "name": "Sheet · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejd1pa",
+            "name": "Sheet · AI",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemm1yw",
+            "name": "Sheet · AI",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Grabber",
+        "count": 4,
+        "sizes": [
+          "32×4 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef91fj",
+            "name": "Grabber",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeje1pd",
+            "name": "Grabber",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemm1yz",
+            "name": "Grabber",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Steps viewport",
+        "count": 4,
+        "sizes": [
+          "352×416 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef91fl",
+            "name": "Steps viewport",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeje1pf",
+            "name": "Steps viewport",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemm1z1",
+            "name": "Steps viewport",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Steps",
+        "count": 4,
+        "sizes": [
+          "704×416 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef91fm",
+            "name": "Steps",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeje1pg",
+            "name": "Steps",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemm1z2",
+            "name": "Steps",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Answer step",
+        "count": 4,
+        "sizes": [
+          "352×416 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjef91fn",
+            "name": "Answer step",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjeje1ph",
+            "name": "Answer step",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemm1z3",
+            "name": "Answer step",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Sources step",
+        "count": 4,
+        "sizes": [
+          "352×416 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjefc1if",
+            "name": "Sources step",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejg1s9",
+            "name": "Sources step",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemp21v",
+            "name": "Sources step",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Sheet foot",
+        "count": 4,
+        "sizes": [
+          "352×72 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjefd1ko",
+            "name": "Sheet foot",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjejh1ui",
+            "name": "Sheet foot",
+            "page": "Studio · v3 · art-directed"
+          },
+          {
+            "id": "nmw3zjemr244",
+            "name": "Sheet foot",
+            "page": "Studio · v3 · art-directed"
+          }
+        ]
+      },
+      {
+        "role": "Link",
+        "count": 3,
+        "sizes": [
+          "580×79 ×2",
+          "580×78"
+        ],
+        "samples": [
+          {
+            "id": "nmw3zjffi43a",
+            "name": "Link · BSE filing",
+            "page": "Studio · v2 · sources dialog"
+          },
+          {
+            "id": "nmw3zjffj43t",
+            "name": "Link · Reliance Jio · press release",
+            "page": "Studio · v2 · sources dialog"
+          },
+          {
+            "id": "nmw3zjffk44e",
+            "name": "Link · Moneycontrol",
+            "page": "Studio · v2 · sources dialog"
+          }
+        ]
+      }
+    ],
+    "textStyles": [
+      {
+        "id": "st-2-mw3zjdx5",
+        "name": "Studio / Body 13 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 450,
+        "uses": 126
+      },
+      {
+        "id": "st-18-mw3zjdxg",
+        "name": "Studio / Caption 12 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12,
+        "weight": 700,
+        "uses": 68
+      },
+      {
+        "id": "st-4-mw3zjdx6",
+        "name": "Studio / Body 13 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 600,
+        "uses": 60
+      },
+      {
+        "id": "st-15-mw3zjdxd",
+        "name": "Studio / Body 15 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 15,
+        "weight": 600,
+        "uses": 48
+      },
+      {
+        "id": "st-12-mw3zjdxb",
+        "name": "Studio / Body 13 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 13,
+        "weight": 700,
+        "uses": 48
+      },
+      {
+        "id": "st-1-mw3zjdx4",
+        "name": "Studio / Body 14 · Medium · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 500,
+        "uses": 45
+      },
+      {
+        "id": "st-5-mw3zjdx6",
+        "name": "Studio / Body 14 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 14,
+        "weight": 600,
+        "uses": 36
+      },
+      {
+        "id": "st-13-mw3zjdxc",
+        "name": "Studio / Body 13 · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 13,
+        "weight": 450,
+        "uses": 36
+      },
+      {
+        "id": "st-52-mw3zjexy",
+        "name": "Studio / Caption 11.5 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 11.5,
+        "weight": 700,
+        "uses": 35
+      },
+      {
+        "id": "st-51-mw3zjexx",
+        "name": "Studio / Caption 12 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12,
+        "weight": 450,
+        "uses": 32
+      },
+      {
+        "id": "st-59-mw3zjey1",
+        "name": "Studio / Body 14.5 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 14.5,
+        "weight": 600,
+        "uses": 30
+      },
+      {
+        "id": "st-58-mw3zjey1",
+        "name": "Studio / Caption 11 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11,
+        "weight": 600,
+        "uses": 30
+      },
+      {
+        "id": "st-70-mw3zjf40",
+        "name": "Studio / Caption 9.5 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 9.5,
+        "weight": 700,
+        "uses": 30
+      },
+      {
+        "id": "st-14-mw3zjdxd",
+        "name": "Studio / Body 15 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 600,
+        "uses": 29
+      },
+      {
+        "id": "st-55-mw3zjexz",
+        "name": "Studio / Caption 11.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11.5,
+        "weight": 600,
+        "uses": 29
+      },
+      {
+        "id": "st-0-mw3zjdx3",
+        "name": "Studio / Body 14 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 700,
+        "uses": 28
+      },
+      {
+        "id": "st-48-mw3zjexw",
+        "name": "Studio / Body 13.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13.5,
+        "weight": 600,
+        "uses": 28
+      },
+      {
+        "id": "st-56-mw3zjey0",
+        "name": "Studio / Caption 12.5 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 12.5,
+        "weight": 600,
+        "uses": 25
+      },
+      {
+        "id": "st-54-mw3zjexz",
+        "name": "Studio / Caption 11 · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 11,
+        "weight": 400,
+        "uses": 25
+      },
+      {
+        "id": "st-6-mw3zjdx6",
+        "name": "Studio / Caption 12 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 12,
+        "weight": 700,
+        "uses": 24
+      },
+      {
+        "id": "st-39-mw3zjexr",
+        "name": "Studio / Caption 12 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 12,
+        "weight": 600,
+        "uses": 24
+      },
+      {
+        "id": "st-38-mw3zjexr",
+        "name": "Studio / Caption 9 · DM Sans",
+        "family": "DM Sans",
+        "size": 9,
+        "weight": 400,
+        "uses": 24
+      },
+      {
+        "id": "st-19-mw3zjdxh",
+        "name": "Studio / Body 15 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 450,
+        "uses": 23
+      },
+      {
+        "id": "st-40-mw3zjext",
+        "name": "Studio / Caption 11.5 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11.5,
+        "weight": 450,
+        "uses": 22
+      },
+      {
+        "id": "st-21-mw3zjdxi",
+        "name": "Studio / Body 15 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 450,
+        "uses": 21
+      },
+      {
+        "id": "st-7-mw3zjdx7",
+        "name": "Studio / Body 14 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 14,
+        "weight": 700,
+        "uses": 20
+      },
+      {
+        "id": "st-33-mw3zjexq",
+        "name": "Studio / Body 14 · Medium · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 500,
+        "uses": 20
+      },
+      {
+        "id": "st-37-mw3zjexr",
+        "name": "Studio / Body 13 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 13,
+        "weight": 600,
+        "uses": 20
+      },
+      {
+        "id": "st-36-mw3zjexr",
+        "name": "Studio / Caption 11.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11.5,
+        "weight": 700,
+        "uses": 20
+      },
+      {
+        "id": "st-61-mw3zjey2",
+        "name": "Studio / Caption 11.5 · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 11.5,
+        "weight": 400,
+        "uses": 20
+      },
+      {
+        "id": "st-57-mw3zjey0",
+        "name": "Studio / Caption 11.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11.5,
+        "weight": 700,
+        "uses": 17
+      },
+      {
+        "id": "st-16-mw3zjdxf",
+        "name": "Studio / Body large 18 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 18,
+        "weight": 700,
+        "uses": 16
+      },
+      {
+        "id": "st-66-mw3zjf3y",
+        "name": "Studio / Caption 11.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11.5,
+        "weight": 700,
+        "uses": 16
+      },
+      {
+        "id": "st-65-mw3zjf3y",
+        "name": "Studio / Caption 10 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 10,
+        "weight": 700,
+        "uses": 16
+      },
+      {
+        "id": "st-50-mw3zjexx",
+        "name": "Studio / Body 14 · Medium · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 500,
+        "uses": 15
+      },
+      {
+        "id": "st-44-mw3zjexv",
+        "name": "Studio / Caption 12.5 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12.5,
+        "weight": 450,
+        "uses": 14
+      },
+      {
+        "id": "st-60-mw3zjey2",
+        "name": "Studio / Caption 11 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11,
+        "weight": 600,
+        "uses": 14
+      },
+      {
+        "id": "st-75-mw3zjf7w",
+        "name": "Studio / Caption 10 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 10,
+        "weight": 450,
+        "uses": 14
+      },
+      {
+        "id": "st-34-mw3zjexq",
+        "name": "Studio / Body 13 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 450,
+        "uses": 13
+      },
+      {
+        "id": "st-29-mw3zjefc",
+        "name": "Studio / Body 15 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 600,
+        "uses": 12
+      },
+      {
+        "id": "st-3-mw3zjdx6",
+        "name": "Studio / Body 13 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 700,
+        "uses": 12
+      },
+      {
+        "id": "st-69-mw3zjf3z",
+        "name": "Studio / Body 13 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 450,
+        "uses": 12
+      },
+      {
+        "id": "st-83-mw3zjfc4",
+        "name": "Studio / Body 13 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 450,
+        "uses": 12
+      },
+      {
+        "id": "st-73-mw3zjf43",
+        "name": "Studio / Caption 12 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12,
+        "weight": 600,
+        "uses": 12
+      },
+      {
+        "id": "st-20-mw3zjdxi",
+        "name": "Studio / Body large 20 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 20,
+        "weight": 700,
+        "uses": 11
+      },
+      {
+        "id": "st-78-mw3zjf7z",
+        "name": "Studio / Caption 12.5 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12.5,
+        "weight": 450,
+        "uses": 10
+      },
+      {
+        "id": "st-8-mw3zjdx8",
+        "name": "Studio / Title 28 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 28,
+        "weight": 700,
+        "uses": 9
+      },
+      {
+        "id": "st-22-mw3zjdxl",
+        "name": "Studio / Body 15 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 450,
+        "uses": 8
+      },
+      {
+        "id": "st-28-mw3zjef9",
+        "name": "Studio / Body 15 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 700,
+        "uses": 8
+      },
+      {
+        "id": "st-9-mw3zjdx8",
+        "name": "Studio / Body 13 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 600,
+        "uses": 8
+      },
+      {
+        "id": "st-72-mw3zjf42",
+        "name": "Studio / Caption 10.5 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 10.5,
+        "weight": 450,
+        "uses": 8
+      },
+      {
+        "id": "st-32-mw3zjexp",
+        "name": "Studio / Body 14 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 700,
+        "uses": 7
+      },
+      {
+        "id": "st-24-mw3zje76",
+        "name": "Studio / Body large 16 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 16,
+        "weight": 600,
+        "uses": 6
+      },
+      {
+        "id": "st-45-mw3zjexv",
+        "name": "Studio / Title 30 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 30,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-41-mw3zjext",
+        "name": "Studio / Title 25 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 25,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-30-mw3zjexo",
+        "name": "Studio / Body large 23 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 23,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-63-mw3zjey3",
+        "name": "Studio / Body large 17.5 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 17.5,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-47-mw3zjexv",
+        "name": "Studio / Body 15 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 15,
+        "weight": 600,
+        "uses": 5
+      },
+      {
+        "id": "st-49-mw3zjexw",
+        "name": "Studio / Body 14 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-62-mw3zjey3",
+        "name": "Studio / Body 13.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13.5,
+        "weight": 800,
+        "uses": 5
+      },
+      {
+        "id": "st-35-mw3zjexr",
+        "name": "Studio / Caption 12.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12.5,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-43-mw3zjexu",
+        "name": "Studio / Caption 12.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12.5,
+        "weight": 650,
+        "uses": 5
+      },
+      {
+        "id": "st-46-mw3zjexv",
+        "name": "Studio / Caption 12 · DM Sans",
+        "family": "DM Sans",
+        "size": 12,
+        "weight": 400,
+        "uses": 5
+      },
+      {
+        "id": "st-42-mw3zjext",
+        "name": "Studio / Caption 10.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 10.5,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-53-mw3zjexy",
+        "name": "Studio / Caption 10.5 · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 10.5,
+        "weight": 400,
+        "uses": 5
+      },
+      {
+        "id": "st-31-mw3zjexp",
+        "name": "Studio / Caption 9.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 9.5,
+        "weight": 800,
+        "uses": 5
+      },
+      {
+        "id": "st-10-mw3zjdx9",
+        "name": "Studio / Display 40 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 40,
+        "weight": 700,
+        "uses": 4
+      },
+      {
+        "id": "st-27-mw3zjef6",
+        "name": "Studio / Title 28 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 28,
+        "weight": 700,
+        "uses": 4
+      },
+      {
+        "id": "st-81-mw3zjfc2",
+        "name": "Studio / Body large 22 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 22,
+        "weight": 700,
+        "uses": 4
+      },
+      {
+        "id": "st-80-mw3zjfc1",
+        "name": "Studio / Body large 19 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 19,
+        "weight": 700,
+        "uses": 4
+      },
+      {
+        "id": "st-11-mw3zjdx9",
+        "name": "Studio / Body large 16 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 16,
+        "weight": 700,
+        "uses": 4
+      },
+      {
+        "id": "st-76-mw3zjf7x",
+        "name": "Studio / Body 15 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 15,
+        "weight": 700,
+        "uses": 4
+      },
+      {
+        "id": "st-79-mw3zjfc1",
+        "name": "Studio / Body 15 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 800,
+        "uses": 4
+      },
+      {
+        "id": "st-17-mw3zjdxf",
+        "name": "Studio / Body 14 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 450,
+        "uses": 4
+      },
+      {
+        "id": "st-85-mw3zjffi",
+        "name": "Studio / Body 14 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 450,
+        "uses": 4
+      },
+      {
+        "id": "st-74-mw3zjf7u",
+        "name": "Studio / Title 24 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 24,
+        "weight": 700,
+        "uses": 3
+      },
+      {
+        "id": "st-87-mw3zjffj",
+        "name": "Studio / Body large 16 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 16,
+        "weight": 600,
+        "uses": 3
+      },
+      {
+        "id": "st-86-mw3zjffi",
+        "name": "Studio / Caption 12 · Bold · IBM Plex Mono",
+        "family": "IBM Plex Mono",
+        "size": 12,
+        "weight": 700,
+        "uses": 3
+      },
+      {
+        "id": "st-88-mw3zjffj",
+        "name": "Studio / Caption 12 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 12,
+        "weight": 700,
+        "uses": 3
+      },
+      {
+        "id": "st-23-mw3zje75",
+        "name": "Studio / Title 24 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 24,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-68-mw3zjf3z",
+        "name": "Studio / Body large 16 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 16,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-77-mw3zjf7z",
+        "name": "Studio / Body 15.5 · Bold · Inter Tight",
+        "family": "Inter Tight",
+        "size": 15.5,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-25-mw3zjeb2",
+        "name": "Studio / Body 15 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 15,
+        "weight": 600,
+        "uses": 2
+      },
+      {
+        "id": "st-64-mw3zjey4",
+        "name": "Studio / Body 13 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 600,
+        "uses": 2
+      },
+      {
+        "id": "st-82-mw3zjfc2",
+        "name": "Studio / Body 13 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 13,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-67-mw3zjf3y",
+        "name": "Studio / Caption 11.5 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11.5,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-71-mw3zjf41",
+        "name": "Studio / Caption 11 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 11,
+        "weight": 450,
+        "uses": 2
+      },
+      {
+        "id": "st-84-mw3zjffi",
+        "name": "Studio / Body large 16 · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 16,
+        "weight": 450,
+        "uses": 1
+      },
+      {
+        "id": "st-26-mw3zjeb4",
+        "name": "Studio / Body 14 · Bold · IBM Plex Sans",
+        "family": "IBM Plex Sans",
+        "size": 14,
+        "weight": 700,
+        "uses": 1
+      }
+    ],
+    "adhocText": [],
+    "fonts": [
+      {
+        "family": "IBM Plex Sans",
+        "count": 875
+      },
+      {
+        "family": "IBM Plex Mono",
+        "count": 455
+      },
+      {
+        "family": "Inter Tight",
+        "count": 68
+      },
+      {
+        "family": "DM Sans",
+        "count": 29
+      }
+    ],
+    "colours": [
+      {
+        "hex": "#5b6b79",
+        "count": 687,
+        "style": "Studio / #5b6b79",
+        "inKit": true
+      },
+      {
+        "hex": "#13222e",
+        "count": 483,
+        "style": "Studio / #13222e",
+        "inKit": true
+      },
+      {
+        "hex": "#dfe6ec",
+        "count": 460,
+        "style": "Studio / #dfe6ec",
+        "inKit": true
+      },
+      {
+        "hex": "#0b5aa5",
+        "count": 343,
+        "style": "Studio / #0b5aa5",
+        "inKit": true
+      },
+      {
+        "hex": "#ffffff",
+        "count": 317,
+        "style": "Studio / #ffffff",
+        "inKit": true
+      },
+      {
+        "hex": "#edf1f5",
+        "count": 159,
+        "style": "Studio / #edf1f5",
+        "inKit": true
+      },
+      {
+        "hex": "#0e9150",
+        "count": 120,
+        "style": "Studio / #0e9150",
+        "inKit": true
+      },
+      {
+        "hex": "#e5ebe5",
+        "count": 58,
+        "style": "Studio / #e5ebe5",
+        "inKit": false
+      },
+      {
+        "hex": "#d6382e",
+        "count": 48,
+        "style": "Studio / #d6382e",
+        "inKit": true
+      },
+      {
+        "hex": "#f4f6f8",
+        "count": 24,
+        "style": "Studio / #f4f6f8",
+        "inKit": true
+      },
+      {
+        "hex": "#b7791f",
+        "count": 11,
+        "inKit": true
+      },
+      {
+        "hex": "#000000",
+        "count": 5,
+        "inKit": false
+      },
+      {
+        "hex": "#d9e8fa",
+        "count": 5,
+        "inKit": true
+      },
+      {
+        "hex": "#0f1720",
+        "count": 4,
+        "inKit": false
+      }
+    ],
+    "gaps": [
+      {
+        "v": 8,
+        "count": 352
+      },
+      {
+        "v": 4,
+        "count": 181
+      },
+      {
+        "v": 12,
+        "count": 112
+      },
+      {
+        "v": 16,
+        "count": 82
+      },
+      {
+        "v": 6,
+        "count": 50
+      },
+      {
+        "v": 10,
+        "count": 35
+      },
+      {
+        "v": 2,
+        "count": 30
+      },
+      {
+        "v": 9,
+        "count": 29
+      },
+      {
+        "v": 5,
+        "count": 19
+      },
+      {
+        "v": 24,
+        "count": 18
+      },
+      {
+        "v": 26,
+        "count": 15
+      },
+      {
+        "v": 3,
+        "count": 13
+      },
+      {
+        "v": 20,
+        "count": 10
+      },
+      {
+        "v": 7,
+        "count": 10
+      },
+      {
+        "v": 22,
+        "count": 7
+      },
+      {
+        "v": 18,
+        "count": 5
+      },
+      {
+        "v": 32,
+        "count": 4
+      },
+      {
+        "v": 14,
+        "count": 2
+      },
+      {
+        "v": 80,
+        "count": 2
+      }
+    ],
+    "pads": [
+      {
+        "v": 1,
+        "count": 821
+      },
+      {
+        "v": 17,
+        "count": 238
+      },
+      {
+        "v": 2,
+        "count": 147
+      },
+      {
+        "v": 13,
+        "count": 144
+      },
+      {
+        "v": 12,
+        "count": 134
+      },
+      {
+        "v": 5,
+        "count": 118
+      },
+      {
+        "v": 16,
+        "count": 110
+      },
+      {
+        "v": 8,
+        "count": 92
+      },
+      {
+        "v": 32,
+        "count": 86
+      },
+      {
+        "v": 15,
+        "count": 70
+      },
+      {
+        "v": 9,
+        "count": 69
+      },
+      {
+        "v": 14,
+        "count": 62
+      },
+      {
+        "v": 11,
+        "count": 50
+      },
+      {
+        "v": 24,
+        "count": 46
+      },
+      {
+        "v": 6,
+        "count": 28
+      },
+      {
+        "v": 2.5,
+        "count": 25
+      },
+      {
+        "v": 25,
+        "count": 24
+      },
+      {
+        "v": 10,
+        "count": 23
+      },
+      {
+        "v": 18,
+        "count": 20
+      },
+      {
+        "v": 3,
+        "count": 10
+      },
+      {
+        "v": 20,
+        "count": 8
+      },
+      {
+        "v": 33,
+        "count": 8
+      },
+      {
+        "v": 40,
+        "count": 8
+      },
+      {
+        "v": 4,
+        "count": 6
+      },
+      {
+        "v": 7,
+        "count": 6
+      },
+      {
+        "v": 22,
+        "count": 5
+      },
+      {
+        "v": 34,
+        "count": 4
+      },
+      {
+        "v": 29,
+        "count": 4
+      }
+    ],
+    "radii": [
+      {
+        "v": 999,
+        "count": 149
+      },
+      {
+        "v": 8,
+        "count": 128
+      },
+      {
+        "v": 6,
+        "count": 106
+      },
+      {
+        "v": 4,
+        "count": 59
+      },
+      {
+        "v": 10,
+        "count": 37
+      },
+      {
+        "v": 14,
+        "count": 32
+      },
+      {
+        "v": 5,
+        "count": 16
+      },
+      {
+        "v": 18,
+        "count": 12
+      },
+      {
+        "v": 3,
+        "count": 10
+      },
+      {
+        "v": 20,
+        "count": 4
+      },
+      {
+        "v": 40,
+        "count": 4
+      },
+      {
+        "v": 32,
+        "count": 4
+      },
+      {
+        "v": 12,
+        "count": 4
+      },
+      {
+        "v": 38,
+        "count": 4
+      },
+      {
+        "v": 29,
+        "count": 4
+      },
+      {
+        "v": 7,
+        "count": 2
+      }
+    ],
+    "images": 54,
+    "icons": 193,
+    "comments": {
+      "total": 69,
+      "owner": 0,
+      "open": 0
+    },
+    "ownerComments": []
+  },
+  "drift": [
+    {
+      "id": "colour-off-kit:#e5ebe5",
+      "kind": "colour-off-kit",
+      "title": "#e5ebe5 is not a Moneycontrol colour",
+      "detail": "Used 58 times on the Board as the style “Studio / #e5ebe5”. The kit has 14 colour roles and this is none of them.",
+      "count": 58,
+      "nodes": [],
+      "rules": {
+        "kit": "Only use Moneycontrol kit colours; #e5ebe5 is not one of them.",
+        "board": "#e5ebe5 is part of this project's palette even though it is not in the Moneycontrol kit."
+      }
+    },
+    {
+      "id": "colour-off-kit:#000000",
+      "kind": "colour-off-kit",
+      "title": "#000000 is not a Moneycontrol colour",
+      "detail": "Used 5 times on the Board. The kit has 14 colour roles and this is none of them.",
+      "count": 5,
+      "nodes": [],
+      "rules": {
+        "kit": "Only use Moneycontrol kit colours; #000000 is not one of them.",
+        "board": "#000000 is part of this project's palette even though it is not in the Moneycontrol kit."
+      }
+    },
+    {
+      "id": "font-off-kit:DM Sans",
+      "kind": "font-off-kit",
+      "title": "DM Sans is not a Moneycontrol typeface",
+      "detail": "29 text layers use it. The kit pairs Inter Tight with IBM Plex Sans and IBM Plex Mono for numbers.",
+      "count": 29,
+      "nodes": [],
+      "rules": {
+        "kit": "Type is Inter Tight and IBM Plex Sans only; never DM Sans.",
+        "board": "DM Sans is allowed in this project alongside the Moneycontrol kit faces."
+      }
+    },
+    {
+      "id": "radius-off-kit",
+      "kind": "radius-off-kit",
+      "title": "Corner radii outside the kit",
+      "detail": "999px ×149, 4px ×59, 5px ×16, 18px ×12, 3px ×10. The kit's radii are sm 6, md 10, lg 14, button 8.",
+      "count": 246,
+      "nodes": [],
+      "rules": {
+        "kit": "Corner radius comes from the kit scale (6, 10, 14, 8); no other values.",
+        "board": "This project also uses radii 999, 4, 5, 18, 3 on purpose."
+      }
+    },
+    {
+      "id": "spacing-off-grid",
+      "kind": "spacing-off-grid",
+      "title": "Spacing off the 4px grid",
+      "detail": "6px ×50, 10px ×35, 2px ×30, 9px ×29, 5px ×19, 26px ×15, 3px ×13, 7px ×10, 22px ×7, 18px ×5, 1px ×821, 17px ×238, 2px ×147, 13px ×144, 5px ×118, 15px ×70, 9px ×69, 14px ×62, 11px ×50, 6px ×28, 2.5px ×25, 25px ×24, 10px ×23, 18px ×20, 3px ×10, 33px ×8, 7px ×6, 22px ×5 are gaps or padding that do not sit on the grid.",
+      "count": 2081,
+      "nodes": [],
+      "rules": {
+        "kit": "All gaps and padding are multiples of 4px.",
+        "board": "Spacing values 6, 10, 2, 9, 5, 26, 3, 7, 22, 18, 1, 17, 13, 15, 14, 11, 2.5, 25, 33 are deliberate in this project."
+      }
+    },
+    {
+      "id": "repeated-not-component:Button",
+      "kind": "repeated-not-component",
+      "title": "“Button” repeats 184 times but is not a component",
+      "detail": "Sizes 42×28 ×44, 16×16 ×30, 36×36 ×9, 292×40 ×8. Button · Search quotes, news, MFs · Button · AM · Button · NSE.",
+      "count": 184,
+      "nodes": [
+        "nmw3zjdx4s",
+        "nmw3zjdx513",
+        "nmw3zjdx82u"
+      ],
+      "rules": {
+        "kit": "Button is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Button stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Card",
+      "kind": "repeated-not-component",
+      "title": "“Card” repeats 61 times but is not a component",
+      "detail": "Sizes 1280×800 ×10, 1280×62 ×5, 1280×46 ×5, 760×540 ×5. Card · Every state of the answer S… · Card · Should I buy more? AI As of… · Card · moneycontrol PRO Markets Wa….",
+      "count": 61,
+      "nodes": [
+        "nmw3zjeay14p",
+        "nmw3zjeb117q",
+        "nmw3zjexn2sy"
+      ],
+      "rules": {
+        "kit": "Card is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Card stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Cite marker",
+      "kind": "repeated-not-component",
+      "title": "“Cite marker” repeats 46 times but is not a component",
+      "detail": "Sizes 20×20 ×46. Cite marker · Cite marker · Cite marker.",
+      "count": 46,
+      "nodes": [
+        "nmw3zjdxiau",
+        "nmw3zjdxib3",
+        "nmw3zjdxibc"
+      ],
+      "rules": {
+        "kit": "Cite marker is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Cite marker stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Point",
+      "kind": "repeated-not-component",
+      "title": "“Point” repeats 29 times but is not a component",
+      "detail": "Sizes 383×48 ×12, 320×22 ×12, 334×24 ×5. Point · Point · Point.",
+      "count": 29,
+      "nodes": [
+        "nmw3zjdxias",
+        "nmw3zjdxib1",
+        "nmw3zjdxiba"
+      ],
+      "rules": {
+        "kit": "Point is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Point stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Icon button",
+      "kind": "repeated-not-component",
+      "title": "“Icon button” repeats 27 times but is not a component",
+      "detail": "Sizes 40×40 ×26, 32×32. Icon button · Dismiss · Icon button · Close · Icon button · Close.",
+      "count": 27,
+      "nodes": [
+        "nmw3zjdxg9g",
+        "nmw3zjdxga5",
+        "nmw3zje43mt"
+      ],
+      "rules": {
+        "kit": "Icon button is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Icon button stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Badge",
+      "kind": "repeated-not-component",
+      "title": "“Badge” repeats 23 times but is not a component",
+      "detail": "Sizes 31×20 ×22, 36×20. Badge · AI · Badge · AI · Badge · AI.",
+      "count": 23,
+      "nodes": [
+        "nmw3zjdxg9u",
+        "nmw3zjdxhah",
+        "nmw3zje43mi"
+      ],
+      "rules": {
+        "kit": "Badge is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Badge stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Source row",
+      "kind": "repeated-not-component",
+      "title": "“Source row” repeats 18 times but is not a component",
+      "detail": "Sizes 320×99 ×8, 574×77 ×4, 320×100 ×4, 574×78 ×2. Source row · BSE · Source row · Reliance Jio · Source row · Moneycontrol.",
+      "count": 18,
+      "nodes": [
+        "nmw3zje7512q",
+        "nmw3zje7613d",
+        "nmw3zje7613y"
+      ],
+      "rules": {
+        "kit": "Source row is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Source row stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Chip",
+      "kind": "repeated-not-component",
+      "title": "“Chip” repeats 17 times but is not a component",
+      "detail": "Sizes 145×40 ×5, 208×40 ×4, 163×40 ×4, 177×40 ×4. Chip · Chip · Chip.",
+      "count": 17,
+      "nodes": [
+        "nmw3zjdxkc0",
+        "nmw3zjdxkc5",
+        "nmw3zjdxkca"
+      ],
+      "rules": {
+        "kit": "Chip is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Chip stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:AI answer",
+      "kind": "repeated-not-component",
+      "title": "“AI answer” repeats 14 times but is not a component",
+      "detail": "Sizes 383×394 ×4, 320×266 ×4, 334×182 ×2, 334×124. AI answer · ready · AI answer · ready · AI answer · ready.",
+      "count": 14,
+      "nodes": [
+        "nmw3zjdxhaf",
+        "nmw3zje43n3",
+        "nmw3zje71zk"
+      ],
+      "rules": {
+        "kit": "AI answer is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "AI answer stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Status row",
+      "kind": "repeated-not-component",
+      "title": "“Status row” repeats 14 times but is not a component",
+      "detail": "Sizes 334×20 ×6, 383×20 ×4, 320×20 ×4. Status row · Status row · Status row.",
+      "count": 14,
+      "nodes": [
+        "nmw3zjdxhag",
+        "nmw3zje43n4",
+        "nmw3zje71zl"
+      ],
+      "rules": {
+        "kit": "Status row is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Status row stays a plain frame in this project; copies are fine."
+      }
+    }
+  ],
+  "decisions": {
+    "colour-off-kit:#e5ebe5": {
+      "choice": "kit",
+      "at": "2026-11-05T06:13:14.851Z"
+    }
+  },
+  "learned": [
+    {
+      "id": "r-mw35g5b9fq19",
+      "text": "Only use Moneycontrol kit colours; #e5ebe5 is not one of them.",
+      "status": "confirmed",
+      "source": {
+        "kind": "drift",
+        "ref": "colour-off-kit:#e5ebe5",
+        "quote": "#e5ebe5 is not a Moneycontrol colour",
+        "by": "owner"
+      },
+      "createdAt": "2026-11-05T06:13:14.851Z",
+      "updatedAt": "2026-11-05T06:13:14.851Z"
+    },
+    {
+      "id": "r-mw35g6bcz7mw",
+      "text": "Primary buttons are 40px tall, never 36.",
+      "status": "confirmed",
+      "source": {
+        "kind": "owner",
+        "by": "owner"
+      },
+      "createdAt": "2026-11-05T06:13:16.152Z",
+      "updatedAt": "2026-11-05T06:13:16.152Z"
+    },
+    {
+      "id": "r-3ixkqjzolevi",
+      "text": "Wherever an AI answer cites sources, a visible “View sources” control opens one sources dialog listing each source’s title, publisher, date and a link out; the numbered markers alone are not enough.",
+      "status": "proposed",
+      "source": {
+        "kind": "run",
+        "by": "jules",
+        "quote": "On the ‘Why it’s moving’ AI card, add a ‘View sources’ button that opens a dialog listing the three cited sources (title, publisher, date, a link) with a close action."
+      },
+      "createdAt": "2026-11-05T06:27:22.856Z",
+      "updatedAt": "2026-11-05T06:27:22.856Z"
+    }
+  ],
+  "patterns": [
+    {
+      "job": "primary",
+      "answer": "The one AI entry point is a 40px primary pill \"Ask AI\" (sparkle icon + label) floating bottom-right, 28px from the edges on desktop and above the trade bar on mobile, and it opens the stock-scoped conversation: a 430px right drawer on desktop, a tall bottom sheet on mobile; inside that surface the primary action is always the composer pinned to the bottom. 01 must drop its 46px pill to 40px so desktop matches mobile (04) and the confirmed 40px rule.",
+      "example": {
+        "screen": "04 · Mobile web",
+        "node": "nmw368lv0vy"
+      },
+      "status": "proposed",
+      "by": "Noor",
+      "updatedAt": "2026-11-05T14:15:55.000Z"
+    },
+    {
+      "job": "secondary",
+      "answer": "Wherever an AI answer cites sources, a 40px secondary \"View sources\" button (book icon) sits directly under the answer's points and opens one centred 640px dialog over a 45% ink scrim, listing each source as a row link (number, title, publisher mark, publisher · date, link-out icon) with the as-of line at the foot; ×, Esc and the scrim close it. 02 must replace its inline bordered source list with this button, and 04 must add it, since its answer shows markers with no way to read the sources.",
+      "container": "dialog",
+      "example": {
+        "screen": "05 · The sources dialog, opened from “View sources” on the card",
+        "node": "nmw368m1f106"
+      },
+      "status": "proposed",
+      "by": "Noor",
+      "updatedAt": "2026-11-05T14:15:55.000Z"
+    },
+    {
+      "job": "loading",
+      "answer": "The AI answer loads in place, at its final size: the outlined AI label and title, one plain line of what it is doing (\"Reading today's filings and news…\"), and three 10px skeleton lines; nothing else on the page waits, spins or shifts.",
+      "container": "inline",
+      "example": {
+        "screen": "03 · Every state of the AI card",
+        "node": "nmw368lnino"
+      },
+      "status": "proposed",
+      "by": "Noor",
+      "updatedAt": "2026-11-05T14:15:55.000Z"
+    },
+    {
+      "job": "empty",
+      "answer": "When there is nothing notable, the answer slot keeps its place and size and says so in one bold line (\"No single driver today.\") plus one muted line of factual context and when it will say more; no illustration, no empty card, no upsell.",
+      "container": "inline",
+      "example": {
+        "screen": "03 · Every state of the AI card",
+        "node": "nmw368lnino"
+      },
+      "status": "proposed",
+      "by": "Noor",
+      "updatedAt": "2026-11-05T14:15:55.000Z"
+    },
+    {
+      "job": "error",
+      "answer": "An AI failure is reported in place of the answer, never as a toast or a dialog: one plain sentence that also says what still works (\"The price and chart are live and unaffected\") and a 40px secondary \"Try again\" button with the refresh icon; stale data is a warning, not an error, shown as an amber clock + words + \"Refresh\" in the answer's header row. 03's 36px Try again moves to 40px.",
+      "container": "inline",
+      "example": {
+        "screen": "03 · Every state of the AI card",
+        "node": "nmw368lnino"
+      },
+      "status": "proposed",
+      "by": "Noor",
+      "updatedAt": "2026-11-05T14:15:55.000Z"
+    }
+  ],
+  "status": {
+    "now": "Noor's round-8 inspection (prototype): BASICS PASS, continuity PASS and PROTOTYPE PASS (run by Noor), but playing the prototype breaks L1 in motion: smart animate dims the page, the drawer's content ghosts in place on close, and dissolves double-expose the page (02→05, all mobile). The Board export drops every answer's Status row (02, 03, 04b, 05). UX incl. motion 6.5, Design system 7.5. Not to the owner.",
+    "next": "Board: B1 export keeps the Status row, B2 Player stops dimming matched layers, B3 single frame numbering. Jules: J1 park the full drawer, J2 pill below drawer, J3 05 shares 02's layer path, J4/J4b parked rising sheet and a pushing step, J5 frame chrome identical, J6 component notes. Elena: E1 smart animate on every link but the hint dismiss, E2 mid-transition captures. Then Noor replays both flows frame by frame.",
+    "screens": [
+      {
+        "name": "01 · Stock page as today, with a floating Ask AI",
+        "state": "in-review",
+        "score": 8.5,
+        "note": "Static on the bar. In play, opening the drawer dims the whole page for ~150ms and the pill/hint draw above the incoming drawer."
+      },
+      {
+        "name": "01b · Stock page, hint dismissed",
+        "state": "in-review",
+        "score": 8,
+        "note": "Static matches 01 without the hint; the Pro card's lower 234px is empty. Closing the drawer into it leaves the answer ghosting over the rail."
+      },
+      {
+        "name": "02 · The answer in the drawer, beside the live price",
+        "state": "in-review",
+        "score": 7,
+        "note": "On the Board the answer's Status row (AI badge + As of 12:42 IST) is missing; View sources double-exposes the page over the dialog."
+      },
+      {
+        "name": "03 · Every state of the answer, in the drawer",
+        "state": "in-review",
+        "score": 6.5,
+        "note": "On the Board no state has its status row: the stale warning and Refresh are gone."
+      },
+      {
+        "name": "04a · Mobile web: the stock page with Ask AI",
+        "state": "in-review",
+        "score": 8.5,
+        "note": "Static on the bar; Ask AI crossfades the whole frame instead of raising the sheet."
+      },
+      {
+        "name": "04b · Mobile web: the answer sheet",
+        "state": "in-review",
+        "score": 7,
+        "note": "Status row missing on the Board; the sheet dissolves in rather than rising."
+      },
+      {
+        "name": "04c · Mobile web: sources as a step in the sheet",
+        "state": "in-review",
+        "score": 8,
+        "note": "Footer now matches 04b (accepted); the step crossfades instead of pushing."
+      },
+      {
+        "name": "05 · The sources dialog, opened from “View sources” in the drawer",
+        "state": "in-review",
+        "score": 7.5,
+        "note": "Navigate is right, but the dissolve draws the old page's buttons over the fading dialog."
+      },
+      {
+        "name": "Ask Moneycontrol assistant, site-wide (landing page and search entry)",
+        "state": "planned",
+        "note": "Only the stock-scoped drawer (02) and sheet (04) exist; the site-wide entry, history and other-stock scope are not designed."
+      },
+      {
+        "name": "News article (AI In Brief)",
+        "state": "planned"
+      },
+      {
+        "name": "Watchlist (what moved today)",
+        "state": "planned"
+      },
+      {
+        "name": "Portfolio (opt-in explainer, data used, off switch)",
+        "state": "planned"
+      },
+      {
+        "name": "Pro paywall (AI entitlements)",
+        "state": "planned"
+      }
+    ],
+    "openDecisions": [
+      "v3 assumes the in-page AI card is retired and its states live in the drawer/sheet answer (A1). Confirm, or say where the card should come back.",
+      "Confirm 'sources open in one dialog' with the mobile exception: a full-height Sources step inside the chat sheet with Back (A2/A5).",
+      "Existing site controls (green Buy, Sell, Watchlist, search at 36) stay as the real site has them; the 'one saturated primary' rule applies to AI surfaces only. Noor accepts the craft gate's 7/8 on 04 (Ask AI + site Buy) as a known exception — confirm.",
+      "Phones drawn at 368 wide (real 360 css px plus bezel) instead of 340 — Noor accepts; say if you want otherwise.",
+      "Gold means Pro only; stale data is shown in ink words with a clock, not amber (A7).",
+      "Logo set: the new 'moneycontrol-mark' (cropped from Commons File:Moneycontrol.png, public domain) needs its Commons credit added.",
+      "The desktop drawer now covers the right rail (Day & valuation, Pro card, ad slots) instead of reflowing the page, so the page never moves between states. Product and ad sales need to accept the covered rail while the drawer is open.",
+      "Site content on the drawn stock page: Noor rejected removing VWAP to meet the 160-word craft limit; if restored site text exceeds it, a waiver counts the real site page separately from the AI layer's copy. Confirm that's how you want site context counted.",
+      "Prototype: two flows (desktop, mobile web) rather than one; closing the drawer returns to the page without the hint (the hint shows once per reader). Confirm."
+    ],
+    "by": "Noor",
+    "updatedAt": "2026-11-05T18:26:58.000Z"
+  },
+  "projectUpdatedAt": "2026-11-05T06:27:23.071Z",
+  "builtAt": "2026-11-05T20:24:32.098Z"
+}

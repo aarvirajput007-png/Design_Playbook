@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, Folder, FolderInput, FolderPlus, Images, Inbox, MoreHorizontal, Pencil, Play, Trash2, Upload, X } from 'lucide-react';
+import { Check, Copy, Download, Folder, FolderInput, FolderPlus, Images, Inbox, MoreHorizontal, Play, Trash2, Upload, X } from 'lucide-react';
 import type { Asset, AssetFolder, AssetLibrary } from '../types';
 import { api } from '../lib/api';
 import { copyAsset, copyText } from '../lib/copy';
 import { COLLECTION, DEFAULT_ACCENT, ILLUSTRATION_ACCENTS, bakeForExport } from '../illustrations';
 import { useToast } from '../lib/toast';
 import { Toolbar, countLabel } from '../components/Toolbar';
+import { FolderRow } from '../components/FolderRow';
+import { MotionGallery } from '../form/MotionGallery';
+import { Families } from '../illustrations/FamiliesView';
+import { useHash } from '../lib/route';
 
 /** Which list is open: everything, items not in a folder, or one folder. */
 type View = 'all' | 'unsorted' | string;
@@ -25,6 +29,11 @@ export function Illustrations() {
   const [open, setOpen] = useState<Asset | null>(null);
   const [naming, setNaming] = useState<{ id?: string; name: string } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
+  // #/illustrations/motion opens the handed-over motion collections; everything else is the library
+  const sub = useHash().split('/')[2]?.split('?')[0];
+  const motion = sub === 'motion';
+  // #/illustrations/families: the team's illustration families
+  const families = sub === 'families';
 
   const reload = useCallback(() => api.assets().then(setLib).catch((e) => setError(String(e))), []);
   useEffect(() => {
@@ -137,6 +146,22 @@ export function Illustrations() {
     }
   };
 
+  const views = (
+    <div className="seg-group" role="tablist" aria-label="Illustrations view">
+      <button role="tab" aria-selected={!motion && !families} data-active={!motion && !families} className="seg" onClick={() => (window.location.hash = '/illustrations')}>
+        Library
+      </button>
+      <button role="tab" aria-selected={motion} data-active={motion} className="seg" onClick={() => (window.location.hash = '/illustrations/motion')}>
+        Motion interactions
+      </button>
+      <button role="tab" aria-selected={families} data-active={families} className="seg" onClick={() => (window.location.hash = '/illustrations/families')}>
+        Families
+      </button>
+    </div>
+  );
+  if (motion) return <MotionGallery views={views} />;
+  if (families) return <Families views={views} />;
+
   return (
     <div
       className="relative flex flex-col"
@@ -171,6 +196,8 @@ export function Illustrations() {
             e.target.value = '';
           }}
         />
+        {/* last, so the view switch sits in the same place in both views */}
+        {views}
       </Toolbar>
 
       <div className="flex min-h-[calc(100vh-61px)]">
@@ -343,28 +370,6 @@ function FormCollection({ divider }: { divider: boolean }) {
           </article>
         ))}
       </div>
-    </div>
-  );
-}
-
-function FolderRow({ icon, name, count, active, onClick, onRename, onDelete }: { icon: React.ReactNode; name: string; count: number; active: boolean; onClick: () => void; onRename?: () => void; onDelete?: () => void }) {
-  return (
-    <div className={`group flex h-9 items-center gap-2.5 rounded-lg pl-2.5 pr-1 text-[13.5px] ${active ? 'bg-tab-active font-medium text-tab-active-text' : 'text-muted hover:bg-hover hover:text-ink'}`}>
-      <button className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={onClick}>
-        <span className="shrink-0">{icon}</span>
-        <span className="truncate">{name}</span>
-      </button>
-      <span className={`text-[12px] tabular-nums text-muted ${onRename ? 'group-hover:hidden' : ''}`}>{count}</span>
-      {onRename && (
-        <span className="hidden items-center group-hover:flex">
-          <button className="grid size-7 place-items-center rounded-md hover:bg-hover" onClick={onRename} title="Rename" aria-label={`Rename ${name}`}>
-            <Pencil size={13} />
-          </button>
-          <button className="grid size-7 place-items-center rounded-md hover:bg-hover hover:text-[#f97066]" onClick={onDelete} title="Delete folder" aria-label={`Delete ${name}`}>
-            <Trash2 size={13} />
-          </button>
-        </span>
-      )}
     </div>
   );
 }

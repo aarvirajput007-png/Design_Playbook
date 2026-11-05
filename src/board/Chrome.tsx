@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Circle, Grid2x2Plus, Hand, Hash, Image as ImageIcon, Maximize2, MessageCircle, Minus, MousePointer2, PenTool, Pencil, Pipette, RotateCcw, Scaling, Search, Square, SquareDashed, Star, Triangle, Type, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Circle, Grid2x2Plus, Hand, Hash, Image as ImageIcon, Maximize2, MessageCircle, Minus, MousePointer2, PenTool, Pencil, Pipette, RotateCcw, Scaling, Search, Slice, Square, SquareDashed, Star, Triangle, Type, X } from 'lucide-react';
 import { ACTIONS, keyLabel, runAction, type Action, type EditorCtx } from './actions';
 import { Draft, absBox, absPos, childrenOf, normalize } from './doc';
 import { NodeView } from './render';
@@ -18,6 +18,7 @@ const GROUPS: Item[][] = [
   [
     { tool: 'FRAME', action: 'tool.frame', label: 'Frame', icon: <Hash size={17} /> },
     { tool: 'SECTION', action: 'tool.section', label: 'Section', icon: <SquareDashed size={17} /> },
+    { tool: 'SLICE', action: 'tool.slice', label: 'Slice', icon: <Slice size={17} /> },
   ],
   [
     { tool: 'RECTANGLE', action: 'tool.rect', label: 'Rectangle', icon: <Square size={17} /> },

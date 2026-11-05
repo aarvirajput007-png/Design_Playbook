@@ -32,8 +32,7 @@ import {
   BookOpen,
   History,
   FileText,
-  PanelLeft,
-} from 'lucide-react';
+  PanelLeft, Slice } from 'lucide-react';
 import { keyLabel, runAction, type EditorCtx } from './actions';
 import { PlaybookPanel } from './PlaybookPanel';
 import { modeTags } from './VarPicker';
@@ -76,6 +75,8 @@ function LayerIcon({ n }: { n: BNode }) {
       return <PenTool size={s} />;
     case 'TEXT':
       return <Type size={s} />;
+    case 'SLICE':
+      return <Slice size={s} />;
     default:
       return img ? <ImageIcon size={s} /> : <Square size={s} />;
   }

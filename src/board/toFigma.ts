@@ -3,7 +3,10 @@ import { reactionsOf } from './proto';
 import { measureText } from './measure';
 import { smoothShadowLayers } from './render';
 import { figmaGradientTransform } from './paintgeo';
+import { arcPath, lineSvg, shapePath } from './shapes';
 import { stopsOf, type BNode, type BoardDoc, type Paint } from './types';
+import { dashesOf, miterLimitOf, sidesCapable } from './strokes';
+import type { StrokeSpec } from '../lib/figma-tree';
 
 /** Board layers → the Playbook Figma payload, so ⌘V in Figma gives the same auto layout, not a flattened picture. */
 
@@ -52,11 +55,29 @@ function effects(n: BNode): FEffect[] {
     .flatMap((e): FEffect[] => {
       // a beautiful shadow is a stack of plain drop shadows in Figma
       if (e.type === 'SMOOTH_SHADOW') return smoothShadowLayers(e).map((l) => ({ type: 'DROP_SHADOW', color: rgba(e.color, l.alpha), x: l.x, y: l.y, blur: l.blur, spread: 0 }));
-      if (e.type === 'NOISE') return [{ type: 'NOISE', color: rgba(e.color, e.opacity), blur: 0, size: e.size ?? 2, amount: e.amount ?? 0.5 }];
+      if (e.type === 'NOISE')
+        return [{ type: 'NOISE', color: rgba(e.color, e.opacity), blur: 0, size: e.size ?? 2, sizeY: e.sizeY, amount: e.amount ?? 0.5, blend: e.blend, noiseType: e.noiseType === 'DUO' ? 'DUOTONE' : e.noiseType === 'MULTI' ? 'MULTITONE' : 'MONOTONE', ...(e.noiseType === 'DUO' ? { color2: rgba(e.color2 ?? '#ffffff', e.opacity2 ?? 0.25) } : {}) }];
+      if (e.type === 'TEXTURE') return [{ type: 'TEXTURE', blur: e.blur, size: e.size ?? 0.5, sizeY: e.sizeY, clip: !!e.clipToShape }];
       if (e.type === 'GLASS') return [{ type: 'GLASS', blur: e.blur, size: e.size ?? 0.5, amount: e.opacity }];
       const progressive = (e.type === 'LAYER_BLUR' || e.type === 'BACKGROUND_BLUR') && e.blurType === 'PROGRESSIVE' ? { startBlur: e.startBlur ?? 0, startOffset: e.startOffset ?? { x: 0.5, y: 0 }, endOffset: e.endOffset ?? { x: 0.5, y: 1 } } : undefined;
-      return [{ type: e.type, color: rgba(e.color, e.opacity), x: e.x, y: e.y, blur: e.blur, spread: e.spread, ...(progressive ? { progressive } : {}) }];
+      return [{ type: e.type, color: rgba(e.color, e.opacity), x: e.x, y: e.y, blur: e.blur, spread: e.spread, ...(progressive ? { progressive } : {}), ...(e.blend ? { blend: e.blend } : {}) }];
     });
+}
+
+/** A frame's stroke settings for Figma (only what differs from Figma's defaults). */
+function strokeSpec(n: BNode): StrokeSpec | undefined {
+  const o: StrokeSpec = {};
+  if (n.strokeAlign !== 'INSIDE') o.align = n.strokeAlign;
+  if (n.strokeSides && sidesCapable(n)) o.sides = n.strokeSides;
+  const d = dashesOf(n);
+  if (d) o.dashes = d;
+  if (n.strokeCap) o.cap = n.strokeCap;
+  if (n.strokeJoin) o.join = n.strokeJoin;
+  if (n.strokeMiter != null) o.miterLimit = Math.round(miterLimitOf(n.strokeMiter) * 1000) / 1000;
+  if (n.strokeMode === 'DYNAMIC') o.dynamic = n.strokeDynamic ?? { frequency: 0.75, wiggle: 0.3, smoothen: 0.5 };
+  const form = { strokeMode: n.strokeMode, strokeStyle: n.strokeStyle, strokeDashes: n.strokeDashes, strokeProfile: n.strokeProfile, strokeProfileFlip: n.strokeProfileFlip, strokeDynamic: n.strokeDynamic, strokeBrush: n.strokeBrush, strokeMiter: n.strokeMiter };
+  if (Object.values(form).some((v) => v !== undefined)) o.form = JSON.parse(JSON.stringify(form));
+  return Object.keys(o).length ? o : undefined;
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -66,30 +87,24 @@ function svgFor(n: BNode): string {
   const s = n.strokes.filter((p) => p.visible).slice(-1)[0];
   const fill = f ? (f.type === 'IMAGE' ? '#D9D9D9' : f.color) : 'none';
   const fo = f ? f.opacity : 1;
-  const stroke = s ? `stroke="${s.color}" stroke-opacity="${s.opacity}" stroke-width="${n.strokeWeight}"` : '';
+  const dash = dashesOf(n);
+  const stroke = s ? `stroke="${s.color}" stroke-opacity="${s.opacity}" stroke-width="${n.strokeWeight}"${dash ? ` stroke-dasharray="${dash.join(' ')}"` : ''}${n.strokeCap === 'ROUND' ? ' stroke-linecap="round"' : n.strokeCap === 'SQUARE' ? ' stroke-linecap="square"' : ''}${n.strokeJoin === 'ROUND' ? ' stroke-linejoin="round"' : n.strokeJoin === 'BEVEL' ? ' stroke-linejoin="bevel"' : ''}` : '';
   const w = Math.max(n.w, 1);
   const h = Math.max(n.h, 1);
   let body = '';
-  if (n.type === 'ELLIPSE') body = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" fill-opacity="${fo}" ${stroke}/>`;
-  else if (n.type === 'LINE' || n.type === 'ARROW') {
-    const head = Math.max(6, n.strokeWeight * 4);
-    body = `<path d="M0 0 L${w} 0${n.type === 'ARROW' ? ` M${w - head} ${-head * 0.6} L${w} 0 L${w - head} ${head * 0.6}` : ''}" fill="none" ${stroke || 'stroke="#000"'}/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1" viewBox="0 0 ${w} 1" style="overflow:visible">${body}</svg>`;
+  if (n.type === 'ELLIPSE') {
+    // an arc or a ring pastes as its outline (Figma rebuilds it as a vector)
+    const d = arcPath(n);
+    body = d ? `<path d="${d}" fill-rule="evenodd" fill="${fill}" fill-opacity="${fo}" ${stroke}/>` : `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" fill-opacity="${fo}" ${stroke}/>`;
+  } else if (n.type === 'LINE' || n.type === 'ARROW') {
+    // the line with its start / end points, in a box padded for the arrowheads (see lineBox for its position)
+    return lineSvg(n, s ? s.color : '#000000', s ? s.opacity : 1).svg;
   } else if (n.type === 'VECTOR') {
     const [vw, vh] = n.viewBox ?? [w, h];
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none" style="overflow:visible"><path d="${esc(n.path ?? '')}"${n.fillRule ? ' fill-rule="evenodd"' : ''} fill="${fill}" fill-opacity="${fo}" ${stroke}/></svg>`;
   } else {
-    const cx = w / 2;
-    const cy = h / 2;
-    const count = Math.max(3, n.points ?? 3);
-    const steps = n.type === 'STAR' ? count * 2 : count;
-    const pts: string[] = [];
-    for (let i = 0; i < steps; i++) {
-      const a = -Math.PI / 2 + (i * Math.PI * 2) / steps;
-      const k = n.type === 'STAR' && i % 2 ? (n.innerRadius ?? 0.38) : 1;
-      pts.push(`${(cx + Math.cos(a) * cx * k).toFixed(2)},${(cy + Math.sin(a) * cy * k).toFixed(2)}`);
-    }
-    body = `<polygon points="${pts.join(' ')}" fill="${fill}" fill-opacity="${fo}" ${stroke}/>`;
+    // polygon / star with Figma's rounded corners
+    body = `<path d="${shapePath(n) ?? ''}" fill="${fill}" fill-opacity="${fo}" ${stroke}/>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible">${body}</svg>`;
 }
@@ -109,7 +124,7 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     sizeV: parentAL || n.type === 'TEXT' || n.layout !== 'NONE' ? n.sizeV : ('FIXED' as const),
     opacity: n.opacity !== 1 ? n.opacity : undefined,
     blend: n.blend,
-    fx: n.effects.some((e) => e.type === 'SMOOTH_SHADOW' || e.type === 'NOISE' || e.type === 'GLASS') ? n.effects : undefined,
+    fx: n.effects.some((e) => e.type === 'SMOOTH_SHADOW' || e.type === 'NOISE' || e.type === 'TEXTURE' || e.type === 'GLASS' || (!!e.blend && e.blend !== 'normal')) ? n.effects : undefined,
     bid: n.id,
     mainRef: n.mainRef,
     overrides: n.overrides?.length ? n.overrides : undefined,
@@ -161,7 +176,13 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     const f = n.fills.filter((p) => p.visible).slice(-1)[0];
     return { ...base, t: 'svg', svg: f ? n.svg.replace(/currentColor/g, f.color) : n.svg };
   }
-  if (['ELLIPSE', 'POLYGON', 'STAR', 'VECTOR', 'LINE', 'ARROW'].includes(n.type)) return { ...base, t: 'svg', svg: svgFor(n) };
+  if (n.type === 'LINE' || n.type === 'ARROW') {
+    // a line pastes turned to its angle with its arrowheads, in a box around both ends
+    const st = n.strokes.filter((p) => p.visible).slice(-1)[0];
+    const l = lineSvg(n, st ? st.color : '#000000', st ? st.opacity : 1);
+    return { ...base, x: n.x + l.x, y: n.y + l.y, w: l.w, h: l.h, t: 'svg', svg: l.svg };
+  }
+  if (['ELLIPSE', 'POLYGON', 'STAR', 'VECTOR'].includes(n.type)) return { ...base, t: 'svg', svg: svgFor(n) };
   // grid flow has no Figma-clipboard equivalent yet: its laid-out positions paste as a plain frame
   const al = n.layout !== 'NONE' && n.layout !== 'GRID';
   const r = n.radii ?? [n.radius, n.radius, n.radius, n.radius];
@@ -178,6 +199,7 @@ function convert(doc: BoardDoc, id: string, parentAL: boolean): TreeNode | null 
     fills: n.type === 'GROUP' ? [] : paints(n.fills, n.w, n.h),
     strokes: paints(st, n.w, n.h),
     strokeW: st.length ? n.strokeWeight : 0,
+    stroke: st.length ? strokeSpec(n) : undefined,
     radius: r,
     effects: effects(n),
     clip: n.type === 'GROUP' ? false : n.clip,

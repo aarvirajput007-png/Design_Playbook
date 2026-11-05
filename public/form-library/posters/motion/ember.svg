@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 430" aria-label="Ember" width="1120" height="860"><defs>
+ <linearGradient id="ember__card_black" x2="0" y2="1"><stop stop-color="#484646"/><stop offset=".42" stop-color="#202022"/><stop offset="1" stop-color="#121011"/></linearGradient>
+ <linearGradient id="ember__card_edge" x2="0" y2="1"><stop stop-color="#777777"/><stop offset=".45" stop-color="#181819"/><stop offset="1" stop-color="#080809"/></linearGradient>
+ <linearGradient id="ember__card_cream" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#e5ded5"/><stop offset=".65" stop-color="#c2b4a9"/><stop offset="1" stop-color="#fffaf2"/></linearGradient>
+ <linearGradient id="ember__card_silver" x1="0" y1="0" x2="1" y2=".1"><stop stop-color="#697273"/><stop offset=".16" stop-color="#f6fcfb"/><stop offset=".36" stop-color="#b5bdbd"/><stop offset=".5" stop-color="#f5fbfa"/><stop offset=".72" stop-color="#7d888a"/><stop offset=".88" stop-color="#f8ffff"/><stop offset="1" stop-color="#6b7678"/></linearGradient>
+ <linearGradient id="ember__card_paper" x2=".2" y2="1"><stop stop-color="#fff8dc"/><stop offset=".35" stop-color="#fffdf1"/><stop offset="1" stop-color="#fffefa"/></linearGradient>
+ <linearGradient id="ember__card_red" x2=".85" y2="1"><stop stop-color="#ff5b1e"/><stop offset=".35" stop-color="#ff3117"/><stop offset="1" stop-color="#8b160b"/></linearGradient>
+ <radialGradient id="ember__card_ember"><stop stop-color="#ffe782"/><stop offset=".4" stop-color="#ff7f20"/><stop offset=".75" stop-color="#ff3212"/><stop offset="1" stop-color="#b6160b"/></radialGradient>
+ <radialGradient id="ember__card_glass" cx=".35" cy=".2" r=".95"><stop stop-color="#ffffff" stop-opacity=".3"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".02"/><stop offset=".82" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity=".28"/></radialGradient>
+ <radialGradient id="ember__card_ruby" cx=".28" cy=".2" r=".8"><stop stop-color="#ffb1a5"/><stop offset=".3" stop-color="#ff4948"/><stop offset=".72" stop-color="#e21634"/><stop offset="1" stop-color="#7b092e"/></radialGradient>
+ <radialGradient id="ember__card_violet" cx=".3" cy=".15"><stop stop-color="#f2c6ff"/><stop offset=".55" stop-color="#ab76ff"/><stop offset="1" stop-color="#4238c1"/></radialGradient>
+ <pattern id="ember__card_dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#fff" opacity=".065"/></pattern>
+ <pattern id="ember__card_knurl" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0H10L0 10Z" fill="#fffaf5"/><path d="M10 0V10H0Z" fill="#b7aaa0"/><path d="M0 0L5 5H0Z" fill="#e4d8ce"/><path d="M10 10L5 5H10Z" fill="#f5ebe4"/></pattern>
+ <pattern id="ember__card_brushed" width="100" height="3" patternUnits="userSpaceOnUse"><path d="M0 1H100" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/></pattern>
+ <filter id="ember__card_shadow" x="-50%" y="-70%" width="200%" height="260%"><feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#1b1615" flood-opacity=".23"/></filter>
+ <filter id="ember__card_smallshadow" x="-50%" y="-50%" width="200%" height="230%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#24180f" flood-opacity=".27"/></filter>
+ <filter id="ember__card_fire" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="13"/></filter>
+ <clipPath id="ember__card_reservoir"><rect x="96" y="224" width="368" height="104" rx="52"/></clipPath></defs><rect width="560" height="430" fill="#f6f3ef"/><ellipse cx="280" cy="362" rx="175" ry="19" fill="#6b2418" opacity=".13" filter="url(#ember__card_fire)"/>
+ <rect x="57" y="44" width="446" height="329" rx="77" fill="#181617" filter="url(#ember__card_shadow)"/><rect x="63" y="49" width="434" height="319" rx="72" fill="url(#ember__card_edge)"/><rect x="71" y="58" width="418" height="303" rx="65" fill="url(#ember__card_black)"/>
+ <rect x="73" y="60" width="414" height="299" rx="64" fill="url(#ember__card_dots)"/>
+ <text x="102" y="120" font-size="40" fill="#fbfaf7" font-weight="600" letter-spacing="-2" font-family="Arial, sans-serif">Recharge.</text><text x="454" y="122" font-size="40" fill="#fff3e1" text-anchor="end" data-part="chargeValue" font-weight="400" letter-spacing="-2" font-family="Arial, sans-serif">34</text>
+ <text x="103" y="189" font-size="15" fill="#827b79" font-family="Arial, sans-serif">0</text><text x="279" y="189" font-size="15" fill="#827b79" text-anchor="middle" font-family="Arial, sans-serif">50</text><text x="454" y="189" font-size="15" fill="#827b79" text-anchor="end" font-family="Arial, sans-serif">100</text>
+ <rect x="93" y="221" width="374" height="110" rx="55" fill="#080809" stroke="#4a3534"/>
+ <g clip-path="url(#ember__card_reservoir)"><rect x="96" y="224" width="368" height="104" rx="52" fill="#352627"/><rect data-part="energyGlow" x="83" y="219" width="145" height="116" rx="52" fill="#ff3e09" opacity=".9" filter="url(#ember__card_fire)"/>
+ <rect data-part="energyFill" x="96" y="224" width="125" height="104" fill="url(#ember__card_ember)"/>
+ <ellipse data-part="energyEdge" cx="221" cy="276" rx="11" ry="54" fill="#ffb84c" opacity=".77"/>
+ <rect x="96" y="224" width="368" height="104" fill="url(#ember__card_dots)"/><rect x="96" y="224" width="368" height="104" rx="52" fill="url(#ember__card_glass)"/>
+ <path d="M124 239C207 229 351 228 435 240" stroke="#fff" stroke-opacity=".16" stroke-width="2" fill="none"/></g>
+ <path d="M105 349Q280 371 455 349" stroke="#e87e69" opacity=".1" fill="none"/></svg>

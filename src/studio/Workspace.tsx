@@ -12,6 +12,7 @@ import { kitName } from './ProjectList';
 import { Avatar } from './Avatar';
 import { QueueBanner, isWorking } from './Overview';
 import { Modal, SaveBadge, StatusChip, StatusDot, Tabs } from './ui';
+import { brainSummary, useBrain } from '../brain/Brain';
 import { BriefStage } from './stages/Brief';
 import { DefineStage } from './stages/Define';
 import { ExploreStage } from './stages/Explore';
@@ -210,12 +211,14 @@ function RailBlock({ title, children }: { title: string; children: ReactNode }) 
 
 function ContextRail({ p, stage, onNavigate }: { p: Project; stage: StageId; onNavigate: (s: StageId, tab?: string) => void }) {
   const m = stageMeta(stage);
-  const reads: { title: string; meta: string; href?: string; go?: () => void }[] = [];
+  const { brain } = useBrain(p.id);
+  const reads: { title: string; meta: string; href?: string; go?: () => void }[] = [{ title: 'Project brain', meta: brain ? brainSummary(brain) : 'told · measured · learned', href: `#/studio/${p.id}/brain` }];
   if (stage !== 'brief') reads.push({ title: 'The brief', meta: `Brief output · v${p.contextVersion}`, go: () => onNavigate('brief', 'output') });
   else reads.push({ title: 'Your requirement', meta: p.inputKind === 'prd' ? 'PRD · as pasted' : 'Verbal brief · as written down', go: () => onNavigate('brief', 'context') });
   if (p.existingScreen?.url) reads.push({ title: 'Existing screen', meta: p.existingScreen.note || p.existingScreen.url, href: p.existingScreen.url });
   if (p.brand) reads.push({ title: `${kitName(p.brand) ?? p.brand} kit`, meta: 'Styles · tokens and screens', href: `#/styles/${p.brand}` });
   if (stage === 'explore' || stage === 'design') reads.push({ title: 'Form component library', meta: 'Library · reuse before you invent', href: '#/library' });
+  if (stage === 'explore' || stage === 'design') reads.push({ title: 'Logo set', meta: 'Icons · real brand marks, never typeset a brand', href: '#/icons/logos' });
   if (stage === 'explore' || stage === 'design' || stage === 'deliver') if (p.define.journey.length) reads.push({ title: 'User journey', meta: `Define · ${p.define.journey.length} steps`, go: () => onNavigate('define', 'journey') });
   if (stage === 'deliver') reads.push({ title: 'Decision trail', meta: `${p.decisions.length} decisions`, go: () => onNavigate('deliver', 'package') });
 

@@ -2,7 +2,20 @@ import type { Project, TeamProfile } from '../studio/types';
 import type { TrendTalks, TrendTalkRequest } from '../studio/trends';
 import type { Lesson } from '../studio/lessons';
 import type { IllusFamilies, IllusItem, IllusRequest } from '../illustrations/familyTypes';
-import type { PatternLogic, PatternRef, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, UxLaw } from '../types';
+import type { Brain } from '../brain/types';
+import type { PatternLogic, PatternRef, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, LogoEntry, LogoLibrary, UxLaw } from '../types';
+
+export interface LogoCandidate {
+  title: string;
+  name: string;
+  thumb: string;
+  mime: string;
+  width: number;
+  height: number;
+  page: string;
+  license: string;
+  author: string;
+}
 
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
@@ -19,6 +32,13 @@ export const api = {
   library: () => fetch('/api/library').then(json<LibraryItem[]>),
   saveItem: (item: LibraryItem) => fetch(`/api/library/${item.id}`, send('PUT', item)).then(json<LibraryItem>),
   icons: () => fetch('/api/icons').then(json<IconEntry[]>),
+  logos: () => fetch('/api/logos').then(json<LogoLibrary>),
+  /** Wikimedia Commons candidates for a brand name */
+  searchLogos: (q: string) => fetch(`/api/logos/search?q=${encodeURIComponent(q)}`).then(json<LogoCandidate[]>),
+  importLogo: (title: string, name?: string, aliases?: string[]) => fetch('/api/logos/import', send('POST', { title, name, aliases })).then(json<LogoEntry>),
+  uploadLogo: (file: File) => fetch(`/api/logos/upload?name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'content-type': file.type || 'application/octet-stream' }, body: file }).then(json<LogoEntry>),
+  updateLogo: (id: string, patch: { name?: string; aliases?: string[] }) => fetch(`/api/logos/${id}`, send('PATCH', patch)).then(json<LogoEntry>),
+  deleteLogo: (id: string) => fetch(`/api/logos/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
   uxLaws: () => fetch('/api/ux-laws').then(json<UxLaw[]>),
   discover: (refresh = false) => fetch(`/api/discover${refresh ? '?refresh=1' : ''}`).then(json<DiscoverResponse>),
   saved: () => fetch('/api/discover/saved').then(json<DiscoverEntry[]>),
@@ -30,6 +50,9 @@ export const api = {
   saveProject: (p: Project, base?: string) =>
     fetch(`/api/projects/${p.id}`, { ...send('PUT', p), headers: { 'content-type': 'application/json', ...(base ? { 'if-unmodified-since': base } : {}) } }).then(json<Project>),
   deleteProject: (id: string) => fetch(`/api/projects/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
+  /** the project brain; refresh forces a new measurement of the Board */
+  brain: (id: string, refresh = false) => fetch(`/api/projects/${id}/brain${refresh ? '?refresh=1' : ''}`).then(json<Brain>),
+  saveBrain: (id: string, patch: Partial<Pick<Brain, 'learned' | 'decisions' | 'patterns' | 'status'>>) => fetch(`/api/projects/${id}/brain`, send('PUT', patch)).then(json<Brain>),
   team: () => fetch('/api/team').then(json<Record<string, TeamProfile>>),
   lessons: () => fetch('/api/studio-lessons').then(json<Lesson[]>),
   trendTalks: () => fetch('/api/trend-talks').then(json<TrendTalks>),

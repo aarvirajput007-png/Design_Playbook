@@ -434,7 +434,7 @@ export function pasteClip(c: EditorCtx, clip: Clip, mode: 'normal' | 'over' | 'r
 /* ---------- copy / paste properties ---------- */
 
 let propClip: Partial<BNode> | null = null;
-const PROP_KEYS: (keyof BNode)[] = ['fills', 'strokes', 'strokeWeight', 'strokeAlign', 'radius', 'radii', 'effects', 'opacity', 'fontFamily', 'fontSize', 'fontWeight', 'italic', 'lineHeight', 'letterSpacing', 'textAlign', 'textCase', 'underline', 'strike'];
+const PROP_KEYS: (keyof BNode)[] = ['fills', 'strokes', 'strokeWeight', 'strokeAlign', 'strokeSides', 'strokeMode', 'strokeStyle', 'strokeDashes', 'strokeCap', 'strokeJoin', 'strokeMiter', 'strokeProfile', 'strokeProfileFlip', 'strokeDynamic', 'strokeBrush', 'radius', 'radii', 'effects', 'opacity', 'fontFamily', 'fontSize', 'fontWeight', 'italic', 'lineHeight', 'letterSpacing', 'textAlign', 'textCase', 'underline', 'strike'];
 
 /* ---------- the actions ---------- */
 
@@ -445,6 +445,22 @@ export const ACTIONS: Action[] = [
   { id: 'tool.hand', label: 'Hand tool', group: 'Tools', keys: ['KeyH'], run: setTool('HAND') },
   { id: 'tool.frame', label: 'Frame', group: 'Tools', keys: ['KeyF', 'KeyA'], run: setTool('FRAME') },
   { id: 'tool.section', label: 'Section', group: 'Tools', keys: ['shift+KeyS'], run: setTool('SECTION') },
+  { id: 'tool.slice', label: 'Slice', group: 'Tools', keys: ['KeyS'], run: setTool('SLICE') },
+  {
+    id: 'sec.devStatus',
+    label: 'Mark as ready for dev',
+    group: 'Layout',
+    // Figma's section status: Ready for dev, then Completed, then back to none
+    run: (c) =>
+      editSel(c, (d, ids) => {
+        for (const id of ids) {
+          const n = d.get(id);
+          if (n?.type !== 'SECTION') continue;
+          d.mut(id).devStatus = !n.devStatus ? 'READY_FOR_DEV' : n.devStatus === 'READY_FOR_DEV' ? 'COMPLETED' : undefined;
+        }
+      }),
+    enabled: (c) => sel(c).some((i) => node(c, i)?.type === 'SECTION'),
+  },
   { id: 'tool.rect', label: 'Rectangle', group: 'Tools', keys: ['KeyR'], run: setTool('RECTANGLE') },
   { id: 'tool.ellipse', label: 'Ellipse', group: 'Tools', keys: ['KeyO'], run: setTool('ELLIPSE') },
   { id: 'tool.line', label: 'Line', group: 'Tools', keys: ['KeyL'], run: setTool('LINE') },
@@ -782,7 +798,7 @@ export const ACTIONS: Action[] = [
 
   // layout
   { id: 'lay.auto', label: 'Add auto layout', group: 'Layout', keys: ['shift+KeyA'], run: (c) => editSel(c, (d, ids) => addAutoLayout(d, ids)), enabled: hasSel },
-  { id: 'lay.fit', label: 'Resize to fit', group: 'Layout', keys: ['mod+alt+shift+KeyR'], run: (c) => editSel(c, (d, ids) => resizeToFit(d, ids)), enabled: (c) => sel(c).some((i) => isFrameish(node(c, i)) && node(c, i).children.length > 0) },
+  { id: 'lay.fit', label: 'Resize to fit', group: 'Layout', keys: ['mod+alt+shift+KeyR'], run: (c) => editSel(c, (d, ids) => resizeToFit(d, ids)), enabled: (c) => sel(c).some((i) => (isFrameish(node(c, i)) || node(c, i)?.type === 'SECTION') && node(c, i).children.length > 0) },
   {
     id: 'lay.swap',
     label: 'Swap fill and stroke',

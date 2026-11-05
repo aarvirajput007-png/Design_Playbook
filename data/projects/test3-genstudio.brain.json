@@ -1,0 +1,1152 @@
+{
+  "id": "test3-genstudio",
+  "version": 1,
+  "told": {
+    "title": "Test3 · GenStudio video builder",
+    "requestType": "critique",
+    "ambition": 3,
+    "brief": {
+      "problem": "A marketer has a product image and needs a short presenter-led promo video without a shoot. The builder has to get them from product to an exported video they trust: AI choices they can understand and override, and the output and cost visible before they commit credits.",
+      "audience": "Marketers and content creators at product brands (assumed: small to mid DTC/e-commerce), not video professionals, making short social ads (9:16 suggests Reels, TikTok or Shorts).",
+      "scope": "The 'New Campaign' creation screen: the guided steps (product source, presenter, scene & vibe, plus the message/script, which the flow implies but doesn't show), the AI rationale for recommendations, the live preview, format/duration/credit summary, and Save Draft / Export.",
+      "exclusions": "Market research; how presenters or videos are generated; buying credits and billing; the Templates, Projects and Assets library pages; any post-export editing timeline; GenStudio's brand identity beyond this screen.",
+      "success": "to be defined with the PM",
+      "acceptance": [
+        "At every step exactly one primary action is shown and it moves to the next step; Export is not available as a primary until all required steps are complete, and when disabled it says what is missing.",
+        "Every AI recommendation shows a short reason next to the option it applies to, and the screen contains no numerical claim without a visible source.",
+        "Each presenter option shows a name and voice/language, can be sampled before confirming, and the user can open the full presenter library from the shortlist.",
+        "From step 2 on, the preview area shows something built from the completed steps (product plus chosen presenter), never only a blank placeholder.",
+        "Before export the user can see and approve what the presenter will say (script/message), and change it.",
+        "Format and credit cost are visible next to the Export action, and the format can be changed or is clearly labelled as fixed."
+      ]
+    },
+    "intents": [
+      "sequence: One path from product to export: the current step and its single next action lead, finished steps fold away with Edit, and Export waits until the end.",
+      "infer: AI decisions explain themselves where they're made, so the user can see what was chosen for them, why, and how to override it, without a separate insight panel.",
+      "differentiate: The user's own video, building up in the preview, stands out as the thing being made, above chrome and AI promotion.",
+      "group: Everything that sets the output (format, duration, credit cost) sits together with the preview and the Export decision."
+    ],
+    "existingScreen": {
+      "image": "/studio/test3-genstudio.png",
+      "note": "Screenshot supplied by the owner"
+    },
+    "kit": null,
+    "taste": []
+  },
+  "measured": {
+    "boardId": "studio-test3-genstudio",
+    "boardUpdatedAt": "2026-11-04T17:01:25.975Z",
+    "measuredAt": "2026-11-05T06:14:26.178Z",
+    "nodes": 3901,
+    "pages": [
+      {
+        "id": "studio-pg-0",
+        "name": "Studio · v3 · premium pass",
+        "screens": 7
+      },
+      {
+        "id": "studio-pg-1",
+        "name": "Studio · v2 · after review",
+        "screens": 7
+      },
+      {
+        "id": "studio-pg-2",
+        "name": "Studio · v1 · first build",
+        "screens": 5
+      },
+      {
+        "id": "studio-pg-original",
+        "name": "Studio · Original + critique",
+        "screens": 1
+      }
+    ],
+    "screens": [
+      {
+        "id": "nmw2cb3t80",
+        "name": "01 · Script, after a Rewrite (step 2 of 5)",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · premium pass",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb40p8i",
+        "name": "02 · Script after “Redraft AI lines”",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · premium pass",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb45sh4",
+        "name": "03 · Presenter & voice, previewing Mei (step 4 of 5)",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · premium pass",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb4fisk",
+        "name": "04 · Review & generate, branch: the benefit line was skipped on screen 1 (step 5 of 5)",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · premium pass",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb4km114",
+        "name": "05 · Rendering, after Generate",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · premium pass",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb4pp18r",
+        "name": "06 · Result",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · premium pass",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb4v91g2",
+        "name": "07 · Narrow width: script, draft building, draft failed, rendering",
+        "page": "studio-pg-0",
+        "pageName": "Studio · v3 · premium pass",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb53l1qm",
+        "name": "01 · Script & hook, after a Rewrite (step 2 of 5)",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · after review",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb5er20t",
+        "name": "02 · Script after “Redraft AI lines”, with the Undo bar",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · after review",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb5ln2aq",
+        "name": "03 · Presenter & voice, previewing Mei (step 4 of 5)",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · after review",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb61u2m6",
+        "name": "04 · Review & generate, a line still empty (step 5 of 5)",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · after review",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb6992wq",
+        "name": "05 · Rendering, after Generate",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · after review",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb6go360",
+        "name": "06 · Result",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · after review",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb6n53ei",
+        "name": "07 · Narrow width: script, draft building, draft failed, ready",
+        "page": "studio-pg-1",
+        "pageName": "Studio · v2 · after review",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb6vy3sz",
+        "name": "01 · Script & hook, with the stage and scene tiles (step 2 of 5)",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb71i42h",
+        "name": "02 · Presenter & voice (step 4 of 5)",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb7b84de",
+        "name": "03 · Review & generate (step 5 of 5)",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb7fu4ne",
+        "name": "04 · Rendering → result",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb7mc4x2",
+        "name": "05 · Narrow width: stage peek, open step, sticky primary",
+        "page": "studio-pg-2",
+        "pageName": "Studio · v1 · first build",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "id": "nmw2cb7rf547",
+        "name": "Original screen",
+        "page": "studio-pg-original",
+        "pageName": "Studio · Original + critique",
+        "w": 1892,
+        "h": 1228
+      }
+    ],
+    "components": [],
+    "repeated": [
+      {
+        "role": "Card",
+        "count": 138,
+        "sizes": [
+          "1280×800 ×19",
+          "240×136 ×15",
+          "72×128 ×12",
+          "72×800 ×6"
+        ],
+        "samples": [
+          {
+            "id": "nmw2cb3tb1",
+            "name": "Card · LM Projects Luxe Serum laun…",
+            "page": "Studio · v3 · premium pass"
+          },
+          {
+            "id": "nmw2cb3tb3",
+            "name": "Card · LM",
+            "page": "Studio · v3 · premium pass"
+          },
+          {
+            "id": "nmw2cb3tey",
+            "name": "Card · Projects Luxe Serum launch …",
+            "page": "Studio · v3 · premium pass"
+          }
+        ]
+      },
+      {
+        "role": "Button",
+        "count": 106,
+        "sizes": [
+          "37×20 ×10",
+          "22×22 ×8",
+          "32×32 ×6",
+          "47×26 ×6"
+        ],
+        "samples": [
+          {
+            "id": "nmw2cb3tcr",
+            "name": "Button · LM",
+            "page": "Studio · v3 · premium pass"
+          },
+          {
+            "id": "nmw2cb3tg1f",
+            "name": "Button · 2 Script",
+            "page": "Studio · v3 · premium pass"
+          },
+          {
+            "id": "nmw2cb3tg1j",
+            "name": "Button · 2",
+            "page": "Studio · v3 · premium pass"
+          }
+        ]
+      },
+      {
+        "role": "Dim",
+        "count": 7,
+        "sizes": [
+          "72×128 ×5",
+          "56×100 ×2"
+        ],
+        "samples": [
+          {
+            "id": "nmw2cb5lu2jg",
+            "name": "Dim",
+            "page": "Studio · v2 · after review"
+          },
+          {
+            "id": "nmw2cb6222u0",
+            "name": "Dim",
+            "page": "Studio · v2 · after review"
+          },
+          {
+            "id": "nmw2cb69e32w",
+            "name": "Dim",
+            "page": "Studio · v2 · after review"
+          }
+        ]
+      }
+    ],
+    "textStyles": [
+      {
+        "id": "st-24-mw2cb53n",
+        "name": "Studio / Caption 12 · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 12,
+        "weight": 400,
+        "uses": 235
+      },
+      {
+        "id": "st-22-mw2cb53m",
+        "name": "Studio / Body 14 · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 14,
+        "weight": 400,
+        "uses": 180
+      },
+      {
+        "id": "st-28-mw2cb53p",
+        "name": "Studio / Body large 16 · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 16,
+        "weight": 400,
+        "uses": 119
+      },
+      {
+        "id": "st-1-mw2cb3tf",
+        "name": "Studio / Body 14 · Inter",
+        "family": "Inter",
+        "size": 14,
+        "weight": 400,
+        "uses": 99
+      },
+      {
+        "id": "st-25-mw2cb53n",
+        "name": "Studio / Caption 12 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 12,
+        "weight": 600,
+        "uses": 93
+      },
+      {
+        "id": "st-21-mw2cb53m",
+        "name": "Studio / Body 14 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 14,
+        "weight": 600,
+        "uses": 76
+      },
+      {
+        "id": "st-23-mw2cb53m",
+        "name": "Studio / Body 14 · Medium · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 14,
+        "weight": 500,
+        "uses": 73
+      },
+      {
+        "id": "st-2-mw2cb3tf",
+        "name": "Studio / Body 14 · Bold · Inter",
+        "family": "Inter",
+        "size": 14,
+        "weight": 600,
+        "uses": 40
+      },
+      {
+        "id": "st-32-mw2cb53s",
+        "name": "Studio / Caption 12 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 12,
+        "weight": 600,
+        "uses": 37
+      },
+      {
+        "id": "st-14-mw2cb3tn",
+        "name": "Studio / Body large 16 · Bold · Inter",
+        "family": "Inter",
+        "size": 16,
+        "weight": 600,
+        "uses": 30
+      },
+      {
+        "id": "st-6-mw2cb3th",
+        "name": "Studio / Body large 16 · Inter",
+        "family": "Inter",
+        "size": 16,
+        "weight": 400,
+        "uses": 28
+      },
+      {
+        "id": "st-0-mw2cb3te",
+        "name": "Studio / Caption 12 · Bold · Inter",
+        "family": "Inter",
+        "size": 12,
+        "weight": 700,
+        "uses": 26
+      },
+      {
+        "id": "st-3-mw2cb3tf",
+        "name": "Studio / Body 14 · Medium · Inter",
+        "family": "Inter",
+        "size": 14,
+        "weight": 500,
+        "uses": 25
+      },
+      {
+        "id": "st-9-mw2cb3tk",
+        "name": "Studio / Caption 12 · Bold · Inter",
+        "family": "Inter",
+        "size": 12,
+        "weight": 600,
+        "uses": 23
+      },
+      {
+        "id": "st-7-mw2cb3ti",
+        "name": "Studio / Body large 18 · Bold · Inter",
+        "family": "Inter",
+        "size": 18,
+        "weight": 600,
+        "uses": 21
+      },
+      {
+        "id": "st-4-mw2cb3tg",
+        "name": "Studio / Body 14 · Bold · Inter",
+        "family": "Inter",
+        "size": 14,
+        "weight": 600,
+        "uses": 21
+      },
+      {
+        "id": "st-26-mw2cb53o",
+        "name": "Studio / Caption 12 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 12,
+        "weight": 600,
+        "uses": 21
+      },
+      {
+        "id": "st-34-mw2cb5lr",
+        "name": "Studio / Body large 16 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 16,
+        "weight": 600,
+        "uses": 19
+      },
+      {
+        "id": "st-30-mw2cb53r",
+        "name": "Studio / Body large 16 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 16,
+        "weight": 600,
+        "uses": 15
+      },
+      {
+        "id": "st-31-mw2cb53s",
+        "name": "Studio / Body 14 · Medium · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 14,
+        "weight": 500,
+        "uses": 15
+      },
+      {
+        "id": "st-29-mw2cb53q",
+        "name": "Studio / Caption 12 · Medium · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 12,
+        "weight": 500,
+        "uses": 14
+      },
+      {
+        "id": "st-27-mw2cb53o",
+        "name": "Studio / Title 32 · Instrument Serif",
+        "family": "Instrument Serif",
+        "size": 32,
+        "weight": 400,
+        "uses": 10
+      },
+      {
+        "id": "st-33-mw2cb53s",
+        "name": "Studio / Body large 16 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 16,
+        "weight": 600,
+        "uses": 9
+      },
+      {
+        "id": "st-17-mw2cb4fn",
+        "name": "Studio / Body 14 · Bold · Inter",
+        "family": "Inter",
+        "size": 14,
+        "weight": 700,
+        "uses": 9
+      },
+      {
+        "id": "st-12-mw2cb3tn",
+        "name": "Studio / Body 15 · Bold · Inter",
+        "family": "Inter",
+        "size": 15,
+        "weight": 600,
+        "uses": 8
+      },
+      {
+        "id": "st-10-mw2cb3tk",
+        "name": "Studio / Body large 16 · Bold · Inter",
+        "family": "Inter",
+        "size": 16,
+        "weight": 600,
+        "uses": 7
+      },
+      {
+        "id": "st-5-mw2cb3th",
+        "name": "Studio / Title 28 · Bold · Inter",
+        "family": "Inter",
+        "size": 28,
+        "weight": 700,
+        "uses": 6
+      },
+      {
+        "id": "st-36-mw2cb6n8",
+        "name": "Studio / Title 24 · Instrument Serif",
+        "family": "Instrument Serif",
+        "size": 24,
+        "weight": 400,
+        "uses": 6
+      },
+      {
+        "id": "st-8-mw2cb3ti",
+        "name": "Studio / Caption 12 · Inter",
+        "family": "Inter",
+        "size": 12,
+        "weight": 400,
+        "uses": 6
+      },
+      {
+        "id": "st-20-mw2cb4vc",
+        "name": "Studio / Body large 22 · Bold · Inter",
+        "family": "Inter",
+        "size": 22,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-13-mw2cb3tn",
+        "name": "Studio / Caption 12 · Bold · Inter",
+        "family": "Inter",
+        "size": 12,
+        "weight": 600,
+        "uses": 5
+      },
+      {
+        "id": "st-16-mw2cb4fm",
+        "name": "Studio / Body 15 · Bold · Inter",
+        "family": "Inter",
+        "size": 15,
+        "weight": 600,
+        "uses": 3
+      },
+      {
+        "id": "st-11-mw2cb3tl",
+        "name": "Studio / Body 14 · Inter",
+        "family": "Inter",
+        "size": 14,
+        "weight": 400,
+        "uses": 3
+      },
+      {
+        "id": "st-15-mw2cb4fl",
+        "name": "Studio / Body 13 · Inter",
+        "family": "Inter",
+        "size": 13,
+        "weight": 400,
+        "uses": 3
+      },
+      {
+        "id": "st-35-mw2cb6gp",
+        "name": "Studio / Display 48 · Instrument Serif",
+        "family": "Instrument Serif",
+        "size": 48,
+        "weight": 400,
+        "uses": 2
+      },
+      {
+        "id": "st-19-mw2cb4ko",
+        "name": "Studio / Title 32 · Bold · Inter",
+        "family": "Inter",
+        "size": 32,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-18-mw2cb4fo",
+        "name": "Studio / Body large 16 · Bold · Inter",
+        "family": "Inter",
+        "size": 16,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-37-mw2cb7me",
+        "name": "Studio / Caption 12 · Bold · Instrument Sans",
+        "family": "Instrument Sans",
+        "size": 12,
+        "weight": 600,
+        "uses": 1
+      }
+    ],
+    "adhocText": [],
+    "fonts": [
+      {
+        "family": "Instrument Sans",
+        "count": 907
+      },
+      {
+        "family": "Inter",
+        "count": 371
+      },
+      {
+        "family": "Instrument Serif",
+        "count": 18
+      }
+    ],
+    "colours": [
+      {
+        "hex": "#2b211c",
+        "count": 393,
+        "style": "Studio / #2b211c",
+        "inKit": null
+      },
+      {
+        "hex": "#6b5d53",
+        "count": 323,
+        "style": "Studio / #6b5d53",
+        "inKit": null
+      },
+      {
+        "hex": "#ffffff",
+        "count": 224,
+        "style": "Studio / #ffffff",
+        "inKit": null
+      },
+      {
+        "hex": "#f5f1e8",
+        "count": 210,
+        "style": "Studio / #f5f1e8",
+        "inKit": null
+      },
+      {
+        "hex": "#0e1120",
+        "count": 208,
+        "style": "Studio / #0e1120",
+        "inKit": null
+      },
+      {
+        "hex": "#b6a898",
+        "count": 169,
+        "style": "Studio / #b6a898",
+        "inKit": null
+      },
+      {
+        "hex": "#565b6b",
+        "count": 145,
+        "style": "Studio / #565b6b",
+        "inKit": null
+      },
+      {
+        "hex": "#cdbfab",
+        "count": 124,
+        "style": "Studio / #cdbfab",
+        "inKit": null
+      },
+      {
+        "hex": "#e5ebe5",
+        "count": 123,
+        "style": "Studio / #e5ebe5",
+        "inKit": null
+      },
+      {
+        "hex": "#e3dbcd",
+        "count": 89,
+        "style": "Studio / #e3dbcd",
+        "inKit": null
+      },
+      {
+        "hex": "#1f1814",
+        "count": 75,
+        "inKit": null
+      },
+      {
+        "hex": "#e7e8ee",
+        "count": 70,
+        "inKit": null
+      },
+      {
+        "hex": "#46382f",
+        "count": 70,
+        "inKit": null
+      },
+      {
+        "hex": "#3b36e6",
+        "count": 39,
+        "inKit": null
+      },
+      {
+        "hex": "#d6d9e1",
+        "count": 32,
+        "inKit": null
+      },
+      {
+        "hex": "#fcfaf6",
+        "count": 28,
+        "inKit": null
+      },
+      {
+        "hex": "#3e4351",
+        "count": 15,
+        "inKit": null
+      },
+      {
+        "hex": "#f6f7f9",
+        "count": 14,
+        "inKit": null
+      },
+      {
+        "hex": "#efeefe",
+        "count": 14,
+        "inKit": null
+      },
+      {
+        "hex": "#c2410c",
+        "count": 12,
+        "inKit": null
+      },
+      {
+        "hex": "#e7e6e2",
+        "count": 11,
+        "inKit": null
+      },
+      {
+        "hex": "#f1f1fb",
+        "count": 10,
+        "inKit": null
+      },
+      {
+        "hex": "#e9e5dd",
+        "count": 9,
+        "inKit": null
+      },
+      {
+        "hex": "#e8f6ef",
+        "count": 7,
+        "inKit": null
+      },
+      {
+        "hex": "#000000",
+        "count": 7,
+        "inKit": null
+      },
+      {
+        "hex": "#e9e3d8",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#5b4a35",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#2c27b8",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#d3cbbe",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#c4baab",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#b9bab6",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#f1f2f5",
+        "count": 5,
+        "inKit": null
+      },
+      {
+        "hex": "#9a4d00",
+        "count": 4,
+        "inKit": null
+      },
+      {
+        "hex": "#6e7383",
+        "count": 3,
+        "inKit": null
+      },
+      {
+        "hex": "#e6dfd2",
+        "count": 3,
+        "inKit": null
+      },
+      {
+        "hex": "#fff4e5",
+        "count": 2,
+        "inKit": null
+      },
+      {
+        "hex": "#0f7b53",
+        "count": 2,
+        "inKit": null
+      },
+      {
+        "hex": "#ecedf2",
+        "count": 1,
+        "inKit": null
+      },
+      {
+        "hex": "#7a6c61",
+        "count": 1,
+        "inKit": null
+      }
+    ],
+    "gaps": [
+      {
+        "v": 8,
+        "count": 385
+      },
+      {
+        "v": 4,
+        "count": 190
+      },
+      {
+        "v": 12,
+        "count": 177
+      },
+      {
+        "v": 16,
+        "count": 100
+      },
+      {
+        "v": 6,
+        "count": 78
+      },
+      {
+        "v": 10,
+        "count": 37
+      },
+      {
+        "v": 14,
+        "count": 27
+      },
+      {
+        "v": 24,
+        "count": 22
+      },
+      {
+        "v": 20,
+        "count": 18
+      },
+      {
+        "v": 32,
+        "count": 16
+      },
+      {
+        "v": 2,
+        "count": 10
+      },
+      {
+        "v": 3,
+        "count": 1
+      },
+      {
+        "v": 48,
+        "count": 1
+      }
+    ],
+    "pads": [
+      {
+        "v": 1,
+        "count": 520
+      },
+      {
+        "v": 13,
+        "count": 219
+      },
+      {
+        "v": 16,
+        "count": 186
+      },
+      {
+        "v": 8,
+        "count": 157
+      },
+      {
+        "v": 12,
+        "count": 145
+      },
+      {
+        "v": 20,
+        "count": 108
+      },
+      {
+        "v": 10,
+        "count": 93
+      },
+      {
+        "v": 11,
+        "count": 90
+      },
+      {
+        "v": 14,
+        "count": 89
+      },
+      {
+        "v": 32,
+        "count": 78
+      },
+      {
+        "v": 2,
+        "count": 78
+      },
+      {
+        "v": 17,
+        "count": 66
+      },
+      {
+        "v": 6,
+        "count": 62
+      },
+      {
+        "v": 4,
+        "count": 52
+      },
+      {
+        "v": 9,
+        "count": 48
+      },
+      {
+        "v": 21,
+        "count": 39
+      },
+      {
+        "v": 7,
+        "count": 36
+      },
+      {
+        "v": 40,
+        "count": 30
+      },
+      {
+        "v": 19,
+        "count": 26
+      },
+      {
+        "v": 15,
+        "count": 22
+      },
+      {
+        "v": 5,
+        "count": 12
+      },
+      {
+        "v": 24,
+        "count": 10
+      },
+      {
+        "v": 41,
+        "count": 6
+      },
+      {
+        "v": 18,
+        "count": 4
+      },
+      {
+        "v": 34,
+        "count": 4
+      },
+      {
+        "v": 48,
+        "count": 3
+      },
+      {
+        "v": 22,
+        "count": 3
+      },
+      {
+        "v": 28,
+        "count": 2
+      },
+      {
+        "v": 50,
+        "count": 2
+      }
+    ],
+    "radii": [
+      {
+        "v": 8,
+        "count": 175
+      },
+      {
+        "v": 2,
+        "count": 138
+      },
+      {
+        "v": 12,
+        "count": 115
+      },
+      {
+        "v": 10,
+        "count": 72
+      },
+      {
+        "v": 4,
+        "count": 54
+      },
+      {
+        "v": 11,
+        "count": 48
+      },
+      {
+        "v": 16,
+        "count": 46
+      },
+      {
+        "v": 999,
+        "count": 43
+      },
+      {
+        "v": 6,
+        "count": 22
+      },
+      {
+        "v": 9,
+        "count": 12
+      },
+      {
+        "v": 14,
+        "count": 9
+      },
+      {
+        "v": 18,
+        "count": 6
+      },
+      {
+        "v": 32,
+        "count": 6
+      },
+      {
+        "v": 28,
+        "count": 4
+      },
+      {
+        "v": 13,
+        "count": 2
+      },
+      {
+        "v": 20,
+        "count": 1
+      },
+      {
+        "v": 26,
+        "count": 1
+      }
+    ],
+    "images": 189,
+    "icons": 245,
+    "comments": {
+      "total": 183,
+      "owner": 0,
+      "open": 0
+    },
+    "ownerComments": []
+  },
+  "drift": [
+    {
+      "id": "spacing-off-grid",
+      "kind": "spacing-off-grid",
+      "title": "Spacing off the 4px grid",
+      "detail": "6px ×78, 10px ×37, 14px ×27, 2px ×10, 1px ×520, 13px ×219, 10px ×93, 11px ×90, 14px ×89, 2px ×78, 17px ×66, 6px ×62, 9px ×48, 21px ×39, 7px ×36, 19px ×26, 15px ×22, 5px ×12, 41px ×6 are gaps or padding that do not sit on the grid.",
+      "count": 1558,
+      "nodes": [],
+      "rules": {
+        "kit": "All gaps and padding are multiples of 4px.",
+        "board": "Spacing values 6, 10, 14, 2, 1, 13, 11, 17, 9, 21, 7, 19, 15, 5, 41 are deliberate in this project."
+      }
+    },
+    {
+      "id": "repeated-not-component:Card",
+      "kind": "repeated-not-component",
+      "title": "“Card” repeats 138 times but is not a component",
+      "detail": "Sizes 1280×800 ×19, 240×136 ×15, 72×128 ×12, 72×800 ×6. Card · LM Projects Luxe Serum laun… · Card · LM · Card · Projects Luxe Serum launch ….",
+      "count": 138,
+      "nodes": [
+        "nmw2cb3tb1",
+        "nmw2cb3tb3",
+        "nmw2cb3tey"
+      ],
+      "rules": {
+        "kit": "Card is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Card stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Button",
+      "kind": "repeated-not-component",
+      "title": "“Button” repeats 106 times but is not a component",
+      "detail": "Sizes 37×20 ×10, 22×22 ×8, 32×32 ×6, 47×26 ×6. Button · LM · Button · 2 Script · Button · 2.",
+      "count": 106,
+      "nodes": [
+        "nmw2cb3tcr",
+        "nmw2cb3tg1f",
+        "nmw2cb3tg1j"
+      ],
+      "rules": {
+        "kit": "Button is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Button stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Dim",
+      "kind": "repeated-not-component",
+      "title": "“Dim” repeats 7 times but is not a component",
+      "detail": "Sizes 72×128 ×5, 56×100 ×2. Dim · Dim · Dim.",
+      "count": 7,
+      "nodes": [
+        "nmw2cb5lu2jg",
+        "nmw2cb6222u0",
+        "nmw2cb69e32w"
+      ],
+      "rules": {
+        "kit": "Dim is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Dim stays a plain frame in this project; copies are fine."
+      }
+    }
+  ],
+  "decisions": {},
+  "learned": [],
+  "projectUpdatedAt": "2026-11-03T17:55:26Z",
+  "builtAt": "2026-11-05T06:14:26.179Z"
+}

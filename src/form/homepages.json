@@ -1,0 +1,3675 @@
+{
+ "styles": [
+  {
+   "id": "swiss",
+   "name": "Swiss / International",
+   "line": "Order, contrast and a clear grid.",
+   "palette": [
+    "#efeee7",
+    "#171917",
+    "#e14a33"
+   ],
+   "fonts": "Arial / Arial",
+   "traits": [
+    "Structured",
+    "Confident",
+    "Clear"
+   ],
+   "logic": "Precise alignment, asymmetric balance, clear type hierarchy and restrained accents.",
+   "best": "Information-rich brands that want precision without looking decorative.",
+   "risk": "A strict grid can feel impersonal if the voice and imagery add no warmth."
+  },
+  {
+   "id": "minimal",
+   "name": "Minimal",
+   "line": "A small number of deliberate moves.",
+   "palette": [
+    "#f7f5f0",
+    "#2a302a",
+    "#53624b"
+   ],
+   "fonts": "Arial / Arial",
+   "traits": [
+    "Quiet",
+    "Focused",
+    "Refined"
+   ],
+   "logic": "Generous space, edited content, quiet typography and a single obvious next step.",
+   "best": "Brands with a strong proposition, product or image that can carry the page.",
+   "risk": "Removing content is useful only when the remaining information still answers the visitor’s questions."
+  },
+  {
+   "id": "experimental",
+   "name": "Experimental typography",
+   "line": "Type becomes the composition.",
+   "palette": [
+    "#c1b6ed",
+    "#271b42",
+    "#f4f0a2"
+   ],
+   "fonts": "Impact / Courier New",
+   "traits": [
+    "Unconventional",
+    "Exploratory",
+    "Provocative"
+   ],
+   "logic": "Unexpected orientation, outlined type, cropped scale and deliberate grid breaks.",
+   "best": "Culture, creative studios and campaigns where discovery is part of the experience.",
+   "risk": "Keep navigation and calls to action conventional enough to use; experimentation is not permission to make the message unreadable."
+  },
+  {
+   "id": "expressive",
+   "name": "Expressive typography",
+   "line": "Personality you can read.",
+   "palette": [
+    "#f4b9a7",
+    "#552a38",
+    "#b9cd91"
+   ],
+   "fonts": "Georgia / Arial",
+   "traits": [
+    "Characterful",
+    "Warm",
+    "Bold"
+   ],
+   "logic": "Large readable letterforms, italic contrast and a strong typographic voice.",
+   "best": "A memorable brand headline supported by clear, useful page content.",
+   "risk": "A dramatic typeface cannot carry every content role. Give the body and controls a calmer system."
+  },
+  {
+   "id": "scrapbook",
+   "name": "Scrapbook / collage",
+   "line": "Collected, tactile and human.",
+   "palette": [
+    "#eee5cd",
+    "#3c4733",
+    "#b75c3e"
+   ],
+   "fonts": "Georgia / Courier New",
+   "traits": [
+    "Personal",
+    "Tactile",
+    "Playful"
+   ],
+   "logic": "Paper layers, image fragments, tape, informal notes and deliberate imperfect alignment.",
+   "best": "Community, independent retail, travel journals and personal creative brands.",
+   "risk": "Layering still needs hierarchy. Avoid covering important copy or making every element compete."
+  },
+  {
+   "id": "maximal",
+   "name": "Maximalist",
+   "line": "More elements. One unmistakable voice.",
+   "palette": [
+    "#e89bbb",
+    "#2e1756",
+    "#f3e54f"
+   ],
+   "fonts": "Impact / Arial",
+   "traits": [
+    "Energetic",
+    "Abundant",
+    "Daring"
+   ],
+   "logic": "Saturated contrast, dense composition, oversized type and overlapping graphic elements.",
+   "best": "Entertainment, fashion, events and bold challenger campaigns.",
+   "risk": "Visual density increases the need for a clear primary action and readable supporting information."
+  },
+  {
+   "id": "brutal",
+   "name": "Neo-brutalist",
+   "line": "Direct, graphic and hard to ignore.",
+   "palette": [
+    "#dfed83",
+    "#191e1b",
+    "#b2a1e7"
+   ],
+   "fonts": "Arial Black / Courier New",
+   "traits": [
+    "Direct",
+    "Defiant",
+    "Graphic"
+   ],
+   "logic": "Flat color, explicit borders, hard offset shadows and plainspoken type.",
+   "best": "Challenger brands, creator tools and campaigns with a direct point of view.",
+   "risk": "A raw visual treatment still needs polished spacing, accessibility and predictable interactions."
+  },
+  {
+   "id": "editorial",
+   "name": "Editorial / modern classic",
+   "line": "A reading experience with a point of view.",
+   "palette": [
+    "#ece9df",
+    "#293e38",
+    "#9a6347"
+   ],
+   "fonts": "Georgia / Arial",
+   "traits": [
+    "Considered",
+    "Cultured",
+    "Narrative"
+   ],
+   "logic": "Serif-led hierarchy, image-led storytelling, captions and fine structural rules.",
+   "best": "Publishing, hospitality, considered retail and brands with a story worth reading.",
+   "risk": "Editorial elegance should not bury key product information or make the conversion path ambiguous."
+  },
+  {
+   "id": "organic",
+   "name": "Organic / soft modern",
+   "line": "Natural forms, composed with care.",
+   "palette": [
+    "#e5e8cf",
+    "#334b36",
+    "#b88a5c"
+   ],
+   "fonts": "Georgia / Trebuchet MS",
+   "traits": [
+    "Human",
+    "Gentle",
+    "Grounded"
+   ],
+   "logic": "Soft shapes, earthy contrast, tactile imagery and approachable typography.",
+   "best": "Wellness, food, sustainability and brands seeking an approachable tone.",
+   "risk": "Earthy color and leaves do not establish sustainability or health benefits. Those claims need evidence."
+  },
+  {
+   "id": "retro",
+   "name": "Retro-futurist",
+   "line": "A future imagined through an older lens.",
+   "palette": [
+    "#111e28",
+    "#c8ead3",
+    "#e9a15c"
+   ],
+   "fonts": "Courier New / Arial",
+   "traits": [
+    "Technical",
+    "Curious",
+    "Distinctive"
+   ],
+   "logic": "Monospaced labels, technical grids, signal-like accents and restrained interface nostalgia.",
+   "best": "Technology, digital culture, music and brands with an exploratory technical character.",
+   "risk": "Nostalgia should support the message; avoid tiny terminal text, low contrast and distracting effects."
+  }
+ ],
+ "industries": [
+  {
+   "id": "software",
+   "label": "Software & creative tools",
+   "short": "Software",
+   "brand": "Relay"
+  },
+  {
+   "id": "finance",
+   "label": "Finance & planning",
+   "short": "Finance",
+   "brand": "Northline"
+  },
+  {
+   "id": "retail",
+   "label": "Retail & home objects",
+   "short": "Retail",
+   "brand": "Still Objects"
+  },
+  {
+   "id": "culture",
+   "label": "Arts, culture & events",
+   "short": "Culture",
+   "brand": "OFF/SET"
+  },
+  {
+   "id": "wellness",
+   "label": "Wellness & everyday care",
+   "short": "Wellness",
+   "brand": "Verde"
+  },
+  {
+   "id": "hospitality",
+   "label": "Travel & hospitality",
+   "short": "Hospitality",
+   "brand": "Elsewhere"
+  },
+  {
+   "id": "architecture",
+   "label": "Architecture & interiors",
+   "short": "Architecture",
+   "brand": null
+  },
+  {
+   "id": "fashion",
+   "label": "Fashion & accessories",
+   "short": "Fashion",
+   "brand": null
+  },
+  {
+   "id": "food",
+   "label": "Food & drink",
+   "short": "Food & drink",
+   "brand": null
+  },
+  {
+   "id": "sport",
+   "label": "Sport & movement",
+   "short": "Sport",
+   "brand": null
+  },
+  {
+   "id": "environment",
+   "label": "Nature & environment",
+   "short": "Environment",
+   "brand": null
+  },
+  {
+   "id": "media",
+   "label": "Publishing & independent media",
+   "short": "Publishing",
+   "brand": null
+  },
+  {
+   "id": "beauty",
+   "label": "Beauty & personal care",
+   "short": "Beauty",
+   "brand": null
+  }
+ ],
+ "credits": [
+  {
+   "key": "architecture",
+   "source": "https://unsplash.com/ko/s/%EC%82%AC%EC%A7%84/%EB%AF%B8%EB%8B%88%EB%A9%80%EB%A6%AC%EC%A6%98-%EA%B1%B4%EC%B6%95",
+   "name": "Minimalist concrete architecture / Unsplash"
+  },
+  {
+   "key": "lake",
+   "source": "https://unsplash.com/photos/river-surrounded-by-trees-near-mountain-elMz_DEwavA",
+   "name": "Jason Mavrommatis / Unsplash"
+  },
+  {
+   "key": "ceramic",
+   "source": "https://unsplash.com/photos/quelques-vases-assis-sur-une-table--cfd9px-GV8",
+   "name": "Tamara Harhai / Unsplash"
+  },
+  {
+   "key": "vases",
+   "source": "https://unsplash.com/photos/two-white-vases-with-red-flowers-in-them-7T12an8w_hQ",
+   "name": "Mary Skrynnikova / Unsplash"
+  },
+  {
+   "key": "leaves",
+   "source": "https://unsplash.com/s/photos/nature-leaf",
+   "name": "Nature leaf photograph / Unsplash"
+  }
+ ],
+ "fontLicenses": {
+  "Space Grotesk": "Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\nThis license is copied below, and is also available with a FAQ at:\r\nhttp://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n",
+  "Manrope": "Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "Syne": "Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "Bodoni Moda": "Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://openfontlicense.org/\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "Cormorant Garamond": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "Bricolage Grotesque": "Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "Archivo Black": "Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\nThis license is copied below, and is also available with a FAQ at:\r\nhttp://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n",
+  "DM Mono": "Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\nThis license is copied below, and is also available with a FAQ at:\r\nhttp://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n",
+  "Bebas Neue": "Copyright © 2010 by Dharma Type.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment. \n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "Caveat": "Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"
+ },
+ "concepts": [
+  {
+   "id": "studio-mono",
+   "edition": "studio",
+   "brand": "MONO",
+   "style": "swiss",
+   "industry": "retail",
+   "title": "Industrial precision, with the product on stage.",
+   "headline": "Industrial precision, with the product on stage.",
+   "palette": [
+    "#f3f3ec",
+    "#1b1d1c",
+    "#b8c2c7"
+   ],
+   "fonts": "Space Grotesk / Manrope",
+   "logic": "A single industrial object interrupts a monumental wordmark. The product silhouette, quiet specifications and asymmetric product list make the experience precise rather than decorative.",
+   "traits": [
+    "Product theatre",
+    "Industrial",
+    "Monumental type"
+   ],
+   "composition": "Monumental wordmark with an overlapping industrial object",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-mono.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-tang",
+   "edition": "studio",
+   "brand": "TANG!",
+   "style": "maximal",
+   "industry": "food",
+   "title": "A citrus drink with the energy turned up.",
+   "headline": "A citrus drink with the energy turned up.",
+   "palette": [
+    "#f39b3d",
+    "#722e57",
+    "#e9e89c"
+   ],
+   "fonts": "Bricolage Grotesque / Space Grotesk",
+   "logic": "The product is the centre of an exploded citrus composition. Oversized brand type, a contrasting flavour sticker and a narrow product rail create a complete campaign world.",
+   "traits": [
+    "Citrus campaign",
+    "Exploded product",
+    "Saturated colour"
+   ],
+   "composition": "A floating can between an oversized headline, citrus crop and flavour burst",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-tang.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-postcard",
+   "edition": "studio",
+   "brand": "POSTCARD",
+   "style": "scrapbook",
+   "industry": "hospitality",
+   "title": "A travel journal you want to open.",
+   "headline": "A travel journal you want to open.",
+   "palette": [
+    "#bccbd6",
+    "#324354",
+    "#d8a06d"
+   ],
+   "fonts": "Cormorant Garamond / Caveat",
+   "logic": "A two-page journal, overlapping photographs, postal marks and handwritten notes make the reference feel collected. The central fold gives the collage a clear reading structure.",
+   "traits": [
+    "Travel journal",
+    "Collected photography",
+    "Handwritten memory"
+   ],
+   "composition": "An open two-page journal with layered postcards and a postal stamp",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Viktoria Cichoń — Scrapbook Collages",
+    "url": "https://www.behance.net/gallery/242819489/Scrapbook-Collages",
+    "lesson": "Paper, printed fragments and tactile composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-postcard.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-axis",
+   "edition": "studio",
+   "brand": "AXIS",
+   "style": "swiss",
+   "industry": "architecture",
+   "title": "Architecture, drawn with conviction.",
+   "headline": "Architecture, drawn with conviction.",
+   "palette": [
+    "#eeeee9",
+    "#161817",
+    "#e8432f"
+   ],
+   "fonts": "Space Grotesk / Manrope",
+   "logic": "The oversized wordmark sits on a strict baseline while the red project slab cuts the grid. The architecture is the focal point; project metadata stays deliberately small.",
+   "traits": [
+    "Precision",
+    "Scale contrast",
+    "Architectural"
+   ],
+   "composition": "Baseline wordmark × red project slab",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-axis.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-bolden",
+   "edition": "studio",
+   "brand": "BOLDEN",
+   "style": "expressive",
+   "industry": "software",
+   "title": "A creative studio with a big, warm personality.",
+   "headline": "A creative studio with a big, warm personality.",
+   "palette": [
+    "#ea593f",
+    "#f4e9cc",
+    "#23464c"
+   ],
+   "fonts": "Bricolage Grotesque / Manrope",
+   "logic": "The typography is the campaign. Oversized rounded words, a single teal punctuation mark and a hand-drawn underline create personality without relying on a generic hero illustration.",
+   "traits": [
+    "Rounded display type",
+    "Warm boldness",
+    "Graphic punctuation"
+   ],
+   "composition": "A three-line typographic campaign with oversized graphic punctuation",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-bolden.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-nightjar",
+   "edition": "studio",
+   "brand": "NIGHTJAR",
+   "style": "editorial",
+   "industry": "food",
+   "title": "A restaurant identity that begins with atmosphere.",
+   "headline": "A restaurant identity that begins with atmosphere.",
+   "palette": [
+    "#182b2b",
+    "#ede0c7",
+    "#a88159"
+   ],
+   "fonts": "Bodoni Moda / Manrope",
+   "logic": "Low-light imagery and a restrained serif title establish the mood before the menu. A simple dining index and an editorial story keep the page connected to the actual visit.",
+   "traits": [
+    "Cinematic dining",
+    "Low-light serif",
+    "Atmospheric storytelling"
+   ],
+   "composition": "A full-bleed atmospheric cover with an editorial dining index",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-nightjar.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-muse",
+   "edition": "studio",
+   "brand": "MUSE",
+   "style": "expressive",
+   "industry": "beauty",
+   "title": "A beauty journal with an editorial point of view.",
+   "headline": "A beauty journal with an editorial point of view.",
+   "palette": [
+    "#d9b9c7",
+    "#4c334d",
+    "#efb35e"
+   ],
+   "fonts": "Bodoni Moda / Manrope",
+   "logic": "A monumental high-contrast serif sits behind two different image crops. The scale is expressive, while the cover lines and reading index remain deliberately restrained.",
+   "traits": [
+    "High-contrast serif",
+    "Editorial beauty",
+    "Layered crops"
+   ],
+   "composition": "Monumental serif identity behind an asymmetric pair of editorial images",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-muse.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-glyph",
+   "edition": "studio",
+   "brand": "GLYPH",
+   "style": "experimental",
+   "industry": "software",
+   "title": "A type foundry that behaves like a specimen.",
+   "headline": "A type foundry that behaves like a specimen.",
+   "palette": [
+    "#f1f0e9",
+    "#181a18",
+    "#e9452e"
+   ],
+   "fonts": "Syne / Space Grotesk",
+   "logic": "The page is a type specimen: the letter is the product. A rigid specimen grid is interrupted by a very large glyph, while native controls let the visitor inspect a different character.",
+   "traits": [
+    "Interactive specimen",
+    "Type as product",
+    "Grid disruption"
+   ],
+   "composition": "A live letter specimen beside a typographic manifesto",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "adiatma bani — studio exploration",
+    "url": "https://dribbble.com/shots/13681962-Studio-Website-Design-Exploration",
+    "lesson": "Typographic scale and intentional compositional tension."
+   },
+   "poster": "/form-library/posters/homepages/studio-glyph.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-root",
+   "edition": "studio",
+   "brand": "ROOT",
+   "style": "organic",
+   "industry": "food",
+   "title": "A food collective shaped by a patchwork of growing things.",
+   "headline": "A food collective shaped by a patchwork of growing things.",
+   "palette": [
+    "#dfdfc4",
+    "#3e5838",
+    "#b98b56"
+   ],
+   "fonts": "Bricolage Grotesque / Manrope",
+   "logic": "The patchwork crops reflect the variety of a growing season. A soft typographic voice and a seed-like mark create a recognisable identity while the produce index stays useful.",
+   "traits": [
+    "Growing patchwork",
+    "Soft brand voice",
+    "Food community"
+   ],
+   "composition": "A soft typographic manifesto beside a four-part organic produce patchwork",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-root.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-orbit",
+   "edition": "studio",
+   "brand": "ORBIT",
+   "style": "retro",
+   "industry": "software",
+   "title": "A spatial-computing identity with a navigational language.",
+   "headline": "A spatial-computing identity with a navigational language.",
+   "palette": [
+    "#152634",
+    "#d5e5dc",
+    "#c9a06e"
+   ],
+   "fonts": "Space Grotesk / DM Mono",
+   "logic": "A reflective orbital object sits inside a precise navigational frame. Technical labels and a mission-style index give the retro-futurist atmosphere a clear product story.",
+   "traits": [
+    "Reflective object",
+    "Navigational frame",
+    "Spatial clarity"
+   ],
+   "composition": "A reflective orbital object inside a precision navigation frame",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Kris Anfalova — payment systems",
+    "url": "https://dribbble.com/shots/27222158-Fintech-Landing-Page-for-Modern-Payment-Systems",
+    "lesson": "A focused product story with considered depth and material."
+   },
+   "poster": "/form-library/posters/homepages/studio-orbit.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-drop",
+   "edition": "studio",
+   "brand": "DROP",
+   "style": "brutal",
+   "industry": "fashion",
+   "title": "A streetwear drop with nothing softened.",
+   "headline": "A streetwear drop with nothing softened.",
+   "palette": [
+    "#ed6e3b",
+    "#202624",
+    "#efe9d6"
+   ],
+   "fonts": "Archivo Black / DM Mono",
+   "logic": "The campaign uses hard black rules, an aggressively cropped portrait and an oversized vertical identity. The product index is deliberately utilitarian so the brand attitude stays focused.",
+   "traits": [
+    "Hard edge",
+    "Portrait crop",
+    "Utilitarian index"
+   ],
+   "composition": "Three vertical campaign zones: portrait, rotated identity and direct call to action",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-drop.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-aer",
+   "edition": "studio",
+   "brand": "AER",
+   "style": "minimal",
+   "industry": "hospitality",
+   "title": "An elevated travel journal with a single horizon.",
+   "headline": "An elevated travel journal with a single horizon.",
+   "palette": [
+    "#f6f3eb",
+    "#36433e",
+    "#a7b8b0"
+   ],
+   "fonts": "Bodoni Moda / Manrope",
+   "logic": "An oversized, light serif crosses an open landscape while the practical navigation stays separate. Destination information appears as a narrow editorial rail rather than floating promotional cards.",
+   "traits": [
+    "Light serif",
+    "Open landscape",
+    "Editorial rail"
+   ],
+   "composition": "Offset panoramic image with a crossing serif headline",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-aer.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-index",
+   "edition": "studio",
+   "brand": "INDEX",
+   "style": "swiss",
+   "industry": "culture",
+   "title": "A cultural programme as a typographic poster.",
+   "headline": "A cultural programme as a typographic poster.",
+   "palette": [
+    "#233bd6",
+    "#f3efdb",
+    "#ff4f28"
+   ],
+   "fonts": "Space Grotesk / DM Mono",
+   "logic": "One oversized word establishes the identity. A numbered programme, strong columns and a single orange circle make the page read like a designed cultural poster.",
+   "traits": [
+    "Poster composition",
+    "Single accent",
+    "Programme hierarchy"
+   ],
+   "composition": "Full-width typographic poster + numbered programme",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-index.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-pace",
+   "edition": "studio",
+   "brand": "PACE",
+   "style": "swiss",
+   "industry": "sport",
+   "title": "A running identity with forward momentum.",
+   "headline": "A running identity with forward momentum.",
+   "palette": [
+    "#e4f362",
+    "#131814",
+    "#f4f3e9"
+   ],
+   "fonts": "Archivo Black / Space Grotesk",
+   "logic": "A cut-out numeral, documentary sports imagery and a compressed horizontal headline create direction and pace. The supporting route index is structured and easy to scan.",
+   "traits": [
+    "Momentum",
+    "Documentary",
+    "Bold hierarchy"
+   ],
+   "composition": "Athletic poster split by a photographic numeral",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-pace.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-grid",
+   "edition": "studio",
+   "brand": "GRID",
+   "style": "swiss",
+   "industry": "finance",
+   "title": "Financial information as a designed system.",
+   "headline": "Financial information as a designed system.",
+   "palette": [
+    "#f0f0e9",
+    "#242c2a",
+    "#eb7b39"
+   ],
+   "fonts": "Space Grotesk / DM Mono",
+   "logic": "The brand promise is split from the supporting explanation, then the interface spans the page as an information landscape. Orange is reserved for selected signals and one clear action.",
+   "traits": [
+    "Information architecture",
+    "Precision",
+    "Restrained colour"
+   ],
+   "composition": "Split typographic proposition above a full-width information landscape",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Kris Anfalova — payment systems",
+    "url": "https://dribbble.com/shots/27222158-Fintech-Landing-Page-for-Modern-Payment-Systems",
+    "lesson": "A focused product story with considered depth and material."
+   },
+   "poster": "/form-library/posters/homepages/studio-grid.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-dune",
+   "edition": "studio",
+   "brand": "DUNE",
+   "style": "swiss",
+   "industry": "hospitality",
+   "title": "Travel, reduced to light, land and scale.",
+   "headline": "Travel, reduced to light, land and scale.",
+   "palette": [
+    "#dedbd0",
+    "#282a25",
+    "#cb4f30"
+   ],
+   "fonts": "Space Grotesk / Manrope",
+   "logic": "The destination spans the hero and the type becomes a landscape marker. A rust-red field guide interrupts the image with useful context, while a vertical photo creates scale.",
+   "traits": [
+    "Immersive imagery",
+    "Asymmetric grid",
+    "Field-guide detail"
+   ],
+   "composition": "Panoramic destination with a vertical crop and floating field note",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-dune.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-forme",
+   "edition": "studio",
+   "brand": "FORMÉ",
+   "style": "minimal",
+   "industry": "retail",
+   "title": "Furniture as a sculptural editorial object.",
+   "headline": "Furniture as a sculptural editorial object.",
+   "palette": [
+    "#e9e6df",
+    "#3b3c33",
+    "#a19b82"
+   ],
+   "fonts": "Cormorant Garamond / Manrope",
+   "logic": "The object sits in a quiet central column with a monumental serif identity above it. Small product notes create a deliberate asymmetry without competing with the furniture.",
+   "traits": [
+    "Sculptural",
+    "Quiet luxury",
+    "Material"
+   ],
+   "composition": "Monumental serif identity above a central object column",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-forme.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-serein",
+   "edition": "studio",
+   "brand": "serein",
+   "style": "minimal",
+   "industry": "beauty",
+   "title": "A fragrance campaign built around quiet presence.",
+   "headline": "A fragrance campaign built around quiet presence.",
+   "palette": [
+    "#e4dbcb",
+    "#363a2e",
+    "#9a9b77"
+   ],
+   "fonts": "Cormorant Garamond / Manrope",
+   "logic": "A closely cropped fragrance photograph anchors the page. Its arched silhouette, low-contrast paper surface and narrow scent-note index create an intimate editorial pace.",
+   "traits": [
+    "Fragrance campaign",
+    "Material light",
+    "Restrained luxury"
+   ],
+   "composition": "Floating glass bottle with an asymmetric scent-note index",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-serein.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-ma",
+   "edition": "studio",
+   "brand": "MA.",
+   "style": "minimal",
+   "industry": "architecture",
+   "title": "Architecture without the visual noise.",
+   "headline": "Architecture without the visual noise.",
+   "palette": [
+    "#efeee8",
+    "#272a27",
+    "#a29e8d"
+   ],
+   "fonts": "Manrope / Cormorant Garamond",
+   "logic": "The building carries the first impression. A small wordmark and deliberately low-positioned editorial title leave the image uninterrupted, followed by a spare project index.",
+   "traits": [
+    "Cinematic restraint",
+    "Architecture",
+    "Image-led"
+   ],
+   "composition": "Full-bleed architecture with low editorial typography",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-ma.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-yu",
+   "edition": "studio",
+   "brand": "YŪ",
+   "style": "minimal",
+   "industry": "food",
+   "title": "A tea ritual with space around it.",
+   "headline": "A tea ritual with space around it.",
+   "palette": [
+    "#dfe4d4",
+    "#344832",
+    "#8e9d6b"
+   ],
+   "fonts": "Cormorant Garamond / Manrope",
+   "logic": "A single bowl is centered within a wide field. Small gestures—a vertical divider, an understated product note and generous type measure—turn restraint into a recognisable ritual.",
+   "traits": [
+    "Centered ritual",
+    "Ceramic object",
+    "Quiet pacing"
+   ],
+   "composition": "Centered matcha still life with a peripheral information system",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-yu.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-lum",
+   "edition": "studio",
+   "brand": "LUM",
+   "style": "minimal",
+   "industry": "retail",
+   "title": "Light is the entire art direction.",
+   "headline": "Light is the entire art direction.",
+   "palette": [
+    "#1c1b19",
+    "#eee6d3",
+    "#d8a866"
+   ],
+   "fonts": "Cormorant Garamond / Manrope",
+   "logic": "The product reveals itself through warm illumination on a dark field. The title stays peripheral, material details are deliberately small, and the secondary page uses a light/dark contrast to explain the object.",
+   "traits": [
+    "Lighting theatre",
+    "Dark minimalism",
+    "Product material"
+   ],
+   "composition": "Dark illuminated object with peripheral editorial type",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-lum.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-unreal",
+   "edition": "studio",
+   "brand": "UN/REAL",
+   "style": "experimental",
+   "industry": "culture",
+   "title": "An art exhibition at the edge of perception.",
+   "headline": "An art exhibition at the edge of perception.",
+   "palette": [
+    "#151918",
+    "#e9eedc",
+    "#c6e663"
+   ],
+   "fonts": "Bebas Neue / Space Grotesk",
+   "logic": "Type crosses an image and shifts between solid and outline, asking what is real and what is constructed. Cropped image windows and a deliberately spare caption system support the exhibition theme.",
+   "traits": [
+    "Image / type interference",
+    "Perception",
+    "Clipped frames"
+   ],
+   "composition": "Monumental outline typography crossing a clipped image window",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "adiatma bani — studio exploration",
+    "url": "https://dribbble.com/shots/13681962-Studio-Website-Design-Exploration",
+    "lesson": "Typographic scale and intentional compositional tension."
+   },
+   "poster": "/form-library/posters/homepages/studio-unreal.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-frequency",
+   "edition": "studio",
+   "brand": "FREQUENCY",
+   "style": "experimental",
+   "industry": "culture",
+   "title": "A sonic identity made from typographic rhythm.",
+   "headline": "A sonic identity made from typographic rhythm.",
+   "palette": [
+    "#e8a1d5",
+    "#29234c",
+    "#f1ef9a"
+   ],
+   "fonts": "Syne / DM Mono",
+   "logic": "The wordmark is treated as a rhythmic surface rather than a header. A striped sound field and offset circular sleeve create a recognisable composition without relying on a stock dashboard.",
+   "traits": [
+    "Rhythmic type",
+    "Sound field",
+    "Playful scale"
+   ],
+   "composition": "Three-line rhythmic wordmark around a striped circular record sleeve",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Felix Hackmann — type motion study",
+    "url": "https://dribbble.com/shots/26701522-Typography-Animation-Motion-Study",
+    "lesson": "Shape and rhythm as expressive tools for type."
+   },
+   "poster": "/form-library/posters/homepages/studio-frequency.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-shift",
+   "edition": "studio",
+   "brand": "SHIFT",
+   "style": "experimental",
+   "industry": "fashion",
+   "title": "Streetwear with a deliberate change of angle.",
+   "headline": "Streetwear with a deliberate change of angle.",
+   "palette": [
+    "#181b1a",
+    "#e7e9dd",
+    "#c5fa45"
+   ],
+   "fonts": "Archivo Black / Space Grotesk",
+   "logic": "A diagonal image crop and offset headline imply movement without moving the page. The grid breaks are limited to the campaign image; the collection index stays structured.",
+   "traits": [
+    "Diagonal direction",
+    "Streetwear",
+    "Campaign type"
+   ],
+   "composition": "Three staggered headline lines against a diagonal campaign image",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-shift.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-chroma",
+   "edition": "studio",
+   "brand": "CHROMA",
+   "style": "experimental",
+   "industry": "software",
+   "title": "A creative studio that uses the whole canvas.",
+   "headline": "A creative studio that uses the whole canvas.",
+   "palette": [
+    "#ecebe4",
+    "#21251f",
+    "#ed5b2d"
+   ],
+   "fonts": "Syne / Space Grotesk",
+   "logic": "The first screen is an irregular composition of work fragments, a strong statement and empty space. A restrained grid underneath keeps the experimentation intentional.",
+   "traits": [
+    "Irregular grid",
+    "Work fragments",
+    "Studio character"
+   ],
+   "composition": "An irregular arrangement of type, photography and an identity tile",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "adiatma bani — studio exploration",
+    "url": "https://dribbble.com/shots/13681962-Studio-Website-Design-Exploration",
+    "lesson": "Typographic scale and intentional compositional tension."
+   },
+   "poster": "/form-library/posters/homepages/studio-chroma.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-soft-error",
+   "edition": "studio",
+   "brand": "SOFT ERROR",
+   "style": "experimental",
+   "industry": "software",
+   "title": "A creative tool for productive wrong turns.",
+   "headline": "A creative tool for productive wrong turns.",
+   "palette": [
+    "#f16e35",
+    "#2c241e",
+    "#f6dfae"
+   ],
+   "fonts": "Bricolage Grotesque / DM Mono",
+   "logic": "The oversized question mark becomes a spatial object. Typographic scale, a fine mesh and a technical rail suggest exploration while keeping the tool’s purpose visible.",
+   "traits": [
+    "Type as object",
+    "Creative exploration",
+    "Technical rail"
+   ],
+   "composition": "A sculptural question mark with an input/output information rail",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Felix Hackmann — type motion study",
+    "url": "https://dribbble.com/shots/26701522-Typography-Animation-Motion-Study",
+    "lesson": "Shape and rhythm as expressive tools for type."
+   },
+   "poster": "/form-library/posters/homepages/studio-soft-error.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-amore",
+   "edition": "studio",
+   "brand": "AMORE",
+   "style": "expressive",
+   "industry": "food",
+   "title": "An Italian kitchen with a generous typographic voice.",
+   "headline": "An Italian kitchen with a generous typographic voice.",
+   "palette": [
+    "#f0e6b6",
+    "#8d3028",
+    "#b5c290"
+   ],
+   "fonts": "Bricolage Grotesque / Cormorant Garamond",
+   "logic": "The contrast between a generous rounded headline and a light italic gives the brand a warm voice. A long photographic band feels like a shared table, not a product-card grid.",
+   "traits": [
+    "Warm voice",
+    "Serif contrast",
+    "Shared-table imagery"
+   ],
+   "composition": "Rounded headline + swash italic above an arched photographic table",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-amore.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-swirl",
+   "edition": "studio",
+   "brand": "swirl",
+   "style": "expressive",
+   "industry": "food",
+   "title": "Gelato as a playful typographic celebration.",
+   "headline": "Gelato as a playful typographic celebration.",
+   "palette": [
+    "#b6daca",
+    "#833958",
+    "#f3c8a6"
+   ],
+   "fonts": "Bricolage Grotesque / Caveat",
+   "logic": "Curved typography frames the cone instead of sitting in a text box beside it. The scalloped edge and handwritten notes turn a simple product page into a recognisable brand world.",
+   "traits": [
+    "Curved typography",
+    "Playful product stage",
+    "Handwritten voice"
+   ],
+   "composition": "A curved headline framing a gelato cone and handwritten flavour notes",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-swirl.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-oui",
+   "edition": "studio",
+   "brand": "OUI",
+   "style": "expressive",
+   "industry": "fashion",
+   "title": "A fashion campaign with a deliberately loud serif.",
+   "headline": "A fashion campaign with a deliberately loud serif.",
+   "palette": [
+    "#ecebe3",
+    "#252722",
+    "#c5cf8e"
+   ],
+   "fonts": "Bodoni Moda / Manrope",
+   "logic": "A very large, open serif gives the campaign its identity. Two unequal portrait windows and a narrow shopping rail keep the page editorial while the next step remains visible.",
+   "traits": [
+    "High-fashion serif",
+    "Unequal image windows",
+    "Personal expression"
+   ],
+   "composition": "An oversized serif crossing two unequal fashion portraits",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-oui.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-kindred",
+   "edition": "studio",
+   "brand": "kindred",
+   "style": "expressive",
+   "industry": "wellness",
+   "title": "Wellbeing with a more human visual voice.",
+   "headline": "Wellbeing with a more human visual voice.",
+   "palette": [
+    "#eed0bd",
+    "#54384a",
+    "#9bb4bd"
+   ],
+   "fonts": "Cormorant Garamond / Caveat",
+   "logic": "The hand-lettered word changes the emotional register of the headline. An architectural arch and a small circular image give the page warmth while the supporting paths stay legible.",
+   "traits": [
+    "Human voice",
+    "Hand-lettering",
+    "Soft architecture"
+   ],
+   "composition": "An emotional serif headline and hand-lettered word inside a spacious arch",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-kindred.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-offcut",
+   "edition": "studio",
+   "brand": "OFFCUT",
+   "style": "scrapbook",
+   "industry": "fashion",
+   "title": "A fashion zine assembled from different pieces.",
+   "headline": "A fashion zine assembled from different pieces.",
+   "palette": [
+    "#282f3c",
+    "#ede9dd",
+    "#ed986b"
+   ],
+   "fonts": "Archivo Black / Caveat",
+   "logic": "Cut-paper headline fragments and a torn image edge establish an independent fashion voice. A film-strip rhythm ties the fragments together so the layout feels edited rather than random.",
+   "traits": [
+    "Cut-paper type",
+    "Fashion zine",
+    "Film-strip imagery"
+   ],
+   "composition": "Individual cut-paper words and torn fashion photographs",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Viktoria Cichoń — Scrapbook Collages",
+    "url": "https://www.behance.net/gallery/242819489/Scrapbook-Collages",
+    "lesson": "Paper, printed fragments and tactile composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-offcut.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-common-ground",
+   "edition": "studio",
+   "brand": "COMMON GROUND",
+   "style": "scrapbook",
+   "industry": "environment",
+   "title": "A community garden as a modern herbarium.",
+   "headline": "A community garden as a modern herbarium.",
+   "palette": [
+    "#eee8d4",
+    "#40513a",
+    "#bd744c"
+   ],
+   "fonts": "Cormorant Garamond / Caveat",
+   "logic": "The herbarium structure gives the collage a shared organising idea. Botanical photographs, specimen labels and handwritten notes feel collected while the action remains easy to find.",
+   "traits": [
+    "Herbarium",
+    "Botanical collage",
+    "Community warmth"
+   ],
+   "composition": "A specimen-board composition with botanical notes and a garden stamp",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Viktoria Cichoń — Scrapbook Collages",
+    "url": "https://www.behance.net/gallery/242819489/Scrapbook-Collages",
+    "lesson": "Paper, printed fragments and tactile composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-common-ground.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-good-things",
+   "edition": "studio",
+   "brand": "GOOD THINGS",
+   "style": "scrapbook",
+   "industry": "food",
+   "title": "A bakery noticeboard full of everyday warmth.",
+   "headline": "A bakery noticeboard full of everyday warmth.",
+   "palette": [
+    "#f2ead8",
+    "#9d3d32",
+    "#b9c3d3"
+   ],
+   "fonts": "Bricolage Grotesque / Caveat",
+   "logic": "A receipt, gingham border and a generous bread photograph build a small neighbourhood world. The hierarchy comes from the paper layers, not from a repeated hero-card layout.",
+   "traits": [
+    "Receipt composition",
+    "Gingham texture",
+    "Neighbourhood warmth"
+   ],
+   "composition": "A bakery noticeboard with a receipt, gingham rail and a large bread photograph",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Viktoria Cichoń — Scrapbook Collages",
+    "url": "https://www.behance.net/gallery/242819489/Scrapbook-Collages",
+    "lesson": "Paper, printed fragments and tactile composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-good-things.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-playdate",
+   "edition": "studio",
+   "brand": "PLAYDATE",
+   "style": "scrapbook",
+   "industry": "culture",
+   "title": "A creative club built from paper, colour and curiosity.",
+   "headline": "A creative club built from paper, colour and curiosity.",
+   "palette": [
+    "#f2e9d2",
+    "#263a58",
+    "#e8ab3e"
+   ],
+   "fonts": "Bricolage Grotesque / Caveat",
+   "logic": "The headline uses individual paper blocks rather than a polished logo lockup. Primary-colour shapes and pencil-like linework make the page feel made by hand while the programme remains clear.",
+   "traits": [
+    "Paper-block type",
+    "Primary colours",
+    "Handmade play"
+   ],
+   "composition": "Cut-paper headline, drawn sun and a pencil-note arrangement",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Viktoria Cichoń — Scrapbook Collages",
+    "url": "https://www.behance.net/gallery/242819489/Scrapbook-Collages",
+    "lesson": "Paper, printed fragments and tactile composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-playdate.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-field-notes",
+   "edition": "studio",
+   "brand": "FIELD NOTES",
+   "style": "scrapbook",
+   "industry": "media",
+   "title": "A field notebook for the naturally curious.",
+   "headline": "A field notebook for the naturally curious.",
+   "palette": [
+    "#d8d5bc",
+    "#43503a",
+    "#bd6948"
+   ],
+   "fonts": "DM Mono / Caveat",
+   "logic": "A ruled notebook margin, a taped panoramic image and a hand-drawn route turn the homepage into a field record. The observation index continues the notebook logic instead of switching to generic cards.",
+   "traits": [
+    "Field notebook",
+    "Observation index",
+    "Ruled paper"
+   ],
+   "composition": "A ruled field notebook with a taped landscape and hand-drawn route",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Viktoria Cichoń — Scrapbook Collages",
+    "url": "https://www.behance.net/gallery/242819489/Scrapbook-Collages",
+    "lesson": "Paper, printed fragments and tactile composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-field-notes.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-afterhours",
+   "edition": "studio",
+   "brand": "AFTERHOURS",
+   "style": "maximal",
+   "industry": "culture",
+   "title": "Nightlife as an unapologetic graphic campaign.",
+   "headline": "Nightlife as an unapologetic graphic campaign.",
+   "palette": [
+    "#231948",
+    "#f4bddf",
+    "#f4a943"
+   ],
+   "fonts": "Bebas Neue / Space Grotesk",
+   "logic": "Dense type, a flash-lit portrait crop and a crossing ticket band create a nightlife poster. Colour is loud, but the programme and entry action occupy stable positions.",
+   "traits": [
+    "Nightlife poster",
+    "Dense type",
+    "Ticket-band rhythm"
+   ],
+   "composition": "A portrait orbit crossed by huge type and a diagonal ticket band",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Felix Hackmann — type motion study",
+    "url": "https://dribbble.com/shots/26701522-Typography-Animation-Motion-Study",
+    "lesson": "Shape and rhythm as expressive tools for type."
+   },
+   "poster": "/form-library/posters/homepages/studio-afterhours.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-loud",
+   "edition": "studio",
+   "brand": "LOUD",
+   "style": "maximal",
+   "industry": "culture",
+   "title": "A creative festival as a wall of designed posters.",
+   "headline": "A creative festival as a wall of designed posters.",
+   "palette": [
+    "#e5e66d",
+    "#1d263a",
+    "#e65434"
+   ],
+   "fonts": "Archivo Black / Space Grotesk",
+   "logic": "A modular poster wall gives the first screen multiple scales and rhythms. The blocks share a grid and clear entry points, so the density feels deliberate instead of unstructured.",
+   "traits": [
+    "Modular poster wall",
+    "Maximal hierarchy",
+    "Graphic contrast"
+   ],
+   "composition": "A dense, five-part poster wall with a rotated identity and moving visual rhythm",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Felix Hackmann — type motion study",
+    "url": "https://dribbble.com/shots/26701522-Typography-Animation-Motion-Study",
+    "lesson": "Shape and rhythm as expressive tools for type."
+   },
+   "poster": "/form-library/posters/homepages/studio-loud.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-velvet",
+   "edition": "studio",
+   "brand": "VELVET",
+   "style": "maximal",
+   "industry": "fashion",
+   "title": "Fashion with the atmosphere of a collected salon.",
+   "headline": "Fashion with the atmosphere of a collected salon.",
+   "palette": [
+    "#542738",
+    "#f1d9b8",
+    "#ba7847"
+   ],
+   "fonts": "Bodoni Moda / Cormorant Garamond",
+   "logic": "A dark, warm palette and layered image frames create a theatrical campaign. The typography changes scale around the images, with a single serif voice tying the richness together.",
+   "traits": [
+    "Theatrical serif",
+    "Layered image frames",
+    "Warm maximalism"
+   ],
+   "composition": "An editorial salon of fashion imagery, floral texture and dramatic serif type",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-velvet.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-supergood",
+   "edition": "studio",
+   "brand": "SUPERGOOD",
+   "style": "maximal",
+   "industry": "food",
+   "title": "A snack brand that celebrates a little excess.",
+   "headline": "A snack brand that celebrates a little excess.",
+   "palette": [
+    "#dce884",
+    "#653b76",
+    "#f4a56d"
+   ],
+   "fonts": "Bricolage Grotesque / Space Grotesk",
+   "logic": "A real snack-pack photograph carries the product story. Rounded, oversized type, a controlled angle and a small burst create a lively campaign with a clear product focus.",
+   "traits": [
+    "Packaging protagonist",
+    "Colour collision",
+    "Joyful type"
+   ],
+   "composition": "A dimensional snack pack with oversized friendly typography and a brand ribbon",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-supergood.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-sidequest",
+   "edition": "studio",
+   "brand": "SIDEQUEST",
+   "style": "maximal",
+   "industry": "software",
+   "title": "A digital playground with a physical sense of depth.",
+   "headline": "A digital playground with a physical sense of depth.",
+   "palette": [
+    "#2539a5",
+    "#def085",
+    "#c6addb"
+   ],
+   "fonts": "Bricolage Grotesque / DM Mono",
+   "logic": "An original sculptural playground makes the idea of creative exploration tangible. A looping path, tactile materials and a precise contrasting palette supply the visual identity.",
+   "traits": [
+    "Dimensional playfield",
+    "Saturated world",
+    "Creative paths"
+   ],
+   "composition": "An isometric playfield between a giant headline and small game-like labels",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Felix Hackmann — type motion study",
+    "url": "https://dribbble.com/shots/26701522-Typography-Animation-Motion-Study",
+    "lesson": "Shape and rhythm as expressive tools for type."
+   },
+   "poster": "/form-library/posters/homepages/studio-sidequest.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-rawform",
+   "edition": "studio",
+   "brand": "RAWFORM",
+   "style": "brutal",
+   "industry": "architecture",
+   "title": "Architecture presented as a working document.",
+   "headline": "Architecture presented as a working document.",
+   "palette": [
+    "#b8cbbd",
+    "#172c24",
+    "#ece5d4"
+   ],
+   "fonts": "Archivo Black / DM Mono",
+   "logic": "A rigid numbered ledger, an unpolished crop and hard rules make the architecture feel direct. The page shows its organising system instead of disguising it with decorative cards.",
+   "traits": [
+    "Working-document grid",
+    "Raw material",
+    "Hard rules"
+   ],
+   "composition": "A numbered architectural ledger with an overlapping project photograph",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-rawform.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-stack",
+   "edition": "studio",
+   "brand": "STACK",
+   "style": "brutal",
+   "industry": "software",
+   "title": "Developer infrastructure with a visible operating system.",
+   "headline": "Developer infrastructure with a visible operating system.",
+   "palette": [
+    "#482d3b",
+    "#eee7cf",
+    "#b8ce9c"
+   ],
+   "fonts": "Space Grotesk / DM Mono",
+   "logic": "A command interface is embedded in a raw, bounded layout. The oversized identity and tabular feature list communicate structure, while a live-looking example makes the product category concrete.",
+   "traits": [
+    "Visible operating system",
+    "Command interface",
+    "Tabular hierarchy"
+   ],
+   "composition": "A full-width identity above a bounded console and technical proposition",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Kris Anfalova — payment systems",
+    "url": "https://dribbble.com/shots/27222158-Fintech-Landing-Page-for-Modern-Payment-Systems",
+    "lesson": "A focused product story with considered depth and material."
+   },
+   "poster": "/form-library/posters/homepages/studio-stack.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-press",
+   "edition": "studio",
+   "brand": "PRESS",
+   "style": "brutal",
+   "industry": "media",
+   "title": "An independent journal with a broadsheet attitude.",
+   "headline": "An independent journal with a broadsheet attitude.",
+   "palette": [
+    "#e9e6db",
+    "#222822",
+    "#d0613e"
+   ],
+   "fonts": "Space Grotesk / Cormorant Garamond",
+   "logic": "The first screen is a real editorial hierarchy: one lead story, one visual essay and two smaller reads. Strong rules and a giant masthead make the system visible without flattening every article into an equal card.",
+   "traits": [
+    "Broadsheet hierarchy",
+    "Editorial density",
+    "Visible structure"
+   ],
+   "composition": "A masthead-led front page with unequal editorial story weights",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-press.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-hustle",
+   "edition": "studio",
+   "brand": "HUSTLE",
+   "style": "brutal",
+   "industry": "sport",
+   "title": "A sports community with a direct graphic voice.",
+   "headline": "A sports community with a direct graphic voice.",
+   "palette": [
+    "#c44e3b",
+    "#f4e8cb",
+    "#1d3027"
+   ],
+   "fonts": "Archivo Black / DM Mono",
+   "logic": "A monumental vertical wordmark and a documentary image sit inside a hard frame. A pace ledger below makes the site useful and keeps the athletic attitude tied to a concrete activity.",
+   "traits": [
+    "Athletic document",
+    "Hard frame",
+    "Monumental identity"
+   ],
+   "composition": "A stacked athletic identity beside a documentary image and practical session ledger",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-hustle.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-block-party",
+   "edition": "studio",
+   "brand": "BLOCK PARTY",
+   "style": "brutal",
+   "industry": "culture",
+   "title": "A neighbourhood event mapped as a graphic block.",
+   "headline": "A neighbourhood event mapped as a graphic block.",
+   "palette": [
+    "#e7cc67",
+    "#283a87",
+    "#cb543e"
+   ],
+   "fonts": "Space Grotesk / DM Mono",
+   "logic": "A map-like grid of blocks is the organising graphic. The title is compressed into the left edge, the event programme lives in the blocks and the bottom line gives a clear way in.",
+   "traits": [
+    "Neighbourhood grid",
+    "Primary colour blocks",
+    "Hard structure"
+   ],
+   "composition": "A typographic neighbourhood map with programme blocks and street labels",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-block-party.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-still-life",
+   "edition": "studio",
+   "brand": "STILL LIFE",
+   "style": "editorial",
+   "industry": "media",
+   "title": "An architecture journal with the pace of a printed magazine.",
+   "headline": "An architecture journal with the pace of a printed magazine.",
+   "palette": [
+    "#e8e4d8",
+    "#3a4438",
+    "#a46345"
+   ],
+   "fonts": "Cormorant Garamond / Manrope",
+   "logic": "The masthead, cover image and small editorial column have unequal weights, like a magazine cover. The section below becomes an article index with generous reading rhythm.",
+   "traits": [
+    "Magazine rhythm",
+    "Unequal editorial weights",
+    "Domestic detail"
+   ],
+   "composition": "A magazine-cover composition with a lead photograph and narrow editor’s column",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Peno Lab — editorial fashion",
+    "url": "https://dribbble.com/shots/27739388-Editorial-Fashion-Website-Design-Luxury-Fashion-Landing-Page",
+    "lesson": "Campaign imagery and typography as a single composition."
+   },
+   "poster": "/form-library/posters/homepages/studio-still-life.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-object",
+   "edition": "studio",
+   "brand": "OBJECT",
+   "style": "editorial",
+   "industry": "retail",
+   "title": "A curated design gallery, with room to look.",
+   "headline": "A curated design gallery, with room to look.",
+   "palette": [
+    "#e7e1d3",
+    "#353b35",
+    "#987451"
+   ],
+   "fonts": "Bodoni Moda / Manrope",
+   "logic": "The objects form an asymmetric gallery wall above an oversized editorial identity. Short curatorial notes replace generic feature copy and encourage a slower visual read.",
+   "traits": [
+    "Curatorial hierarchy",
+    "Asymmetric gallery",
+    "Quiet serif"
+   ],
+   "composition": "An asymmetric wall of objects over a monumental editorial masthead",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-object.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-terrain",
+   "edition": "studio",
+   "brand": "TERRAIN",
+   "style": "editorial",
+   "industry": "hospitality",
+   "title": "A travel journal that treats place as a story.",
+   "headline": "A travel journal that treats place as a story.",
+   "palette": [
+    "#e5ddcd",
+    "#4e493b",
+    "#ac6c47"
+   ],
+   "fonts": "Cormorant Garamond / DM Mono",
+   "logic": "A map and an image share equal editorial weight, turning the homepage into a travel spread. A stepped serif title links the route, destination and reading path.",
+   "traits": [
+    "Cartographic narrative",
+    "Travel spread",
+    "Stepped serif"
+   ],
+   "composition": "A stepped editorial title connecting a contour map and a landscape photograph",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-terrain.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-volume",
+   "edition": "studio",
+   "brand": "VOLUME",
+   "style": "editorial",
+   "industry": "culture",
+   "title": "A record label with the sensibility of a listening journal.",
+   "headline": "A record label with the sensibility of a listening journal.",
+   "palette": [
+    "#e4e1d5",
+    "#2c302a",
+    "#b6bc8c"
+   ],
+   "fonts": "Cormorant Garamond / DM Mono",
+   "logic": "A large record is balanced by editorial release notes and a narrow label index. The quiet hierarchy makes the tactile object and the act of listening feel considered.",
+   "traits": [
+    "Listening journal",
+    "Tactile record",
+    "Release-note hierarchy"
+   ],
+   "composition": "An editorial title and release-note column around a tactile vinyl record",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "adiatma bani — studio exploration",
+    "url": "https://dribbble.com/shots/13681962-Studio-Website-Design-Exploration",
+    "lesson": "Typographic scale and intentional compositional tension."
+   },
+   "poster": "/form-library/posters/homepages/studio-volume.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-aura",
+   "edition": "studio",
+   "brand": "AURA",
+   "style": "editorial",
+   "industry": "beauty",
+   "title": "A personal-care collection with the clarity of an art catalogue.",
+   "headline": "A personal-care collection with the clarity of an art catalogue.",
+   "palette": [
+    "#e9e2d7",
+    "#514a3d",
+    "#c7b99d"
+   ],
+   "fonts": "Bodoni Moda / Manrope",
+   "logic": "A real close-up product photograph anchors an oversized serif identity. A single arched image, open paper space and a quiet ritual index create an editorial hierarchy around the object.",
+   "traits": [
+    "Catalogue still life",
+    "Packaging system",
+    "Ritual hierarchy"
+   ],
+   "composition": "An oversized serif identity above a close-up care-product photograph",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-aura.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-moss",
+   "edition": "studio",
+   "brand": "MOSS",
+   "style": "organic",
+   "industry": "environment",
+   "title": "A landscape studio where the page feels grown.",
+   "headline": "A landscape studio where the page feels grown.",
+   "palette": [
+    "#e1dfc7",
+    "#34533d",
+    "#b59060"
+   ],
+   "fonts": "Bricolage Grotesque / Cormorant Garamond",
+   "logic": "Three different botanical crops create the feeling of a landscape rather than a single stock-image panel. A soft, oversized identity connects the image rhythm with the studio’s purpose.",
+   "traits": [
+    "Living image rhythm",
+    "Soft identity",
+    "Landscape thinking"
+   ],
+   "composition": "Three botanical arches connected by a large, soft landscape identity",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-moss.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-oat",
+   "edition": "studio",
+   "brand": "OAT.",
+   "style": "organic",
+   "industry": "food",
+   "title": "An everyday drink with a warm, unmistakable identity.",
+   "headline": "An everyday drink with a warm, unmistakable identity.",
+   "palette": [
+    "#ece8c9",
+    "#1f513d",
+    "#a2b67c"
+   ],
+   "fonts": "Bricolage Grotesque / Manrope",
+   "logic": "The carton sits inside a bold, soft-edged typographic world. Green-and-cream contrast, imperfect lines and an everyday voice give the page character without leaning on generic leaf decoration.",
+   "traits": [
+    "Soft boldness",
+    "Packaging identity",
+    "Everyday ritual"
+   ],
+   "composition": "A dimensional carton inside a large, soft typographic world",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-oat.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-sol",
+   "edition": "studio",
+   "brand": "SOL",
+   "style": "organic",
+   "industry": "wellness",
+   "title": "A retreat identity shaped by the rhythm of the sun.",
+   "headline": "A retreat identity shaped by the rhythm of the sun.",
+   "palette": [
+    "#d7ab8e",
+    "#653d31",
+    "#e9d7b0"
+   ],
+   "fonts": "Cormorant Garamond / Manrope",
+   "logic": "A circular landscape and a rising-sun motif express the retreat’s rhythm. The serif title follows the image shape, while a small programme index turns atmosphere into a concrete set of experiences.",
+   "traits": [
+    "Solar rhythm",
+    "Circular landscape",
+    "Slow pacing"
+   ],
+   "composition": "A circular landscape beneath a rising-sun mark and crossing serif title",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-sol.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-tide",
+   "edition": "studio",
+   "brand": "TIDE",
+   "style": "organic",
+   "industry": "environment",
+   "title": "A connected-ocean story with an organic information flow.",
+   "headline": "A connected-ocean story with an organic information flow.",
+   "palette": [
+    "#cbdcd6",
+    "#1e515d",
+    "#e1c6a0"
+   ],
+   "fonts": "Space Grotesk / Cormorant Garamond",
+   "logic": "Layered wave lines and a simple globe make connection visible. The organic contours move through the page, while the action is tied to clear learning paths rather than vague environmental claims.",
+   "traits": [
+    "Connected systems",
+    "Organic contours",
+    "Illustrated learning"
+   ],
+   "composition": "An original ocean globe nested in layered wave contours",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-tide.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-nora",
+   "edition": "studio",
+   "brand": "NŌRA",
+   "style": "organic",
+   "industry": "retail",
+   "title": "A home collection with a softer material rhythm.",
+   "headline": "A home collection with a softer material rhythm.",
+   "palette": [
+    "#ddd5c6",
+    "#5a5945",
+    "#a9af8c"
+   ],
+   "fonts": "Cormorant Garamond / Manrope",
+   "logic": "Three differently shaped image windows create a slow, tactile rhythm. The catalogue is organised by the role an object plays in the home, not by generic promotional benefits.",
+   "traits": [
+    "Material rhythm",
+    "Soft image windows",
+    "Everyday home"
+   ],
+   "composition": "Three unequal organic windows with a peripheral home-collection narrative",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Artspire — Vibe&Peak",
+    "url": "https://dribbble.com/shots/27303405-Vibe-Peak-Travel-Retreat-Landing-Page",
+    "lesson": "Immersive imagery with an editorial sequence."
+   },
+   "poster": "/form-library/posters/homepages/studio-nora.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-modular",
+   "edition": "studio",
+   "brand": "MODULAR",
+   "style": "retro",
+   "industry": "retail",
+   "title": "An analogue instrument with a contemporary digital front door.",
+   "headline": "An analogue instrument with a contemporary digital front door.",
+   "palette": [
+    "#dfd7be",
+    "#2a4038",
+    "#d77a42"
+   ],
+   "fonts": "DM Mono / Space Grotesk",
+   "logic": "The instrument and its control language define the page. Warm paper, orange signal accents and a visible waveform reference analogue equipment while the product narrative remains direct.",
+   "traits": [
+    "Analogue control language",
+    "Warm technical detail",
+    "Product instrument"
+   ],
+   "composition": "A dimensional synthesizer crossing a typographic title and waveform rail",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-modular.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-nova",
+   "edition": "studio",
+   "brand": "NOVA",
+   "style": "retro",
+   "industry": "retail",
+   "title": "An electric-mobility concept with a cinematic product horizon.",
+   "headline": "An electric-mobility concept with a cinematic product horizon.",
+   "palette": [
+    "#173c36",
+    "#dce5ca",
+    "#b9c9a3"
+   ],
+   "fonts": "Space Grotesk / DM Mono",
+   "logic": "A vehicle profile is staged against a large circular horizon and a wide identity. The page uses a restrained technical rail rather than invented performance numbers to communicate the product category.",
+   "traits": [
+    "Product horizon",
+    "Restrained technical rail",
+    "Mobility form"
+   ],
+   "composition": "A vehicle silhouette against a circular horizon and outlined identity",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-nova.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-cosmo",
+   "edition": "studio",
+   "brand": "COSMO",
+   "style": "retro",
+   "industry": "culture",
+   "title": "A science exhibition with the warmth of an old observatory.",
+   "headline": "A science exhibition with the warmth of an old observatory.",
+   "palette": [
+    "#dad7bb",
+    "#314f45",
+    "#ac7049"
+   ],
+   "fonts": "Cormorant Garamond / DM Mono",
+   "logic": "An original orrery-like drawing and classic serif title bridge scientific curiosity and heritage. The programme reads as a set of observations, giving the retro mood a specific purpose.",
+   "traits": [
+    "Observatory heritage",
+    "Illustrated orrery",
+    "Scientific curiosity"
+   ],
+   "composition": "A classic editorial title around an original planetary-orbit illustration",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Obys — Grids",
+    "url": "https://grids.obys.agency/",
+    "lesson": "Visible structure, deliberate scale and non-standard grids."
+   },
+   "poster": "/form-library/posters/homepages/studio-cosmo.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-future-post",
+   "edition": "studio",
+   "brand": "FUTURE POST",
+   "style": "retro",
+   "industry": "media",
+   "title": "A future journal printed through a retro information system.",
+   "headline": "A future journal printed through a retro information system.",
+   "palette": [
+    "#e7b7a0",
+    "#64382c",
+    "#e9dfb9"
+   ],
+   "fonts": "DM Mono / Space Grotesk",
+   "logic": "The layout borrows the clarity of printed reports: issue numbers, rules, narrow columns and a large technical masthead. A spooled-paper graphic turns the editorial product into the hero object.",
+   "traits": [
+    "Printed report",
+    "Retro information system",
+    "Editorial signal"
+   ],
+   "composition": "A spooled-paper editorial object beneath a technical journal identity",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "adiatma bani — studio exploration",
+    "url": "https://dribbble.com/shots/13681962-Studio-Website-Design-Exploration",
+    "lesson": "Typographic scale and intentional compositional tension."
+   },
+   "poster": "/form-library/posters/homepages/studio-future-post.jpg",
+   "number": null
+  },
+  {
+   "id": "studio-phase",
+   "edition": "studio",
+   "brand": "PHASE",
+   "style": "retro",
+   "industry": "retail",
+   "title": "Audio hardware with a tactile technical atmosphere.",
+   "headline": "Audio hardware with a tactile technical atmosphere.",
+   "palette": [
+    "#202725",
+    "#dbe2cf",
+    "#b6c595"
+   ],
+   "fonts": "Space Grotesk / DM Mono",
+   "logic": "A reflective object is staged inside a precision product frame. The low-contrast metal, waveform diagram and signal labels reference professional equipment while the headline gives the product an emotional reason to exist.",
+   "traits": [
+    "Precision product frame",
+    "Tactile technical detail",
+    "Audio atmosphere"
+   ],
+   "composition": "A reflective audio object inside a chamfered frame and signal rail",
+   "risk": "Test the headline, contrast and primary action with real content before production.",
+   "reference": {
+    "label": "Nixtio — ambient lamp study",
+    "url": "https://dribbble.com/shots/27518582-Premium-Lamp-Ecommerce-Website-UI-Design",
+    "lesson": "Product theatre, material detail and lighting-led hierarchy."
+   },
+   "poster": "/form-library/posters/homepages/studio-phase.jpg",
+   "number": null
+  },
+  {
+   "id": "swiss-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "swiss",
+   "industry": "software",
+   "title": "Order, contrast and a clear grid.",
+   "headline": "Less noise. More progress.",
+   "palette": [
+    "#efeee7",
+    "#171917",
+    "#e14a33"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Precise alignment, asymmetric balance, clear type hierarchy and restrained accents.",
+   "traits": [
+    "Structured",
+    "Confident",
+    "Clear"
+   ],
+   "composition": null,
+   "risk": "A strict grid can feel impersonal if the voice and imagery add no warmth.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/swiss-software.jpg",
+   "number": 1
+  },
+  {
+   "id": "minimal-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "minimal",
+   "industry": "hospitality",
+   "title": "A small number of deliberate moves.",
+   "headline": "Stay a little longer.",
+   "palette": [
+    "#f7f5f0",
+    "#2a302a",
+    "#53624b"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Generous space, edited content, quiet typography and a single obvious next step.",
+   "traits": [
+    "Quiet",
+    "Focused",
+    "Refined"
+   ],
+   "composition": null,
+   "risk": "Removing content is useful only when the remaining information still answers the visitor’s questions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/minimal-hospitality.jpg",
+   "number": 12
+  },
+  {
+   "id": "experimental-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "experimental",
+   "industry": "culture",
+   "title": "Type becomes the composition.",
+   "headline": "OFF THE GRID.",
+   "palette": [
+    "#c1b6ed",
+    "#271b42",
+    "#f4f0a2"
+   ],
+   "fonts": "Impact / Courier New",
+   "logic": "Unexpected orientation, outlined type, cropped scale and deliberate grid breaks.",
+   "traits": [
+    "Unconventional",
+    "Exploratory",
+    "Provocative"
+   ],
+   "composition": null,
+   "risk": "Keep navigation and calls to action conventional enough to use; experimentation is not permission to make the message unreadable.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/experimental-culture.jpg",
+   "number": 16
+  },
+  {
+   "id": "expressive-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "expressive",
+   "industry": "retail",
+   "title": "Personality you can read.",
+   "headline": "Little objects. Big character.",
+   "palette": [
+    "#f2d8b9",
+    "#5d392b",
+    "#b96742"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Large readable letterforms, italic contrast and a strong typographic voice.",
+   "traits": [
+    "Characterful",
+    "Warm",
+    "Bold"
+   ],
+   "composition": null,
+   "risk": "A dramatic typeface cannot carry every content role. Give the body and controls a calmer system.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/expressive-retail.jpg",
+   "number": 21
+  },
+  {
+   "id": "scrapbook-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "scrapbook",
+   "industry": "retail",
+   "title": "Collected, tactile and human.",
+   "headline": "A collection of little joys.",
+   "palette": [
+    "#eee5cd",
+    "#3c4733",
+    "#b75c3e"
+   ],
+   "fonts": "Georgia / Courier New",
+   "logic": "Paper layers, image fragments, tape, informal notes and deliberate imperfect alignment.",
+   "traits": [
+    "Personal",
+    "Tactile",
+    "Playful"
+   ],
+   "composition": null,
+   "risk": "Layering still needs hierarchy. Avoid covering important copy or making every element compete.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/scrapbook-retail.jpg",
+   "number": 27
+  },
+  {
+   "id": "maximal-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "maximal",
+   "industry": "culture",
+   "title": "More elements. One unmistakable voice.",
+   "headline": "ALL THE GOOD NOISE.",
+   "palette": [
+    "#d7a5dc",
+    "#332054",
+    "#f3dc4f"
+   ],
+   "fonts": "Impact / Arial",
+   "logic": "Saturated contrast, dense composition, oversized type and overlapping graphic elements.",
+   "traits": [
+    "Energetic",
+    "Abundant",
+    "Daring"
+   ],
+   "composition": null,
+   "risk": "Visual density increases the need for a clear primary action and readable supporting information.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/maximal-culture.jpg",
+   "number": 34
+  },
+  {
+   "id": "brutal-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "brutal",
+   "industry": "finance",
+   "title": "Direct, graphic and hard to ignore.",
+   "headline": "YOUR MONEY. YOUR NEXT MOVE.",
+   "palette": [
+    "#dfed83",
+    "#191e1b",
+    "#b2a1e7"
+   ],
+   "fonts": "Arial Black / Courier New",
+   "logic": "Flat color, explicit borders, hard offset shadows and plainspoken type.",
+   "traits": [
+    "Direct",
+    "Defiant",
+    "Graphic"
+   ],
+   "composition": null,
+   "risk": "A raw visual treatment still needs polished spacing, accessibility and predictable interactions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/brutal-finance.jpg",
+   "number": 38
+  },
+  {
+   "id": "editorial-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "editorial",
+   "industry": "hospitality",
+   "title": "A reading experience with a point of view.",
+   "headline": "A slower story, somewhere new.",
+   "palette": [
+    "#ece9df",
+    "#293e38",
+    "#9a6347"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Serif-led hierarchy, image-led storytelling, captions and fine structural rules.",
+   "traits": [
+    "Considered",
+    "Cultured",
+    "Narrative"
+   ],
+   "composition": null,
+   "risk": "Editorial elegance should not bury key product information or make the conversion path ambiguous.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/editorial-hospitality.jpg",
+   "number": 48
+  },
+  {
+   "id": "organic-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "organic",
+   "industry": "wellness",
+   "title": "Natural forms, composed with care.",
+   "headline": "Rooted in the everyday.",
+   "palette": [
+    "#e5e8cf",
+    "#334b36",
+    "#b88a5c"
+   ],
+   "fonts": "Georgia / Trebuchet MS",
+   "logic": "Soft shapes, earthy contrast, tactile imagery and approachable typography.",
+   "traits": [
+    "Human",
+    "Gentle",
+    "Grounded"
+   ],
+   "composition": null,
+   "risk": "Earthy color and leaves do not establish sustainability or health benefits. Those claims need evidence.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/organic-wellness.jpg",
+   "number": 53
+  },
+  {
+   "id": "retro-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "retro",
+   "industry": "software",
+   "title": "A future imagined through an older lens.",
+   "headline": "Your next workspace.",
+   "palette": [
+    "#111e28",
+    "#c8ead3",
+    "#e9a15c"
+   ],
+   "fonts": "Courier New / Arial",
+   "logic": "Monospaced labels, technical grids, signal-like accents and restrained interface nostalgia.",
+   "traits": [
+    "Technical",
+    "Curious",
+    "Distinctive"
+   ],
+   "composition": null,
+   "risk": "Nostalgia should support the message; avoid tiny terminal text, low contrast and distracting effects.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/retro-software.jpg",
+   "number": 55
+  },
+  {
+   "id": "minimal-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "minimal",
+   "industry": "software",
+   "title": "A small number of deliberate moves.",
+   "headline": "Work, with room to think.",
+   "palette": [
+    "#f7f5f0",
+    "#2a302a",
+    "#53624b"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Generous space, edited content, quiet typography and a single obvious next step.",
+   "traits": [
+    "Quiet",
+    "Focused",
+    "Refined"
+   ],
+   "composition": null,
+   "risk": "Removing content is useful only when the remaining information still answers the visitor’s questions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/minimal-software.jpg",
+   "number": 7
+  },
+  {
+   "id": "experimental-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "experimental",
+   "industry": "software",
+   "title": "Type becomes the composition.",
+   "headline": "WORK IN SYNC.",
+   "palette": [
+    "#c1b6ed",
+    "#271b42",
+    "#f4f0a2"
+   ],
+   "fonts": "Impact / Courier New",
+   "logic": "Unexpected orientation, outlined type, cropped scale and deliberate grid breaks.",
+   "traits": [
+    "Unconventional",
+    "Exploratory",
+    "Provocative"
+   ],
+   "composition": null,
+   "risk": "Keep navigation and calls to action conventional enough to use; experimentation is not permission to make the message unreadable.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/experimental-software.jpg",
+   "number": 13
+  },
+  {
+   "id": "expressive-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "expressive",
+   "industry": "software",
+   "title": "Personality you can read.",
+   "headline": "Make room for your next big thing.",
+   "palette": [
+    "#f2c9aa",
+    "#4b333e",
+    "#7d3150"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Large readable letterforms, italic contrast and a strong typographic voice.",
+   "traits": [
+    "Characterful",
+    "Warm",
+    "Bold"
+   ],
+   "composition": null,
+   "risk": "A dramatic typeface cannot carry every content role. Give the body and controls a calmer system.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/expressive-software.jpg",
+   "number": 19
+  },
+  {
+   "id": "scrapbook-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "scrapbook",
+   "industry": "software",
+   "title": "Collected, tactile and human.",
+   "headline": "Ideas become things, together.",
+   "palette": [
+    "#eee5cd",
+    "#3c4733",
+    "#b75c3e"
+   ],
+   "fonts": "Georgia / Courier New",
+   "logic": "Paper layers, image fragments, tape, informal notes and deliberate imperfect alignment.",
+   "traits": [
+    "Personal",
+    "Tactile",
+    "Playful"
+   ],
+   "composition": null,
+   "risk": "Layering still needs hierarchy. Avoid covering important copy or making every element compete.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/scrapbook-software.jpg",
+   "number": 25
+  },
+  {
+   "id": "maximal-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "maximal",
+   "industry": "software",
+   "title": "More elements. One unmistakable voice.",
+   "headline": "BIG IDEAS. SMALL CHAOS.",
+   "palette": [
+    "#b8a2d8",
+    "#2f174c",
+    "#e8ed69"
+   ],
+   "fonts": "Impact / Arial",
+   "logic": "Saturated contrast, dense composition, oversized type and overlapping graphic elements.",
+   "traits": [
+    "Energetic",
+    "Abundant",
+    "Daring"
+   ],
+   "composition": null,
+   "risk": "Visual density increases the need for a clear primary action and readable supporting information.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/maximal-software.jpg",
+   "number": 31
+  },
+  {
+   "id": "brutal-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "brutal",
+   "industry": "software",
+   "title": "Direct, graphic and hard to ignore.",
+   "headline": "GET THE TEAM. GET IT DONE.",
+   "palette": [
+    "#dfed83",
+    "#191e1b",
+    "#b2a1e7"
+   ],
+   "fonts": "Arial Black / Courier New",
+   "logic": "Flat color, explicit borders, hard offset shadows and plainspoken type.",
+   "traits": [
+    "Direct",
+    "Defiant",
+    "Graphic"
+   ],
+   "composition": null,
+   "risk": "A raw visual treatment still needs polished spacing, accessibility and predictable interactions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/brutal-software.jpg",
+   "number": 37
+  },
+  {
+   "id": "editorial-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "editorial",
+   "industry": "software",
+   "title": "A reading experience with a point of view.",
+   "headline": "The art of moving work forward.",
+   "palette": [
+    "#ece9df",
+    "#293e38",
+    "#9a6347"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Serif-led hierarchy, image-led storytelling, captions and fine structural rules.",
+   "traits": [
+    "Considered",
+    "Cultured",
+    "Narrative"
+   ],
+   "composition": null,
+   "risk": "Editorial elegance should not bury key product information or make the conversion path ambiguous.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/editorial-software.jpg",
+   "number": 43
+  },
+  {
+   "id": "organic-software",
+   "edition": "foundations",
+   "brand": "Relay",
+   "style": "organic",
+   "industry": "software",
+   "title": "Natural forms, composed with care.",
+   "headline": "A calmer place for good work.",
+   "palette": [
+    "#e5e8cf",
+    "#334b36",
+    "#b88a5c"
+   ],
+   "fonts": "Georgia / Trebuchet MS",
+   "logic": "Soft shapes, earthy contrast, tactile imagery and approachable typography.",
+   "traits": [
+    "Human",
+    "Gentle",
+    "Grounded"
+   ],
+   "composition": null,
+   "risk": "Earthy color and leaves do not establish sustainability or health benefits. Those claims need evidence.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/organic-software.jpg",
+   "number": 49
+  },
+  {
+   "id": "swiss-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "swiss",
+   "industry": "finance",
+   "title": "Order, contrast and a clear grid.",
+   "headline": "Money. In perspective.",
+   "palette": [
+    "#efeee7",
+    "#171917",
+    "#365b91"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Precise alignment, asymmetric balance, clear type hierarchy and restrained accents.",
+   "traits": [
+    "Structured",
+    "Confident",
+    "Clear"
+   ],
+   "composition": null,
+   "risk": "A strict grid can feel impersonal if the voice and imagery add no warmth.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/swiss-finance.jpg",
+   "number": 2
+  },
+  {
+   "id": "minimal-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "minimal",
+   "industry": "finance",
+   "title": "A small number of deliberate moves.",
+   "headline": "Clarity for what comes next.",
+   "palette": [
+    "#f7f5f0",
+    "#2a302a",
+    "#53624b"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Generous space, edited content, quiet typography and a single obvious next step.",
+   "traits": [
+    "Quiet",
+    "Focused",
+    "Refined"
+   ],
+   "composition": null,
+   "risk": "Removing content is useful only when the remaining information still answers the visitor’s questions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/minimal-finance.jpg",
+   "number": 8
+  },
+  {
+   "id": "experimental-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "experimental",
+   "industry": "finance",
+   "title": "Type becomes the composition.",
+   "headline": "A NEW MONEY ORDER.",
+   "palette": [
+    "#c1b6ed",
+    "#271b42",
+    "#f4f0a2"
+   ],
+   "fonts": "Impact / Courier New",
+   "logic": "Unexpected orientation, outlined type, cropped scale and deliberate grid breaks.",
+   "traits": [
+    "Unconventional",
+    "Exploratory",
+    "Provocative"
+   ],
+   "composition": null,
+   "risk": "Keep navigation and calls to action conventional enough to use; experimentation is not permission to make the message unreadable.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/experimental-finance.jpg",
+   "number": 14
+  },
+  {
+   "id": "expressive-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "expressive",
+   "industry": "finance",
+   "title": "Personality you can read.",
+   "headline": "Make your money make sense.",
+   "palette": [
+    "#d8e4c4",
+    "#304c39",
+    "#717b35"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Large readable letterforms, italic contrast and a strong typographic voice.",
+   "traits": [
+    "Characterful",
+    "Warm",
+    "Bold"
+   ],
+   "composition": null,
+   "risk": "A dramatic typeface cannot carry every content role. Give the body and controls a calmer system.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/expressive-finance.jpg",
+   "number": 20
+  },
+  {
+   "id": "scrapbook-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "scrapbook",
+   "industry": "finance",
+   "title": "Collected, tactile and human.",
+   "headline": "Small plans. Bigger possibilities.",
+   "palette": [
+    "#eee5cd",
+    "#3c4733",
+    "#b75c3e"
+   ],
+   "fonts": "Georgia / Courier New",
+   "logic": "Paper layers, image fragments, tape, informal notes and deliberate imperfect alignment.",
+   "traits": [
+    "Personal",
+    "Tactile",
+    "Playful"
+   ],
+   "composition": null,
+   "risk": "Layering still needs hierarchy. Avoid covering important copy or making every element compete.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/scrapbook-finance.jpg",
+   "number": 26
+  },
+  {
+   "id": "maximal-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "maximal",
+   "industry": "finance",
+   "title": "More elements. One unmistakable voice.",
+   "headline": "BIG PLANS. CLEAR MONEY.",
+   "palette": [
+    "#c8dca5",
+    "#183b35",
+    "#f39d78"
+   ],
+   "fonts": "Impact / Arial",
+   "logic": "Saturated contrast, dense composition, oversized type and overlapping graphic elements.",
+   "traits": [
+    "Energetic",
+    "Abundant",
+    "Daring"
+   ],
+   "composition": null,
+   "risk": "Visual density increases the need for a clear primary action and readable supporting information.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/maximal-finance.jpg",
+   "number": 32
+  },
+  {
+   "id": "editorial-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "editorial",
+   "industry": "finance",
+   "title": "A reading experience with a point of view.",
+   "headline": "A considered approach to money.",
+   "palette": [
+    "#ece9df",
+    "#293e38",
+    "#9a6347"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Serif-led hierarchy, image-led storytelling, captions and fine structural rules.",
+   "traits": [
+    "Considered",
+    "Cultured",
+    "Narrative"
+   ],
+   "composition": null,
+   "risk": "Editorial elegance should not bury key product information or make the conversion path ambiguous.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/editorial-finance.jpg",
+   "number": 44
+  },
+  {
+   "id": "organic-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "organic",
+   "industry": "finance",
+   "title": "Natural forms, composed with care.",
+   "headline": "Room to grow, at your own pace.",
+   "palette": [
+    "#e5e8cf",
+    "#334b36",
+    "#b88a5c"
+   ],
+   "fonts": "Georgia / Trebuchet MS",
+   "logic": "Soft shapes, earthy contrast, tactile imagery and approachable typography.",
+   "traits": [
+    "Human",
+    "Gentle",
+    "Grounded"
+   ],
+   "composition": null,
+   "risk": "Earthy color and leaves do not establish sustainability or health benefits. Those claims need evidence.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/organic-finance.jpg",
+   "number": 50
+  },
+  {
+   "id": "retro-finance",
+   "edition": "foundations",
+   "brand": "Northline",
+   "style": "retro",
+   "industry": "finance",
+   "title": "A future imagined through an older lens.",
+   "headline": "A clearer financial horizon.",
+   "palette": [
+    "#111e28",
+    "#c8ead3",
+    "#e9a15c"
+   ],
+   "fonts": "Courier New / Arial",
+   "logic": "Monospaced labels, technical grids, signal-like accents and restrained interface nostalgia.",
+   "traits": [
+    "Technical",
+    "Curious",
+    "Distinctive"
+   ],
+   "composition": null,
+   "risk": "Nostalgia should support the message; avoid tiny terminal text, low contrast and distracting effects.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/retro-finance.jpg",
+   "number": 56
+  },
+  {
+   "id": "swiss-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "swiss",
+   "industry": "retail",
+   "title": "Order, contrast and a clear grid.",
+   "headline": "Made slowly. Kept for longer.",
+   "palette": [
+    "#efeee7",
+    "#171917",
+    "#a54d34"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Precise alignment, asymmetric balance, clear type hierarchy and restrained accents.",
+   "traits": [
+    "Structured",
+    "Confident",
+    "Clear"
+   ],
+   "composition": null,
+   "risk": "A strict grid can feel impersonal if the voice and imagery add no warmth.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/swiss-retail.jpg",
+   "number": 3
+  },
+  {
+   "id": "minimal-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "minimal",
+   "industry": "retail",
+   "title": "A small number of deliberate moves.",
+   "headline": "Less, but loved.",
+   "palette": [
+    "#f7f5f0",
+    "#2a302a",
+    "#53624b"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Generous space, edited content, quiet typography and a single obvious next step.",
+   "traits": [
+    "Quiet",
+    "Focused",
+    "Refined"
+   ],
+   "composition": null,
+   "risk": "Removing content is useful only when the remaining information still answers the visitor’s questions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/minimal-retail.jpg",
+   "number": 9
+  },
+  {
+   "id": "experimental-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "experimental",
+   "industry": "retail",
+   "title": "Type becomes the composition.",
+   "headline": "THE EVERYDAY OBJECT.",
+   "palette": [
+    "#c1b6ed",
+    "#271b42",
+    "#f4f0a2"
+   ],
+   "fonts": "Impact / Courier New",
+   "logic": "Unexpected orientation, outlined type, cropped scale and deliberate grid breaks.",
+   "traits": [
+    "Unconventional",
+    "Exploratory",
+    "Provocative"
+   ],
+   "composition": null,
+   "risk": "Keep navigation and calls to action conventional enough to use; experimentation is not permission to make the message unreadable.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/experimental-retail.jpg",
+   "number": 15
+  },
+  {
+   "id": "maximal-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "maximal",
+   "industry": "retail",
+   "title": "More elements. One unmistakable voice.",
+   "headline": "GOOD THINGS. GREAT ENERGY.",
+   "palette": [
+    "#f0b0ca",
+    "#4c2051",
+    "#e6e76f"
+   ],
+   "fonts": "Impact / Arial",
+   "logic": "Saturated contrast, dense composition, oversized type and overlapping graphic elements.",
+   "traits": [
+    "Energetic",
+    "Abundant",
+    "Daring"
+   ],
+   "composition": null,
+   "risk": "Visual density increases the need for a clear primary action and readable supporting information.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/maximal-retail.jpg",
+   "number": 33
+  },
+  {
+   "id": "brutal-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "brutal",
+   "industry": "retail",
+   "title": "Direct, graphic and hard to ignore.",
+   "headline": "USE IT. LOVE IT. KEEP IT.",
+   "palette": [
+    "#dfed83",
+    "#191e1b",
+    "#b2a1e7"
+   ],
+   "fonts": "Arial Black / Courier New",
+   "logic": "Flat color, explicit borders, hard offset shadows and plainspoken type.",
+   "traits": [
+    "Direct",
+    "Defiant",
+    "Graphic"
+   ],
+   "composition": null,
+   "risk": "A raw visual treatment still needs polished spacing, accessibility and predictable interactions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/brutal-retail.jpg",
+   "number": 39
+  },
+  {
+   "id": "editorial-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "editorial",
+   "industry": "retail",
+   "title": "A reading experience with a point of view.",
+   "headline": "The quiet beauty of useful things.",
+   "palette": [
+    "#ece9df",
+    "#293e38",
+    "#9a6347"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Serif-led hierarchy, image-led storytelling, captions and fine structural rules.",
+   "traits": [
+    "Considered",
+    "Cultured",
+    "Narrative"
+   ],
+   "composition": null,
+   "risk": "Editorial elegance should not bury key product information or make the conversion path ambiguous.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/editorial-retail.jpg",
+   "number": 45
+  },
+  {
+   "id": "organic-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "organic",
+   "industry": "retail",
+   "title": "Natural forms, composed with care.",
+   "headline": "Shaped by slow living.",
+   "palette": [
+    "#e5e8cf",
+    "#334b36",
+    "#b88a5c"
+   ],
+   "fonts": "Georgia / Trebuchet MS",
+   "logic": "Soft shapes, earthy contrast, tactile imagery and approachable typography.",
+   "traits": [
+    "Human",
+    "Gentle",
+    "Grounded"
+   ],
+   "composition": null,
+   "risk": "Earthy color and leaves do not establish sustainability or health benefits. Those claims need evidence.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/organic-retail.jpg",
+   "number": 51
+  },
+  {
+   "id": "retro-retail",
+   "edition": "foundations",
+   "brand": "Still Objects",
+   "style": "retro",
+   "industry": "retail",
+   "title": "A future imagined through an older lens.",
+   "headline": "Future classics. Everyday objects.",
+   "palette": [
+    "#111e28",
+    "#c8ead3",
+    "#e9a15c"
+   ],
+   "fonts": "Courier New / Arial",
+   "logic": "Monospaced labels, technical grids, signal-like accents and restrained interface nostalgia.",
+   "traits": [
+    "Technical",
+    "Curious",
+    "Distinctive"
+   ],
+   "composition": null,
+   "risk": "Nostalgia should support the message; avoid tiny terminal text, low contrast and distracting effects.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/retro-retail.jpg",
+   "number": 57
+  },
+  {
+   "id": "swiss-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "swiss",
+   "industry": "culture",
+   "title": "Order, contrast and a clear grid.",
+   "headline": "Culture. In the making.",
+   "palette": [
+    "#efeee7",
+    "#171917",
+    "#ed5a36"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Precise alignment, asymmetric balance, clear type hierarchy and restrained accents.",
+   "traits": [
+    "Structured",
+    "Confident",
+    "Clear"
+   ],
+   "composition": null,
+   "risk": "A strict grid can feel impersonal if the voice and imagery add no warmth.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/swiss-culture.jpg",
+   "number": 4
+  },
+  {
+   "id": "minimal-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "minimal",
+   "industry": "culture",
+   "title": "A small number of deliberate moves.",
+   "headline": "A space for the unexpected.",
+   "palette": [
+    "#f7f5f0",
+    "#2a302a",
+    "#53624b"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Generous space, edited content, quiet typography and a single obvious next step.",
+   "traits": [
+    "Quiet",
+    "Focused",
+    "Refined"
+   ],
+   "composition": null,
+   "risk": "Removing content is useful only when the remaining information still answers the visitor’s questions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/minimal-culture.jpg",
+   "number": 10
+  },
+  {
+   "id": "expressive-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "expressive",
+   "industry": "culture",
+   "title": "Personality you can read.",
+   "headline": "Come for a look. Leave with an idea.",
+   "palette": [
+    "#d7b3cc",
+    "#492451",
+    "#873a61"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Large readable letterforms, italic contrast and a strong typographic voice.",
+   "traits": [
+    "Characterful",
+    "Warm",
+    "Bold"
+   ],
+   "composition": null,
+   "risk": "A dramatic typeface cannot carry every content role. Give the body and controls a calmer system.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/expressive-culture.jpg",
+   "number": 22
+  },
+  {
+   "id": "scrapbook-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "scrapbook",
+   "industry": "culture",
+   "title": "Collected, tactile and human.",
+   "headline": "A little weird. A lot to discover.",
+   "palette": [
+    "#eee5cd",
+    "#3c4733",
+    "#b75c3e"
+   ],
+   "fonts": "Georgia / Courier New",
+   "logic": "Paper layers, image fragments, tape, informal notes and deliberate imperfect alignment.",
+   "traits": [
+    "Personal",
+    "Tactile",
+    "Playful"
+   ],
+   "composition": null,
+   "risk": "Layering still needs hierarchy. Avoid covering important copy or making every element compete.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/scrapbook-culture.jpg",
+   "number": 28
+  },
+  {
+   "id": "brutal-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "brutal",
+   "industry": "culture",
+   "title": "Direct, graphic and hard to ignore.",
+   "headline": "SHOW UP. STAND OUT.",
+   "palette": [
+    "#dfed83",
+    "#191e1b",
+    "#b2a1e7"
+   ],
+   "fonts": "Arial Black / Courier New",
+   "logic": "Flat color, explicit borders, hard offset shadows and plainspoken type.",
+   "traits": [
+    "Direct",
+    "Defiant",
+    "Graphic"
+   ],
+   "composition": null,
+   "risk": "A raw visual treatment still needs polished spacing, accessibility and predictable interactions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/brutal-culture.jpg",
+   "number": 40
+  },
+  {
+   "id": "editorial-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "editorial",
+   "industry": "culture",
+   "title": "A reading experience with a point of view.",
+   "headline": "Notes from the cultural edge.",
+   "palette": [
+    "#ece9df",
+    "#293e38",
+    "#9a6347"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Serif-led hierarchy, image-led storytelling, captions and fine structural rules.",
+   "traits": [
+    "Considered",
+    "Cultured",
+    "Narrative"
+   ],
+   "composition": null,
+   "risk": "Editorial elegance should not bury key product information or make the conversion path ambiguous.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/editorial-culture.jpg",
+   "number": 46
+  },
+  {
+   "id": "organic-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "organic",
+   "industry": "culture",
+   "title": "Natural forms, composed with care.",
+   "headline": "A meeting of curious minds.",
+   "palette": [
+    "#e5e8cf",
+    "#334b36",
+    "#b88a5c"
+   ],
+   "fonts": "Georgia / Trebuchet MS",
+   "logic": "Soft shapes, earthy contrast, tactile imagery and approachable typography.",
+   "traits": [
+    "Human",
+    "Gentle",
+    "Grounded"
+   ],
+   "composition": null,
+   "risk": "Earthy color and leaves do not establish sustainability or health benefits. Those claims need evidence.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/organic-culture.jpg",
+   "number": 52
+  },
+  {
+   "id": "retro-culture",
+   "edition": "foundations",
+   "brand": "OFF/SET",
+   "style": "retro",
+   "industry": "culture",
+   "title": "A future imagined through an older lens.",
+   "headline": "Signals from the next culture.",
+   "palette": [
+    "#111e28",
+    "#c8ead3",
+    "#e9a15c"
+   ],
+   "fonts": "Courier New / Arial",
+   "logic": "Monospaced labels, technical grids, signal-like accents and restrained interface nostalgia.",
+   "traits": [
+    "Technical",
+    "Curious",
+    "Distinctive"
+   ],
+   "composition": null,
+   "risk": "Nostalgia should support the message; avoid tiny terminal text, low contrast and distracting effects.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/retro-culture.jpg",
+   "number": 58
+  },
+  {
+   "id": "swiss-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "swiss",
+   "industry": "wellness",
+   "title": "Order, contrast and a clear grid.",
+   "headline": "Less rush. More ritual.",
+   "palette": [
+    "#efeee7",
+    "#171917",
+    "#4d6d47"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Precise alignment, asymmetric balance, clear type hierarchy and restrained accents.",
+   "traits": [
+    "Structured",
+    "Confident",
+    "Clear"
+   ],
+   "composition": null,
+   "risk": "A strict grid can feel impersonal if the voice and imagery add no warmth.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/swiss-wellness.jpg",
+   "number": 5
+  },
+  {
+   "id": "minimal-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "minimal",
+   "industry": "wellness",
+   "title": "A small number of deliberate moves.",
+   "headline": "A gentler everyday.",
+   "palette": [
+    "#f7f5f0",
+    "#2a302a",
+    "#53624b"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Generous space, edited content, quiet typography and a single obvious next step.",
+   "traits": [
+    "Quiet",
+    "Focused",
+    "Refined"
+   ],
+   "composition": null,
+   "risk": "Removing content is useful only when the remaining information still answers the visitor’s questions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/minimal-wellness.jpg",
+   "number": 11
+  },
+  {
+   "id": "experimental-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "experimental",
+   "industry": "wellness",
+   "title": "Type becomes the composition.",
+   "headline": "PAUSE. RESET. BEGIN.",
+   "palette": [
+    "#c1b6ed",
+    "#271b42",
+    "#f4f0a2"
+   ],
+   "fonts": "Impact / Courier New",
+   "logic": "Unexpected orientation, outlined type, cropped scale and deliberate grid breaks.",
+   "traits": [
+    "Unconventional",
+    "Exploratory",
+    "Provocative"
+   ],
+   "composition": null,
+   "risk": "Keep navigation and calls to action conventional enough to use; experimentation is not permission to make the message unreadable.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/experimental-wellness.jpg",
+   "number": 17
+  },
+  {
+   "id": "expressive-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "expressive",
+   "industry": "wellness",
+   "title": "Personality you can read.",
+   "headline": "Feel a little more like you.",
+   "palette": [
+    "#dfe7c4",
+    "#394e32",
+    "#7e8b51"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Large readable letterforms, italic contrast and a strong typographic voice.",
+   "traits": [
+    "Characterful",
+    "Warm",
+    "Bold"
+   ],
+   "composition": null,
+   "risk": "A dramatic typeface cannot carry every content role. Give the body and controls a calmer system.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/expressive-wellness.jpg",
+   "number": 23
+  },
+  {
+   "id": "scrapbook-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "scrapbook",
+   "industry": "wellness",
+   "title": "Collected, tactile and human.",
+   "headline": "Little rituals. Softer days.",
+   "palette": [
+    "#eee5cd",
+    "#3c4733",
+    "#b75c3e"
+   ],
+   "fonts": "Georgia / Courier New",
+   "logic": "Paper layers, image fragments, tape, informal notes and deliberate imperfect alignment.",
+   "traits": [
+    "Personal",
+    "Tactile",
+    "Playful"
+   ],
+   "composition": null,
+   "risk": "Layering still needs hierarchy. Avoid covering important copy or making every element compete.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/scrapbook-wellness.jpg",
+   "number": 29
+  },
+  {
+   "id": "maximal-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "maximal",
+   "industry": "wellness",
+   "title": "More elements. One unmistakable voice.",
+   "headline": "FEEL GOOD. YOUR WAY.",
+   "palette": [
+    "#dfc3a1",
+    "#3c3f22",
+    "#c7e979"
+   ],
+   "fonts": "Impact / Arial",
+   "logic": "Saturated contrast, dense composition, oversized type and overlapping graphic elements.",
+   "traits": [
+    "Energetic",
+    "Abundant",
+    "Daring"
+   ],
+   "composition": null,
+   "risk": "Visual density increases the need for a clear primary action and readable supporting information.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/maximal-wellness.jpg",
+   "number": 35
+  },
+  {
+   "id": "brutal-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "brutal",
+   "industry": "wellness",
+   "title": "Direct, graphic and hard to ignore.",
+   "headline": "MAKE SPACE. FOR YOURSELF.",
+   "palette": [
+    "#dfed83",
+    "#191e1b",
+    "#b2a1e7"
+   ],
+   "fonts": "Arial Black / Courier New",
+   "logic": "Flat color, explicit borders, hard offset shadows and plainspoken type.",
+   "traits": [
+    "Direct",
+    "Defiant",
+    "Graphic"
+   ],
+   "composition": null,
+   "risk": "A raw visual treatment still needs polished spacing, accessibility and predictable interactions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/brutal-wellness.jpg",
+   "number": 41
+  },
+  {
+   "id": "editorial-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "editorial",
+   "industry": "wellness",
+   "title": "A reading experience with a point of view.",
+   "headline": "The everyday art of slowing down.",
+   "palette": [
+    "#ece9df",
+    "#293e38",
+    "#9a6347"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Serif-led hierarchy, image-led storytelling, captions and fine structural rules.",
+   "traits": [
+    "Considered",
+    "Cultured",
+    "Narrative"
+   ],
+   "composition": null,
+   "risk": "Editorial elegance should not bury key product information or make the conversion path ambiguous.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/editorial-wellness.jpg",
+   "number": 47
+  },
+  {
+   "id": "retro-wellness",
+   "edition": "foundations",
+   "brand": "Verde",
+   "style": "retro",
+   "industry": "wellness",
+   "title": "A future imagined through an older lens.",
+   "headline": "A new rhythm for your routine.",
+   "palette": [
+    "#111e28",
+    "#c8ead3",
+    "#e9a15c"
+   ],
+   "fonts": "Courier New / Arial",
+   "logic": "Monospaced labels, technical grids, signal-like accents and restrained interface nostalgia.",
+   "traits": [
+    "Technical",
+    "Curious",
+    "Distinctive"
+   ],
+   "composition": null,
+   "risk": "Nostalgia should support the message; avoid tiny terminal text, low contrast and distracting effects.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/retro-wellness.jpg",
+   "number": 59
+  },
+  {
+   "id": "swiss-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "swiss",
+   "industry": "hospitality",
+   "title": "Order, contrast and a clear grid.",
+   "headline": "New places. A different pace.",
+   "palette": [
+    "#efeee7",
+    "#171917",
+    "#b86a3d"
+   ],
+   "fonts": "Arial / Arial",
+   "logic": "Precise alignment, asymmetric balance, clear type hierarchy and restrained accents.",
+   "traits": [
+    "Structured",
+    "Confident",
+    "Clear"
+   ],
+   "composition": null,
+   "risk": "A strict grid can feel impersonal if the voice and imagery add no warmth.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/swiss-hospitality.jpg",
+   "number": 6
+  },
+  {
+   "id": "experimental-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "experimental",
+   "industry": "hospitality",
+   "title": "Type becomes the composition.",
+   "headline": "OUT OF OFFICE.",
+   "palette": [
+    "#c1b6ed",
+    "#271b42",
+    "#f4f0a2"
+   ],
+   "fonts": "Impact / Courier New",
+   "logic": "Unexpected orientation, outlined type, cropped scale and deliberate grid breaks.",
+   "traits": [
+    "Unconventional",
+    "Exploratory",
+    "Provocative"
+   ],
+   "composition": null,
+   "risk": "Keep navigation and calls to action conventional enough to use; experimentation is not permission to make the message unreadable.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/experimental-hospitality.jpg",
+   "number": 18
+  },
+  {
+   "id": "expressive-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "expressive",
+   "industry": "hospitality",
+   "title": "Personality you can read.",
+   "headline": "Go where your mind can wander.",
+   "palette": [
+    "#c4d5db",
+    "#294b51",
+    "#7b502f"
+   ],
+   "fonts": "Georgia / Arial",
+   "logic": "Large readable letterforms, italic contrast and a strong typographic voice.",
+   "traits": [
+    "Characterful",
+    "Warm",
+    "Bold"
+   ],
+   "composition": null,
+   "risk": "A dramatic typeface cannot carry every content role. Give the body and controls a calmer system.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/expressive-hospitality.jpg",
+   "number": 24
+  },
+  {
+   "id": "scrapbook-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "scrapbook",
+   "industry": "hospitality",
+   "title": "Collected, tactile and human.",
+   "headline": "Collect places. Keep the feeling.",
+   "palette": [
+    "#eee5cd",
+    "#3c4733",
+    "#b75c3e"
+   ],
+   "fonts": "Georgia / Courier New",
+   "logic": "Paper layers, image fragments, tape, informal notes and deliberate imperfect alignment.",
+   "traits": [
+    "Personal",
+    "Tactile",
+    "Playful"
+   ],
+   "composition": null,
+   "risk": "Layering still needs hierarchy. Avoid covering important copy or making every element compete.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/scrapbook-hospitality.jpg",
+   "number": 30
+  },
+  {
+   "id": "maximal-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "maximal",
+   "industry": "hospitality",
+   "title": "More elements. One unmistakable voice.",
+   "headline": "GET OUT. GO SOMEWHERE.",
+   "palette": [
+    "#b4c8de",
+    "#192e58",
+    "#f3aa61"
+   ],
+   "fonts": "Impact / Arial",
+   "logic": "Saturated contrast, dense composition, oversized type and overlapping graphic elements.",
+   "traits": [
+    "Energetic",
+    "Abundant",
+    "Daring"
+   ],
+   "composition": null,
+   "risk": "Visual density increases the need for a clear primary action and readable supporting information.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/maximal-hospitality.jpg",
+   "number": 36
+  },
+  {
+   "id": "brutal-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "brutal",
+   "industry": "hospitality",
+   "title": "Direct, graphic and hard to ignore.",
+   "headline": "PACK LIGHT. LIVE WIDE.",
+   "palette": [
+    "#dfed83",
+    "#191e1b",
+    "#b2a1e7"
+   ],
+   "fonts": "Arial Black / Courier New",
+   "logic": "Flat color, explicit borders, hard offset shadows and plainspoken type.",
+   "traits": [
+    "Direct",
+    "Defiant",
+    "Graphic"
+   ],
+   "composition": null,
+   "risk": "A raw visual treatment still needs polished spacing, accessibility and predictable interactions.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/brutal-hospitality.jpg",
+   "number": 42
+  },
+  {
+   "id": "organic-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "organic",
+   "industry": "hospitality",
+   "title": "Natural forms, composed with care.",
+   "headline": "Closer to nature.",
+   "palette": [
+    "#e5e8cf",
+    "#334b36",
+    "#b88a5c"
+   ],
+   "fonts": "Georgia / Trebuchet MS",
+   "logic": "Soft shapes, earthy contrast, tactile imagery and approachable typography.",
+   "traits": [
+    "Human",
+    "Gentle",
+    "Grounded"
+   ],
+   "composition": null,
+   "risk": "Earthy color and leaves do not establish sustainability or health benefits. Those claims need evidence.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/organic-hospitality.jpg",
+   "number": 54
+  },
+  {
+   "id": "retro-hospitality",
+   "edition": "foundations",
+   "brand": "Elsewhere",
+   "style": "retro",
+   "industry": "hospitality",
+   "title": "A future imagined through an older lens.",
+   "headline": "Your next escape awaits.",
+   "palette": [
+    "#111e28",
+    "#c8ead3",
+    "#e9a15c"
+   ],
+   "fonts": "Courier New / Arial",
+   "logic": "Monospaced labels, technical grids, signal-like accents and restrained interface nostalgia.",
+   "traits": [
+    "Technical",
+    "Curious",
+    "Distinctive"
+   ],
+   "composition": null,
+   "risk": "Nostalgia should support the message; avoid tiny terminal text, low contrast and distracting effects.",
+   "reference": null,
+   "poster": "/form-library/posters/homepages/retro-hospitality.jpg",
+   "number": 60
+  }
+ ]
+}

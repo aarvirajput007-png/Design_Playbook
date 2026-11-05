@@ -18,23 +18,26 @@ import { Overview } from '../studio/Overview';
 import { Workspace } from '../studio/Workspace';
 import { Storyboard } from '../studio/Storyboard';
 import { Spinner, Waiting } from '../studio/ui';
+import { BrainPage } from '../brain/Brain';
 
-type Route = { id?: string; stage?: StageId; tab?: string; story?: boolean; fromList?: boolean };
+type Route = { id?: string; stage?: StageId; tab?: string; story?: boolean; fromList?: boolean; brain?: boolean };
 function read(): Route {
   const [path, query = ''] = window.location.hash.replace(/^#\/?/, '').split('?');
   const seg = path.split('/');
   const story = seg[2] === 'storyboard';
+  const brain = seg[2] === 'brain';
   const [stage, tab] = story ? seg.slice(3) : seg.slice(2);
   return {
     id: seg[1] || undefined,
     story,
+    brain,
     stage: STAGE_IDS.includes(stage as StageId) ? (stage as StageId) : undefined,
     tab: tab || undefined,
     fromList: new URLSearchParams(query).get('from') === 'list',
   };
 }
 const go = (r: Route) => {
-  const path = ['/studio', r.id, r.id && r.story && 'storyboard', r.id && r.stage, r.id && r.stage && r.tab].filter(Boolean).join('/');
+  const path = ['/studio', r.id, r.id && r.brain && 'brain', r.id && r.story && 'storyboard', r.id && r.stage, r.id && r.stage && r.tab].filter(Boolean).join('/');
   window.location.hash = path + (r.fromList && r.stage ? '?from=list' : '');
 };
 
@@ -45,22 +48,22 @@ export function StudioPage() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} story={route.story} fromList={route.fromList} /> : <ProjectList onOpen={(id) => go({ id })} onStory={(id) => go({ id, story: true })} onDiscussion={(id) => go({ id })} />}</div>;
+  return <div className="studio-scope">{route.id ? <ProjectView key={route.id} id={route.id} stage={route.stage} tab={route.tab} story={route.story} fromList={route.fromList} brain={route.brain} /> : <ProjectList onOpen={(id) => go({ id })} onStory={(id) => go({ id, story: true })} onDiscussion={(id) => go({ id })} />}</div>;
 }
 
-function ProjectView({ id, stage, tab, story, fromList }: { id: string; stage?: StageId; tab?: string; story?: boolean; fromList?: boolean }) {
+function ProjectView({ id, stage, tab, story, fromList, brain }: { id: string; stage?: StageId; tab?: string; story?: boolean; fromList?: boolean; brain?: boolean }) {
   const store = useProject(id);
   const toast = useToast();
   const p = store.project;
   const setHero = useContext(PageHeroContext);
-  const back = () => go({});
+  const back = () => (brain ? go({ id }) : go({}));
   const brand = kitName(p?.brand);
   const sub = p ? [inputKindLabel(p.inputKind), brand && `${brand} kit`, `${approvedCount(p)} / 5 stages approved`, `brief v${p.contextVersion}`].filter(Boolean).join(' · ') : undefined;
   useEffect(() => {
-    setHero(p ? { kicker: story ? 'Storyboard' : requestTypeLabel(p.requestType), headline: p.title, sub, onBack: back } : store.missing ? { kicker: 'Studio', headline: 'Project not found', onBack: back } : null);
+    setHero(p ? { kicker: brain ? 'Project brain' : story ? 'Storyboard' : requestTypeLabel(p.requestType), headline: p.title, sub: brain ? 'What you told the team, what the Board shows, and what the team learned.' : sub, onBack: back } : store.missing ? { kicker: 'Studio', headline: 'Project not found', onBack: back } : null);
     // the back handler is stable in effect; re-register when what the hero shows changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p?.title, p?.requestType, sub, store.missing, setHero, story]);
+  }, [p?.title, p?.requestType, sub, store.missing, setHero, story, brain]);
   useEffect(() => () => setHero(null), [setHero]);
 
   if (store.missing)
@@ -87,6 +90,16 @@ function ProjectView({ id, stage, tab, story, fromList }: { id: string; stage?: 
       onClose={() => (fromList ? go({}) : go({ id, story }))}
     />
   );
+  if (brain)
+    return (
+      <BrainPage
+        p={p}
+        onProject={async (patch) => {
+          store.update((d) => Object.assign(d, patch), { now: true });
+          await store.flush();
+        }}
+      />
+    );
   if (story)
     return (
       <>
@@ -100,6 +113,7 @@ function ProjectView({ id, stage, tab, story, fromList }: { id: string; stage?: 
         p={p}
         save={store.save}
         onStory={() => go({ id, story: true })}
+        onBrain={() => go({ id, brain: true })}
         onOpen={(s, t) => go({ id, stage: s, tab: t })}
         onDelete={async () => {
           await store.flush();

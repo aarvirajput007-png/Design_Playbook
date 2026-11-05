@@ -1,0 +1,72 @@
+{
+  "id": "pallet-ross",
+  "name": "Pallet Ross",
+  "refs": [
+    "pallet-ross"
+  ],
+  "status": "requested",
+  "measured": {
+    "pallet-ross": {
+      "palette": [
+        {
+          "hex": "#565555",
+          "share": 0.37184594953519257,
+          "chroma": 0,
+          "l": 36
+        },
+        {
+          "hex": "#F8F8F8",
+          "share": 0.3650398406374502,
+          "chroma": 0,
+          "l": 98
+        },
+        {
+          "hex": "#373232",
+          "share": 0.10275564409030545,
+          "chroma": 2,
+          "l": 21
+        },
+        {
+          "hex": "#49211D",
+          "share": 0.05179282868525897,
+          "chroma": 22,
+          "l": 18
+        },
+        {
+          "hex": "#DA5E48",
+          "share": 0.041168658698539175,
+          "chroma": 60,
+          "l": 55
+        },
+        {
+          "hex": "#B9A0A4",
+          "share": 0.020750332005312084,
+          "chroma": 10,
+          "l": 68
+        },
+        {
+          "hex": "#EFE86E",
+          "share": 0.016766268260292164,
+          "chroma": 60,
+          "l": 90
+        },
+        {
+          "hex": "#576B48",
+          "share": 0.013280212483399735,
+          "chroma": 22,
+          "l": 43
+        }
+      ],
+      "neutralShare": 0.84,
+      "darkShare": 0.18,
+      "lightShare": 0.37,
+      "lightness": 59,
+      "chroma": 42,
+      "colourfulness": 46,
+      "busyness": 5.8,
+      "frames": 8
+    }
+  },
+  "createdAt": "2026-11-04T14:09:00.031Z",
+  "updatedAt": "2026-11-04T14:09:00.031Z"
+}

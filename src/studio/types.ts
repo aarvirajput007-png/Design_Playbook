@@ -213,6 +213,8 @@ export interface Project {
   inputKind: InputKind;
   /** Styles kit id whose tokens constrain the work (e.g. moneycontrol) */
   brand?: string;
+  /** taste references (data/taste/references.json ids) held up as "this is what I expect" for this project */
+  taste?: { refs: string[] };
   /** the raw requirement: pasted PRD text or notes from a conversation */
   request: string;
   existingScreen?: { url?: string; note?: string; image?: string };

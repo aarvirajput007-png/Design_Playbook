@@ -1,0 +1,349 @@
+[
+  {
+    "id": "moneycontrol-mark",
+    "name": "moneycontrol-mark",
+    "aliases": [],
+    "file": "moneycontrol-mark.png",
+    "source": "upload",
+    "addedAt": "2026-11-05T14:28:49.358Z"
+  },
+  {
+    "id": "groww",
+    "name": "Groww",
+    "aliases": [],
+    "file": "groww.png",
+    "source": "commons",
+    "credit": {
+      "title": "File:Groww app logo.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Groww_app_logo.png",
+      "license": "Public domain",
+      "author": "Groww"
+    },
+    "addedAt": "2026-11-05T07:19:44.572Z"
+  },
+  {
+    "id": "moneycontrol",
+    "name": "Moneycontrol",
+    "aliases": [
+      "mc",
+      "money control"
+    ],
+    "file": "moneycontrol.png",
+    "source": "commons",
+    "credit": {
+      "title": "File:Moneycontrol.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Moneycontrol.png",
+      "license": "Public domain",
+      "author": "moneycontrol"
+    },
+    "addedAt": "2026-11-05T07:19:41.138Z"
+  },
+  {
+    "id": "zomato",
+    "name": "Zomato",
+    "aliases": [],
+    "file": "zomato.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Zomato Logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Zomato_Logo.svg",
+      "license": "Public domain",
+      "author": "Zomato"
+    },
+    "addedAt": "2026-11-05T07:19:14.411Z"
+  },
+  {
+    "id": "swiggy",
+    "name": "Swiggy",
+    "aliases": [],
+    "file": "swiggy.png",
+    "source": "commons",
+    "credit": {
+      "title": "File:Swiggy logo.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Swiggy_logo.png",
+      "license": "Public domain",
+      "author": "स्विग्गी"
+    },
+    "addedAt": "2026-11-05T07:19:11.256Z"
+  },
+  {
+    "id": "nykaa",
+    "name": "Nykaa",
+    "aliases": [],
+    "file": "nykaa.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Nykaa New Logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Nykaa_New_Logo.svg",
+      "license": "Public domain",
+      "author": "Thought Over Design"
+    },
+    "addedAt": "2026-11-05T07:19:08.417Z"
+  },
+  {
+    "id": "airtel",
+    "name": "Airtel",
+    "aliases": [
+      "bharti"
+    ],
+    "file": "airtel.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Airtel logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Airtel_logo.svg",
+      "license": "Public domain",
+      "author": "Airtel"
+    },
+    "addedAt": "2026-11-05T07:19:05.676Z"
+  },
+  {
+    "id": "infosys",
+    "name": "Infosys",
+    "aliases": [],
+    "file": "infosys.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Infosys logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Infosys_logo.svg",
+      "license": "Public domain",
+      "author": "Infosys"
+    },
+    "addedAt": "2026-11-05T07:19:02.306Z"
+  },
+  {
+    "id": "tata",
+    "name": "Tata",
+    "aliases": [
+      "tata group"
+    ],
+    "file": "tata.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Tata logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Tata_logo.svg",
+      "license": "Public domain",
+      "author": "Tata Group"
+    },
+    "addedAt": "2026-11-05T07:18:59.257Z"
+  },
+  {
+    "id": "sensex",
+    "name": "Sensex",
+    "aliases": [
+      "sensex"
+    ],
+    "file": "sensex.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:S&P BSE Sensex Logo 2022.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:S%26P_BSE_Sensex_Logo_2022.svg",
+      "license": "Public domain",
+      "author": "Swapnil1101"
+    },
+    "addedAt": "2026-11-05T07:18:54.657Z"
+  },
+  {
+    "id": "rbi",
+    "name": "RBI",
+    "aliases": [
+      "rbi"
+    ],
+    "file": "rbi.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Reserve Bank of India logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Reserve_Bank_of_India_logo.svg",
+      "license": "Public domain",
+      "author": "Government of the United Kingdom, Government of India &amp; Swapnil1101"
+    },
+    "addedAt": "2026-11-05T07:18:51.443Z"
+  },
+  {
+    "id": "sebi",
+    "name": "SEBI",
+    "aliases": [
+      "sebi"
+    ],
+    "file": "sebi.png",
+    "source": "commons",
+    "credit": {
+      "title": "File:Securities and Exchange Board of India.png",
+      "url": "https://commons.wikimedia.org/wiki/File:Securities_and_Exchange_Board_of_India.png",
+      "license": "Public domain",
+      "author": "SEBI"
+    },
+    "addedAt": "2026-11-05T07:18:48.030Z"
+  },
+  {
+    "id": "phonepe",
+    "name": "PhonePe",
+    "aliases": [],
+    "file": "phonepe.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:PhonePe Logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:PhonePe_Logo.svg",
+      "license": "Public domain",
+      "author": "PhonePe"
+    },
+    "addedAt": "2026-11-05T07:18:43.651Z"
+  },
+  {
+    "id": "paytm",
+    "name": "Paytm",
+    "aliases": [],
+    "file": "paytm.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Paytm Logo (standalone).svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Paytm_Logo_(standalone).svg",
+      "license": "Public domain",
+      "author": "Paytm"
+    },
+    "addedAt": "2026-11-05T07:18:40.898Z"
+  },
+  {
+    "id": "zerodha",
+    "name": "Zerodha",
+    "aliases": [
+      "kite"
+    ],
+    "file": "zerodha.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Zerodha logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Zerodha_logo.svg",
+      "license": "Public domain",
+      "author": "TradeNova"
+    },
+    "addedAt": "2026-11-05T07:18:37.642Z"
+  },
+  {
+    "id": "flipkart",
+    "name": "Flipkart",
+    "aliases": [],
+    "file": "flipkart.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Flipkart logo (2026).svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Flipkart_logo_(2026).svg",
+      "license": "Public domain",
+      "author": "Flipkart"
+    },
+    "addedAt": "2026-11-05T07:18:30.495Z"
+  },
+  {
+    "id": "icici-bank",
+    "name": "ICICI Bank",
+    "aliases": [
+      "icici"
+    ],
+    "file": "icici-bank.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:ICICI Bank Logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:ICICI_Bank_Logo.svg",
+      "license": "Public domain",
+      "author": "ICICI Bank"
+    },
+    "addedAt": "2026-11-05T07:18:27.375Z"
+  },
+  {
+    "id": "hdfc-bank",
+    "name": "HDFC Bank",
+    "aliases": [
+      "hdfc"
+    ],
+    "file": "hdfc-bank.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:HDFC-Bank-Logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:HDFC-Bank-Logo.svg",
+      "license": "Public domain",
+      "author": "HDFC Bank"
+    },
+    "addedAt": "2026-11-05T07:18:23.323Z"
+  },
+  {
+    "id": "sbi",
+    "name": "SBI",
+    "aliases": [
+      "sbi",
+      "state bank"
+    ],
+    "file": "sbi.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:SBI-logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:SBI-logo.svg",
+      "license": "Public domain",
+      "author": "The original uploader was Nichalp at English Wikipedia."
+    },
+    "addedAt": "2026-11-05T07:18:19.894Z"
+  },
+  {
+    "id": "firstpost",
+    "name": "Firstpost",
+    "aliases": [],
+    "file": "firstpost.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Firstpost.com Logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Firstpost.com_Logo.svg",
+      "license": "Public domain",
+      "author": "This SVG file was written by Vkwiki100. The logo was originally designed by Firstpost on behalf of Network 18."
+    },
+    "addedAt": "2026-11-05T07:18:16.846Z"
+  },
+  {
+    "id": "reliance-jio",
+    "name": "Reliance Jio",
+    "aliases": [
+      "jio"
+    ],
+    "file": "reliance-jio.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Reliance Jio Logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Reliance_Jio_Logo.svg",
+      "license": "Public domain",
+      "author": "Reliance Jio"
+    },
+    "addedAt": "2026-11-05T07:18:04.441Z"
+  },
+  {
+    "id": "cnbc-tv18",
+    "name": "CNBC-TV18",
+    "aliases": [
+      "cnbc",
+      "cnbctv18"
+    ],
+    "file": "cnbc-tv18.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:CNBC TV18 2026.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:CNBC_TV18_2026.svg",
+      "license": "Public domain",
+      "author": "Versant and Network18 Media &amp; Investments Ltd."
+    },
+    "addedAt": "2026-11-05T07:17:02.675Z"
+  },
+  {
+    "id": "bse",
+    "name": "BSE",
+    "aliases": [
+      "bse",
+      "bombay stock exchange",
+      "bseindia"
+    ],
+    "file": "bse.svg",
+    "source": "commons",
+    "credit": {
+      "title": "File:Bombay Stock Exchange logo.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bombay_Stock_Exchange_logo.svg",
+      "license": "Public domain",
+      "author": "DANISH AHMED KM=Bombay Stock Exchange"
+    },
+    "addedAt": "2026-11-05T07:16:52.953Z"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "id": "critique-card-input-stacked-card-element-stripe-2wp5x",
+  "version": 1,
+  "told": {
+    "title": "Critique · Card input / Stacked card element (Stripe)",
+    "requestType": "critique",
+    "ambition": 2,
+    "brief": {
+      "problem": "",
+      "audience": "",
+      "scope": "",
+      "exclusions": "",
+      "success": "",
+      "acceptance": []
+    },
+    "intents": [],
+    "existingScreen": {
+      "image": "/studio/critique-card-input-stacked-card-element-stripe-2wp5x-1793730774359.png",
+      "note": "From Board — Untitled / Card input / Stacked card element (Stripe) (400×475)"
+    },
+    "kit": null,
+    "taste": []
+  },
+  "measured": null,
+  "drift": [],
+  "decisions": {},
+  "learned": [],
+  "projectUpdatedAt": "2026-11-03T18:32:54.359Z",
+  "builtAt": "2026-11-05T12:38:12.065Z"
+}

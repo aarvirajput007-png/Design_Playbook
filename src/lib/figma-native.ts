@@ -138,10 +138,27 @@ function paintOf(p: Exclude<Paint, { type: 'IMAGE' }>): Change {
   );
 }
 
+/** An effect's own blend mode in Figma's names (CSS name in, NORMAL when absent or unknown). */
+const fxBlend = (b?: string) => (b && (BLEND_OUT as Record<string, string>)[b]) || 'NORMAL';
+
 function effects(list: Effect[]): Change[] {
   return list.map((e) =>
     e.type === 'NOISE'
-      ? { type: 'NOISE', visible: true, blendMode: 'NORMAL', color: color(e.color ?? { r: 0, g: 0, b: 0, a: 1 }), noiseSize: { x: e.size ?? 2, y: e.size ?? 2 }, density: e.amount ?? 0.5, opacity: e.color?.a ?? 1, noiseType: 'MONOTONE' }
+      ? {
+          type: 'NOISE',
+          visible: true,
+          blendMode: fxBlend(e.blend),
+          color: color(e.color ?? { r: 0, g: 0, b: 0, a: 1 }),
+          noiseSize: { x: e.size ?? 2, y: e.sizeY ?? e.size ?? 2 },
+          density: e.amount ?? 0.5,
+          opacity: e.color?.a ?? 1,
+          noiseType: e.noiseType ?? 'MONOTONE',
+          // Figma's Duo: the second colour
+          ...(e.noiseType === 'DUOTONE' && e.color2 ? { secondaryColor: color(e.color2) } : {}),
+        }
+      : e.type === 'TEXTURE'
+      ? // Figma's Texture effect (GRAIN in its file format): grain size, radius, clip to shape
+        { type: 'GRAIN', visible: true, blendMode: 'NORMAL', noiseSize: { x: e.size ?? 0.5, y: e.sizeY ?? e.size ?? 0.5 }, radius: e.blur ?? 4, clipToShape: !!e.clip }
       : e.type === 'GLASS'
       ? { type: 'GLASS', visible: true, blendMode: 'NORMAL', radius: e.blur, refractionRadius: e.blur, refractionIntensity: e.size ?? 0.5, specularIntensity: e.amount ?? 0.2, specularAngle: 180 }
       : e.type === 'BACKGROUND_BLUR' || e.type === 'LAYER_BLUR'
@@ -160,7 +177,7 @@ function effects(list: Effect[]): Change[] {
           radius: e.blur ?? 0,
           spread: e.spread ?? 0,
           visible: true,
-          blendMode: 'NORMAL',
+          blendMode: fxBlend(e.blend),
           showShadowBehindNode: e.type === 'DROP_SHADOW',
         },
   );
@@ -995,6 +1012,22 @@ function frame(enc: Encoder, n: FrameNode, guid: GUID, parent: GUID, index: numb
     rectangleCornerRadiiIndependent: !(tl === tr && tr === br && br === bl),
     frameMaskDisabled: !n.clip,
   });
+  // Figma's stroke settings: alignment, individual weights, dashes, cap, join, miter, dynamic; the Board's own
+  // (width profile, brush) ride along in plugin data and come back on a paste into Form
+  const sk = n.stroke;
+  if (sk && n.strokeW) {
+    if (sk.align) c.strokeAlign = sk.align;
+    if (sk.sides) {
+      const [t, r, b, l] = sk.sides;
+      Object.assign(c, { borderStrokeWeightsIndependent: true, borderTopWeight: t, borderRightWeight: r, borderBottomWeight: b, borderLeftWeight: l, borderTopHidden: !t, borderRightHidden: !r, borderBottomHidden: !b, borderLeftHidden: !l });
+    }
+    if (sk.dashes?.length) c.dashPattern = sk.dashes;
+    if (sk.cap && sk.cap !== 'NONE') c.strokeCap = sk.cap;
+    if (sk.join) c.strokeJoin = sk.join;
+    if (sk.miterLimit) c.miterLimit = sk.miterLimit;
+    if (sk.dynamic) c.dynamicStrokeSettings = sk.dynamic;
+    if (sk.form) c.pluginData = [...((c.pluginData as Change[] | undefined) ?? []), { pluginID: 'form', key: 'stroke', value: JSON.stringify(sk.form) }];
+  }
   if (n.layout !== 'NONE') {
     const hz = n.layout === 'H';
     const hug = (s: string) => (s === 'HUG' ? 'RESIZE_TO_FIT_WITH_IMPLICIT_SIZE' : 'FIXED');

@@ -1,0 +1,4979 @@
+[
+ {
+  "id": "airmail",
+  "collection": "objects",
+  "name": "Airmail",
+  "kind": "Button",
+  "title": "A note, on its way.",
+  "material": "Porcelain / folded flight",
+  "hint": "Send the selected note to Sam.",
+  "why": "A folded note becomes the plane inside the control, traces its route and leaves a named delivery result.",
+  "action": "Send note",
+  "bg": "#ecf0f5",
+  "poster": "/form-library/posters/motion/airmail.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "dial",
+  "collection": "objects",
+  "name": "Dial",
+  "kind": "Range",
+  "title": "Find your own level.",
+  "material": "Machined bronze / radial light",
+  "hint": "Turn the volume with the range or arrow keys.",
+  "why": "A radial pointer, illuminated arc and numeric value describe the same level. End stops make the range legible.",
+  "action": "Set volume",
+  "bg": "#24241f",
+  "poster": "/form-library/posters/motion/dial.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "peel",
+  "collection": "objects",
+  "name": "Peel",
+  "kind": "Card",
+  "title": "Good things, underneath.",
+  "material": "Brushed foil / perforated stock",
+  "hint": "Peel or click the foil to reveal the code.",
+  "why": "The cover physically exposes the same code beneath it. A short drag returns the foil instead of claiming a reveal.",
+  "action": "Peel to reveal",
+  "bg": "#ece5d7",
+  "poster": "/form-library/posters/motion/peel.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "lantern",
+  "collection": "objects",
+  "name": "Lantern",
+  "kind": "Switch",
+  "title": "A softer kind of on.",
+  "material": "Blown glass / warm light",
+  "hint": "Switch the lamp on and off.",
+  "why": "The bulb, pool of light and written state agree. Light appears only while this local preview is on.",
+  "action": "Toggle night light",
+  "bg": "#292924",
+  "poster": "/form-library/posters/motion/lantern.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "passport",
+  "collection": "objects",
+  "name": "Passport",
+  "kind": "Card",
+  "title": "A little room for departure.",
+  "material": "Perforated paper / boarding stub",
+  "hint": "Issue the selected boarding pass.",
+  "why": "The stub separates at its perforation after the pass is issued. Flight, gate and seat remain readable in the result.",
+  "action": "Issue boarding pass",
+  "bg": "#d9e5dd",
+  "poster": "/form-library/posters/motion/passport.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "prism",
+  "collection": "objects",
+  "name": "Prism",
+  "kind": "Button",
+  "title": "Share, with a destination.",
+  "material": "Pearl glass / expanding destinations",
+  "hint": "Open the share control, then choose Copy link or Team.",
+  "why": "The pill opens into named destinations. Copy link writes the current demo URL; Team simulates a confirmed share.",
+  "action": "Choose a share destination",
+  "bg": "#e7e5f2",
+  "poster": "/form-library/posters/motion/prism.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "rivet",
+  "collection": "objects",
+  "name": "Rivet",
+  "kind": "Button",
+  "title": "Press for a little presence.",
+  "material": "Anodised metal / recording light",
+  "hint": "Start and stop the recording animation. No audio is captured.",
+  "why": "The round record key becomes a stop key and a real elapsed preview timer advances only while active.",
+  "action": "Toggle recording preview",
+  "bg": "#e9e5df",
+  "poster": "/form-library/posters/motion/rivet.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "seal",
+  "collection": "objects",
+  "name": "Seal",
+  "kind": "Button",
+  "title": "Make the approval deliberate.",
+  "material": "Brass / impressed wax",
+  "hint": "Hold the button until the seal is complete.",
+  "why": "A hold threshold distinguishes intention from an accidental click. The completed seal belongs to the visible four-screen review.",
+  "action": "Hold to approve",
+  "bg": "#efe6d5",
+  "poster": "/form-library/posters/motion/seal.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "encore",
+  "collection": "objects",
+  "name": "Encore",
+  "kind": "Button",
+  "title": "An invitation to return.",
+  "material": "Porcelain / vermilion enamel",
+  "hint": "Subscribe in this local demo. Press again to unsubscribe.",
+  "why": "The label, subscription state and bell change together, and the same control reverses the choice.",
+  "action": "Subscribe to Field Notes",
+  "bg": "#eeeae4",
+  "poster": "/form-library/posters/motion/encore.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "spool",
+  "collection": "objects",
+  "name": "Spool",
+  "kind": "Button",
+  "title": "An export with a finish.",
+  "material": "Brushed steel / rotating reel",
+  "hint": "Prepare the three selected brand files.",
+  "why": "A reel gathers the three files into one export. The result remains ready after the preparation is accepted.",
+  "action": "Prepare export",
+  "bg": "#e3e7e7",
+  "poster": "/form-library/posters/motion/spool.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "facet",
+  "collection": "objects",
+  "name": "Facet",
+  "kind": "Card",
+  "title": "There is another side.",
+  "material": "Holographic foil / access stock",
+  "hint": "Flip the sample studio pass to read its details.",
+  "why": "The front keeps identity simple; the reverse reveals the event details in a reversible, spatially consistent flip.",
+  "action": "Flip studio pass",
+  "bg": "#282f34",
+  "poster": "/form-library/posters/motion/facet.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "parcel",
+  "collection": "objects",
+  "name": "Parcel",
+  "kind": "Card",
+  "title": "Let the update come to you.",
+  "material": "Kraft board / cotton label",
+  "hint": "Open the package to read its tracking update.",
+  "why": "The label emerges from the package instead of replacing it. The named studio kit and tracking state remain together.",
+  "action": "Open tracking update",
+  "bg": "#e8dfcf",
+  "poster": "/form-library/posters/motion/parcel.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "shelf",
+  "collection": "objects",
+  "name": "Shelf",
+  "kind": "Card",
+  "title": "Give the thought a place.",
+  "material": "Manila / indexed paper",
+  "hint": "File the visible research note into the folder.",
+  "why": "A known source enters a named folder. The count increases from three to four after filing succeeds.",
+  "action": "File research note",
+  "bg": "#e5e4d8",
+  "poster": "/form-library/posters/motion/shelf.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "grove",
+  "collection": "objects",
+  "name": "Grove",
+  "kind": "Card",
+  "title": "A small act of care.",
+  "material": "Glazed ceramic / water glass",
+  "hint": "Log a watering for the desk plant.",
+  "why": "Water travels toward the plant as a metaphor for logging care. The final state says Watered today, not that the app physically watered a plant.",
+  "action": "Log watering",
+  "bg": "#dfe9df",
+  "poster": "/form-library/posters/motion/grove.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "turntable",
+  "collection": "objects",
+  "name": "Turntable",
+  "kind": "Card",
+  "title": "Room for a slower rhythm.",
+  "material": "Vinyl / satin aluminium",
+  "hint": "Play or pause the record animation. No audio is played.",
+  "why": "The disc and tonearm move only while the preview is playing. Pause preserves the current record position.",
+  "action": "Play record animation",
+  "bg": "#e9e0d4",
+  "poster": "/form-library/posters/motion/turntable.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "caliper",
+  "collection": "objects",
+  "name": "Caliper",
+  "kind": "Range",
+  "title": "Space you can measure.",
+  "material": "Steel rule / ink display",
+  "hint": "Set the density of the three-row preview.",
+  "why": "The ruler value changes the actual spacing of the rows. Density is visible in content, not just on the instrument.",
+  "action": "Set interface density",
+  "bg": "#e6e8e4",
+  "poster": "/form-library/posters/motion/caliper.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "horizon",
+  "collection": "objects",
+  "name": "Horizon",
+  "kind": "Range",
+  "title": "See the difference, together.",
+  "material": "Optical glass / split exposure",
+  "hint": "Slide to compare two treatments of the same illustration.",
+  "why": "A movable divider reveals the two versions in place, preserving a shared point of comparison.",
+  "action": "Compare image treatments",
+  "bg": "#dce6e8",
+  "poster": "/form-library/posters/motion/horizon.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "thermo",
+  "collection": "objects",
+  "name": "Thermo",
+  "kind": "Range",
+  "title": "Warmth, to your measure.",
+  "material": "Frosted tube / mercury light",
+  "hint": "Set the desired temperature from 16 to 30 degrees.",
+  "why": "The mercury level, hue and large temperature value move together. The label describes the requested setting.",
+  "action": "Set temperature",
+  "bg": "#eae3df",
+  "poster": "/form-library/posters/motion/thermo.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "balance",
+  "collection": "objects",
+  "name": "Balance",
+  "kind": "Range",
+  "title": "A little to the left.",
+  "material": "Satin metal / stereo field",
+  "hint": "Pan the local stereo visualisation between channels.",
+  "why": "The two channel levels and the pan pointer respond together; the centre position is named explicitly.",
+  "action": "Set stereo balance",
+  "bg": "#262b31",
+  "poster": "/form-library/posters/motion/balance.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "rocker",
+  "collection": "objects",
+  "name": "Rocker",
+  "kind": "Switch",
+  "title": "A setting with weight.",
+  "material": "Milled aluminium / pivot",
+  "hint": "Switch the local airplane-mode preview.",
+  "why": "The rocker tilts around a fixed pivot. The printed mode confirms the chosen side after the movement.",
+  "action": "Toggle airplane mode",
+  "bg": "#e1e4e1",
+  "poster": "/form-library/posters/motion/rocker.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "shutter",
+  "collection": "objects",
+  "name": "Shutter",
+  "kind": "Switch",
+  "title": "Privacy you can see.",
+  "material": "Graphite sleeve / optical iris",
+  "hint": "Cover or uncover the illustrated camera. No camera is accessed.",
+  "why": "The sleeve physically covers the lens when privacy is on. A written label confirms the covered state.",
+  "action": "Toggle camera cover",
+  "bg": "#d8dedb",
+  "poster": "/form-library/posters/motion/shutter.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "bell",
+  "collection": "objects",
+  "name": "Bell",
+  "kind": "Switch",
+  "title": "A quieter notification.",
+  "material": "Brushed brass / damped clapper",
+  "hint": "Enable or mute the local notification preview.",
+  "why": "A short, damped ring acknowledges enabling notifications. The bell then settles instead of distracting continuously.",
+  "action": "Toggle notifications",
+  "bg": "#efe7d6",
+  "poster": "/form-library/posters/motion/bell.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "tide",
+  "collection": "objects",
+  "name": "Tide",
+  "kind": "Switch",
+  "title": "Keep things in sync.",
+  "material": "Borosilicate / suspended gel",
+  "hint": "Switch the local auto-sync setting.",
+  "why": "A buoyant thumb moves vertically between two stops while the explicit sync state updates.",
+  "action": "Toggle auto-sync",
+  "bg": "#dce9e5",
+  "poster": "/form-library/posters/motion/tide.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "hourglass",
+  "collection": "objects",
+  "name": "Hourglass",
+  "kind": "Feedback",
+  "title": "A wait, with somewhere to go.",
+  "material": "Optical glass / fine sand",
+  "hint": "Prepare the workspace and watch the sand settle.",
+  "why": "Sand transfers from the upper chamber to the lower one. Completion is held until the host action is accepted.",
+  "action": "Prepare workspace",
+  "bg": "#e5ded2",
+  "poster": "/form-library/posters/motion/hourglass.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "stitch",
+  "collection": "objects",
+  "name": "Stitch",
+  "kind": "Feedback",
+  "title": "Bring the files together.",
+  "material": "Woven canvas / metal zip",
+  "hint": "Seal the three-file asset package.",
+  "why": "The zipper joins two visible edges. A sealed result appears after preparation succeeds.",
+  "action": "Seal asset package",
+  "bg": "#303f5b",
+  "poster": "/form-library/posters/motion/stitch.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "beacon",
+  "collection": "objects",
+  "name": "Beacon",
+  "kind": "Feedback",
+  "title": "Find the signal again.",
+  "material": "Bakelite / signal glass",
+  "hint": "Reconnect the Studio network preview.",
+  "why": "A dim signal becomes a stable connection. The named network stays visible while the state changes.",
+  "action": "Reconnect Studio",
+  "bg": "#22282c",
+  "poster": "/form-library/posters/motion/beacon.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "rosette",
+  "collection": "objects",
+  "name": "Rosette",
+  "kind": "Feedback",
+  "title": "Let the decision leave a mark.",
+  "material": "Embossed brass / review paper",
+  "hint": "Approve the four-screen checkout review.",
+  "why": "The approval stamp lands on the document it approves. The title and screen count remain visible around it.",
+  "action": "Approve review",
+  "bg": "#ebe5d6",
+  "poster": "/form-library/posters/motion/rosette.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "ribbon",
+  "collection": "objects",
+  "name": "Ribbon",
+  "kind": "Feedback",
+  "title": "Mark the first milestone.",
+  "material": "Folded paper / gold leaf",
+  "hint": "Confirm the brief as the first of five stages.",
+  "why": "A ribbon unfolds around the completed brief. The counter advances one stage, keeping the scope of progress honest.",
+  "action": "Approve the brief",
+  "bg": "#35282f",
+  "poster": "/form-library/posters/motion/ribbon.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "develop",
+  "collection": "objects",
+  "name": "Develop",
+  "kind": "Feedback",
+  "title": "From waiting to seeing.",
+  "material": "Photo stock / developing light",
+  "hint": "Develop the original reference illustration.",
+  "why": "The image emerges inside its existing frame, then leaves a readable reference caption. The frame never jumps away.",
+  "action": "Develop reference",
+  "bg": "#d8e4df",
+  "poster": "/form-library/posters/motion/develop.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "scatter",
+  "collection": "objects",
+  "name": "Scatter",
+  "kind": "Card",
+  "title": "Three ways into an idea.",
+  "material": "Printed stock / fanned layers",
+  "hint": "Browse three original reference posters.",
+  "why": "The current poster moves behind the next one. Its name and index remain tied to the selected image.",
+  "action": "Next reference poster",
+  "bg": "#e7e2e8",
+  "poster": "/form-library/posters/motion/scatter.svg",
+  "ratio": 1.302325581395349,
+  "new": true,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "ember",
+  "collection": "objects",
+  "name": "Ember",
+  "kind": "Range",
+  "title": "A little more energy.",
+  "material": "Smoked glass / light",
+  "hint": "Drag the illuminated reservoir. Arrow keys work too.",
+  "why": "The light is the value. Its fill, brightness and percentage change together, so the material helps you read the setting.",
+  "action": "Set charge level",
+  "bg": null,
+  "poster": "/form-library/posters/motion/ember.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "detent",
+  "collection": "objects",
+  "name": "Detent",
+  "kind": "Switch",
+  "title": "Quiet, with conviction.",
+  "material": "Ceramic / machined grip",
+  "hint": "Switch focus mode on. Switch it off again.",
+  "why": "A textured thumb travels between two physical stops. The recess changes colour and the caption states the mode; position is never the only cue.",
+  "action": "Toggle focus mode",
+  "bg": null,
+  "poster": "/form-library/posters/motion/detent.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "counterfoil",
+  "collection": "objects",
+  "name": "Counterfoil",
+  "kind": "Feedback",
+  "title": "A moment worth keeping.",
+  "material": "Warm metal / thermal paper",
+  "hint": "Print the café receipt. The result stays on the page.",
+  "why": "A receipt grows out of the slot in reading order. Items appear before the total, giving a small transaction a tangible, retrievable ending.",
+  "action": "Print receipt",
+  "bg": null,
+  "poster": "/form-library/posters/motion/counterfoil.svg",
+  "ratio": 0.9655172413793104,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "dispatch",
+  "collection": "objects",
+  "name": "Dispatch",
+  "kind": "Button",
+  "title": "Make the handover felt.",
+  "material": "Cotton paper / midnight ink",
+  "hint": "Send three selected design files to Maya.",
+  "why": "Selected files fold into the envelope before it leaves. A named recipient and file count remain visible at the destination.",
+  "action": "Send handover",
+  "bg": null,
+  "poster": "/form-library/posters/motion/dispatch.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "spectrum",
+  "collection": "objects",
+  "name": "Spectrum",
+  "kind": "Range",
+  "title": "Give an idea more room.",
+  "material": "Pixel field / luminous core",
+  "hint": "Move from a quick pass to deeper exploration.",
+  "why": "The field grows denser as research depth increases. A named setting and source count explain what the extra effort buys.",
+  "action": "Set exploration depth",
+  "bg": null,
+  "poster": "/form-library/posters/motion/spectrum.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "folio",
+  "collection": "objects",
+  "name": "Folio",
+  "kind": "Card",
+  "title": "Put the thought away.",
+  "material": "Bound cloth / folded paper",
+  "hint": "Archive the open note. It remains recoverable.",
+  "why": "The page folds into a small packet and enters the archive tray. The notebook remains, and the archive count changes only after completion.",
+  "action": "Archive note",
+  "bg": null,
+  "poster": "/form-library/posters/motion/folio.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "perk",
+  "collection": "objects",
+  "name": "Perk",
+  "kind": "Card",
+  "title": "Choose. Pull. It’s yours.",
+  "material": "Foil / illuminated slot",
+  "hint": "Choose a perk, then pull its card down into the slot. Enter also claims it.",
+  "why": "Selection and activation are separate gestures. A threshold prevents an accidental drag from claiming the wrong card.",
+  "action": "Claim selected perk",
+  "bg": null,
+  "poster": "/form-library/posters/motion/perk.svg",
+  "ratio": 1.12,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "rally",
+  "collection": "objects",
+  "name": "Rally",
+  "kind": "Button",
+  "title": "A proper little goal.",
+  "material": "Moulded rubber / painted pitch",
+  "hint": "Join the Sunday match. The last place becomes yours.",
+  "why": "The ball belongs to the sports context. One short kick ends in a confirmed team place, rather than endless decorative confetti.",
+  "action": "Join the match",
+  "bg": null,
+  "poster": "/form-library/posters/motion/rally.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "orbit",
+  "collection": "objects",
+  "name": "Orbit",
+  "kind": "Button",
+  "title": "A file, with somewhere to go.",
+  "material": "Brushed silver / signal green",
+  "hint": "Upload the selected campaign file in this demo.",
+  "why": "The selected file travels to the cloud while a ring tracks progress. Completion leaves the filename and shared destination visible.",
+  "action": "Upload selected file",
+  "bg": null,
+  "poster": "/form-library/posters/motion/orbit.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "keepsake",
+  "collection": "objects",
+  "name": "Keepsake",
+  "kind": "Button",
+  "title": "Keep the good ones close.",
+  "material": "Black lacquer / ruby gel",
+  "hint": "Save the reference, then remove it if you change your mind.",
+  "why": "A compact gel heart fills inside the control. The saved state and collection count update together, and the action remains reversible.",
+  "action": "Save reference",
+  "bg": null,
+  "poster": "/form-library/posters/motion/keepsake.svg",
+  "ratio": 1.302325581395349,
+  "new": false,
+  "exports": [
+   "html",
+   "svg"
+  ]
+ },
+ {
+  "id": "bag-collection",
+  "collection": "applied",
+  "name": "Add to bag",
+  "kind": "Commerce",
+  "title": "Product detail",
+  "why": "Keep the selected product visible, trace a matching copy to the bag, then update the count after the add request succeeds.",
+  "use": "The selected item arrives inside a bag and the count becomes visible after arrival.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Arc mug · oat glaze · bag is empty",
+  "action": "Add to bag",
+  "after": "Arc mug · quantity 1 · added to bag",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1700 ms",
+  "mode": "interaction",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/bag-collection.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/bag-collection.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "secure-latch",
+  "collection": "applied",
+  "name": "Restrict file access",
+  "kind": "Feedback",
+  "title": "File sharing",
+  "why": "Make the current sharing permission visible. Close the shackle only after access changes from public link to private.",
+  "use": "The shackle closes before verification appears, showing the order of the security state change.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Project brief · anyone with the link",
+  "action": "Restrict access",
+  "after": "Project brief · only you have access",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1600 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/secure-latch.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/secure-latch.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "bookmark-fold",
+  "collection": "applied",
+  "name": "Save an article",
+  "kind": "Buttons",
+  "title": "Reading list",
+  "why": "Show the exact article and its destination reading list. The saved count updates only after the save succeeds.",
+  "use": "Saving folds a bookmark into place while the item stays visible.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "The quiet web · not saved",
+  "action": "Save article",
+  "after": "The quiet web is in Reading list",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/bookmark-fold.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/bookmark-fold.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "applied-dispatch",
+  "collection": "applied",
+  "name": "Send a proposal",
+  "kind": "Buttons",
+  "title": "Proposal delivery",
+  "why": "A named file leaves a known source and reaches a named person. Delivery confirmation follows the accepted send.",
+  "use": "The outgoing object leaves a visible origin and arrives at a second point: a clear model for sending.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Proposal.pdf · ready for Sam",
+  "action": "Send proposal",
+  "after": "Proposal delivered to Sam",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1950 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/applied-dispatch.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/applied-dispatch.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "commit",
+  "collection": "applied",
+  "name": "Confirm a booking",
+  "kind": "Buttons",
+  "title": "Stay reservation",
+  "why": "Keep the chosen dates, guest count and total visible while booking. Finish with a persistent confirmation reference.",
+  "use": "A compressed action returns a small receipt, clearly separating a click from successful completion.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "18 Sep · two guests · not booked",
+  "action": "Confirm booking",
+  "after": "Booking FR-218 confirmed",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2000 ms",
+  "mode": "interaction",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/commit.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/commit.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "quantity-odometer",
+  "collection": "applied",
+  "name": "Change quantity",
+  "kind": "Commerce",
+  "title": "Shopping bag",
+  "why": "Update quantity and subtotal together. The product and the adjustment controls stay in place.",
+  "use": "The quantity changes inside a fixed control so the plus and minus targets stay in place.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Arc mug · quantity 1 · total $28",
+  "action": "Increase quantity",
+  "after": "Arc mug · quantity 2 · total $56",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/quantity-odometer.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/quantity-odometer.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "split-check",
+  "collection": "applied",
+  "name": "Publish an article",
+  "kind": "Buttons",
+  "title": "Publication settings",
+  "why": "Differentiate a private draft from a published article with a status change and a usable destination.",
+  "use": "The status sits in its own cell so confirmation never competes with the action label.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Studio notes · draft",
+  "action": "Publish update",
+  "after": "Studio notes is published",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1750 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/split-check.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/split-check.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "range-bracket",
+  "collection": "applied",
+  "name": "Apply a price range",
+  "kind": "Inputs",
+  "title": "Price filter",
+  "why": "Both price bounds and the resulting count change together, preserving the relationship between filter and results.",
+  "use": "Both endpoints remain visible as the active range tightens, supporting comparison instead of a single unexplained value.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Price range is 20–80 · 12 results",
+  "action": "Set range to 40–60",
+  "after": "Price range is 40–60 · 5 results",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/range-bracket.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/range-bracket.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "hold-to-commit",
+  "collection": "applied",
+  "name": "Hold to archive",
+  "kind": "Buttons",
+  "title": "Project archive",
+  "why": "Require a deliberate hold before archiving a named project. Releasing early preserves the active project.",
+  "use": "A segmented perimeter shows the deliberate hold needed for an important action.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Old explorations · active project",
+  "action": "Hold to archive",
+  "after": "Old explorations is archived",
+  "trigger": "Press and hold for 800 ms",
+  "duration": "1450 ms",
+  "mode": "interaction",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/hold-to-commit.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/hold-to-commit.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "handover-path",
+  "collection": "applied",
+  "name": "Send a handover",
+  "kind": "Onboarding",
+  "title": "Design handover",
+  "why": "Show the screens, specifications and decision notes being delivered to a named teammate.",
+  "use": "A completed document travels to an explicit recipient, closing the workflow with a clear destination.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Checkout flow is ready for Maya",
+  "action": "Send the handover",
+  "after": "Maya has the checkout handover",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/handover-path.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/handover-path.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "reconnect",
+  "collection": "applied",
+  "name": "Reconnect and sync",
+  "kind": "Feedback",
+  "title": "Offline workspace",
+  "why": "Show which edits are waiting while offline. Mark them synced only after the connection and sync task resolve.",
+  "use": "Two disconnected ends visibly reunite, making restoration of connectivity easy to understand.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Offline · two edits are queued",
+  "action": "Reconnect and sync",
+  "after": "Connected · both edits are synced",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2100 ms",
+  "mode": "interaction",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/reconnect.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/reconnect.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "resolve-difference",
+  "collection": "applied",
+  "name": "Resolve conflicting edits",
+  "kind": "Feedback",
+  "title": "Conflicting edits",
+  "why": "Display both competing values and keep the chosen shared version visible after resolution.",
+  "use": "Two conflicting fragments align into a common result while their origins remain visible.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Local v3 and shared v4 differ",
+  "action": "Keep the shared version",
+  "after": "Shared v4 is the resolved value",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/resolve-difference.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/resolve-difference.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "rendezvous",
+  "collection": "studies",
+  "name": "Rendezvous",
+  "kind": "Buttons",
+  "title": "Collection landing / graphic study",
+  "why": "A detached arrow docks with the action, making the destination feel connected to the label.",
+  "use": "A detached arrow docks with the action, making the destination feel connected to the label.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/rendezvous.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/rendezvous.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "aperture-action",
+  "collection": "studies",
+  "name": "Aperture action",
+  "kind": "Buttons",
+  "title": "Canvas workspace / graphic study",
+  "why": "An opening nested frame makes a creative action feel like entering a workspace.",
+  "use": "An opening nested frame makes a creative action feel like entering a workspace.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/aperture-action.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/aperture-action.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "pull-tab",
+  "collection": "studies",
+  "name": "Pull-tab",
+  "kind": "Buttons",
+  "title": "Magazine issue / graphic study",
+  "why": "A small tab rotates out from a fixed action, suggesting a tangible next step without moving the hit area.",
+  "use": "A small tab rotates out from a fixed action, suggesting a tangible next step without moving the hit area.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/pull-tab.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/pull-tab.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "download-assembly",
+  "collection": "applied",
+  "name": "Prepare an asset download",
+  "kind": "Buttons",
+  "title": "Asset export",
+  "why": "Keep the three selected files visible and confirm the name and contents of the prepared package.",
+  "use": "Files assemble into a single package before the download arrow resolves.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Three files selected · no package yet",
+  "action": "Prepare download",
+  "after": "Brand-assets.zip is ready",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/download-assembly.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/download-assembly.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "undo-return",
+  "collection": "applied",
+  "name": "Undo an archive",
+  "kind": "Buttons",
+  "title": "Archive recovery",
+  "why": "Restore the archived section to its original slot, so reversal has a concrete, verifiable outcome.",
+  "use": "A displaced item returns to its exact slot, making reversal concrete and understandable.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Hero section was archived",
+  "action": "Undo archive",
+  "after": "Hero section is back in the page",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/undo-return.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/undo-return.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "index-fan",
+  "collection": "studies",
+  "name": "Index fan",
+  "kind": "Cards",
+  "title": "Research collection / graphic study",
+  "why": "A small fan exposes sibling items while keeping the selected card foremost.",
+  "use": "A small fan exposes sibling items while keeping the selected card foremost.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/index-fan.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/index-fan.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "drawer-reveal",
+  "collection": "applied",
+  "name": "Open reservation details",
+  "kind": "Cards",
+  "title": "Reservation details",
+  "why": "Reveal room, dates and check-in information directly beneath the reservation they describe.",
+  "use": "Secondary details slide from a stable card edge instead of displacing its main content.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "A quiet place · summary view",
+  "action": "Show reservation details",
+  "after": "Room, dates and guest details are visible",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/drawer-reveal.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/drawer-reveal.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "corner-note",
+  "collection": "studies",
+  "name": "Corner note",
+  "kind": "Cards",
+  "title": "Editorial review / graphic study",
+  "why": "An annotation arrives at one precise corner, preserving the reading order of the main card.",
+  "use": "An annotation arrives at one precise corner, preserving the reading order of the main card.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/corner-note.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/corner-note.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "stack-consolidate",
+  "collection": "studies",
+  "name": "Stack consolidate",
+  "kind": "Cards",
+  "title": "Research grouping / graphic study",
+  "why": "Separate source cards converge into one grouped result, explaining what a collection contains.",
+  "use": "Separate source cards converge into one grouped result, explaining what a collection contains.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/stack-consolidate.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/stack-consolidate.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "metric-window",
+  "collection": "studies",
+  "name": "Metric window",
+  "kind": "Cards",
+  "title": "Time report / graphic study",
+  "why": "The chart changes inside a fixed card so the updated information is easy to compare.",
+  "use": "The chart changes inside a fixed card so the updated information is easy to compare.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/metric-window.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/metric-window.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "spotlight-index",
+  "collection": "studies",
+  "name": "Spotlight index",
+  "kind": "Cards",
+  "title": "Project index / graphic study",
+  "why": "A thin marker travels through an item index, making the current selection explicit.",
+  "use": "A thin marker travels through an item index, making the current selection explicit.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/spotlight-index.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/spotlight-index.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "gallery-shutter",
+  "collection": "studies",
+  "name": "Gallery shutter",
+  "kind": "Cards",
+  "title": "Portfolio gallery / graphic study",
+  "why": "Three image panels open at different intervals, revealing a collection through rhythm.",
+  "use": "Three image panels open at different intervals, revealing a collection through rhythm.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/gallery-shutter.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/gallery-shutter.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "boarding-pass",
+  "collection": "studies",
+  "name": "Boarding pass",
+  "kind": "Cards",
+  "title": "Journey details / graphic study",
+  "why": "Ticket sections separate just enough to explain the relationship between the journey and its details.",
+  "use": "Ticket sections separate just enough to explain the relationship between the journey and its details.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/boarding-pass.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/boarding-pass.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "route-card",
+  "collection": "applied",
+  "name": "Follow a route",
+  "kind": "Cards",
+  "title": "Trip itinerary",
+  "why": "Use a named origin and destination, a continuous route and a persistent arrival state.",
+  "use": "A route connects the start and arrival before the destination card appears.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Route starts at the current location",
+  "action": "Follow the route",
+  "after": "Destination is reached and identified",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2000 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/route-card.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/route-card.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "membership-sleeve",
+  "collection": "studies",
+  "name": "Membership sleeve",
+  "kind": "Cards",
+  "title": "Member account / graphic study",
+  "why": "A membership card rises from a sleeve, suggesting ownership and access with a controlled physical gesture.",
+  "use": "A membership card rises from a sleeve, suggesting ownership and access with a controlled physical gesture.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/membership-sleeve.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/membership-sleeve.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "soft-tab",
+  "collection": "applied",
+  "name": "Switch a project tab",
+  "kind": "Navigation",
+  "title": "Project navigation",
+  "why": "The active tab and its panel must change together. The neighbouring option keeps its position.",
+  "use": "A single active surface follows the selected label, keeping the navigation hierarchy stable.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Overview tab is selected",
+  "action": "Open Activity",
+  "after": "Activity tab and its content are selected",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/soft-tab.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/soft-tab.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "breadcrumb-expand",
+  "collection": "studies",
+  "name": "Breadcrumb expand",
+  "kind": "Navigation",
+  "title": "Document location / graphic study",
+  "why": "Compressed ancestors unfold into a readable path when orientation is needed.",
+  "use": "Compressed ancestors unfold into a readable path when orientation is needed.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/breadcrumb-expand.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/breadcrumb-expand.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "command-surface",
+  "collection": "studies",
+  "name": "Command surface",
+  "kind": "Navigation",
+  "title": "Workspace commands / graphic study",
+  "why": "Actions arrive beneath a stable search line, maintaining a predictable place to start.",
+  "use": "Actions arrive beneath a stable search line, maintaining a predictable place to start.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/command-surface.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/command-surface.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "rail-unfold",
+  "collection": "applied",
+  "name": "Expand navigation",
+  "kind": "Navigation",
+  "title": "Workspace navigation",
+  "why": "Reveal labels beside persistent navigation icons while leaving the working area legible.",
+  "use": "Navigation labels open from a persistent icon rail, preserving the user’s spatial anchor.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Sidebar shows icons only",
+  "action": "Expand sidebar",
+  "after": "Navigation labels are readable",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/rail-unfold.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/rail-unfold.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "pagination-track",
+  "collection": "studies",
+  "name": "Pagination track",
+  "kind": "Navigation",
+  "title": "Search results / graphic study",
+  "why": "The active page travels along a fixed index rather than making the whole interface jump.",
+  "use": "The active page travels along a fixed index rather than making the whole interface jump.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/pagination-track.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/pagination-track.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "reading-progress",
+  "collection": "studies",
+  "name": "Reading progress",
+  "kind": "Navigation",
+  "title": "Article reader / graphic study",
+  "why": "A reading marker moves beside the document, leaving the text itself completely steady.",
+  "use": "A reading marker moves beside the document, leaving the text itself completely steady.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/reading-progress.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/reading-progress.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "dock-intent",
+  "collection": "studies",
+  "name": "Dock intent",
+  "kind": "Navigation",
+  "title": "Canvas tools / graphic study",
+  "why": "The selected tool lifts within an otherwise steady dock, revealing intent with one controlled change.",
+  "use": "The selected tool lifts within an otherwise steady dock, revealing intent with one controlled change.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/dock-intent.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/dock-intent.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "step-route",
+  "collection": "applied",
+  "name": "Complete a project stage",
+  "kind": "Navigation",
+  "title": "Project setup",
+  "why": "Advance the current stage only when Design is complete, keeping the completed Brief visible.",
+  "use": "The connecting route advances only after a step completes, tying progression to an actual state change.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Brief is complete · Design is current",
+  "action": "Finish design stage",
+  "after": "Deliver becomes the current stage",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/step-route.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/step-route.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "split-menu",
+  "collection": "studies",
+  "name": "Split menu",
+  "kind": "Navigation",
+  "title": "Studio navigation / graphic study",
+  "why": "Two menu columns enter on separate beats, separating primary destinations from useful secondary links.",
+  "use": "Two menu columns enter on separate beats, separating primary destinations from useful secondary links.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/split-menu.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/split-menu.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "return-anchor",
+  "collection": "studies",
+  "name": "Return anchor",
+  "kind": "Navigation",
+  "title": "Long article / graphic study",
+  "why": "A content marker returns to a known origin, providing orientation after a long scroll.",
+  "use": "A content marker returns to a known origin, providing orientation after a long scroll.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/return-anchor.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/return-anchor.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "search-focus",
+  "collection": "applied",
+  "name": "Open reference search",
+  "kind": "Inputs",
+  "title": "Reference search",
+  "why": "Keep the reference context visible while opening a search field with a clear focus state.",
+  "use": "The query surface expands from a search origin, keeping search visually attached to its trigger.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Search is closed · references are visible",
+  "action": "Open search",
+  "after": "Search field is focused and ready",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/search-focus.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/search-focus.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "tag-garden",
+  "collection": "studies",
+  "name": "Tag garden",
+  "kind": "Inputs",
+  "title": "Project tags / graphic study",
+  "why": "A new tag joins an existing group with its own entry point, making addition easy to track.",
+  "use": "A new tag joins an existing group with its own entry point, making addition easy to track.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/tag-garden.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/tag-garden.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "toggle-gate",
+  "collection": "studies",
+  "name": "Toggle gate",
+  "kind": "Inputs",
+  "title": "Availability settings / graphic study",
+  "why": "The switch opens a visual gate, connecting the binary control to its effect.",
+  "use": "The switch opens a visual gate, connecting the binary control to its effect.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/toggle-gate.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/toggle-gate.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "precision-slider",
+  "collection": "studies",
+  "name": "Precision slider",
+  "kind": "Inputs",
+  "title": "Motion settings / graphic study",
+  "why": "A measurement travels with the slider thumb, making adjustment and outcome readable together.",
+  "use": "A measurement travels with the slider thumb, making adjustment and outcome readable together.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/precision-slider.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/precision-slider.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "code-entry",
+  "collection": "applied",
+  "name": "Verify an email code",
+  "kind": "Inputs",
+  "title": "Account verification",
+  "why": "Fill the visible code fields in sequence and confirm only after verification returns an accepted result.",
+  "use": "Each digit resolves independently, while focus advances through a clear fixed sequence.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Four code fields are empty",
+  "action": "Enter demo code",
+  "after": "Code 2026 is accepted",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1950 ms",
+  "mode": "interaction",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/code-entry.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/code-entry.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "date-window",
+  "collection": "studies",
+  "name": "Date window",
+  "kind": "Inputs",
+  "title": "Appointment calendar / graphic study",
+  "why": "A selected day resolves inside a familiar calendar, leaving surrounding dates available for context.",
+  "use": "A selected day resolves inside a familiar calendar, leaving surrounding dates available for context.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/date-window.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/date-window.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "file-landing",
+  "collection": "applied",
+  "name": "Attach a document",
+  "kind": "Inputs",
+  "title": "Document import",
+  "why": "Move a named file into a known project destination and keep the accepted attachment visible.",
+  "use": "A dropped document lands inside its destination and the receiver acknowledges it.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "The document drop zone is empty",
+  "action": "Import Brief.pdf",
+  "after": "Brief.pdf is attached to this project",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/file-landing.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/file-landing.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "filter-constellation",
+  "collection": "studies",
+  "name": "Filter constellation",
+  "kind": "Inputs",
+  "title": "Reference filters / graphic study",
+  "why": "Independent filters gather around a chosen category, explaining how the result was narrowed.",
+  "use": "Independent filters gather around a chosen category, explaining how the result was narrowed.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/filter-constellation.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/filter-constellation.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "inline-reply",
+  "collection": "studies",
+  "name": "Inline reply",
+  "kind": "Inputs",
+  "title": "Design discussion / graphic study",
+  "why": "The reply field stays attached to the comment it answers, preserving conversational context.",
+  "use": "The reply field stays attached to the comment it answers, preserving conversational context.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/inline-reply.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/inline-reply.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "sync-orbit",
+  "collection": "studies",
+  "name": "Sync orbit",
+  "kind": "Feedback",
+  "title": "Document synchronisation / graphic study",
+  "why": "Two independent changes meet at a common centre before resolving to a synced state.",
+  "use": "Two independent changes meet at a common centre before resolving to a synced state.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/sync-orbit.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/sync-orbit.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "branch-saved",
+  "collection": "applied",
+  "name": "Save a version",
+  "kind": "Feedback",
+  "title": "Design history",
+  "why": "Create a named checkpoint while preserving the previous version in the visible history.",
+  "use": "A new version branches from the current path without erasing the original.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Homepage.fig · version 03",
+  "action": "Save a new version",
+  "after": "Version 04 is a named checkpoint",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/branch-saved.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/branch-saved.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "approval-seal",
+  "collection": "applied",
+  "name": "Approve a design flow",
+  "kind": "Feedback",
+  "title": "Design review",
+  "why": "Tie approval to a specific checkout flow and distinguish review completion from a decorative stamp.",
+  "use": "A restrained seal closes around a check, reserving the full gesture for meaningful approval.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Checkout flow · awaiting approval",
+  "action": "Approve the flow",
+  "after": "Checkout flow is approved for handover",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/approval-seal.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/approval-seal.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "delivery-track",
+  "collection": "studies",
+  "name": "Delivery track",
+  "kind": "Feedback",
+  "title": "Order tracking / graphic study",
+  "why": "A parcel advances between explicit milestones, giving the movement a clear operational meaning.",
+  "use": "A parcel advances between explicit milestones, giving the movement a clear operational meaning.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/delivery-track.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/delivery-track.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "toast-queue",
+  "collection": "studies",
+  "name": "Toast queue",
+  "kind": "Feedback",
+  "title": "Workspace notifications / graphic study",
+  "why": "Messages stack in a stable queue, so the latest update arrives without hiding the older context.",
+  "use": "Messages stack in a stable queue, so the latest update arrives without hiding the older context.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/toast-queue.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/toast-queue.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "export-stack",
+  "collection": "applied",
+  "name": "Export selected screens",
+  "kind": "Feedback",
+  "title": "Screen export",
+  "why": "Connect the export result to the three selected screens and a named downloadable package.",
+  "use": "The page set becomes an ordered package and ends with a clear ready state.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Three screens are selected",
+  "action": "Export the screens",
+  "after": "Screens.zip contains all three screens",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/export-stack.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/export-stack.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "attention-beacon",
+  "collection": "applied",
+  "name": "Validate an email address",
+  "kind": "Feedback",
+  "title": "Email validation",
+  "why": "Keep the invalid value visible and attach the correction to that field. An error is guidance, not a success celebration.",
+  "use": "A bounded signal points to a specific issue rather than shaking an entire form.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "hello@studio has no email suffix",
+  "action": "Check email address",
+  "after": "Email field needs a full address",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1250 ms",
+  "mode": "interaction",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/attention-beacon.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/attention-beacon.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "orbital-transfer",
+  "collection": "studies",
+  "name": "Orbital transfer",
+  "kind": "Loaders",
+  "title": "Reference indexing / graphic study",
+  "why": "Three paths pass work between stages; use it for a brief multi-step background process.",
+  "use": "Three paths pass work between stages; use it for a brief multi-step background process.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "3200 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/orbital-transfer.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/orbital-transfer.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "woven-work",
+  "collection": "applied",
+  "name": "Prepare source files",
+  "kind": "Loaders",
+  "title": "Document preparation",
+  "why": "Show the actual source files being organised into their destinations. The prepared workspace persists after the task finishes.",
+  "use": "Lines weave into a stable surface, suggesting construction rather than indefinite waiting.",
+  "avoid": "Keep the pending segment running while work is unresolved. Play the result only when the task completes; show an error on rejection.",
+  "before": "Three source files are waiting",
+  "action": "Prepare the workspace",
+  "after": "All three files are organised",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2000 ms",
+  "mode": "process",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/woven-work.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/woven-work.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "matrix-resolve",
+  "collection": "studies",
+  "name": "Matrix resolve",
+  "kind": "Loaders",
+  "title": "Dataset preparation / graphic study",
+  "why": "A scattered matrix resolves into an ordered field, useful for preparation or indexing.",
+  "use": "A scattered matrix resolves into an ordered field, useful for preparation or indexing.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/matrix-resolve.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/matrix-resolve.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "continuous-circuit",
+  "collection": "applied",
+  "name": "Sync in the background",
+  "kind": "Loaders",
+  "title": "Background synchronisation",
+  "why": "Only the pending segment may repeat. A real completion signal ends the sync and leaves both edits marked synced.",
+  "use": "A signal follows a closed circuit with no false percentage claim.",
+  "avoid": "Keep the pending segment running while work is unresolved. Play the result only when the task completes; show an error on rejection.",
+  "before": "No background task is running",
+  "action": "Start background sync",
+  "after": "Background sync is complete",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2000 ms",
+  "mode": "process",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/continuous-circuit.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/continuous-circuit.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "page-turn",
+  "collection": "studies",
+  "name": "Page turn",
+  "kind": "Loaders",
+  "title": "Research preparation / graphic study",
+  "why": "Pages settle into an open book, fitting reading, research or document preparation.",
+  "use": "Pages settle into an open book, fitting reading, research or document preparation.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/page-turn.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/page-turn.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "stepped-build",
+  "collection": "studies",
+  "name": "Stepped build",
+  "kind": "Loaders",
+  "title": "Project creation / graphic study",
+  "why": "A structure grows through visible levels, appropriate when the process genuinely has stages.",
+  "use": "A structure grows through visible levels, appropriate when the process genuinely has stages.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/stepped-build.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/stepped-build.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "coalescence",
+  "collection": "studies",
+  "name": "Coalescence",
+  "kind": "Loaders",
+  "title": "Research synthesis / graphic study",
+  "why": "Independent inputs converge and separate, representing synthesis without suggesting a measured duration.",
+  "use": "Independent inputs converge and separate, representing synthesis without suggesting a measured duration.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/coalescence.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/coalescence.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "thread-spool",
+  "collection": "studies",
+  "name": "Thread spool",
+  "kind": "Loaders",
+  "title": "Document processing / graphic study",
+  "why": "A continuous line threads through an ordered set of guides, a quiet metaphor for processing.",
+  "use": "A continuous line threads through an ordered set of guides, a quiet metaphor for processing.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/thread-spool.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/thread-spool.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "iris-calibration",
+  "collection": "studies",
+  "name": "Iris calibration",
+  "kind": "Loaders",
+  "title": "Camera preparation / graphic study",
+  "why": "Six blades align into a calibrated aperture, useful for image or camera preparation.",
+  "use": "Six blades align into a calibrated aperture, useful for image or camera preparation.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/iris-calibration.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/iris-calibration.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "ink-shutters",
+  "collection": "studies",
+  "name": "Ink shutters",
+  "kind": "Loaders",
+  "title": "Editorial loading / graphic study",
+  "why": "Alternating shutters construct a graphic field, suited to an editorial transition.",
+  "use": "Alternating shutters construct a graphic field, suited to an editorial transition.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/ink-shutters.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/ink-shutters.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "type-curtain",
+  "collection": "studies",
+  "name": "Type curtain",
+  "kind": "Reveals",
+  "title": "Editorial headline / graphic study",
+  "why": "A curtain uncovers a headline in one direction, giving the eye a clear reading start.",
+  "use": "A curtain uncovers a headline in one direction, giving the eye a clear reading start.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/type-curtain.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/type-curtain.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "grid-reveal",
+  "collection": "studies",
+  "name": "Grid reveal",
+  "kind": "Reveals",
+  "title": "Project image / graphic study",
+  "why": "A modular surface opens tile by tile, keeping an image reveal aligned to its composition.",
+  "use": "A modular surface opens tile by tile, keeping an image reveal aligned to its composition.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/grid-reveal.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/grid-reveal.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "shingled-notes",
+  "collection": "studies",
+  "name": "Shingled notes",
+  "kind": "Reveals",
+  "title": "Research notes / graphic study",
+  "why": "Overlapping notes reveal a layered body of research without showing everything at once.",
+  "use": "Overlapping notes reveal a layered body of research without showing everything at once.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/shingled-notes.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/shingled-notes.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "radial-opening",
+  "collection": "studies",
+  "name": "Radial opening",
+  "kind": "Reveals",
+  "title": "Section transition / graphic study",
+  "why": "Concentric boundaries expand from a chosen centre, directing attention to a new area.",
+  "use": "Concentric boundaries expand from a chosen centre, directing attention to a new area.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/radial-opening.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/radial-opening.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "contact-sheet",
+  "collection": "studies",
+  "name": "Contact sheet",
+  "kind": "Reveals",
+  "title": "Portfolio index / graphic study",
+  "why": "A sequence of frames arrives as a coherent set, appropriate for a gallery or portfolio.",
+  "use": "A sequence of frames arrives as a coherent set, appropriate for a gallery or portfolio.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/contact-sheet.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/contact-sheet.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "index-slice",
+  "collection": "studies",
+  "name": "Index slice",
+  "kind": "Reveals",
+  "title": "Project details / graphic study",
+  "why": "A narrow index expands into a full information surface while keeping its numbered anchor.",
+  "use": "A narrow index expands into a full information surface while keeping its numbered anchor.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/index-slice.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/index-slice.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "landscape-panels",
+  "collection": "studies",
+  "name": "Landscape panels",
+  "kind": "Reveals",
+  "title": "Destination preview / graphic study",
+  "why": "Three panels uncover a landscape through different crops, showing breadth without a carousel.",
+  "use": "Three panels uncover a landscape through different crops, showing breadth without a carousel.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/landscape-panels.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/landscape-panels.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "corner-expansion",
+  "collection": "studies",
+  "name": "Corner expansion",
+  "kind": "Reveals",
+  "title": "Detail surface / graphic study",
+  "why": "A new surface expands from the control that opened it, preserving cause and effect.",
+  "use": "A new surface expands from the control that opened it, preserving cause and effect.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/corner-expansion.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/corner-expansion.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "focus-aperture",
+  "collection": "studies",
+  "name": "Focus aperture",
+  "kind": "Reveals",
+  "title": "Image crop / graphic study",
+  "why": "Four boundaries settle around a single point, suitable for cropping or focus selection.",
+  "use": "Four boundaries settle around a single point, suitable for cropping or focus selection.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/focus-aperture.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/focus-aperture.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "seed-to-system",
+  "collection": "studies",
+  "name": "Seed to system",
+  "kind": "Reveals",
+  "title": "Component family / graphic study",
+  "why": "A compact origin grows into a structured family, explaining how a system expands.",
+  "use": "A compact origin grows into a structured family, explaining how a system expands.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/seed-to-system.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/seed-to-system.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "threshold-crossing",
+  "collection": "studies",
+  "name": "Threshold crossing",
+  "kind": "Data",
+  "title": "Performance report / graphic study",
+  "why": "A line crosses an explicitly drawn threshold and the relevant point receives emphasis.",
+  "use": "A line crosses an explicitly drawn threshold and the relevant point receives emphasis.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/threshold-crossing.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/threshold-crossing.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "distribution-shift",
+  "collection": "studies",
+  "name": "Distribution shift",
+  "kind": "Data",
+  "title": "Audience report / graphic study",
+  "why": "A distribution changes through adjacent columns so the pattern is visible as a whole.",
+  "use": "A distribution changes through adjacent columns so the pattern is visible as a whole.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/distribution-shift.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/distribution-shift.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "comparison-reconcile",
+  "collection": "studies",
+  "name": "Comparison reconcile",
+  "kind": "Data",
+  "title": "Before and after report / graphic study",
+  "why": "Two series align on a shared baseline, enabling a fair comparison instead of decorative movement.",
+  "use": "Two series align on a shared baseline, enabling a fair comparison instead of decorative movement.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/comparison-reconcile.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/comparison-reconcile.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "node-routing",
+  "collection": "studies",
+  "name": "Node routing",
+  "kind": "Data",
+  "title": "Decision evidence / graphic study",
+  "why": "A highlighted route shows which intermediate nodes contributed to the result.",
+  "use": "A highlighted route shows which intermediate nodes contributed to the result.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/node-routing.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/node-routing.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "ranking-rise",
+  "collection": "studies",
+  "name": "Ranking rise",
+  "kind": "Data",
+  "title": "Project priority / graphic study",
+  "why": "A selected item changes position inside a visible ranking, making the update traceable.",
+  "use": "A selected item changes position inside a visible ranking, making the update traceable.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/ranking-rise.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/ranking-rise.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "segment-focus",
+  "collection": "studies",
+  "name": "Segment focus",
+  "kind": "Data",
+  "title": "Audience segments / graphic study",
+  "why": "A selected segment moves into a precise reading position while the rest of the composition remains available.",
+  "use": "A selected segment moves into a precise reading position while the rest of the composition remains available.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/segment-focus.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/segment-focus.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "time-window",
+  "collection": "studies",
+  "name": "Time window",
+  "kind": "Data",
+  "title": "Timeline report / graphic study",
+  "why": "A time window travels over a steady series to explain the scope of the current view.",
+  "use": "A time window travels over a steady series to explain the scope of the current view.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/time-window.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/time-window.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "insight-callout",
+  "collection": "studies",
+  "name": "Insight callout",
+  "kind": "Data",
+  "title": "Report insight / graphic study",
+  "why": "A callout stays attached to its evidence point, making an insight inspectable.",
+  "use": "A callout stays attached to its evidence point, making an insight inspectable.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/insight-callout.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/insight-callout.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "table-refresh",
+  "collection": "studies",
+  "name": "Table refresh",
+  "kind": "Data",
+  "title": "Portfolio table / graphic study",
+  "why": "Only the updated cells change; row and column anchors stay still for comparison.",
+  "use": "Only the updated cells change; row and column anchors stay still for comparison.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/table-refresh.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/table-refresh.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "balance-meter",
+  "collection": "studies",
+  "name": "Balance meter",
+  "kind": "Data",
+  "title": "Comparison summary / graphic study",
+  "why": "Two values settle around a shared fulcrum, giving the relationship a physical, readable form.",
+  "use": "Two values settle around a shared fulcrum, giving the relationship a physical, readable form.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/balance-meter.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/balance-meter.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "size-ruler",
+  "collection": "studies",
+  "name": "Size ruler",
+  "kind": "Commerce",
+  "title": "Product sizing / graphic study",
+  "why": "A size is selected against a visible range, keeping neighbouring options understandable.",
+  "use": "A size is selected against a visible range, keeping neighbouring options understandable.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/size-ruler.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/size-ruler.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "colour-swatch",
+  "collection": "applied",
+  "name": "Choose a product finish",
+  "kind": "Commerce",
+  "title": "Product finish",
+  "why": "The chosen swatch changes the same product surface and its finish label, so colour has a clear referent.",
+  "use": "The chosen colour travels from its swatch to the product surface, making the relationship explicit.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Arc lamp · Sand finish",
+  "action": "Choose Forest finish",
+  "after": "Arc lamp · Forest finish selected",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/colour-swatch.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/colour-swatch.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "wishlist-orbit",
+  "collection": "studies",
+  "name": "Wishlist orbit",
+  "kind": "Commerce",
+  "title": "Product wishlist / graphic study",
+  "why": "An item moves into a persistent collection rather than disappearing without explanation.",
+  "use": "An item moves into a persistent collection rather than disappearing without explanation.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/wishlist-orbit.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/wishlist-orbit.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "checkout-fold",
+  "collection": "applied",
+  "name": "Confirm an order",
+  "kind": "Commerce",
+  "title": "Order checkout",
+  "why": "Preserve the item, delivery and total through checkout, then show the order reference after confirmation.",
+  "use": "An order summary folds into a receipt, giving completion a recognisable material form.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "One Arc mug · total $32 · not ordered",
+  "action": "Place the demo order",
+  "after": "Order FR-1048 confirmed · total $32",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2200 ms",
+  "mode": "interaction",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/checkout-fold.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/checkout-fold.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "inventory-drawer",
+  "collection": "studies",
+  "name": "Inventory drawer",
+  "kind": "Commerce",
+  "title": "Product variants / graphic study",
+  "why": "Available options slide from the product shelf, suitable for a compact stock or variant preview.",
+  "use": "Available options slide from the product shelf, suitable for a compact stock or variant preview.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/inventory-drawer.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/inventory-drawer.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "gift-wrap",
+  "collection": "studies",
+  "name": "Gift wrap",
+  "kind": "Commerce",
+  "title": "Gift options / graphic study",
+  "why": "A ribbon closes around the object, connecting a gift option to a clear visual outcome.",
+  "use": "A ribbon closes around the object, connecting a gift option to a clear visual outcome.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/gift-wrap.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/gift-wrap.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "price-context",
+  "collection": "applied",
+  "name": "Switch billing plans",
+  "kind": "Commerce",
+  "title": "Subscription billing",
+  "why": "Changing billing frequency must change the monthly equivalent and annual total together.",
+  "use": "The price stays anchored while supporting plan detail unfolds beneath it.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Monthly plan · $24 per month",
+  "action": "Choose annual billing",
+  "after": "Annual plan · $20 per month · billed $240",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/price-context.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/price-context.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "return-route",
+  "collection": "studies",
+  "name": "Return route",
+  "kind": "Commerce",
+  "title": "Order return / graphic study",
+  "why": "The item returns through a clear reverse path, helping explain an exchange or return flow.",
+  "use": "The item returns through a clear reverse path, helping explain an exchange or return flow.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/return-route.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/return-route.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "first-canvas",
+  "collection": "applied",
+  "name": "Create a canvas",
+  "kind": "Empty states",
+  "title": "New project",
+  "why": "Turn an explicitly empty project into one named, usable canvas rather than celebrating an abstract first mark.",
+  "use": "An empty frame gains one deliberate mark, inviting a first action without pretending there is existing content.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "No canvas exists in this workspace",
+  "action": "Create a canvas",
+  "after": "Untitled canvas is ready for your first mark",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/first-canvas.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/first-canvas.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "no-results-lens",
+  "collection": "studies",
+  "name": "No results lens",
+  "kind": "Empty states",
+  "title": "Reference search / graphic study",
+  "why": "The lens scans a few possible matches then settles, leaving the next step to the written guidance.",
+  "use": "The lens scans a few possible matches then settles, leaving the next step to the written guidance.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/no-results-lens.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/no-results-lens.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "inbox-at-rest",
+  "collection": "studies",
+  "name": "Inbox at rest",
+  "kind": "Empty states",
+  "title": "Task inbox / graphic study",
+  "why": "A quiet tray and resting dot communicate completion without a distracting celebration.",
+  "use": "A quiet tray and resting dot communicate completion without a distracting celebration.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/inbox-at-rest.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/inbox-at-rest.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "start-collection",
+  "collection": "studies",
+  "name": "Start a collection",
+  "kind": "Empty states",
+  "title": "Saved references / graphic study",
+  "why": "One item finds a place in an open collection, making the first contribution feel small and achievable.",
+  "use": "One item finds a place in an open collection, making the first contribution feel small and achievable.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/start-collection.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/start-collection.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "offline-postcard",
+  "collection": "studies",
+  "name": "Offline postcard",
+  "kind": "Empty states",
+  "title": "Offline travel journal / graphic study",
+  "why": "The postcard remains visible while a small connection gesture waits, preserving the feeling of saved content.",
+  "use": "The postcard remains visible while a small connection gesture waits, preserving the feeling of saved content.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/offline-postcard.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/offline-postcard.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "no-schedule",
+  "collection": "studies",
+  "name": "An open day",
+  "kind": "Empty states",
+  "title": "Appointment calendar / graphic study",
+  "why": "A calendar clears its entries and leaves an open day, avoiding a false error state for an empty schedule.",
+  "use": "A calendar clears its entries and leaves an open day, avoiding a false error state for an empty schedule.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/no-schedule.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/no-schedule.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "invite-a-person",
+  "collection": "studies",
+  "name": "One more perspective",
+  "kind": "Empty states",
+  "title": "Project membership / graphic study",
+  "why": "A second portrait field arrives beside the first, giving invitation a human and collaborative purpose.",
+  "use": "A second portrait field arrives beside the first, giving invitation a human and collaborative purpose.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/invite-a-person.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/invite-a-person.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "missing-link",
+  "collection": "studies",
+  "name": "Missing link",
+  "kind": "Empty states",
+  "title": "Broken project link / graphic study",
+  "why": "A broken path leaves two clear ends, suggesting a route to recovery rather than blaming the user.",
+  "use": "A broken path leaves two clear ends, suggesting a route to recovery rather than blaming the user.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/missing-link.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/missing-link.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "plant-a-project",
+  "collection": "applied",
+  "name": "Create a project",
+  "kind": "Empty states",
+  "title": "Project workspace",
+  "why": "Create a named project with a clear owner and a stable card the designer can recognise afterwards.",
+  "use": "A first stem grows from a visible origin: a gentle invitation for a genuinely empty workspace.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Your workspace has no projects",
+  "action": "Create Field notes",
+  "after": "Field notes is a new project",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/plant-a-project.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/plant-a-project.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "quiet-archive",
+  "collection": "studies",
+  "name": "Quiet archive",
+  "kind": "Empty states",
+  "title": "Project archive / graphic study",
+  "why": "Folder layers settle into order, making an empty archive feel ready for future work.",
+  "use": "Folder layers settle into order, making an empty archive feel ready for future work.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/quiet-archive.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/quiet-archive.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "loop-ribbon",
+  "collection": "studies",
+  "name": "Loop ribbon",
+  "kind": "Brand loops",
+  "title": "Brand signature / graphic study",
+  "why": "Two linked bands trade visual weight, a compact identity loop for a creative brand.",
+  "use": "Two linked bands trade visual weight, a compact identity loop for a creative brand.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "3200 ms",
+  "mode": "ambient",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/loop-ribbon.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/loop-ribbon.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "modular-monogram",
+  "collection": "studies",
+  "name": "Modular monogram",
+  "kind": "Brand loops",
+  "title": "Identity assembly / graphic study",
+  "why": "A monogram assembles from a small family of shapes, making a flexible identity visible.",
+  "use": "A monogram assembles from a small family of shapes, making a flexible identity visible.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/modular-monogram.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/modular-monogram.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "folded-signal",
+  "collection": "studies",
+  "name": "Folded signal",
+  "kind": "Brand loops",
+  "title": "Directional identity / graphic study",
+  "why": "Three folded planes align into a directional mark, appropriate for navigation or progress identities.",
+  "use": "Three folded planes align into a directional mark, appropriate for navigation or progress identities.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/folded-signal.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/folded-signal.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "orbital-wordmark",
+  "collection": "studies",
+  "name": "Orbital wordmark",
+  "kind": "Brand loops",
+  "title": "Brand signature / graphic study",
+  "why": "A mark stays centred as a single orbital accent describes its surrounding creative space.",
+  "use": "A mark stays centred as a single orbital accent describes its surrounding creative space.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "3600 ms",
+  "mode": "ambient",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/orbital-wordmark.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/orbital-wordmark.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "petal-index",
+  "collection": "studies",
+  "name": "Petal index",
+  "kind": "Brand loops",
+  "title": "Brand signature / graphic study",
+  "why": "A family of petals opens into a legible radial mark, with shared geometry carrying the identity.",
+  "use": "A family of petals opens into a legible radial mark, with shared geometry carrying the identity.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/petal-index.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/petal-index.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "negative-space",
+  "collection": "studies",
+  "name": "Negative space",
+  "kind": "Brand loops",
+  "title": "Identity study / graphic study",
+  "why": "A small cutout traverses a solid form, inviting a second reading through figure and ground.",
+  "use": "A small cutout traverses a solid form, inviting a second reading through figure and ground.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/negative-space.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/negative-space.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "kinetic-grid",
+  "collection": "studies",
+  "name": "Kinetic grid",
+  "kind": "Brand loops",
+  "title": "Modular identity / graphic study",
+  "why": "A compact grid rearranges within the same footprint, showing a system capable of variety.",
+  "use": "A compact grid rearranges within the same footprint, showing a system capable of variety.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/kinetic-grid.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/kinetic-grid.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "echo-mark",
+  "collection": "studies",
+  "name": "Echo mark",
+  "kind": "Brand loops",
+  "title": "Identity study / graphic study",
+  "why": "A single gesture leaves a controlled echo, giving repetition a recognisable identity role.",
+  "use": "A single gesture leaves a controlled echo, giving repetition a recognisable identity role.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/echo-mark.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/echo-mark.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "portal-stamp",
+  "collection": "studies",
+  "name": "Portal stamp",
+  "kind": "Brand loops",
+  "title": "Identity assembly / graphic study",
+  "why": "An arched stamp opens around its centre, suitable for hospitality and editorial identities.",
+  "use": "An arched stamp opens around its centre, suitable for hospitality and editorial identities.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/portal-stamp.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/portal-stamp.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "balance-mark",
+  "collection": "studies",
+  "name": "Balance mark",
+  "kind": "Brand loops",
+  "title": "Identity study / graphic study",
+  "why": "Two unlike shapes find equilibrium, giving a brand a simple visual idea of considered contrast.",
+  "use": "Two unlike shapes find equilibrium, giving a brand a simple visual idea of considered contrast.",
+  "avoid": "A brand signature does not communicate task completion. Keep it away from critical controls.",
+  "before": "Motion study at rest",
+  "action": "Play identity loop",
+  "after": "The identity repeats intentionally",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "ambient",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/balance-mark.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/balance-mark.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "choose-direction",
+  "collection": "studies",
+  "name": "Choose a direction",
+  "kind": "Onboarding",
+  "title": "Project direction / graphic study",
+  "why": "Three directions become available, then one receives a clear selection state.",
+  "use": "Three directions become available, then one receives a clear selection state.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/choose-direction.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/choose-direction.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "connect-tools",
+  "collection": "studies",
+  "name": "Connect your tools",
+  "kind": "Onboarding",
+  "title": "Tool integration / graphic study",
+  "why": "Two tools connect through a shared point, explaining the integration before asking for attention.",
+  "use": "Two tools connect through a shared point, explaining the integration before asking for attention.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/connect-tools.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/connect-tools.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "import-context",
+  "collection": "applied",
+  "name": "Attach reference files",
+  "kind": "Onboarding",
+  "title": "Project context",
+  "why": "Keep filenames visible while attaching reference materials to the same project.",
+  "use": "Source fragments arrive in a workspace while the receiving frame stays steady.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "No reference files are attached",
+  "action": "Import three references",
+  "after": "Three references belong to the project",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/import-context.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/import-context.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "define-a-goal",
+  "collection": "studies",
+  "name": "Define a goal",
+  "kind": "Onboarding",
+  "title": "Project brief / graphic study",
+  "why": "A focus frame tightens around one clear objective, showing what the workspace will prioritise.",
+  "use": "A focus frame tightens around one clear objective, showing what the workspace will prioritise.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e6ecf0",
+   "#263448",
+   "#446ca0",
+   "#b4c5d5"
+  ],
+  "bg": "#e6ecf0",
+  "poster": "/form-library/posters/motion/define-a-goal.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/define-a-goal.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "meet-the-team",
+  "collection": "applied",
+  "name": "Invite specialists",
+  "kind": "Onboarding",
+  "title": "Project invitation",
+  "why": "Send invitations to named specialists and distinguish an invitation from someone having joined.",
+  "use": "Distinct people arrive as a group, establishing collaboration without a talking-character gimmick.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "You own the project · no specialists invited",
+  "action": "Invite the full team",
+  "after": "Six specialist invitations are sent",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#eef0ed",
+   "#162d2a",
+   "#376952",
+   "#b2c7be"
+  ],
+  "bg": "#eef0ed",
+  "poster": "/form-library/posters/motion/meet-the-team.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/meet-the-team.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "make-it-yours",
+  "collection": "studies",
+  "name": "Make it yours",
+  "kind": "Onboarding",
+  "title": "Workspace theme / graphic study",
+  "why": "A small set of tokens changes the workspace together, explaining personalisation as a system.",
+  "use": "A small set of tokens changes the workspace together, explaining personalisation as a system.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#1a202a",
+   "#f3f1e8",
+   "#c8ed9d",
+   "#424c5a"
+  ],
+  "bg": "#1a202a",
+  "poster": "/form-library/posters/motion/make-it-yours.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/make-it-yours.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "learn-one-gesture",
+  "collection": "studies",
+  "name": "Learn one gesture",
+  "kind": "Onboarding",
+  "title": "Canvas onboarding / graphic study",
+  "why": "A simple drag lands a card in an explicit target, teaching one interaction at a time.",
+  "use": "A simple drag lands a card in an explicit target, teaching one interaction at a time.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#f4e5d6",
+   "#3b2925",
+   "#99462f",
+   "#ddba9d"
+  ],
+  "bg": "#f4e5d6",
+  "poster": "/form-library/posters/motion/learn-one-gesture.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/learn-one-gesture.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "first-milestone",
+  "collection": "studies",
+  "name": "First milestone",
+  "kind": "Onboarding",
+  "title": "Project setup / graphic study",
+  "why": "The first completed step gets a modest acknowledgement while the rest of the path remains ahead.",
+  "use": "The first completed step gets a modest acknowledgement while the rest of the path remains ahead.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "Motion study at rest",
+  "action": "Play motion study",
+  "after": "Study settled · visual endpoint only",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "2400 ms",
+  "mode": "study",
+  "palette": [
+   "#e8e5f0",
+   "#2e2845",
+   "#69528f",
+   "#bdb2d0"
+  ],
+  "bg": "#e8e5f0",
+  "poster": "/form-library/posters/motion/first-milestone.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/first-milestone.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "workspace-ready",
+  "collection": "applied",
+  "name": "Set up a workspace",
+  "kind": "Onboarding",
+  "title": "Workspace setup",
+  "why": "Assemble the navigation and working modules that will actually be available in the created workspace.",
+  "use": "The working surface assembles from its actual parts rather than a generic success burst.",
+  "avoid": "Start from the visible ready state. Run once after the action is accepted, then preserve the result. A rejected action must not play a success state.",
+  "before": "No working layout is configured",
+  "action": "Create the workspace",
+  "after": "Navigation and four working modules are ready",
+  "trigger": "Explicit click or keyboard activation",
+  "duration": "1800 ms",
+  "mode": "interaction",
+  "palette": [
+   "#192523",
+   "#f0ebd9",
+   "#d6de80",
+   "#4c6258"
+  ],
+  "bg": "#192523",
+  "poster": "/form-library/posters/motion/workspace-ready.svg",
+  "ratio": 1.3333333333333333,
+  "lottie": "/form-library/lottie/workspace-ready.json",
+  "exports": [
+   "html",
+   "lottie",
+   "svg"
+  ]
+ },
+ {
+  "id": "liquid",
+  "collection": "lab",
+  "name": "Liquid aperture",
+  "kind": "Buttons",
+  "title": "FLUID / FILL",
+  "why": "The fill starts from the point of contact, making the response feel attached to your input.",
+  "use": "An expressive primary CTA on a portfolio, creator tool or launch page.",
+  "trigger": "Hover · focus · click",
+  "duration": "480 ms",
+  "figma": "Two button variants, Rest and Filled. Duplicate a circular Fill layer inside a clipped pill. Rest: circle 0%, Filled: cover the pill. Keep Label and Arrow matched. Smart animate 480 ms with custom easing (0.22, 1, 0.36, 1). Figma approximates a fixed-origin fill; the code follows the pointer.",
+  "bg": "#1b1227",
+  "accent": "#c7a2ff",
+  "poster": "/form-library/posters/motion/liquid.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "magnet",
+  "collection": "lab",
+  "name": "Satellite magnet",
+  "kind": "Buttons",
+  "title": "MAGNETIC / FIELD",
+  "why": "A small magnetic offset follows intent while the clickable hit area stays fixed.",
+  "use": "A featured navigation action; keep the displacement small enough to preserve targeting.",
+  "trigger": "Hover · focus · click",
+  "duration": "300 ms",
+  "figma": "Use a fixed HitArea frame and an inner Surface. In the hover variant move Surface by 4–6 px and the satellite by 8 px; rotate its star 90°. Smart animate 300 ms. Continuous pointer attraction is code-only; use fixed hover positions for Figma.",
+  "bg": "#0e1c2d",
+  "accent": "#87bdff",
+  "poster": "/form-library/posters/motion/magnet.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "flip",
+  "collection": "lab",
+  "name": "Hinged label",
+  "kind": "Buttons",
+  "title": "3D / HINGE",
+  "why": "The label turns like a physical face while retaining exactly the same action text.",
+  "use": "A distinctive create/add action where a short 3D transition fits the brand.",
+  "trigger": "Hover · focus · click",
+  "duration": "480 ms",
+  "figma": "Smart animate does not reproduce this CSS 3D cube exactly. Approximate it with two clipped Label groups: Front moves up 12 px and fades out; Back moves from +12 px to 0 and fades in. Rotate Plus by 90°. Use 350–480 ms. Preserve a stable action label.",
+  "bg": "#231b15",
+  "accent": "#ff9b62",
+  "poster": "/form-library/posters/motion/flip.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "type",
+  "collection": "lab",
+  "name": "Type cascade",
+  "kind": "Buttons",
+  "title": "KINETIC / TYPOGRAPHY",
+  "why": "A short stagger draws attention to the action label without changing the label or its layout.",
+  "use": "One featured brand action. Using it on every button would make scanning harder.",
+  "trigger": "Hover · focus · click",
+  "duration": "420 ms",
+  "figma": "Split the label into characters or three word groups. Duplicate each character in a clipped line. Move the stack up by one line using Smart animate 420 ms; offset groups by roughly 20–40 ms if using separate prototype frames. The full per-letter cascade is easiest in code.",
+  "bg": "#24141f",
+  "accent": "#ff97c0",
+  "poster": "/form-library/posters/motion/type.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "contour",
+  "collection": "lab",
+  "name": "Contour beam",
+  "kind": "Buttons",
+  "title": "LIGHT / PERIMETER",
+  "why": "A single sweep defines the button boundary when it receives attention. It does not loop like a loading indicator.",
+  "use": "A dark interface CTA where a luminous edge helps identify the active surface.",
+  "trigger": "Hover · focus · click",
+  "duration": "850 ms",
+  "figma": "Use a pill outline with a bright accent segment. In a short sequence rotate the accent around the clipped boundary or approximate it with three outline states. 600–850 ms for one sweep, then hold. Do not wire an infinite After delay loop. Continuous conic lighting is code-only.",
+  "bg": "#111d1c",
+  "accent": "#a6ebce",
+  "poster": "/form-library/posters/motion/contour.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "keycap",
+  "collection": "lab",
+  "name": "Launch key",
+  "kind": "Buttons",
+  "title": "TACTILE / IMPULSE",
+  "why": "The key visibly travels toward its base on press. A brief outward accent acknowledges the click once.",
+  "use": "A deliberate launch/run action. Treat the burst as input acknowledgement, never as proof of successful completion.",
+  "trigger": "Hover · focus · click",
+  "duration": "650 ms",
+  "figma": "Build Base and Face layers. Rest Face Y=-7 px, Hover=-9 px, Pressed=-1 px. Smart animate 150 ms hover and 70 ms press. Optional burst: eight small accents move outward and fade over 650 ms after click. Keep success messaging separate from press feedback.",
+  "bg": "#191b21",
+  "accent": "#d8eaa0",
+  "poster": "/form-library/posters/motion/keycap.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "holo",
+  "collection": "lab",
+  "name": "Prism surface",
+  "kind": "Cards",
+  "title": "MATERIAL / REFRACTION",
+  "why": "Surface light and parallax express material depth without shifting the clickable card boundary.",
+  "use": "A featured product, membership pass, collectible, or portfolio hero—not a dense operational list.",
+  "trigger": "Hover · focus · click",
+  "duration": "450 ms",
+  "figma": "Create Rest and Hover variants. Tilt the visual by 2–3° in Figma, move the Orb by 4 px, and move a diagonal semi-transparent Shine layer across the card. Smart animate 450 ms. CSS perspective, blend modes and continuous pointer tracking are approximations in Figma.",
+  "bg": "#1c2030",
+  "accent": "#c7bcff",
+  "poster": "/form-library/posters/motion/holo.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "spotlight",
+  "collection": "lab",
+  "name": "Blueprint spotlight",
+  "kind": "Cards",
+  "title": "LIGHT / DISCOVERY",
+  "why": "The spotlight reveals a subtle underlying structure while keeping the title and action legible at rest.",
+  "use": "A discovery card, research board, or creative tool entry. Essential information stays visible.",
+  "trigger": "Hover · focus · click",
+  "duration": "350 ms",
+  "figma": "Keep Title and Action visible in both variants. Place a grid inside a masked group. Move a soft circular mask from Center to Hover position and increase grid opacity from 15% to 100%. Smart animate 350 ms. Live pointer-following masks require code.",
+  "bg": "#0b1723",
+  "accent": "#73baf1",
+  "poster": "/form-library/posters/motion/spotlight.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "stack",
+  "collection": "lab",
+  "name": "Reference fan",
+  "kind": "Cards",
+  "title": "SPATIAL / COLLECTION",
+  "why": "A fanned stack exposes the collection’s contents while preserving its identity as one group. Click to hold the preview open.",
+  "use": "Reference collections, project folders and grouped assets.",
+  "trigger": "Hover · focus · click",
+  "duration": "550 ms",
+  "figma": "Three matched Sheet layers share a bottom-center rotation anchor. Rest: -8°, 0°, +8° with slight overlap. Expanded: spread to X=-63/0/+65 px and rotate -19°/-2°/+18°. Lift the outer sheets 16 px and the middle sheet 20 px. Smart animate 550 ms. On click can toggle between the two variants.",
+  "bg": "#221b25",
+  "accent": "#ddabe6",
+  "poster": "/form-library/posters/motion/stack.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "edge",
+  "collection": "lab",
+  "name": "Signal edge",
+  "kind": "Cards",
+  "title": "LIGHT / FOCUS",
+  "why": "A concentrated edge highlight follows focus without flooding the card with a large moving glow.",
+  "use": "A review, featured document, or selected panel. Sample counts are visual placeholders.",
+  "trigger": "Hover · focus · click",
+  "duration": "400 ms",
+  "figma": "Use a dark Surface with a 1 px border. Add a masked highlight stroke on top. Move the highlight between two corners and brighten it on hover; Smart animate 400 ms. The continuous conic gradient and pointer angle are code-only. Keep the card contents still.",
+  "bg": "#151421",
+  "accent": "#b99bff",
+  "poster": "/form-library/posters/motion/edge.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "reveal",
+  "collection": "lab",
+  "name": "Editorial lift",
+  "kind": "Cards",
+  "title": "EDITORIAL / REVEAL",
+  "why": "The cover lifts to expose supporting information beneath it. The project title stays attached to its artwork.",
+  "use": "Portfolio projects, case studies and media cards with secondary metadata. Click holds the reveal on touch.",
+  "trigger": "Hover · focus · click",
+  "duration": "550 ms",
+  "figma": "Use Cover and Details layers inside a clipped Card frame. Move Cover up 81 px and rotate -2°; reveal Details from +12 px / 0% opacity to 0 / 100%. Smart animate 550 ms. Keep the whole card as the stable interaction target and support click-to-toggle.",
+  "bg": "#211d18",
+  "accent": "#dfc28f",
+  "poster": "/form-library/posters/motion/reveal.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "arrange",
+  "collection": "lab",
+  "name": "From scatter to system",
+  "kind": "Cards",
+  "title": "SPATIAL / ASSEMBLY",
+  "why": "The same objects reorganize into a system, making the relationship between free exploration and structure visible.",
+  "use": "A design-tool feature card, organization action or onboarding illustration. This is a preview, not actual data sorting.",
+  "trigger": "Hover · focus · click",
+  "duration": "600 ms",
+  "figma": "Create Scatter and Grid variants with nine matched Item layers. Scatter uses the irregular positions; Grid uses three aligned columns. Morph circles to 5 px corner rectangles and reset rotations. Smart animate 600 ms; staged transitions can approximate the 18 ms per-item stagger. Click toggles the arrangement.",
+  "bg": "#18211d",
+  "accent": "#b6d5ab",
+  "poster": "/form-library/posters/motion/arrange.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "press",
+  "collection": "fundamentals",
+  "name": "Press feedback",
+  "kind": "Buttons",
+  "title": "A press should feel received.",
+  "why": "A small compression acknowledges contact. The button returns on release.",
+  "use": "Primary and secondary actions with an immediate click response.",
+  "avoid": "Oversized bounce, elastic overshoot, or movement that shifts nearby content.",
+  "states": [
+   "Default",
+   "Hover / focus",
+   "Pressed"
+  ],
+  "duration": "90 ms press / 140 ms release",
+  "properties": [
+   [
+    "Contact",
+    "Scale 1 → 0.98 · Y 0 → 1 px",
+    "90 ms"
+   ],
+   [
+    "Release",
+    "Scale 0.98 → 1 · Y 1 → 0 px",
+    "140 ms"
+   ]
+  ],
+  "figma": "Create Default, Hover and Pressed variants. Keep Surface, Label and Arrow layer names. While hovering → Hover, Smart animate 140 ms. While pressing → Pressed, Smart animate 90 ms. Use custom easing (0.2, 0.8, 0.2, 1). Keep the component frame fixed; compress an inner Content group. Keyboard focus needs its own visible ring in implementation.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/press.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "save",
+  "collection": "fundamentals",
+  "name": "Save → saved",
+  "kind": "Buttons",
+  "title": "Show the outcome, not a promise.",
+  "why": "The label changes immediately, then confirms only when the operation finishes.",
+  "use": "Save, publish, or apply actions backed by a real asynchronous operation.",
+  "avoid": "Showing success on click, fake progress percentages, or silently swallowing errors.",
+  "states": [
+   "Ready",
+   "Saving",
+   "Saved",
+   "Error"
+  ],
+  "duration": "120 ms feedback / 180 ms state change",
+  "properties": [
+   [
+    "Start",
+    "Label fades in · spinner appears",
+    "120 ms"
+   ],
+   [
+    "Resolve",
+    "Check fades in · scale 0.85 → 1",
+    "180 ms"
+   ]
+  ],
+  "figma": "Create Ready, Saving, Saved and Error variants. Keep the button width fixed at 210 px. On click → Saving (Dissolve 120 ms); After delay 850 ms → Saved (Smart animate 180 ms) for a prototype only. Wire a separate Error flow. In code, the real operation—not a timer—must decide success. Prototype spinning is optional; the Saving label is the essential feedback.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/save.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "copy",
+  "collection": "fundamentals",
+  "name": "Copy confirmation",
+  "kind": "Buttons",
+  "title": "Confirm without breaking the flow.",
+  "why": "The icon and label confirm a successful clipboard write, then quietly reset.",
+  "use": "Copy code, links, tokens, or short values.",
+  "avoid": "A success check before clipboard access succeeds, or changing the button width.",
+  "states": [
+   "Copy",
+   "Copied",
+   "Copy again"
+  ],
+  "duration": "160 ms confirmation / 1.8 s hold",
+  "properties": [
+   [
+    "Success",
+    "Icon fades in · label changes",
+    "160 ms"
+   ],
+   [
+    "Reset",
+    "Return to Copy after hold",
+    "1,800 ms"
+   ]
+  ],
+  "figma": "Create Copy and Copied variants at the same width (180 px). Use the same Icon and Label layers. On click → Copied, Smart animate 160 ms. After delay 1800 ms → Copy, Dissolve 120 ms. Include a manual-copy error state in your implementation; a Figma click does not verify clipboard access.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/copy.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "select",
+  "collection": "fundamentals",
+  "name": "Select a card",
+  "kind": "Cards",
+  "title": "Make a choice feel settled.",
+  "why": "The border and surface identify the choice; a small check confirms selection.",
+  "use": "Choosing a plan, layout, style direction, or a single option.",
+  "avoid": "Animating every card at once or relying only on a color change.",
+  "states": [
+   "Unselected",
+   "Selected"
+  ],
+  "duration": "180 ms",
+  "properties": [
+   [
+    "Select",
+    "Border + surface tint · check scale 0.8 → 1",
+    "180 ms"
+   ]
+  ],
+  "figma": "Create Unselected and Selected variants with identical Card, Check and Label layers. On click → Selected, Smart animate 180 ms. The check fades from 0% to 100% and scales from 80% to 100%; the card itself stays still. For mutually exclusive cards, use an interactive component or a parent component with one selected option per variant.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/select.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "disclose",
+  "collection": "fundamentals",
+  "name": "Reveal details",
+  "kind": "Cards",
+  "title": "Open space for the next detail.",
+  "why": "The card expands in place so the relationship between summary and detail stays clear.",
+  "use": "A compact rationale, settings group, or supporting information.",
+  "avoid": "Slow expansion, bouncing height, or hiding essential information by default.",
+  "states": [
+   "Collapsed",
+   "Expanded"
+  ],
+  "duration": "220 ms",
+  "properties": [
+   [
+    "Expand",
+    "Grid row 0fr → 1fr · content opacity 0 → 1",
+    "220 ms"
+   ],
+   [
+    "Collapse",
+    "Reverse the same relationship",
+    "180 ms"
+   ]
+  ],
+  "figma": "Create Collapsed and Expanded variants with matching Header, Chevron and Details layers. Use Auto Layout for the card and clip the Details container. On click → change variant, Smart animate 220 ms, custom easing (0.2, 0.8, 0.2, 1). Rotate Chevron 0° → 180°. Avoid Auto Layout changes that move unrelated screens.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/disclose.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "tabs",
+  "collection": "fundamentals",
+  "name": "Move between tabs",
+  "kind": "Navigation",
+  "title": "Let the indicator carry the change.",
+  "why": "One sliding indicator connects the old selection to the new one. Content changes without a sweeping slide.",
+  "use": "Related views inside the same context.",
+  "avoid": "Sliding the whole page, using the animation to imply a step order that does not exist.",
+  "states": [
+   "Brief",
+   "Explore",
+   "Design"
+  ],
+  "duration": "200 ms indicator",
+  "properties": [
+   [
+    "Switch",
+    "Indicator translateX 0 → 100% → 200%",
+    "200 ms"
+   ]
+  ],
+  "figma": "Build a parent component with Brief, Explore and Design variants. Keep one Indicator layer beneath three equal-width Tab layers. Move Indicator between positions with Smart animate 200 ms. The content panel can change instantly or dissolve over 120 ms. Keep the container width fixed. In code, support arrow keys, Home and End.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/tabs.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "undo",
+  "collection": "fundamentals",
+  "name": "Archive + undo",
+  "kind": "Feedback",
+  "title": "A reversible action needs a clear return.",
+  "why": "The item closes its space. An adjacent confirmation offers a direct Undo.",
+  "use": "Archiving a reference or removing an item from a local list.",
+  "avoid": "A disappearing Undo action, or using a toast as the only record of a destructive operation.",
+  "states": [
+   "Reference visible",
+   "Archived",
+   "Restored"
+  ],
+  "duration": "180 ms removal / 160 ms notice",
+  "properties": [
+   [
+    "Archive",
+    "Item height + opacity reduce",
+    "180 ms"
+   ],
+   [
+    "Confirm",
+    "Notice opacity 0 → 1 · Y 6 → 0 px",
+    "160 ms"
+   ]
+  ],
+  "figma": "Create Visible, Archived and Restored variants. On archive → Archived, Smart animate 180 ms. Show a confirmation with an Undo action using opacity and a 6 px vertical move (160 ms). On Undo → Restored. Keep the confirmation available until Undo or Dismiss; the production action should be reversible before you offer it.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/undo.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ },
+ {
+  "id": "validation",
+  "collection": "fundamentals",
+  "name": "Inline validation",
+  "kind": "Feedback",
+  "title": "Explain the fix, right where it belongs.",
+  "why": "A short message opens below the field. The field stays still.",
+  "use": "A specific, actionable input error shown after interaction.",
+  "avoid": "Shaking inputs, validating untouched fields, or relying on a red border alone.",
+  "states": [
+   "Untouched",
+   "Error",
+   "Corrected"
+  ],
+  "duration": "160 ms message",
+  "properties": [
+   [
+    "Error",
+    "Message region expands · opacity 0 → 1",
+    "160 ms"
+   ],
+   [
+    "Correct",
+    "Error clears in place",
+    "160 ms"
+   ]
+  ],
+  "figma": "Create Untouched, Error and Corrected variants. Keep Field and Message names identical. Error adds an icon and a specific text instruction; reveal Message using Smart animate 160 ms. Keep the field position fixed and let the message expand below it. No horizontal shake. Connect Error → Corrected for your prototype; code must validate the actual value.",
+  "bg": "#eff0e7",
+  "poster": "/form-library/posters/motion/validation.jpg",
+  "ratio": 1.3333333333333333,
+  "exports": [
+   "html"
+  ]
+ }
+]

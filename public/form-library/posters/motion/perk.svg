@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 500" aria-label="Perk" width="1120" height="1000"><defs>
+ <linearGradient id="perk__card_black" x2="0" y2="1"><stop stop-color="#484646"/><stop offset=".42" stop-color="#202022"/><stop offset="1" stop-color="#121011"/></linearGradient>
+ <linearGradient id="perk__card_edge" x2="0" y2="1"><stop stop-color="#777777"/><stop offset=".45" stop-color="#181819"/><stop offset="1" stop-color="#080809"/></linearGradient>
+ <linearGradient id="perk__card_cream" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#e5ded5"/><stop offset=".65" stop-color="#c2b4a9"/><stop offset="1" stop-color="#fffaf2"/></linearGradient>
+ <linearGradient id="perk__card_silver" x1="0" y1="0" x2="1" y2=".1"><stop stop-color="#697273"/><stop offset=".16" stop-color="#f6fcfb"/><stop offset=".36" stop-color="#b5bdbd"/><stop offset=".5" stop-color="#f5fbfa"/><stop offset=".72" stop-color="#7d888a"/><stop offset=".88" stop-color="#f8ffff"/><stop offset="1" stop-color="#6b7678"/></linearGradient>
+ <linearGradient id="perk__card_paper" x2=".2" y2="1"><stop stop-color="#fff8dc"/><stop offset=".35" stop-color="#fffdf1"/><stop offset="1" stop-color="#fffefa"/></linearGradient>
+ <linearGradient id="perk__card_red" x2=".85" y2="1"><stop stop-color="#ff5b1e"/><stop offset=".35" stop-color="#ff3117"/><stop offset="1" stop-color="#8b160b"/></linearGradient>
+ <radialGradient id="perk__card_ember"><stop stop-color="#ffe782"/><stop offset=".4" stop-color="#ff7f20"/><stop offset=".75" stop-color="#ff3212"/><stop offset="1" stop-color="#b6160b"/></radialGradient>
+ <radialGradient id="perk__card_glass" cx=".35" cy=".2" r=".95"><stop stop-color="#ffffff" stop-opacity=".3"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".02"/><stop offset=".82" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity=".28"/></radialGradient>
+ <radialGradient id="perk__card_ruby" cx=".28" cy=".2" r=".8"><stop stop-color="#ffb1a5"/><stop offset=".3" stop-color="#ff4948"/><stop offset=".72" stop-color="#e21634"/><stop offset="1" stop-color="#7b092e"/></radialGradient>
+ <radialGradient id="perk__card_violet" cx=".3" cy=".15"><stop stop-color="#f2c6ff"/><stop offset=".55" stop-color="#ab76ff"/><stop offset="1" stop-color="#4238c1"/></radialGradient>
+ <pattern id="perk__card_dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#fff" opacity=".065"/></pattern>
+ <pattern id="perk__card_knurl" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0H10L0 10Z" fill="#fffaf5"/><path d="M10 0V10H0Z" fill="#b7aaa0"/><path d="M0 0L5 5H0Z" fill="#e4d8ce"/><path d="M10 10L5 5H10Z" fill="#f5ebe4"/></pattern>
+ <pattern id="perk__card_brushed" width="100" height="3" patternUnits="userSpaceOnUse"><path d="M0 1H100" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/></pattern>
+ <filter id="perk__card_shadow" x="-50%" y="-70%" width="200%" height="260%"><feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#1b1615" flood-opacity=".23"/></filter>
+ <filter id="perk__card_smallshadow" x="-50%" y="-50%" width="200%" height="230%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#24180f" flood-opacity=".27"/></filter>
+ <filter id="perk__card_fire" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="13"/></filter>
+ <linearGradient id="perk__card_mint" x2=".7" y2="1"><stop stop-color="#d8f6e9"/><stop offset=".4" stop-color="#9bc8c3"/><stop offset="1" stop-color="#547d7b"/></linearGradient><radialGradient id="perk__card_slotglow"><stop stop-color="#f7d77c" stop-opacity=".6"/><stop offset="1" stop-color="#e9a73a" stop-opacity="0"/></radialGradient></defs><rect width="560" height="500" fill="#29271e"/><text x="280" y="52" font-size="9" fill="#b8ac8e" text-anchor="middle" letter-spacing="1.9" font-family="Arial, sans-serif">SOMETHING GOOD, JUST FOR YOU.</text>
+ <ellipse cx="280" cy="395" rx="151" ry="42" fill="url(#perk__card_slotglow)"/>
+ <g data-part="backCards"><rect x="155" y="110" width="215" height="240" rx="19" transform="rotate(-14 262 230)" fill="#e4cf94" stroke="#f8e9b9"/><rect x="191" y="110" width="215" height="240" rx="19" transform="rotate(13 298 230)" fill="#8d829f" stroke="#c5b8d4"/></g>
+ <g data-part="perkCard"><rect x="171" y="88" width="218" height="274" rx="20" fill="url(#perk__card_mint)" stroke="#d9f6e9" filter="url(#perk__card_shadow)"/>
+ <path d="M192 107H368" stroke="#edfdf0" opacity=".5"/><text x="194" y="125" font-size="9" fill="#f5ffef" letter-spacing="1.6" font-family="Arial, sans-serif">WEEKEND / CLUB</text>
+ <text x="280" y="210" font-size="42" fill="#f7ffec" data-part="perkAmount" text-anchor="middle" font-family="Georgia" font-style="italic">On us.</text>
+ <text x="280" y="244" font-size="15" fill="#efffed" data-part="perkName" text-anchor="middle" font-family="Arial, sans-serif">Your next coffee</text><text x="280" y="325" font-size="8" fill="#e2f6e8" text-anchor="middle" letter-spacing="1.5" font-family="Arial, sans-serif">PULL DOWN TO CLAIM</text>
+ <path d="M274 337L280 343 286 337" stroke="#edffeb" fill="none"/></g>
+ <rect x="175" y="389" width="210" height="14" rx="7" fill="#201b14" stroke="#bc914a"/><path d="M190 400H370" stroke="#f1d17a" opacity=".8"/>
+ <g data-part="perkResult" opacity="0"><text x="280" y="218" font-size="35" fill="#f5e8c2" text-anchor="middle" font-family="Georgia" font-style="italic">Yours to enjoy.</text><text x="280" y="253" font-size="14" fill="#bdae8d" text-anchor="middle" data-part="perkResultLabel" font-family="Arial, sans-serif">Coffee perk activated</text></g></svg>

@@ -6,8 +6,31 @@ import { PlatformSelect, concrete, usePlatform } from '../lib/platform';
 import { IconGrid } from '../components/IconGrid';
 import { MultiSelect, SelectedChips, type MultiOption } from '../components/MultiSelect';
 import { Toolbar, countLabel } from '../components/Toolbar';
+import { useHash } from '../lib/route';
+import { Logos } from './Logos';
+
+/** The Icons | Logos switch, shared by both views so it sits in the same place. */
+export function IconViews({ logos }: { logos: boolean }) {
+  return (
+    <div className="seg-group" role="tablist" aria-label="Icons view">
+      <button role="tab" aria-selected={!logos} data-active={!logos} className="seg" onClick={() => (window.location.hash = '/icons')}>
+        Icons
+      </button>
+      <button role="tab" aria-selected={logos} data-active={logos} className="seg" onClick={() => (window.location.hash = '/icons/logos')}>
+        Logos
+      </button>
+    </div>
+  );
+}
 
 export function Icons() {
+  // #/icons/logos is the brand-mark set; everything else is the Lucide set
+  const logosView = useHash().split('/')[2]?.split('?')[0] === 'logos';
+  if (logosView) return <Logos />;
+  return <LucideIcons />;
+}
+
+function LucideIcons() {
   const { platform: choice } = usePlatform();
   const platform = concrete(choice);
   const [icons, setIcons] = useState<IconEntry[] | null>(null);
@@ -82,6 +105,8 @@ export function Icons() {
           ))}
         </div>
         <MultiSelect label="Type" options={typeOptions} selected={types} onChange={setTypes} placeholder="Search types…" align="right" />
+        {/* last, so the view switch sits in the same place in both views */}
+        <IconViews logos={false} />
       </Toolbar>
 
       <div className="flex flex-col gap-5 p-6">

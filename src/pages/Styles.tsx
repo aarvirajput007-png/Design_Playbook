@@ -9,6 +9,7 @@ import { Toolbar, countLabel } from '../components/Toolbar';
 import { PageHeroContext } from '../layout/AppShell';
 import { MultiSelect } from '../components/MultiSelect';
 import { Combos } from '../styles/Combos';
+import { HomepageGallery } from '../form/HomepageGallery';
 import { FigmaIcon } from '../components/FigmaIcon';
 
 /** Load every kit's Google Fonts once. */
@@ -563,14 +564,14 @@ function KitDetail({ kit, onBack }: { kit: Kit; onBack: () => void }) {
 
 export function Styles() {
   useKitFonts();
-  const [open, setOpen] = useState<string | null>(() => window.location.hash.split('/')[2] ?? null);
+  const [open, setOpen] = useState<string | null>(() => window.location.hash.split('/')[2]?.split('?')[0] ?? null);
   const [query, setQuery] = useState('');
   const [comboQuery, setComboQuery] = useState('');
   const [industries, setIndustries] = useState<string[]>([]);
   const [mode, setMode] = useState<'all' | 'light' | 'dark'>('all');
 
   useEffect(() => {
-    const on = () => setOpen(window.location.hash.split('/')[2] ?? null);
+    const on = () => setOpen(window.location.hash.split('/')[2]?.split('?')[0] ?? null);
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -588,14 +589,19 @@ export function Styles() {
   if (kit) return <KitDetail kit={kit} onBack={() => (window.location.hash = '/styles')} />;
   const views = (
     <div className="seg-group" role="tablist" aria-label="Styles view">
-      <button role="tab" aria-selected={open !== 'combinations'} data-active={open !== 'combinations'} className="seg" onClick={() => (window.location.hash = '/styles')}>
+      <button role="tab" aria-selected={!open} data-active={!open} className="seg" onClick={() => (window.location.hash = '/styles')}>
         Kits
       </button>
       <button role="tab" aria-selected={open === 'combinations'} data-active={open === 'combinations'} className="seg" onClick={() => (window.location.hash = '/styles/combinations')}>
         Colour combinations
       </button>
+      <button role="tab" aria-selected={open === 'homepages'} data-active={open === 'homepages'} className="seg" onClick={() => (window.location.hash = '/styles/homepages')}>
+        Homepage gallery
+      </button>
     </div>
   );
+  // the handed-over homepage designs: Studio edition and the Foundations studies
+  if (open === 'homepages') return <HomepageGallery views={views} />;
   // same toolbar in both views: search on the left (it searches whichever view is open), switch on the right
   if (open === 'combinations')
     return (

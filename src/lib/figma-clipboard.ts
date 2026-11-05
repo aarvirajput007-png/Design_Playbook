@@ -197,7 +197,7 @@ function effectsOf(list: Any[] | undefined): Effect[] {
   for (const e of list ?? []) {
     const visible = e.visible !== false;
     if (e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW')
-      out.push({ id: uid(), type: e.type, visible, x: e.offset?.x ?? 0, y: e.offset?.y ?? 0, blur: e.radius ?? 0, spread: e.spread ?? 0, color: hexOf(e.color), opacity: r2(e.color?.a ?? 1) });
+      out.push({ id: uid(), type: e.type, visible, x: e.offset?.x ?? 0, y: e.offset?.y ?? 0, blur: e.radius ?? 0, spread: e.spread ?? 0, color: hexOf(e.color), opacity: r2(e.color?.a ?? 1), ...(BLEND[e.blendMode] && BLEND[e.blendMode] !== 'normal' ? { blend: BLEND[e.blendMode] } : {}) });
     else if (e.type === 'FOREGROUND_BLUR' || e.type === 'BACKGROUND_BLUR')
       out.push({
         id: uid(),
@@ -211,10 +211,56 @@ function effectsOf(list: Any[] | undefined): Effect[] {
         opacity: 1,
         ...(e.blurOpType === 'PROGRESSIVE' ? { blurType: 'PROGRESSIVE' as const, startBlur: e.startRadius ?? 0, startOffset: { x: e.startOffset?.x ?? 0.5, y: e.startOffset?.y ?? 0 }, endOffset: { x: e.endOffset?.x ?? 0.5, y: e.endOffset?.y ?? 1 } } : {}),
       });
-    else if (e.type === 'NOISE') out.push({ id: uid(), type: 'NOISE', visible, x: 0, y: 0, blur: 0, spread: 0, color: e.color ? hexOf(e.color) : '#000000', opacity: r2(e.color?.a ?? e.opacity ?? 1), amount: r2(e.density ?? 0.5), size: e.noiseSize?.x ?? 2 });
+    else if (e.type === 'NOISE') {
+      // Figma's Mono / Duo / Multi noise; Multi has no colour, only an opacity
+      const kind = e.noiseType === 'DUOTONE' ? 'DUO' : e.noiseType === 'MULTITONE' ? 'MULTI' : 'MONO';
+      out.push({
+        id: uid(),
+        type: 'NOISE',
+        visible,
+        x: 0,
+        y: 0,
+        blur: 0,
+        spread: 0,
+        color: e.color ? hexOf(e.color) : '#000000',
+        opacity: r2(kind === 'MULTI' ? (e.opacity ?? 0.15) : (e.color?.a ?? e.opacity ?? 1)),
+        amount: r2(e.density ?? 0.5),
+        size: e.noiseSize?.x ?? 2,
+        ...(e.noiseSize?.y != null && e.noiseSize.y !== e.noiseSize.x ? { sizeY: e.noiseSize.y } : {}),
+        ...(kind !== 'MONO' ? { noiseType: kind as 'DUO' | 'MULTI' } : {}),
+        ...(kind === 'DUO' && e.secondaryColor ? { color2: hexOf(e.secondaryColor), opacity2: r2(e.secondaryColor.a ?? 1) } : {}),
+        ...(BLEND[e.blendMode] && BLEND[e.blendMode] !== 'normal' ? { blend: BLEND[e.blendMode] } : {}),
+      });
+    } else if (e.type === 'GRAIN' || e.type === 'TEXTURE')
+      out.push({ id: uid(), type: 'TEXTURE', visible, x: 0, y: 0, blur: e.radius ?? 4, spread: 0, color: '#000000', opacity: 1, size: e.noiseSize?.x ?? 0.5, ...(e.noiseSize?.y != null && e.noiseSize.y !== e.noiseSize.x ? { sizeY: e.noiseSize.y } : {}), ...(e.clipToShape ? { clipToShape: true } : {}) });
     else if (e.type === 'GLASS') out.push({ id: uid(), type: 'GLASS', visible, x: 0, y: 0, blur: e.refractionRadius ?? e.radius ?? 12, spread: 0, color: '#ffffff', opacity: r2(e.specularIntensity ?? 0.2), size: r2(e.refractionIntensity ?? 0.5) });
   }
   return out;
+}
+
+/** Figma's stroke settings on a pasted layer: dashes, cap, join, miter, dynamic; the Board's own (width profile,
+ *  brush, custom dashes) come back from plugin data as they were. */
+function strokeSettingsOf(nc: Any, n: BNode) {
+  const dash: number[] = Array.isArray(nc.dashPattern) ? nc.dashPattern.filter((v: number) => Number.isFinite(v)) : [];
+  if (dash.length) {
+    n.strokeStyle = dash.length === 2 ? 'DASHED' : 'CUSTOM';
+    n.strokeDashes = dash.map(r2);
+  }
+  if (nc.strokeCap === 'ROUND' || nc.strokeCap === 'SQUARE') n.strokeCap = nc.strokeCap;
+  if ((nc.strokeJoin === 'ROUND' || nc.strokeJoin === 'BEVEL') && n.type !== 'LINE') n.strokeJoin = nc.strokeJoin;
+  if (typeof nc.miterLimit === 'number' && nc.miterLimit > 1 && Math.abs(nc.miterLimit - 4) > 0.01) n.strokeMiter = r2((2 * Math.asin(1 / nc.miterLimit) * 180) / Math.PI);
+  if (nc.dynamicStrokeSettings) {
+    const d = nc.dynamicStrokeSettings;
+    n.strokeMode = 'DYNAMIC';
+    n.strokeDynamic = { frequency: r2(d.frequency ?? 0.75), wiggle: r2(d.wiggle ?? 0.3), smoothen: r2(d.smoothen ?? 0.5) };
+  }
+  const p = (nc.pluginData ?? []).find((x: Any) => x.pluginID === 'form' && x.key === 'stroke');
+  if (p?.value)
+    try {
+      Object.assign(n, JSON.parse(p.value));
+    } catch {
+      /* not ours */
+    }
 }
 
 /** Effects the Board sent through plugin data (beautiful shadows and the like) come back as themselves. */
@@ -439,10 +485,17 @@ function convert(ncIn: Any, parentId: string, parentNc: Any | null, ctx: Ctx, in
     else n.radius = rr[0];
   }
   if (nc.borderStrokeWeightsIndependent) {
-    const ws = [nc.borderTopWeight, nc.borderRightWeight, nc.borderBottomWeight, nc.borderLeftWeight].map((v) => v ?? 0);
+    // Figma's individual strokes: a weight per side (a hidden side has none)
+    const ws = [
+      nc.borderTopHidden ? 0 : nc.borderTopWeight,
+      nc.borderRightHidden ? 0 : nc.borderRightWeight,
+      nc.borderBottomHidden ? 0 : nc.borderBottomWeight,
+      nc.borderLeftHidden ? 0 : nc.borderLeftWeight,
+    ].map((v) => v ?? 0) as [number, number, number, number];
     n.strokeWeight = Math.max(...ws);
-    if (ws.some((v) => v !== ws[0])) ctx.notes.add('per-side stroke weights use the largest side (the Board has one stroke weight)');
+    n.strokeSides = ws;
   }
+  strokeSettingsOf(nc, n);
 
   // auto layout on this frame
   if (nc.stackMode === 'HORIZONTAL' || nc.stackMode === 'VERTICAL') {

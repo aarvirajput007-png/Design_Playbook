@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SwatchPopover } from './ColorPicker';
+import { Clock, Spline } from 'lucide-react';
+import { EASINGS } from './proto';
 import { ChevronDown, ChevronRight, Hash, Link2, Maximize2, Minimize2, MoreHorizontal, PanelLeft, Pencil, Plus, Search, ToggleRight, Type, Unlink, X } from 'lucide-react';
 import type { EditorCtx } from './actions';
 import { uid } from './doc';
@@ -8,9 +10,10 @@ import { VariablePicker, VarIcon } from './VarPicker';
 import { SCOPES, codeName, exportMode, groupOf, importMode, isAlias, isColor, leafOf, type ColorValue, type VarStore, type VarType, type VarValue, type Variable } from './vars';
 import { download } from './exporter';
 
-const TYPE_LABEL: Record<VarType, string> = { COLOR: 'Color', FLOAT: 'Number', STRING: 'String', BOOLEAN: 'Boolean' };
-const TYPE_ICON = { COLOR: null, FLOAT: Hash, STRING: Type, BOOLEAN: ToggleRight } as const;
-const DEFAULT_VALUE: Record<VarType, VarValue> = { COLOR: { c: '#000000', a: 1 }, FLOAT: 0, STRING: '', BOOLEAN: false };
+const TYPE_LABEL: Record<VarType, string> = { COLOR: 'Color', FLOAT: 'Number', STRING: 'String', BOOLEAN: 'Boolean', TIMING: 'Timing', EASING: 'Easing' };
+const TYPE_ICON = { COLOR: null, FLOAT: Hash, STRING: Type, BOOLEAN: ToggleRight, TIMING: Clock, EASING: Spline } as const;
+// Figma's defaults for a new variable: white, 0, "String value", false, 0ms, Ease in
+const DEFAULT_VALUE: Record<VarType, VarValue> = { COLOR: { c: '#FFFFFF', a: 1 }, FLOAT: 0, STRING: 'String value', BOOLEAN: false, TIMING: 0, EASING: 'EASE_IN' };
 
 type Menu = { x: number; y: number; items: ({ label: string; run: () => void; danger?: boolean } | '-')[] };
 
@@ -104,7 +107,7 @@ export function VariablesView({ ctx, close, startWithKits }: { ctx: EditorCtx; c
     let k = 2;
     while (store.vars.some((v) => v.collection === col.id && v.name === name)) name = `${base}${TYPE_LABEL[type].toLowerCase()}-${k++}`;
     const id = `v-${uid()}`;
-    editVars((s) => s.vars.push({ id, collection: col.id, name, type, values: Object.fromEntries(col.modes.map((m) => [m.id, DEFAULT_VALUE[type]])), scopes: type === 'BOOLEAN' ? [] : ['ALL'] }));
+    editVars((s) => s.vars.push({ id, collection: col.id, name, type, values: Object.fromEntries(col.modes.map((m) => [m.id, DEFAULT_VALUE[type]])), scopes: type === 'BOOLEAN' || type === 'TIMING' || type === 'EASING' ? [] : ['ALL'] }));
     setSel([id]);
     setRenaming(id);
   };
@@ -301,7 +304,7 @@ export function VariablesView({ ctx, close, startWithKits }: { ctx: EditorCtx; c
   const W = { name: 260, mode: 210 };
 
   return (
-    <div {...(mini ? {} : { 'data-board-modal': '' })} className={`${shell} flex flex-col overflow-hidden bg-[#1E1E1E] text-white shadow-2xl ring-1 ring-black/50`} onPointerDown={(e) => e.stopPropagation()}>
+    <div data-vars-shell {...(mini ? {} : { 'data-board-modal': '' })} className={`${shell} flex flex-col overflow-hidden bg-[#1E1E1E] text-white shadow-2xl ring-1 ring-black/50`} onPointerDown={(e) => e.stopPropagation()}>
       {/* header */}
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-[#2f2f2f] px-3">
         <button className="grid size-8 place-items-center rounded-md text-[#b3b3b3] hover:bg-[#2c2c2c]" title="Toggle sidebar" onClick={() => setSidebar((x) => !x)}>
@@ -467,7 +470,7 @@ export function VariablesView({ ctx, close, startWithKits }: { ctx: EditorCtx; c
                       {vars
                         .filter((v) => groupOf(v.name) === g)
                         .map((v) => (
-                          <tr key={v.id} className="group" style={{ background: sel.includes(v.id) ? 'rgba(13,153,255,0.16)' : undefined }} onContextMenu={(e) => rowMenu(e, v)}>
+                          <tr key={v.id} data-var-row={v.id} className="group" style={{ background: sel.includes(v.id) ? 'rgba(13,153,255,0.16)' : undefined }} onContextMenu={(e) => rowMenu(e, v)}>
                             <td className="h-10 border-b border-[#262626] px-3" onClick={(e) => clickRow(e, v)} onDoubleClick={() => setRenaming(v.id)}>
                               <span className="flex items-center gap-2">
                                 {v.type === 'COLOR' ? <VarIcon v={v} store={store} ctx={{ [col.id]: col.modes[0].id }} /> : (() => { const I = TYPE_ICON[v.type]!; return <I size={13} className="text-[#9a9a9a]" />; })()}
@@ -672,6 +675,27 @@ function ValueCell({ store, v, mode, onChange, onAlias }: { store: VarStore; v: 
         {raw ? 'True' : 'False'}
       </button>
     );
+  if (v.type === 'EASING') {
+    const cur = EASINGS.find((e) => e.id === raw) ?? EASINGS.find((e) => e.id === 'EASE_IN')!;
+    return (
+      <span className="group/n flex h-7 items-center gap-1.5 rounded-md px-1.5 hover:bg-[#2c2c2c]">
+        <Spline size={12} className="shrink-0 text-[#9a9a9a]" />
+        <select data-easing-value className="min-w-0 flex-1 cursor-pointer appearance-none bg-transparent text-[12px] text-white outline-none" value={cur.id} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.stopPropagation()}>
+          {EASINGS.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.label}
+            </option>
+          ))}
+        </select>
+      </span>
+    );
+  }
+  if (v.type === 'TIMING')
+    return (
+      <span className="group/n flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-[#2c2c2c]">
+        <CommitInput className="w-full" value={`${typeof raw === 'number' ? raw : 0}ms`} onCommit={(x) => onChange(isNaN(parseFloat(x)) ? 0 : Math.max(0, Math.round(parseFloat(x) * (/s$/i.test(x.trim()) && !/ms$/i.test(x.trim()) ? 1000 : 1))))} />
+      </span>
+    );
   return (
     <span className="group/n flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-[#2c2c2c]">
       <CommitInput className="w-full" value={String(raw ?? '')} onCommit={(x) => onChange(v.type === 'FLOAT' ? (isNaN(parseFloat(x)) ? 0 : Math.round(parseFloat(x) * 100) / 100) : x)} />
@@ -752,118 +776,223 @@ function ContextMenu({ menu, close }: { menu: Menu; close: () => void }) {
   );
 }
 
-/** Edit variable: name, description, values per mode, scopes, code syntax, hide from publishing (one or many). */
+/** Figma's "Edit variable" dialog: a floating card beside the row with Details / Scope tabs (one or many). */
 function EditPanel({ store, editing, close, editVars, onAlias }: { store: VarStore; editing: string; close: () => void; editVars: (fn: (s: VarStore) => void) => void; onAlias: (v: Variable, mode: string, x: number, y: number) => void }) {
   const ids = editing.startsWith('bulk:') ? editing.slice(5).split(',') : [editing];
   const vs = ids.map((id) => store.vars.find((v) => v.id === id)).filter((v): v is Variable => !!v);
-  const [tab, setTab] = useState<'edit' | 'scope'>('edit');
+  const [tab, setTab] = useState<'details' | 'scope'>('details');
+  const [platformMenu, setPlatformMenu] = useState(false);
+  // code platforms are added one at a time (Figma's Code syntax +); those with a value show
+  const [shown, setShown] = useState<('WEB' | 'ANDROID' | 'iOS')[]>([]);
+  const [pos, setPos] = useState<{ top: number; right: number }>({ top: 140, right: 16 });
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // beside the row being edited, inside the table's right edge (Figma)
+    const row = document.querySelector<HTMLElement>(`[data-var-row="${ids[0]}"]`);
+    const r = row?.getBoundingClientRect();
+    const h = ref.current?.offsetHeight ?? 360;
+    const top = r ? Math.max(8, Math.min(r.bottom - 8, window.innerHeight - h - 8)) : 140;
+    const right = r ? Math.max(8, window.innerWidth - r.right + 2) : 16;
+    setPos({ top, right });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing, tab]);
+  // a click outside closes it — but not one in a popover it opened (colour, alias)
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (!t || ref.current?.contains(t)) return;
+      const f = t.closest('.fixed');
+      if (f && !f.hasAttribute('data-vars-shell')) return;
+      close();
+    };
+    window.addEventListener('pointerdown', down, true);
+    return () => window.removeEventListener('pointerdown', down, true);
+  }, [close]);
   if (!vs.length) return null;
   const v = vs[0];
   const bulk = vs.length > 1;
   const col = store.collections.find((c) => c.id === v.collection)!;
   const sameType = vs.every((x) => x.type === v.type);
   const scopes = sameType ? SCOPES[v.type] : [];
-  const all = vs.every((x) => x.scopes.includes('ALL'));
+  const has = (x: Variable, id: string) => x.scopes.includes('ALL') || x.scopes.includes(id);
+  const on = (id: string) => vs.every((x) => has(x, id));
+  const all = vs.every((x) => x.scopes.includes('ALL') || (scopes.length > 0 && scopes.every((sc) => x.scopes.includes(sc.id))));
+  const none = vs.every((x) => !x.scopes.length);
   const setScopes = (fn: (cur: string[]) => string[]) => editVars((s) => ids.forEach((id) => { const x = s.vars.find((y) => y.id === id)!; x.scopes = fn(x.scopes); }));
+  // a child stays editable while "all" is on: unticking one expands ALL into the rest (Figma: the master turns mixed)
+  const toggle = (ids_: string[], checked: boolean) =>
+    setScopes((cur) => {
+      const expanded = cur.includes('ALL') ? scopes.map((sc) => sc.id) : cur;
+      const next = checked ? [...new Set([...expanded, ...ids_])] : expanded.filter((x) => !ids_.includes(x));
+      return scopes.length && scopes.every((sc) => next.includes(sc.id)) ? ['ALL'] : next;
+    });
+  const platforms = [...new Set([...shown, ...(['WEB', 'ANDROID', 'iOS'] as const).filter((p) => vs.some((x) => x.codeSyntax?.[p]))])];
+  const pName = (p: 'WEB' | 'ANDROID' | 'iOS') => (p === 'WEB' ? 'Web' : p === 'ANDROID' ? 'Android' : 'iOS');
+  const fillIds = ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL'];
+  const Check = ({ checked, mixed, onChange, children, indent, testid }: { checked: boolean; mixed?: boolean; onChange: (c: boolean) => void; children: ReactNode; indent?: boolean; testid?: string }) => (
+    <label className={`flex h-8 items-center gap-2.5 ${indent ? 'pl-6' : ''}`} data-scope={testid}>
+      <input
+        type="checkbox"
+        className="size-[14px] accent-[#0D99FF]"
+        checked={checked && !mixed}
+        ref={(el) => {
+          if (el) el.indeterminate = !!mixed;
+        }}
+        onChange={(e) => onChange(mixed ? true : e.target.checked)}
+      />
+      {children}
+    </label>
+  );
   return (
-    <aside className="w-[320px] shrink-0 overflow-y-auto border-l border-[#2f2f2f] bg-[#232323]">
-      <div className="flex h-11 items-center border-b border-[#2f2f2f] px-3">
-        <span className="text-[13px] font-semibold">{bulk ? `Edit ${vs.length} variables` : 'Edit variable'}</span>
-        <button className="ml-auto grid size-7 place-items-center rounded-md hover:bg-[#2c2c2c]" onClick={close} aria-label="Close">
-          <X size={14} />
-        </button>
-      </div>
-      <div className="flex gap-1 border-b border-[#2f2f2f] px-3 py-2">
-        {(['edit', 'scope'] as const).map((t) => (
-          <button key={t} className="h-7 rounded-md px-2.5 text-[12px] capitalize" style={{ background: tab === t ? '#383838' : undefined, color: tab === t ? '#fff' : '#9a9a9a' }} onClick={() => setTab(t)}>
-            {t}
+    <>
+      <div
+        ref={ref}
+        data-var-edit
+        role="dialog"
+        aria-label={bulk ? `Edit ${vs.length} variables` : 'Edit variable'}
+        className="fixed z-[91] w-[280px] overflow-hidden rounded-[13px] bg-[#2c2c2c] text-[12px] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40"
+        style={{ top: pos.top, right: pos.right }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') close();
+        }}
+      >
+        <div className="flex h-10 items-center gap-1 border-b border-[#3a3a3a] px-2">
+          {(['details', 'scope'] as const).map((t) => (
+            <button key={t} data-var-tab={t} className="h-6 rounded-[5px] px-2 text-[11.5px] font-medium" style={{ background: tab === t ? '#3a3a3a' : undefined, color: tab === t ? '#fff' : '#9a9a9a' }} onClick={() => setTab(t)}>
+              {t === 'details' ? 'Details' : 'Scope'}
+            </button>
+          ))}
+          <button className="ml-auto grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={close} aria-label="Close">
+            <X size={14} />
           </button>
-        ))}
-      </div>
-      {tab === 'edit' ? (
-        <div className="flex flex-col gap-4 p-3 text-[12px]">
-          {!bulk && (
-            <>
-              <Field label="Name">
-                <CommitInput className="h-8 w-full rounded-md bg-[#2c2c2c] px-2" value={v.name} onCommit={(x) => x.trim() && editVars((s) => (s.vars.find((y) => y.id === v.id)!.name = x.split('/').map((p) => p.trim()).filter(Boolean).join('/')))} />
-              </Field>
-              <Field label="Description">
-                <textarea
-                  className="min-h-[56px] w-full resize-none rounded-md bg-[#2c2c2c] p-2 text-[12px] text-white outline-none focus:ring-1 focus:ring-[#0D99FF]"
-                  defaultValue={v.description ?? ''}
-                  key={v.id}
-                  placeholder="How should this variable be used?"
-                  onKeyDown={(e) => e.stopPropagation()}
-                  onBlur={(e) => editVars((s) => (s.vars.find((y) => y.id === v.id)!.description = e.currentTarget.value.trim() || undefined))}
-                />
-              </Field>
-              <Field label="Values">
-                <div className="flex flex-col gap-1">
-                  {col.modes.map((m) => (
-                    <div key={m.id} className="grid grid-cols-[80px_1fr] items-center gap-2">
-                      <span className="truncate text-[#9a9a9a]">{m.name}</span>
-                      <ValueCell store={store} v={v} mode={m.id} onChange={(val) => editVars((s) => (s.vars.find((y) => y.id === v.id)!.values[m.id] = val))} onAlias={(x, y) => onAlias(v, m.id, x, y)} />
-                    </div>
-                  ))}
-                </div>
-              </Field>
-              <Field label="Code syntax">
-                <div className="flex flex-col gap-1.5">
-                  {(['WEB', 'ANDROID', 'iOS'] as const).map((p) => (
-                    <div key={p} className="grid grid-cols-[64px_1fr] items-center gap-2">
-                      <span className="text-[#9a9a9a]">{p === 'WEB' ? 'Web' : p === 'ANDROID' ? 'Android' : 'iOS'}</span>
-                      <CommitInput
-                        className="h-7 w-full rounded-md bg-[#2c2c2c] px-2 font-mono text-[11px]"
-                        value={v.codeSyntax?.[p] ?? ''}
-                        onCommit={(x) => editVars((s) => { const y = s.vars.find((z) => z.id === v.id)!; y.codeSyntax = { ...(y.codeSyntax ?? {}), [p]: x.trim() || undefined }; })}
-                      />
-                    </div>
-                  ))}
-                  <div className="rounded-md bg-[#1a1a1a] px-2 py-1.5 font-mono text-[10.5px] leading-relaxed text-[#9a9a9a]">
-                    {codeName(v, 'WEB')}
-                    <br />
-                    {codeName(v, 'ANDROID')}
-                    <br />
-                    {codeName(v, 'iOS')}
-                  </div>
-                </div>
-              </Field>
-            </>
-          )}
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={vs.every((x) => x.hidden)} onChange={(e) => editVars((s) => ids.forEach((id) => (s.vars.find((y) => y.id === id)!.hidden = e.target.checked || undefined)))} />
-            Hide from publishing
-          </label>
         </div>
-      ) : (
-        <div className="flex flex-col gap-2 p-3 text-[12px]">
-          {!sameType || v.type === 'BOOLEAN' ? (
-            <div className="text-[#9a9a9a]">{!sameType ? 'Select variables of one type to edit scope.' : 'Boolean variables can be used on layer visibility.'}</div>
-          ) : (
-            <>
-              <div className="text-[#9a9a9a]">Show this variable when applying to:</div>
-              <label className="flex items-center gap-2 font-medium">
-                <input type="checkbox" checked={all} onChange={(e) => setScopes(() => (e.target.checked ? ['ALL'] : []))} /> Show in all supported properties
-              </label>
-              <div className="flex flex-col gap-1.5 pl-5">
-                {scopes.map((sc) => (
-                  <label key={sc.id} className="flex items-center gap-2" style={{ opacity: all ? 0.5 : 1 }}>
-                    <input
-                      type="checkbox"
-                      disabled={all}
-                      checked={all || vs.every((x) => x.scopes.includes(sc.id))}
-                      onChange={(e) => setScopes((cur) => (e.target.checked ? [...new Set([...cur.filter((x) => x !== 'ALL'), sc.id])] : cur.filter((x) => x !== sc.id)))}
-                    />
-                    {sc.label}
-                  </label>
+        {tab === 'details' ? (
+          <div className="flex flex-col">
+            {!bulk && (
+              <div className="flex flex-col gap-2 border-b border-[#3a3a3a] px-4 py-3">
+                <div className="grid grid-cols-[84px_1fr] items-center gap-2">
+                  <span className="text-[#b3b3b3]">Name</span>
+                  <CommitInput className="h-7 w-full rounded-[5px] border border-[#444] px-2" value={v.name} onCommit={(x) => x.trim() && editVars((s) => (s.vars.find((y) => y.id === v.id)!.name = x.split('/').map((p) => p.trim()).filter(Boolean).join('/')))} />
+                </div>
+                <div className="grid grid-cols-[84px_1fr] items-center gap-2">
+                  <span className="text-[#b3b3b3]">Description</span>
+                  <textarea
+                    rows={1}
+                    className="min-h-[28px] w-full resize-none rounded-[5px] border border-[#444] bg-transparent px-2 py-1 text-[12px] text-white outline-none focus:border-[#0D99FF]"
+                    defaultValue={v.description ?? ''}
+                    key={v.id}
+                    placeholder="How to use this variable"
+                    onKeyDown={(e) => e.stopPropagation()}
+                    onBlur={(e) => editVars((s) => (s.vars.find((y) => y.id === v.id)!.description = e.currentTarget.value.trim() || undefined))}
+                  />
+                </div>
+              </div>
+            )}
+            {!bulk && (
+              <div className="flex flex-col gap-1 border-b border-[#3a3a3a] px-4 py-3">
+                <div className="mb-1 font-semibold">Values</div>
+                {col.modes.map((m) => (
+                  <div key={m.id} className="grid grid-cols-[84px_1fr] items-center gap-2">
+                    <span className="truncate text-[#b3b3b3]">{m.name}</span>
+                    <ValueCell store={store} v={v} mode={m.id} onChange={(val) => editVars((s) => (s.vars.find((y) => y.id === v.id)!.values[m.id] = val))} onAlias={(x, y) => onAlias(v, m.id, x, y)} />
+                  </div>
                 ))}
               </div>
-              {!all && vs.every((x) => !x.scopes.length) && <div className="rounded-md bg-[#3a2e10] px-2 py-1.5 text-[11.5px] text-[#FBC56B]">No scopes: this variable won’t appear in any picker (useful for primitives that only feed aliases).</div>}
-            </>
-          )}
-        </div>
-      )}
-    </aside>
+            )}
+            {!bulk && (
+              <div className="relative flex flex-col gap-1.5 border-b border-[#3a3a3a] px-4 py-3">
+                <div className="flex items-center">
+                  <span className="font-semibold">Code syntax</span>
+                  <button data-code-add className="ml-auto grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white disabled:opacity-30" disabled={platforms.length === 3} title="Add code syntax" onClick={() => setPlatformMenu((o) => !o)}>
+                    <Plus size={14} />
+                  </button>
+                </div>
+                {platformMenu && (
+                  <div className="absolute right-3 top-10 z-10 w-[140px] rounded-lg bg-[#1e1e1e] py-1 shadow-2xl ring-1 ring-black/50">
+                    {(['WEB', 'ANDROID', 'iOS'] as const)
+                      .filter((p) => !platforms.includes(p))
+                      .map((p) => (
+                        <button key={p} className="flex h-7 w-full items-center px-3 text-left hover:bg-[#0D99FF]" onClick={() => (setPlatformMenu(false), setShown((x) => [...x, p]))}>
+                          {pName(p)}
+                        </button>
+                      ))}
+                  </div>
+                )}
+                {platforms.map((p) => (
+                  <div key={p} data-code-platform={p} className="grid grid-cols-[64px_1fr_24px] items-center gap-2">
+                    <span className="text-[#b3b3b3]">{pName(p)}</span>
+                    <CommitInput
+                      className="h-7 w-full rounded-[5px] border border-[#444] px-2 font-mono text-[11px]"
+                      value={v.codeSyntax?.[p] ?? ''}
+                      onCommit={(x) => editVars((s) => { const y = s.vars.find((z) => z.id === v.id)!; y.codeSyntax = { ...(y.codeSyntax ?? {}), [p]: x.trim() || undefined }; })}
+                    />
+                    <button
+                      className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white"
+                      title={`Remove ${pName(p)}`}
+                      onClick={() => {
+                        setShown((x) => x.filter((y) => y !== p));
+                        editVars((s) => { const y = s.vars.find((z) => z.id === v.id)!; if (y.codeSyntax) { delete y.codeSyntax[p]; if (!Object.keys(y.codeSyntax).length) y.codeSyntax = undefined; } });
+                      }}
+                    >
+                      <span className="block h-px w-2.5 bg-current" />
+                    </button>
+                  </div>
+                ))}
+                {platforms.length > 0 && <div className="truncate font-mono text-[10.5px] text-[#8c8c8c]">{platforms.map((p) => codeName(v, p)).join(' · ')}</div>}
+              </div>
+            )}
+            <label className="flex h-11 items-center gap-2.5 px-4">
+              <input type="checkbox" className="size-[14px] accent-[#0D99FF]" checked={vs.every((x) => x.hidden)} onChange={(e) => editVars((s) => ids.forEach((id) => (s.vars.find((y) => y.id === id)!.hidden = e.target.checked || undefined)))} />
+              Hide from publishing
+            </label>
+          </div>
+        ) : (
+          <div className="flex flex-col px-4 py-3">
+            {!sameType || !scopes.length ? (
+              <div className="py-1 text-[#9a9a9a]">{!sameType ? 'Select variables of one type to edit scope.' : v.type === 'BOOLEAN' ? 'Boolean variables can be used on layer visibility.' : `${TYPE_LABEL[v.type]} variables are used in prototype transitions.`}</div>
+            ) : (
+              <>
+                <div className="mb-1 font-semibold">{TYPE_LABEL[v.type]} scope</div>
+                <Check testid="ALL" checked={all} mixed={!all && !none} onChange={(c) => setScopes(() => (c ? ['ALL'] : []))}>
+                  Show in all supported properties
+                </Check>
+                {v.type === 'COLOR' ? (
+                  <>
+                    <Check testid="FILL" checked={fillIds.every(on)} mixed={!fillIds.every(on) && fillIds.some(on)} onChange={(c) => toggle(fillIds, c)}>
+                      Fill
+                    </Check>
+                    {[
+                      ['FRAME_FILL', 'Frame'],
+                      ['SHAPE_FILL', 'Shape'],
+                      ['TEXT_FILL', 'Text'],
+                    ].map(([id, label]) => (
+                      <Check key={id} testid={id} indent checked={on(id)} onChange={(c) => toggle([id], c)}>
+                        {label}
+                      </Check>
+                    ))}
+                    <Check testid="STROKE_COLOR" checked={on('STROKE_COLOR')} onChange={(c) => toggle(['STROKE_COLOR'], c)}>
+                      Stroke
+                    </Check>
+                    <Check testid="EFFECT_COLOR" checked={on('EFFECT_COLOR')} onChange={(c) => toggle(['EFFECT_COLOR'], c)}>
+                      Effects
+                    </Check>
+                  </>
+                ) : (
+                  scopes.map((sc) => (
+                    <Check key={sc.id} testid={sc.id} checked={on(sc.id)} onChange={(c) => toggle([sc.id], c)}>
+                      {sc.label}
+                    </Check>
+                  ))
+                )}
+                {none && <div className="mt-2 rounded-md bg-[#3a2e10] px-2 py-1.5 text-[11.5px] text-[#FBC56B]">No scopes: this variable won’t appear in any picker (useful for primitives that only feed aliases).</div>}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 

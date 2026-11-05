@@ -1,0 +1,175 @@
+{
+  "families": [
+    {
+      "id": "fam-desk",
+      "name": "Desk",
+      "for": "Finance app",
+      "sheet": {
+        "intent": "Calm, warm desk objects for a markets app: chunky soft-cornered shapes cut from paper and laid on a sand-coloured pebble, one amber mark that says what changed. It should feel friendly the way a good stationery set does, and sit next to a live ₹ quote in Plex Mono without looking like it came from a kids' app.",
+        "traits": [
+          "The pebble: every piece sits on the same sand ground plate, exact path M40 16 H126 A20 20 0 0 1 146 36 V80 A28 28 0 0 1 118 108 H32 A18 18 0 0 1 14 90 V42 A26 26 0 0 1 40 16 Z (asymmetric corners 26/20/28/18). Never redrawn, resized or moved; it is the family's signature.",
+          "Chunky and soft: objects are fat, simple product shapes (quote rows, tickets, pages, clock, bell, cards) with big corner radii. Objects 40 units or wider use r=6, 16–40 units use r=4, under 16 use r=2 or are fully round; bars and pills are fully rounded. No sharp corners anywhere.",
+          "Cut-paper slab: every raised object has a 3-unit thickness edge, the same silhouette offset straight down (0,+3) and drawn beneath it: muted under paper/glow faces, ink under primary faces. This is the only depth cue.",
+          "One tilt: the focal object may be rotated exactly −6° around its own centre; everything else is square to the artboard. Never another angle, never two tilted objects.",
+          "One amber mark per piece: the state of the screen (plus, waiting bell, tick, sun) is the only amber area, ≤10% of the artboard, always sitting on paper, never on primary or directly on sand.",
+          "Lines, not outlines: chart lines, threshold dashes, clock hands, link loops, tick and plus are single open paths, stroke-width 3, round caps and joins, in ink or primary (paper only when inside an amber or primary disc). Filled shapes never get an outline.",
+          "Blank skeleton content: text and numbers inside objects are glow bars 4 units tall, r=2, on paper faces only (or paper bars on primary). Emptiness is shown by blank bars, never by a missing object.",
+          "Shared floor and scale: slabs of the main objects rest on y=96; the focal object spans 56–80 units wide; at most one focal + two supporting objects; nothing smaller than 4 units.",
+          "Two grounds, one artwork: on light surfaces the pebble is Sand #efe6d8; on dark app surfaces (#0f1a24) only the pebble fill swaps to Night #1c2a36 so the tile stops being the brightest thing beside live prices. To survive the swap, nothing in ink or primary line work sits directly on the pebble (ink is 1.1:1 on Night): lines that cross open pebble are muted, or sit on a paper face."
+        ],
+        "palette": [
+          {
+            "hex": "#fbf7f0",
+            "role": "Paper: faces of paper objects (quote rows, tickets, pages, clock face, cards). The warm light."
+          },
+          {
+            "hex": "#efe6d8",
+            "role": "Sand: the pebble ground plate only, once per piece. Never an object fill. On dark app surfaces the pebble alone swaps to Night #1c2a36 (a mode token for the same role, not a new colour); nothing else changes."
+          },
+          {
+            "hex": "#d9e8fa",
+            "role": "Glow (kit glow): skeleton bars and secondary panels on paper or primary. Never directly on sand (1.01:1)."
+          },
+          {
+            "hex": "#0b5aa5",
+            "role": "Primary (kit primary): the focal object's body or the one key line (chart line, clock rim). At most ~25% of the artboard."
+          },
+          {
+            "hex": "#b7791f",
+            "role": "Amber (kit accent): the single meaning mark (plus, bell, tick, sun). On paper only (3.41:1); never touching primary (1.91:1)."
+          },
+          {
+            "hex": "#5b6b79",
+            "role": "Muted (kit muted): slabs under paper and glow faces; secondary resting lines (the flat, closed price line)."
+          },
+          {
+            "hex": "#13222e",
+            "role": "Ink (kit ink): line work (hands, dashes, link loops) and slabs under primary faces. Never a large filled area."
+          }
+        ],
+        "construction": "Artboard viewBox 0 0 160 120, transparent outside the pebble. Layer order, bottom to top, as named groups: ground (the pebble path, exactly as given), then for each object back-to-front: <object>-slab, <object>-face, <object>-detail (skeleton bars, rims, lines), then mark (the amber state mark) last. Objects may cross the pebble's edge by up to 8 units on one side only (one per piece at most). Depth = the 3-unit straight-down slab and overlap only: no cast shadows, no floor ellipses, no perspective, isometric or 3D, no highlights. Simplify each object to its silhouette plus at most 3 interior details; if a detail is under 4 units at 160×120 it goes. Path budget: 10–24 paths per piece, hard cap 28 (the pebble counts as one); never add a shape to reach a count, the side-by-side weight check decides sparseness. The amber mark is printed on its paper face: no slab of its own, and it tilts with the object it sits on. Strokes are 3 units (dashes 4 on 4 gap), round caps and joins; everything else is a filled path. Chart lines are level or gentle (no segment steeper than 15°) and end in a primary dot r=3.5. All fills are solid palette hexes from this sheet: no opacity, no gradients, no filters, no masks, no clip-paths, no text, no <image>.",
+        "light": "Even, from straight above, the same on every piece. It shows only as the 3-unit slab under each raised object. No highlights, sheens, glows, rim light or tonal shading; one flat colour per face.",
+        "texture": "Flat. Solid fills of the seven palette colours only. No grain, noise, hatching, halftone, paper texture, brush edges or wobble; the hand-made warmth comes from the asymmetric pebble and the single −6° tilt, not from rough edges.",
+        "meaning": "Each piece shows what the screen's feature is for, built from the product's own objects (a quote row, a price line, an order ticket, a news page, a clock), and the amber mark shows the state the user is in: an invitation (plus), a quiet wait (bell on the line), a finished act (tick), the day's end (sun low on the line). The meaning must read in under a second at 120×90 with the amber mark covered too: the object explains the feature, the mark explains the moment. Charts never claim a direction: level or gentle, primary or muted, never gain/loss. Success means done, never made money.",
+        "never": [
+          "Faces, eyes, mouths, limbs or expressions on anything; mascots, animals, people, hands",
+          "Any green or red, or hues near them (roughly 0–15° and 100–160°); the gain #0e9150 and loss #d6382e are off limits",
+          "Up or down arrows, steep or rising/falling chart lines, anything implying profit, returns, or a recommendation to buy",
+          "Coins, money bags, notes, rockets, trophies, piggy banks, bulls/bears, sparkles, stars, rainbows",
+          "Text, numbers, ₹ signs, letters, logos, exchange or broker or bank marks",
+          "Gradients, opacity, blur, filters, drop shadows, glows, textures, <image> or any raster",
+          "Outlines around filled shapes, or any stroke width other than 3",
+          "Perspective, isometric or 3D rendering; cast shadows or floor ellipses",
+          "More than one tilted object, or any tilt other than −6°",
+          "More than one amber mark (exception: the first-trade piece may add up to 4 small amber/primary confetti marks, each ≤4 units)",
+          "Scalloped petals, blob creatures, googly eyes, thick dark cartoon outlines, dense scenes, foliage (the references' own drawings)",
+          "A colour outside the seven, or a pebble that is redrawn, resized or moved",
+          "Ink or primary line work, dots or confetti drawn directly on the pebble (they disappear on the dark ground)"
+        ]
+      },
+      "refs": [
+        "ref-mw3nurlv-289.png",
+        "ref-mw3nurlx-287.png"
+      ],
+      "by": "Noor",
+      "createdAt": "2026-11-05T14:52:29.668Z",
+      "updatedAt": "2026-11-05T16:06:27.726Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "il-desk-01",
+      "family": "fam-desk",
+      "name": "Empty watchlist",
+      "meaning": "Two blank quote rows with level sparklines and a third row being laid on top with an amber plus; the empty Watchlist tab and the My Watchlist card on Markets home.",
+      "file": "desk-01-empty-watchlist.svg",
+      "w": 160,
+      "h": 120,
+      "score": 9,
+      "by": "Jules",
+      "request": "ir-mw3nusu0",
+      "createdAt": "2026-11-05T16:06:27.726Z"
+    },
+    {
+      "id": "il-desk-02",
+      "family": "fam-desk",
+      "name": "No alerts yet",
+      "meaning": "A chart card where a gentle price line sits below a dashed threshold with a quiet amber bell waiting at its end; the empty Price alerts screen and desktop alerts panel.",
+      "file": "desk-02-no-alerts.svg",
+      "w": 160,
+      "h": 120,
+      "score": 9,
+      "by": "Jules",
+      "request": "ir-mw3nusu0",
+      "createdAt": "2026-11-05T16:06:27.726Z"
+    },
+    {
+      "id": "il-desk-03",
+      "family": "fam-desk",
+      "name": "Portfolio not linked",
+      "meaning": "A portfolio card with an allocation ring and an account card, their link halves not yet joined, with an amber shield on the gap; the Portfolio tab before a broker is connected.",
+      "file": "desk-03-portfolio-not-linked.svg",
+      "w": 160,
+      "h": 120,
+      "score": 9,
+      "by": "Jules",
+      "request": "ir-mw3nusu0",
+      "createdAt": "2026-11-05T16:06:27.726Z"
+    },
+    {
+      "id": "il-desk-04",
+      "family": "fam-desk",
+      "name": "First trade done",
+      "meaning": "An order ticket stamped with an amber tick resting on a portfolio folder, with four small confetti marks; the one-time confirmation after the first order executes.",
+      "file": "desk-04-first-trade.svg",
+      "w": 160,
+      "h": 120,
+      "score": 8.5,
+      "by": "Jules",
+      "request": "ir-mw3nusu0",
+      "createdAt": "2026-11-05T16:06:27.726Z"
+    },
+    {
+      "id": "il-desk-05",
+      "family": "fam-desk",
+      "name": "All caught up",
+      "meaning": "A squared stack of read news cards (thumbnail and headline bars) with an amber tick; the end of the news feed when nothing new is unread.",
+      "file": "desk-05-caught-up.svg",
+      "w": 160,
+      "h": 120,
+      "score": 8.5,
+      "by": "Jules",
+      "request": "ir-mw3nusu0",
+      "createdAt": "2026-11-05T16:06:27.726Z"
+    },
+    {
+      "id": "il-desk-06",
+      "family": "fam-desk",
+      "name": "Market closed",
+      "meaning": "A clock at about half past three beside a price line that has come to rest, with an amber crescent moon; the after-hours banner on Markets home, stock detail and order entry.",
+      "file": "desk-06-market-closed.svg",
+      "w": 160,
+      "h": 120,
+      "score": 9,
+      "by": "Jules",
+      "request": "ir-mw3nusu0",
+      "createdAt": "2026-11-05T16:06:27.726Z"
+    }
+  ],
+  "requests": [
+    {
+      "id": "ir-mw3nusu0",
+      "brief": "Pilot: empty and success states for a finance app — an empty watchlist, no alerts yet, portfolio not linked, first trade done, all caught up on news, market closed. Friendly and warm, but it has to sit beside live prices without looking childish.",
+      "for": "Finance app",
+      "count": 6,
+      "refs": [
+        "ref-mw3nurlv-289.png",
+        "ref-mw3nurlx-287.png"
+      ],
+      "at": "2026-11-05T14:48:31.609Z",
+      "status": "done",
+      "family": "fam-desk",
+      "note": "Six Desk pieces shipped (scores 8.5–9), none dropped; follow-up CR-1: dark-surface pebble swap needs small fixes to 03 links and 04 confetti."
+    }
+  ]
+}

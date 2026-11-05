@@ -16,7 +16,7 @@ export type Paint = (
   | { type: 'IMAGE'; src: string; fit: 'FILL' | 'FIT' | 'CROP' | 'TILE'; opacity?: number; transform?: PaintMatrix; scale?: number; rotation?: number; filters?: Record<string, number> }
 ) & { /** per-paint blend mode, CSS name */ blend?: string };
 export interface Effect {
-  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'BACKGROUND_BLUR' | 'LAYER_BLUR' | 'NOISE' | 'GLASS';
+  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'BACKGROUND_BLUR' | 'LAYER_BLUR' | 'NOISE' | 'TEXTURE' | 'GLASS';
   color?: RGBA;
   x?: number;
   y?: number;
@@ -28,6 +28,28 @@ export interface Effect {
   amount?: number;
   /** blurs: Figma's progressive blur, from `startBlur` at `startOffset` to `blur` at `endOffset` (fractions of the box) */
   progressive?: { startBlur: number; startOffset: { x: number; y: number }; endOffset: { x: number; y: number } };
+  /** the effect's own blend mode, CSS name */
+  blend?: string;
+  /** NOISE: Figma's noise type, Duo's second colour, size Y */
+  noiseType?: 'MONOTONE' | 'DUOTONE' | 'MULTITONE';
+  color2?: RGBA;
+  sizeY?: number;
+  /** TEXTURE: kept inside the layer's shape */
+  clip?: boolean;
+}
+/** A frame's stroke settings beyond paint and weight (Figma's stroke settings and individual strokes). */
+export interface StrokeSpec {
+  align?: 'INSIDE' | 'CENTER' | 'OUTSIDE';
+  /** individual weights t r b l */
+  sides?: [number, number, number, number];
+  dashes?: number[];
+  cap?: 'NONE' | 'ROUND' | 'SQUARE';
+  join?: 'MITER' | 'BEVEL' | 'ROUND';
+  /** SVG / Figma miter limit (ratio) */
+  miterLimit?: number;
+  dynamic?: { frequency: number; wiggle: number; smoothen: number };
+  /** the Board's own stroke settings Figma has no plain field for (width profile, brush), carried in plugin data */
+  form?: Record<string, unknown>;
 }
 type Sizing = 'FIXED' | 'HUG' | 'FILL';
 interface Base {
@@ -94,6 +116,7 @@ export interface FrameNode extends Base {
   fills: Paint[];
   strokes: Paint[];
   strokeW: number;
+  stroke?: StrokeSpec;
   radius: [number, number, number, number];
   effects: Effect[];
   clip: boolean;

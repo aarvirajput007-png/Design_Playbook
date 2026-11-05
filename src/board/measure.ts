@@ -19,6 +19,9 @@ export function textCss(n: BNode): Record<string, string | number> {
     // Figma breaks a word that is wider than the box; CSS lets it overflow unless the design asked otherwise
     overflowWrap: n.keepWords ? 'normal' : 'break-word',
     fontVariantNumeric: n.tnum ? 'tabular-nums' : 'normal',
+    // variable-font axes set in the font picker ('wdth' 75, 'opsz' 24 …); weight stays font-weight
+    fontVariationSettings: n.fontAxes && Object.keys(n.fontAxes).length ? Object.entries(n.fontAxes).map(([k, v]) => `"${k}" ${v}`).join(', ') : 'normal',
+    fontOpticalSizing: n.fontAxes?.opsz != null ? 'none' : 'auto',
   };
 }
 
@@ -60,7 +63,7 @@ export function textBaseline(n: BNode): number {
 
 /** width = null → auto width (no wrapping); 'min' → the narrowest the text can get (its longest word). */
 export function measureText(n: BNode, width: number | null | 'min'): { w: number; h: number; ink: number } {
-  const key = JSON.stringify([n.text, n.fontFamily, n.fontSize, n.fontWeight, n.italic, n.lineHeight, n.letterSpacing, n.textCase, n.tnum, n.keepWords, width]);
+  const key = JSON.stringify([n.text, n.fontFamily, n.fontSize, n.fontWeight, n.italic, n.lineHeight, n.letterSpacing, n.textCase, n.tnum, n.keepWords, n.fontAxes, width]);
   const hit = cache.get(key);
   if (hit) return hit;
   if (typeof document === 'undefined') return { w: n.w, h: n.h, ink: n.w };

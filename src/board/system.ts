@@ -342,6 +342,8 @@ export function systemDefaults(doc: BoardDoc, n: BNode) {
   if (n.type === 'TEXT' && has('v-color-text-primary')) n.fills = n.fills.map((p, i) => (i === n.fills.length - 1 ? { ...p, var: 'v-color-text-primary' } : p));
   if ((n.type === 'FRAME' || n.type === 'COMPONENT') && has('v-color-surface-card')) n.fills = n.fills.map((p, i) => (i === n.fills.length - 1 ? { ...p, var: 'v-color-surface-card' } : p));
   const body = doc.system?.text.find((t) => t.id === 'body-medium');
+  // Figma's text tool starts at Inter 12 / Auto; a file with a type system starts on its Body Medium instead
+  if (n.type === 'TEXT' && !body && !n.textStyle) n.fontSize = 12;
   if (n.type === 'TEXT' && body && !n.textStyle) Object.assign(n, { textStyle: body.id, fontFamily: body.fontFamily, fontSize: body.fontSize, fontWeight: body.fontWeight, lineHeight: body.lineHeight, letterSpacing: body.letterSpacing });
 }
 

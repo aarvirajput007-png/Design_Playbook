@@ -1,0 +1,239 @@
+{
+  "about": "Kapil's taste set. Each reference is kept for specific traits, not as a perfect design: 'take' is what to borrow, 'issues' is what not to copy. 'yourRating' is filled by Kapil only (looks / works out of 10, plus why). Claude's notes are observations, not ratings.",
+  "references": [
+    {
+      "id": "entrepreneurship-digitaltransformation-l",
+      "name": "#Entrepreneurship #DigitalTransformation #LeadGeneration #WordPress #BrandingDes",
+      "kind": "video",
+      "pin": "https://in.pinterest.com/pin/1131740581423900186/",
+      "source": "https://www.instagram.com/reel/DexA7C_icLg/",
+      "files": [
+        "refs/entrepreneurship-digitaltransformation-l.mp4",
+        "refs/entrepreneurship-digitaltransformation-l.jpg"
+      ],
+      "addedAt": "2026-11-05",
+      "traits": [],
+      "take": [],
+      "issues": [],
+      "yourRating": {
+        "looks": 10,
+        "works": 10,
+        "why": "I love the use of Noodles here how it is showing the Ingredients, there name and the subtle animation in the end \n"
+      }
+    },
+    {
+      "id": "minimalist-gym-tracker-and-planner",
+      "name": "Minimalist gym tracker and planner",
+      "kind": "video",
+      "pin": "https://in.pinterest.com/pin/531002612339202108/",
+      "source": "https://apps.apple.com/us/app/lift-ai-gym-workout-planner/id6774068336",
+      "files": [
+        "refs/minimalist-gym-tracker-and-planner.mp4",
+        "refs/minimalist-gym-tracker-and-planner.jpg"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [],
+      "take": [],
+      "issues": [],
+      "yourRating": null
+    },
+    {
+      "id": "e-magazine-app-motion-ui",
+      "name": "E-magazine App  Motion UI",
+      "kind": "video",
+      "pin": "https://in.pinterest.com/pin/303218987419446142/",
+      "source": "https://dribbble.com/Dimest",
+      "files": [
+        "refs/e-magazine-app-motion-ui.mp4",
+        "refs/e-magazine-app-motion-ui.jpg"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [],
+      "take": [],
+      "issues": [],
+      "yourRating": null
+    },
+    {
+      "id": "agentix",
+      "name": "Agentix · AI agents landing page",
+      "kind": "web · hero",
+      "pin": "https://in.pinterest.com/pin/988399449494175865/",
+      "source": "https://dribbble.com/shots/27733315-Agentix-AI-Agents-Landing-Page",
+      "files": [
+        "refs/agentix.jpg"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [
+        "colour",
+        "assets",
+        "typography",
+        "motion"
+      ],
+      "take": [
+        "Unexpected imagery as the bold idea: a painterly landscape for an AI analytics product",
+        "Pixel-like glass tiles join the image to the product idea (nature turning into data)",
+        "Accent colour sampled from the image: the olive green comes from the grass, used only on the italic phrase and the CTA",
+        "One italic phrase in the headline as a change of voice",
+        "Restraint around one loud image: white sky, a floating nav pill, the headline isolated in space"
+      ],
+      "issues": [
+        "No subline or action under the headline; the only CTA is the small one in the nav",
+        "Shows no product evidence for 'measure the performance'",
+        "Painted-landscape style is a 2025–26 trend and may date quickly",
+        "Dark strip on the left edge; tiles cropped awkwardly at the edges"
+      ],
+      "kapilNote": "Passes the visual test: catchy, looks good, smooth animations (animation not seen by Claude: the pin was a still).",
+      "yourRating": null
+    },
+    {
+      "id": "pallet-ross",
+      "name": "Pallet Ross · art marketplace website",
+      "kind": "web · full site (video)",
+      "pin": "https://in.pinterest.com/pin/893331276096299450/",
+      "source": "https://www.newform.community/",
+      "credit": "Showcase post by @dailywebdesign; work by @halolabteam / @awsmd_com",
+      "files": [
+        "refs/pallet-ross.mp4",
+        "refs/pallet-ross-frames.png"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [
+        "colour",
+        "assets",
+        "motion"
+      ],
+      "take": [
+        "The content is the colour: a near-white page where every bit of colour comes from the artwork",
+        "Cards fan and scatter as sections enter; each section introduces new art",
+        "Large, light headlines with lots of air around them"
+      ],
+      "issues": [
+        "Body copy and nav are very small",
+        "Heading sizes and placements vary section to section",
+        "Some sections feel empty (the logo row) while others crowd the nav with collage"
+      ],
+      "kapilNote": "This one is great.",
+      "yourRating": null
+    },
+    {
+      "id": "moolah",
+      "name": "Moolah · investing app",
+      "kind": "mobile · brand motion (video)",
+      "pin": "https://in.pinterest.com/pin/933230354041471590/",
+      "source": null,
+      "files": [
+        "refs/moolah.mp4",
+        "refs/moolah-frames.png",
+        "refs/moolah.jpg"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [
+        "colour",
+        "typography",
+        "assets",
+        "motion"
+      ],
+      "take": [
+        "Full-bleed flat brand colours that change per scene (orange, pink, electric blue, black)",
+        "Huge, heavy, tightly tracked display type that breaks out of the frame",
+        "A mascot and illustrations drawn only in the brand palette",
+        "Colour-coded choice cards (Slow & Steady, Balanced, Thrill Seeker, Green Growth)"
+      ],
+      "issues": [
+        "UI text inside the phone is tiny",
+        "Pink type on the pink background has low contrast",
+        "Mixed card shapes (rounded and sharp)"
+      ],
+      "kapilNote": "Stands out on colour, typography and assets.",
+      "yourRating": null
+    },
+    {
+      "id": "family-splash",
+      "name": "Family · crypto wallet splash",
+      "kind": "mobile · onboarding motion (video)",
+      "pin": "https://in.pinterest.com/pin/1110770695616667533/",
+      "source": "https://60fps.design/",
+      "files": [
+        "refs/family-splash.mp4",
+        "refs/family-splash-frames.png",
+        "refs/family-splash.jpg"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [
+        "assets",
+        "motion"
+      ],
+      "take": [
+        "A short delight moment: coins fall, then a burst of characters settles into place",
+        "Friendly characters make a technical product feel human",
+        "Calm, plain UI under the illustration: one headline, one primary, one secondary"
+      ],
+      "issues": [
+        "Secondary and legal text are very small",
+        "The headline is small for the weight of the illustration above it"
+      ],
+      "kapilNote": "Stands out on colour, typography and assets.",
+      "yourRating": null
+    },
+    {
+      "id": "snacks",
+      "name": "Snack ordering app",
+      "kind": "mobile · product UI (video)",
+      "pin": "https://in.pinterest.com/pin/869968852994099273/",
+      "source": "https://dribbble.com/qclay",
+      "files": [
+        "refs/snacks.mp4",
+        "refs/snacks-frames.png",
+        "refs/snacks.jpg"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [
+        "colour",
+        "assets",
+        "typography",
+        "motion"
+      ],
+      "take": [
+        "Real product packs as the hero image",
+        "Each card's pastel background matches its packet's colour",
+        "Light/bold headline mix ('Order From The / Best Of Snacks')",
+        "Shared-element transition: the card grows into the detail screen",
+        "A dark cart for contrast against the light catalogue"
+      ],
+      "issues": [
+        "Light grey text on white: low contrast",
+        "Labels and prices are tiny",
+        "Uses real brands' packaging, which a real product couldn't"
+      ],
+      "kapilNote": "Stands out on colour, typography and assets.",
+      "yourRating": null
+    },
+    {
+      "id": "nutrition",
+      "name": "Nutrition tracking app (ILABS, Eddie Luong, 2020)",
+      "kind": "mobile · dashboard",
+      "pin": "https://in.pinterest.com/pin/782219029025778561/",
+      "source": "https://dribbble.com/shots/14550297-Interaction-concept-AI-nutrition-tracking",
+      "files": [
+        "refs/nutrition.jpg"
+      ],
+      "addedAt": "2026-11-04",
+      "traits": [
+        "colour",
+        "assets"
+      ],
+      "take": [
+        "3D food objects instead of flat icons",
+        "One big number in an orange ring as the hero",
+        "Light green with one orange accent"
+      ],
+      "issues": [
+        "The layout (ring plus cards) is a very common pattern",
+        "Small caps labels with low contrast",
+        "From 2020; the style has been widely copied since"
+      ],
+      "kapilNote": "Stands out on colour, typography and assets. Video not available; only a still.",
+      "yourRating": null
+    }
+  ]
+}

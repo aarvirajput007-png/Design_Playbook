@@ -2,7 +2,7 @@
 // Custom / Libraries tabs; the paint type row (Solid, Gradient, Image); for a gradient the kind menu, the
 // gradient bar with draggable stops, flip and rotate; the colour area, hue and opacity sliders, eyedropper;
 // the colour model (Hex, RGB, HSL, HSB) with its fields; and the colours used on this page.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeftRight, ArrowRight, Ban, Check, CircleCheck, Contrast, Droplet, Grid2x2, Image as ImageIcon, Minus, Pipette, Plus, RotateCw, SlidersHorizontal, Square, Target, X } from 'lucide-react';
 import type { BoardDoc, Paint } from './types';
 import { NodeCopy } from './render';
@@ -280,6 +280,8 @@ export interface LibraryColor {
   id: string;
   name: string;
   color: string;
+  /** a colour variable's alpha (absent = opaque) */
+  opacity?: number;
   kind: 'style' | 'variable';
 }
 
@@ -638,7 +640,8 @@ export function PaintPopover({
       <div ref={ref} data-paint-popover className="fixed z-[81] flex max-h-[calc(100vh-16px)] flex-col overflow-y-auto rounded-[13px] bg-[#2c2c2c] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={box} onPointerDown={(e) => e.stopPropagation()}>
         {/* header: Custom / Libraries, close */}
         <div className="flex h-11 shrink-0 items-center gap-1 border-b border-[#3a3a3a] px-2">
-          {(['custom', 'libraries'] as const).map((t) => (
+          {/* Libraries only where there is something to pick from (Figma's guide picker shows Custom alone) */}
+          {(library?.length || onLibrary ? (['custom', 'libraries'] as const) : (['custom'] as const)).map((t) => (
             <button key={t} type="button" className={`h-6 rounded-[5px] px-2 text-[11.5px] font-medium ${tab === t ? 'bg-[#3a3a3a] text-white' : 'text-[#9a9a9a] hover:text-white'}`} onClick={() => setTab(t)}>
               {t === 'custom' ? 'Custom' : 'Libraries'}
             </button>
@@ -1238,10 +1241,18 @@ export function pageSwatches(doc: { nodes: Record<string, { children: string[]; 
   return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
 }
 
+/** The open file's colour styles and colour variables, for every simple swatch's Libraries tab. The board sets the
+ *  source; with none (or an empty file) the tab is hidden rather than showing an empty branch. */
+let librarySource: () => LibraryColor[] = () => [];
+export function setLibrarySource(fn: () => LibraryColor[]) {
+  librarySource = fn;
+}
+
 /** A swatch that opens the colour popover (solid colour) — used for every colour on the panel that isn't a fill list. */
 export function SwatchPopover({ color, opacity, onPick, onOpacity, onCommit, swatches, size = 16 }: { color: string; opacity: number; onPick: (hex: string) => void; onOpacity?: (o: number) => void; onCommit?: () => void; swatches?: string[]; size?: number }) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const paint: Paint = { id: 'swatch', type: 'SOLID', color, opacity, visible: true };
+  const library = useMemo(() => (at ? librarySource() : []), [at]);
   return (
     <>
       <button
@@ -1265,6 +1276,16 @@ export function SwatchPopover({ color, opacity, onPick, onOpacity, onCommit, swa
           anchor={at}
           allowTypes={false}
           swatches={swatches ?? []}
+          library={library}
+          onLibrary={
+            library.length
+              ? (c) => {
+                  if (c.color !== color) onPick(c.color);
+                  if (c.opacity !== undefined && c.opacity !== opacity) onOpacity?.(c.opacity);
+                  onCommit?.();
+                }
+              : undefined
+          }
           close={() => setAt(null)}
           onEnd={() => onCommit?.()}
           onChange={(p) => {

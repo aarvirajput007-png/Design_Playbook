@@ -6,7 +6,7 @@
  * Example content (prices, filings, headlines) is illustrative, like the kit's own screens.
  */
 import type { ReactNode } from 'react';
-import { Clock, CornerDownLeft, Lock, Minus, RefreshCw, Sparkles, X } from 'lucide-react';
+import { BookOpen, Clock, CornerDownLeft, ExternalLink, Lock, Minus, RefreshCw, Sparkles, X } from 'lucide-react';
 import type { Kit } from '../../styles/kits';
 import { KButton } from '../../styles/KitHero';
 import { SCREEN_H, SCREEN_W } from '../../styles/KitScreens';
@@ -23,7 +23,21 @@ const BULLETS: [string, number][] = [
   ['Part of the move is the market: NIFTY 50 is up 0.9% today.', 3],
 ];
 
-function Cite({ k, n }: { k: Kit; n: number }) {
+/** the three sources behind BULLETS, by citation number: what the sources dialog lists */
+const SOURCES: { n: number; title: string; publisher: string; date: string }[] = [
+  { n: 1, title: 'Q2 FY27 results: refining margins ahead of estimates', publisher: 'BSE filing', date: 'Yesterday, 18:05' },
+  { n: 2, title: 'Jio raises prepaid tariffs by about 10% from 1 November', publisher: 'Reliance Jio · press release', date: '28 Oct, 10:30' },
+  { n: 3, title: 'Markets live: NIFTY 50 up 0.9% at noon', publisher: 'Moneycontrol', date: 'Today, 12:40' },
+];
+
+/** a kit hex at an opacity, as rgba so the Board export keeps it (it reads rgba, not color-mix) */
+const tint = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+};
+
+function Cite({ k, n, big }: { k: Kit; n: number; /** the row marker in the sources dialog: 24px, 12px type, kit radius */ big?: boolean }) {
+  if (big) return <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, minWidth: 24, height: 24, borderRadius: k.radius.sm, border: `1px solid ${k.colors.border}`, background: k.colors.raised, ...num(k, 12, { color: k.colors.primary, fontWeight: 700 }) }}>{n}</span>;
   return <span style={{ display: 'inline-grid', placeItems: 'center', minWidth: 16, height: 16, borderRadius: 4, border: `1px solid ${k.colors.border}`, background: k.colors.raised, ...num(k, 9.5, { color: k.colors.primary, fontWeight: 700 }), marginLeft: 5, verticalAlign: 2 }}>{n}</span>;
 }
 
@@ -125,6 +139,11 @@ export function AiCard({ k, state = 'ready', compact, pins = true }: { k: Kit; s
               </li>
             ))}
           </ul>
+          <span {...p(7)} style={{ alignSelf: 'flex-start' }}>
+            <KButton k={k} kind="secondary" size="sm" icon={<BookOpen size={13} />} style={{ background: c.surface }}>
+              View sources
+            </KButton>
+          </span>
         </>
       )}
       {!compact && state !== 'loading' && state !== 'error' && (
@@ -386,6 +405,60 @@ function Mobile({ k }: { k: Kit }) {
 }
 
 
+/* ---------- 5 · the sources dialog over the stock page ---------- */
+
+/** a 20px publisher mark on the meta line: typographic, from kit tokens only (no logos, no new colours) */
+function PublisherMark({ k, text }: { k: Kit; text: string }) {
+  const c = k.colors;
+  return <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, height: 20, padding: '0 6px', borderRadius: k.radius.sm, border: `1px solid ${c.border}`, background: c.raised, ...body(k, 12, { color: c.ink, fontWeight: 700, lineHeight: 1, letterSpacing: '0.02em' }) }}>{text}</span>;
+}
+
+/** the three publishers' marks, by citation number */
+const MARKS: Record<number, string> = { 1: 'BSE', 2: 'Jio', 3: 'mc' };
+
+function SourcesDialog({ k }: { k: Kit }) {
+  const c = k.colors;
+  return (
+    <div style={{ width: SCREEN_W, height: SCREEN_H, position: 'relative', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', inset: 0 }}>
+        <StockScreen k={k} />
+      </div>
+      <div data-pin={1} data-name="Scrim · Sources" style={{ position: 'absolute', inset: 0, background: tint(c.ink, 0.45), display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
+        <div data-pin={2} role="dialog" aria-modal="true" aria-labelledby="mc-sources-title" style={{ width: 640, display: 'flex', flexDirection: 'column', gap: 20, background: c.surface, border: `1px solid ${c.border}`, borderRadius: k.radius.md, padding: 28, boxShadow: k.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span id="mc-sources-title" style={display(k, 24, { color: c.ink })}>Sources</span>
+              <span style={body(k, 16, { color: c.ink, lineHeight: 1.35 })}>Why RELIANCE is up 1.24% today</span>
+              <span style={body(k, 14, { color: c.muted })}>As of 12:42 IST</span>
+            </div>
+            <button type="button" data-pin={5} data-name="Button · Close" aria-label="Close" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, padding: 0, border: 'none', background: 'transparent', color: c.muted, cursor: 'pointer' }}>
+              <X size={20} />
+            </button>
+          </div>
+          <div data-pin={3} style={{ display: 'flex', flexDirection: 'column', border: `1px solid ${c.border}`, borderRadius: k.radius.md }}>
+            {SOURCES.map((s, i) => (
+              <a key={s.n} href="#" data-name={`Link · ${s.publisher}`} {...(i === 0 ? { 'data-pin': 4 } : {})} style={{ display: 'flex', alignItems: 'center', gap: 16, minHeight: 72, padding: '16px 24px', borderTop: i ? `1px solid ${c.border}` : 'none', textDecoration: 'none', color: c.ink }}>
+                <Cite k={k} n={s.n} big />
+                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <span style={body(k, 16, { color: c.ink, fontWeight: 600, lineHeight: 1.35 })}>{s.title}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, ...body(k, 14, { color: c.muted }) }}>
+                    <PublisherMark k={k} text={MARKS[s.n]} />
+                    {s.publisher} · {s.date}
+                  </span>
+                </span>
+                <ExternalLink size={16} color={c.muted} style={{ flexShrink: 0 }} />
+              </a>
+            ))}
+          </div>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, ...body(k, 12, { color: c.muted }) }}>
+            <Clock size={12} /> As of 12:42 IST · Not investment advice
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- the design record ---------- */
 
 export const MC_AI_DESIGN: FinalDesign = {
@@ -457,6 +530,24 @@ export const MC_AI_DESIGN: FinalDesign = {
         { n: 4, tech: 'signifier', what: 'A grab handle at the top of the sheet.', why: 'The handle says “drag me down to close” without words.', against: 'Some people don’t know the gesture; there’s also a close button and Back works.' },
       ],
     },
+    {
+      id: 'sources',
+      name: 'The sources dialog, opened from “View sources” on the card',
+      short: 'Sources',
+      C: SourcesDialog,
+      changes: {
+        added: ['A quiet “View sources” button under the card’s three points.', 'A dialog over the page listing the three cited sources, each row a link out with its publisher mark, title and date, with a close.'],
+        changed: [],
+        kept: ['The stock page beneath, dimmed and unchanged; close and it is exactly where it was.'],
+      },
+      pins: [
+        { n: 1, tech: 'isolation', what: 'A dark scrim dims the page and the dialog is the only lit thing on it.', why: 'With everything else dimmed there is nothing to confuse the sources with, and the page is visibly still there behind.', against: 'A modal hides the live price and chart while it is open; it closes on the X, on Esc and on a click outside.' },
+        { n: 2, tech: 'progressive-disclosure', what: 'A 640px dialog on white: a 24px “Sources” title, the question it answers on its own line, and the as-of time.', why: 'Sources are the card’s proof; one level down they get the room a 16px marker cannot give them.', against: 'If people rarely open it the card has no visible proof; the numbered markers stay on the card as the short route.' },
+        { n: 3, tech: 'aesthetic-trust', what: 'Three rows, one per citation number: the headline, then a publisher mark with the publisher and exact time.', why: 'A BSE filing from yesterday evening next to a press release from last week tells you how current and how official each point is.', against: 'A source list is only as honest as its feed; a missing or stale source is shown as such, never dropped.' },
+        { n: 4, tech: 'signifier', what: 'The whole row is the link; a grey outward-arrow icon sits at its right edge and turns blue on hover.', why: 'One big target per source instead of a small label, and the arrow says it leads out without adding a second blue to the dialog.', against: 'Leaving the page loses the AI context; sources open in a new tab.' },
+        { n: 5, tech: 'familiar-convention', what: 'A plain 20px × top-right, the same close the drawer uses.', why: 'Where every dialog on the web puts it, so no one has to look for it.', against: 'A close that only works on the X is a trap for keyboard users; Esc and the scrim close it too.' },
+      ],
+    },
   ],
   handover: {
     served: [
@@ -464,6 +555,7 @@ export const MC_AI_DESIGN: FinalDesign = {
       'Sequence: hint → button → drawer → answer → sources → next question → close; every state ends with a next step.',
       'Infer: AI label, stock scope chip, as-of time and numbered sources.',
       'Revised on the owner’s call: the in-page card (the team’s hybrid A) became a floating button and side drawer, closer to B’s module but without B’s change to the main search bar.',
+      'Sequence, on the owner’s request: the card’s three points → “View sources” → one dialog with each source’s title, publisher, date and a link out → close.',
     ],
     open: [
       'Discoverability: the pilot must measure how many people find the button; the one-time hint is the bet.',
@@ -481,5 +573,6 @@ export const MC_AI_DESIGN: FinalDesign = {
     { component: 'bottom-sheet', verdict: 'reuse', reason: 'Mobile follow-up, stops at two thirds of the screen.' },
     { component: 'skeleton', verdict: 'reuse', reason: 'Loading state of the card.' },
     { component: 'badge', verdict: 'adapt', reason: 'The outlined “AI” label, kept unlike the Pro badge.' },
+    { component: 'modal', verdict: 'adapt', reason: 'The library Dialog carrying the ai-citations source list instead of a confirmation: a title, three row-links of publisher mark, title and date, a close and the as-of line, over a scrim on the stock page.' },
   ],
 };

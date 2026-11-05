@@ -44,6 +44,48 @@ focus.
 - **Clear the request** you fulfilled from `project.requests` and set the stage status
   (`needs_input` when questions are open, otherwise `needs_review`).
 
+## The project brain
+
+`data/projects/<id>.brain.json` is read before the brief on every run, by every specialist and by
+the Board's canvas agent. `GET /api/projects/<id>/brain` rebuilds it when the project or the Board
+changed (Studio shows it at `#/studio/<id>/brain`). Four parts:
+
+- **told** — the brief, the kit and the owner's taste references for this project. Read-only.
+- **measured** — what the Board contains: screens, components with instance counts, frames that
+  repeat under one role (`repeated`), text styles in use, colours, spacing, owner comments. Every
+  row has node ids. Prefer `measured` over the kit when they disagree, unless a `decisions` entry
+  says the kit wins.
+- **drift** — where told and measured disagree, with the owner's `decisions` keyed by finding id.
+- **learned** — rules with `status` proposed / confirmed / rejected and a `source`.
+- **patterns** — the project's interaction grammar: one answer per job (`PATTERN_JOBS` in
+  `src/brain/types.ts`: detail, create, confirm, more actions, filter, secondary info, primary
+  action, feedback, navigation, empty, loading, error). "Details open in a 480px right drawer" means
+  no screen shows details in a popup. Noor proposes them from the first screens and the kit
+  (`status: "proposed"`, `by: "Noor"`, an `example` screen); the owner confirms. Confirmed patterns
+  are instructions to Jules; a job with no confirmed answer is decided before a screen uses it,
+  never improvised per screen.
+- **status** — where the project stands: every screen with its state (planned, designing, in
+  review, on the bar, approved), Noor's latest score and the one thing holding it back, plus what's
+  happening now, what's next and the decisions waiting on the owner. Noor rewrites it after every
+  review; everyone reads it before starting so nobody works from a stale picture.
+
+Rules for a run: reuse what `measured.components` and `measured.repeated` already have, by node id
+or role, before drawing anything new; a new component gets a role name (`Button · Save`) so the next
+measurement picks it up. Confirmed rules are instructions; rejected rules are "never propose this
+again". When a run changes a design because of an owner comment, append one `learned` rule with
+`status: "proposed"`, `source: { kind: "comment", ref: <comment id>, quote }` and the general case
+in one sentence. Agents never edit `told`, `measured`, `decisions` a confirmed rule or a
+confirmed pattern.
+
+## Brand marks
+
+Real products carry real logos. The logo set (`#/icons/logos`, `GET /api/logos`) holds the owner's
+marks (Commons imports and uploads, under `data/logos/`) plus the Simple Icons set. In a design,
+place one with `<BrandLogo id="bse" height={20} />` from `src/studio/designs/BrandLogo.tsx`; the id
+is an entry id, an alias, or a Simple Icons slug. Never typeset a brand name or an abbreviation as a
+stand-in for a mark. If the mark is missing, import it first (Find a logo → Wikimedia Commons) and
+say so in the handover; a mark that cannot be found is reported, not faked.
+
 ## Art direction (Noor)
 
 Noor is the art director: Noor sets the visual direction and reviews against it, and never draws screens
@@ -304,16 +346,6 @@ Jules builds the final screens in code under `src/studio/designs/<project>.tsx`,
    `node scripts/studio/prototype.mjs /src/studio/designs/<file>.tsx <EXPORT> <kit>` — it must
    print PROTOTYPE PASS. The export builds it on the Board as real connections with a starting
    flow, so Play walks it. Noor inspects the motion as part of UX.
-After any design version is built or revised, export it to the project's Board file
-(`data/boards/studio-<project-id>.json`) with "Open in Board" on Design → Final design (or by
-clicking it headlessly). `src/studio/toBoard.tsx` converts every screen into named Board layers
-(frames with auto layout, text, images, icons), creates text and colour styles, and adds comments:
-each design pin (from the designer), each design-review comment (on the version it reviewed),
-each critique issue (on the original screenshot page). Re-exporting replaces only pages whose id
-starts `studio-pg-` and comments whose id starts `sc-`; everything the owner made stays.
-
-## The Board is where the owner sees the design
-
 After any design version is built or revised, export it to the project's Board file
 (`data/boards/studio-<project-id>.json`) with "Open in Board" on Design → Final design (or by
 clicking it headlessly). `src/studio/toBoard.tsx` converts every screen into named Board layers

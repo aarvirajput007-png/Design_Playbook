@@ -7,7 +7,8 @@
 import type { BNode, BoardDoc, BPage, Paint } from './types';
 import type { Draft } from './doc';
 
-export type VarType = 'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN';
+/** TIMING (ms) and EASING (an easing id, e.g. EASE_IN) are Figma's prototyping variable types */
+export type VarType = 'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN' | 'TIMING' | 'EASING';
 export type ColorValue = { c: string; a: number };
 export type Alias = { alias: string };
 export type VarValue = ColorValue | number | string | boolean | Alias;
@@ -41,6 +42,8 @@ export const SCOPES: Record<VarType, { id: string; label: string }[]> = {
     { id: 'TEXT_CONTENT', label: 'Text content' },
   ],
   BOOLEAN: [],
+  TIMING: [],
+  EASING: [],
 };
 
 export interface Variable {
@@ -388,8 +391,8 @@ export function exportMode(store: VarStore, colId: string, modeId: string): stri
     const target = isAlias(raw) ? store.vars.find((x) => x.id === raw.alias) : undefined;
     const $value = target ? `{${target.name.replace(/\//g, '.')}}` : isColor(raw) ? formatValue(raw) : typeof raw === 'number' && v.type === 'FLOAT' && !v.scopes.includes('OPACITY') ? `${raw}px` : raw;
     cur[parts[parts.length - 1]] = {
-      $type: v.type === 'COLOR' ? 'color' : v.type === 'FLOAT' ? (v.scopes.includes('OPACITY') || v.scopes.includes('FONT_WEIGHT') ? 'number' : 'dimension') : v.type === 'STRING' ? (v.scopes.includes('FONT_FAMILY') ? 'fontFamily' : 'string') : 'number',
-      $value: v.type === 'BOOLEAN' ? (raw ? 1 : 0) : $value,
+      $type: v.type === 'TIMING' ? 'duration' : v.type === 'EASING' ? 'string' : v.type === 'COLOR' ? 'color' : v.type === 'FLOAT' ? (v.scopes.includes('OPACITY') || v.scopes.includes('FONT_WEIGHT') ? 'number' : 'dimension') : v.type === 'STRING' ? (v.scopes.includes('FONT_FAMILY') ? 'fontFamily' : 'string') : 'number',
+      $value: v.type === 'BOOLEAN' ? (raw ? 1 : 0) : v.type === 'TIMING' && typeof raw === 'number' ? `${raw}ms` : $value,
       ...(v.description ? { $description: v.description } : {}),
       ...(v.type === 'BOOLEAN' ? { $extensions: { 'com.figma.type': 'boolean' } } : {}),
     };

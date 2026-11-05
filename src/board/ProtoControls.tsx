@@ -36,6 +36,7 @@ import {
   ToggleRight,
   Type,
   X,
+  Spline,
 } from 'lucide-react';
 import { DEVICES, EASINGS, TRIGGERS, deviceOf, exprError, springFrames, springOf } from './proto';
 import type { BPage, Easing, OverlaySettings, Spring, Transition, TriggerType } from './types';
@@ -530,7 +531,7 @@ export function OverlayFields({
 
 export function TypeIcon({ type, size = 12, color }: { type: VarType; size?: number; color?: string }) {
   if (type === 'COLOR') return <span className="inline-block shrink-0 rounded-[3px] ring-1 ring-white/25" style={{ width: size, height: size, background: color ?? '#fff' }} />;
-  const I = type === 'FLOAT' ? Hash : type === 'STRING' ? Type : ToggleRight;
+  const I = type === 'FLOAT' ? Hash : type === 'STRING' ? Type : type === 'TIMING' ? Clock : type === 'EASING' ? Spline : ToggleRight;
   return <I size={size} className="shrink-0" />;
 }
 
