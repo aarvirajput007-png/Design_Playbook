@@ -1,0 +1,146 @@
+[
+  {
+    "file": "tesla-home-vehicle.png",
+    "product": "Tesla (owner app)",
+    "surface": "Vehicle home: name, range, state, car render, 4 quick actions, list of controls",
+    "source": "App Store listing screenshot, Tesla app id582007913 (apps.apple.com/in/app/tesla/id582007913)",
+    "coverage": ["owner-home"],
+    "learn": "The calmest owner home in the genre. Top-left: car name, battery bar + '317 mi', one word of state ('Parked'). One car render, then a row of exactly four icon-only actions (lock, climate, charge, frunk), then a plain list where each row carries its live state as a sub-line ('Active · Interior 74°F', '910–990 Boylston St'). No cards, no banners, no marketing. Status lives in the row, not in a widget.",
+    "avoid": "Icon-only quick actions with no labels will fail first-time and older Indian owners; pure black-on-black is weak in Indian daylight. Copy the restraint, not the darkness."
+  },
+  {
+    "file": "mybmw-home-all-good.png",
+    "product": "My BMW",
+    "surface": "Vehicle home with the headline verdict 'ALL GOOD' over the car, then a 2x2 status grid",
+    "source": "App Store listing screenshot, My BMW id1519034860 (apps.apple.com/in/app/my-bmw/id1519034860)",
+    "coverage": ["owner-home"],
+    "learn": "Leads with a verdict, not data: a giant 'ALL GOOD' over the car answers the only question an owner opens the app with ('is my car OK?'). Detail (Status, State of charge 58% / 261 mi, Climate, Controls) sits underneath in four equal tiles with one number each. A dark lock/unlock segmented row is the only filled control.",
+    "avoid": "Shown inside BMW's marketing frame with a caption; the all-caps condensed display type is BMW brand, not a pattern to copy; tiles have tiny 9pt labels that won't survive Hindi or Tamil."
+  },
+  {
+    "file": "mercedes-home-remote-service.png",
+    "product": "Mercedes-Benz (Mercedes me)",
+    "surface": "Vehicle home: model name, odometer + last-updated time, range bar, Remote Controls with Customize, 'Book service appointment' row",
+    "source": "App Store listing screenshot, Mercedes-Benz id1487652920 (apps.apple.com/in/app/mercedes-benz/id1487652920)",
+    "coverage": ["owner-home", "service-booking"],
+    "learn": "'Updated on 12/06/2026 · 09:41' printed right under the car: the app is honest about data freshness, which is the #1 trust complaint in Indian OEM reviews (stale status). Remote controls show their state as a word under each icon (Locked, Closed, Off) and the set is user-customisable. Service booking is one plain row on home, not buried in a menu.",
+    "avoid": "Marketing frame and serif brand wordmark; the blue gradient hero is decoration. Don't copy the carousel dots for multiple cars without a clear switcher."
+  },
+  {
+    "file": "mahindra-adrenox-home.png",
+    "product": "Mahindra Adrenox Connect (Indian OEM)",
+    "surface": "Indian OEM vehicle home: car, Connected + last updated, SOS button, Locate My SUV, Fuel Diary, Last Trip",
+    "source": "App Store listing screenshot, Adrenox Connect id1582953833 (apps.apple.com/in/app/adrenox-connect/id1582953833)",
+    "coverage": ["owner-home", "indian-oem-benchmark"],
+    "learn": "The best-looking Indian OEM home today and our direct competitor bar: a 'Connected' dot + 'Last Updated' line, an always-visible SOS, and three cards that map to what Indian owners actually check (where is my car, fuel spend, last trip). Indian date/time formats ('8 Jan 2026, 09:36 PM') and 'Kms'.",
+    "avoid": "Brown/red gradient cards with photo textures are heavy and dated; three different card colours carry no meaning. App Store rating is 2.2 (50 latest reviews): 'trip details always missing', 'status remains of earlier date/time', 'remote commands don't work'. Looks are not the problem; reliability and freshness are."
+  },
+  {
+    "file": "ather-service-book-and-track.png",
+    "product": "Ather (Indian EV owner app)",
+    "surface": "Service booking (pickup & drop address, service centre, date chips) and the job-card timeline after booking",
+    "source": "App Store listing screenshot, Ather id1356688285 (apps.apple.com/in/app/ather/id1356688285)",
+    "coverage": ["service-booking", "service-status"],
+    "learn": "Uses the dealer's own vocabulary in the timeline: 'Job card created 10:43 am → Ready for pickup 3:43 pm → Invoice generated → Service complete', with real timestamps on done steps and hollow/grey future steps. Booking is two editable lines (Pickup & drop: Home, Service centre: BTM Layout, each with 'Change') and a single row of large date circles. Big type, very few words, one green accent.",
+    "avoid": "The ticket-stub perforated edge is a cute flourish we don't need; the date row scrolls off-screen with no hint. Missing: estimate and approval steps (Indian owners' biggest fear is the surprise bill), so ours must add 'Estimate sent → You approved ₹X'."
+  },
+  {
+    "file": "toyota-iconnect-service-status.png",
+    "product": "Toyota i-Connect (Toyota Kirloskar, India)",
+    "surface": "Real-time service status: expected delivery time, 6-step progress, 'View RO copy'",
+    "source": "App Store listing screenshot, Toyota i-Connect id1145796563 (apps.apple.com/in/app/toyota-i-connect/id1145796563)",
+    "coverage": ["service-status", "indian-oem-benchmark"],
+    "learn": "Answers the waiting owner's two questions first: 'Expected Delivery Time: April 30, 2021, 7PM', then where it is now (Vehicle Arrived → Received → Work in Progress → Inspection → Ready for Invoice → Invoice Completed). Gives the repair order (RO) copy as a document, which is the paper Indian owners otherwise chase on WhatsApp.",
+    "avoid": "Tiny text, thin grey lines and a red full-width pill make it feel like an enterprise form; no service advisor name/phone, no cost so far. Rated 1.8 on the App Store (latest 50): login/OTP loops and crashes."
+  },
+  {
+    "file": "tataev-service-countdown.png",
+    "product": "Tata Motors iRA.ev (Tata.ev owner app)",
+    "surface": "Upcoming service card: '4 days until your service.', service centre map, distance, booked slot",
+    "source": "App Store listing screenshot, Tata Motors iRA.ev id6470965268 (apps.apple.com/in/app/tata-motors-ira-ev/id6470965268)",
+    "coverage": ["service-booking", "daily-engagement", "indian-oem-benchmark"],
+    "learn": "Turns a booking into a sentence a person would say: '4 days until your service.' in display size, then the place (Auto vikas, 4.5 km, map) and the slot (Friday 5 Nov. 10.00 AM). One message per card, giant type, all detail below. The map tiles show bilingual Devanagari + English labels, which is what Indian streets look like.",
+    "avoid": "Inside a dated phone frame; the teal header bar plus hamburger is generic. Don't stack several cards like this on home; only the most urgent one gets display type."
+  },
+  {
+    "file": "gpay-tamil-bills-due.jpg",
+    "product": "Google Pay India (Tamil UI)",
+    "surface": "Bills & recurring payments, fully localised to Tamil: due-in-4-days in red, amount pill, payment categories",
+    "source": "Google Play listing screenshot (hl=ta), com.google.android.apps.nbu.paisa.user",
+    "coverage": ["multi-language", "daily-engagement"],
+    "learn": "Proof that a full Tamil UI can stay clean: the same layout as English, but every label wraps to two lines (மொபைல் ரீசார்ஜ்) and the tiles are sized for that. Numerals stay Western (₹888, 3793, 15ம் தேதி) inside Tamil sentences. The reminder pattern ('pay within 4 days' in red under the biller) is exactly the service-due / insurance-due / PUC-due pattern Thompson needs.",
+    "avoid": "Marketing headline is set far tighter than the UI and clips nearly into the next line; Tamil text visibly runs ~30–40% longer than English, so fixed-width chips (வாடகை, செய்தித்தாள்) barely fit. Never let a tile or chip have a fixed width."
+  },
+  {
+    "file": "khatabook-hindi-ledger-reminder.jpg",
+    "product": "Khatabook (Hindi UI)",
+    "surface": "Customer ledger in Hindi: amount due, 'set a collection reminder', report/payment/reminder/SMS actions, dated entries, two big bottom CTAs",
+    "source": "Google Play listing screenshot (hl=hi), com.vaibhavkalpe.android.khatabook",
+    "coverage": ["multi-language", "daily-engagement"],
+    "learn": "Made for small-town shopkeepers who use it daily in Hindi: Devanagari labels with English loanwords kept in Devanagari (रिपोर्ट, रिमाइंडर), Western numerals and Indian date format ('21 Jul 25 • 12:33 PM'), and two huge colour-meaning buttons (red 'आपने दिए ₹', green 'आपको मिले ₹'). Colour = direction of money, nothing else.",
+    "avoid": "Illustrated caricature character and patterned background in the store frame; small grey secondary text (बैलेंस ₹ 440) is too low contrast for Devanagari, whose matras disappear first at small sizes."
+  },
+  {
+    "file": "ather-contextual-cards.png",
+    "product": "Ather (Indian EV owner app)",
+    "surface": "Contextual status cards: charging to 50% by 1:06 pm, tyre pressure low, movement detected, low battery → find chargers",
+    "source": "App Store listing screenshot, Ather id1356688285",
+    "coverage": ["daily-engagement", "owner-home"],
+    "learn": "The honest daily-open reason: the app tells you something true about your vehicle right now, with one action each ('Tap to know more', 'Track Now', 'Find nearby chargers'). Cards are state-driven (charging, parked, alarm) so home changes with the car, not with a marketing calendar. Each card = icon + one sentence + one action.",
+    "avoid": "Four saturated colours (green, teal, red, yellow) all at once is loud; we should keep colour for severity only (red = act now) and let normal states be neutral."
+  },
+  {
+    "file": "cultfit-weekly-streak.png",
+    "product": "cult.fit",
+    "surface": "Weekly workout count with goal arc, classes attended, weekly streak, scale of workouts",
+    "source": "App Store listing screenshot, cult.fit id1217794588 (apps.apple.com/in/app/cult-fit-gym-workout-fitness/id1217794588)",
+    "coverage": ["daily-engagement"],
+    "learn": "One big number for this week ('4 workouts') on a simple arc, with two small cumulative counters (141 classes, 18-week streak). Progress you earned is a reason to come back without coins or spin wheels. Translates to a car: km this week, fuel/charge cost this month, days since last wash/service, eco-score.",
+    "avoid": "Gradient sky illustration and glowing body map are decoration. Streak mechanics are wrong for a car (nobody should drive daily to keep a streak); use counts and trends, not streaks."
+  },
+  {
+    "file": "cred-one-number.png",
+    "product": "CRED",
+    "surface": "Credit score screen: '803' as an embossed hero number, '12 ↑' change, 'you're in the 800 club now', 'What's changed'",
+    "source": "App Store listing screenshot, CRED id1428580080 (apps.apple.com/in/app/cred-credit-cards-bills-upi/id1428580080)",
+    "coverage": ["daily-engagement"],
+    "learn": "The 'one number that matters' habit: owners check it because it moves and they can see why ('12 ↑', 'What's changed'). Premium comes from type size, whitespace and one tactile object, not from many colours. The car analogue is a vehicle health score or monthly running cost with a delta and a reason.",
+    "avoid": "CRED's serif lowercase headlines and neumorphic emboss are CRED's brand signature, not ours; a health 'score' must never be a fake gamified metric; it has to be explainable from real diagnostics."
+  },
+  {
+    "file": "landing-polestar4-hero-and-charging.png",
+    "product": "Polestar 4 (polestar.com)",
+    "surface": "Landing page at 1440: full-bleed photo hero with model name + 4 specs in a hairline table; second section with two big spec numbers (400 V, Up to 200 kW)",
+    "source": "Playwright screenshot of https://www.polestar.com/us/polestar-4/ on 2026-11-06 (hero + 3rd viewport)",
+    "coverage": ["landing"],
+    "learn": "Swiss restraint: one typeface, one weight, small sizes, everything aligned to a strict left edge; the photo does the emotion and the type stays quiet. Specs are shown as label/value pairs separated by hairlines, and big numbers get their own section with one short sentence of context. Sticky sub-nav with model sections + 'Test drive' / 'Buy'.",
+    "avoid": "Text over the photo is very small and low contrast; a monochrome palette with no accent would make Thompson feel cold for an Indian family buyer."
+  },
+  {
+    "file": "landing-lucid-air-hero-and-specs.png",
+    "product": "Lucid Air (lucidmotors.com)",
+    "surface": "Landing page at 1440: lifestyle photo hero with serif headline + two CTAs; next section: four spec stats row then 'Feel the rush. Own the road.' over full-width photo",
+    "source": "Playwright screenshot of https://lucidmotors.com/air on 2026-11-06 (hero + 2nd viewport)",
+    "coverage": ["landing"],
+    "learn": "The spec strip pattern: four equal columns, tiny tracked-caps label above a medium number with a footnote mark ('512 mi', '12 mins', '1,234 hp', '1.89 secs'). Dark warm-black page with photo sections lets a premium car photograph feel like a magazine. Two CTAs only (View inventory / Build & order).",
+    "avoid": "Headline overlaps the car and becomes hard to read; promo banner at the top is noise. Serif display is Lucid's identity."
+  },
+  {
+    "file": "landing-rivian-r1s-hero-and-safety.png",
+    "product": "Rivian R1S (rivian.com)",
+    "surface": "Landing page at 1440: off-road video hero with huge 'R1S' wordmark, lease line and two CTAs; safety section with real family photo and IIHS badges",
+    "source": "Playwright screenshot of https://rivian.com/r1s on 2026-11-06 (hero + 4th viewport)",
+    "coverage": ["landing"],
+    "learn": "Sells to families by showing them: the safety section is children in car seats, three third-party award badges, one sentence, one button. Floating pill nav and a single warm accent (yellow-orange) for the primary CTA. Model name as a giant graphic replaces a headline.",
+    "avoid": "Chat bubble and floating pill nav cover content; the hero video means the first frame can be blurry. Don't use stock-looking family photos; Thompson needs real Indian owners and roads."
+  },
+  {
+    "file": "landing-ather-rizta-hero-and-proof.png",
+    "product": "Ather Rizta (atherenergy.com)",
+    "surface": "Indian landing page at 1440: 'Meet Rizta' photo hero, three spec stats, 'Home test ride' + 'Pricing'; proof section with 4,00,000+ happy families and award chips",
+    "source": "Playwright screenshot of https://www.atherenergy.com/rizta on 2026-11-06 (hero + 3rd viewport)",
+    "coverage": ["landing", "indian-oem-benchmark"],
+    "learn": "The best Indian benchmark: a family product shown in soft natural light, three specs in Indian terms (161 km IDC range, 10 year battery warranty, 30 km in 10 min), Indian lakh grouping '4,00,000+', city selector in the nav ('Bengaluru'), 'Home test ride' and a persistent 'Request a call back' (Indian buyers want a human). Further down the page Ather sells 'Multi Language Dashboard: Hindi, Malayalam, Kannada & Tamil' as a feature.",
+    "avoid": "Logo failed to load in the capture (blank pill at top-left); the award chip marquee is busy. Warm-grey muted headings are slightly too low contrast."
+  }
+]
