@@ -179,6 +179,8 @@ export interface BNode {
   svg?: string;
   path?: string; // VECTOR: path d in a 0..w, 0..h box at creation; scaled by viewBox
   viewBox?: [number, number];
+  /** a top-level frame the Studio team made */
+  madeBy?: MadeBy;
   /** VECTOR: how overlapping subpaths fill (SVG fill-rule); evenodd cuts holes */
   fillRule?: 'evenodd';
   /** this layer masks the siblings above it (Figma: Use as mask); ALPHA uses its transparency, VECTOR its outline, LUMINANCE its brightness */
@@ -320,6 +322,14 @@ export interface BComment {
   ny?: number;
 }
 
+/** Work the Studio team made: who (specialist ids, lead first) and when. Shown as their faces beside the page or frame. */
+export interface MadeBy {
+  team: string[];
+  at: string;
+  /** what it was, e.g. "v3 · art-directed" */
+  what?: string;
+}
+
 export interface BPage {
   id: string;
   name: string;
@@ -333,6 +343,8 @@ export interface BPage {
   flows?: Flow[];
   /** Figma's prototype settings: the device the player shows screens in, and the colour behind them */
   proto?: { device?: string; bg?: string };
+  /** made by the Studio team: whose faces show beside the page, and when */
+  madeBy?: MadeBy;
 }
 
 export interface GridTrack {

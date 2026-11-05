@@ -4,6 +4,8 @@
  * Before / After against today's kit screen, and a full-size view.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { madeWhen, TeamFaces } from '../../board/MadeBy';
+import { SPECIALISTS } from '../types';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, Copy, Eye, EyeOff, Maximize2, Minus, Plus, RefreshCw, X } from 'lucide-react';
 import { KITS, fontsUrl, type Kit } from '../../styles/kits';
@@ -91,7 +93,7 @@ function Stage({ s, kit, view, showPins, pi, setPi, onRoot, full }: { s: DesignS
   );
 }
 
-export function DesignViewer({ d: current, compact, versions, onBoard }: { d: FinalDesign; compact?: boolean; versions?: { label: string; d: FinalDesign }[]; onBoard?: () => Promise<void> }) {
+export function DesignViewer({ d: current, compact, versions, onBoard }: { d: FinalDesign; compact?: boolean; versions?: { label: string; d: FinalDesign; team?: string[]; at?: string }[]; onBoard?: () => Promise<void> }) {
   const [boarding, setBoarding] = useState(false);
   const [vi, setVi] = useState(0);
   const d = versions?.[vi]?.d ?? current;
@@ -145,10 +147,13 @@ export function DesignViewer({ d: current, compact, versions, onBoard }: { d: Fi
           {versions.map((v, i) => (
             <option key={v.label} value={i}>
               {v.label}
+              {v.team?.length ? ` — ${v.team.map((t) => SPECIALISTS.find((s) => s.id === t)?.name ?? t).join(' & ')}` : ''}
+              {v.at ? ` · ${madeWhen(v.at)}` : ''}
             </option>
           ))}
         </select>
       )}
+      {versions?.[vi]?.at && <TeamFaces m={{ team: versions[vi].team?.length ? versions[vi].team! : [d.by], at: versions[vi].at!, what: versions[vi].label }} size={24} date />}
       <div className="seg-group" role="tablist" aria-label="Screens">
         {d.screens.map((x, i) => (
           <button key={x.id} role="tab" aria-selected={si === i} data-active={si === i} className="seg" onClick={() => setSi(i)} title={x.name}>

@@ -12,6 +12,7 @@ import { useToast } from '../lib/toast';
 import { Toolbar } from '../components/Toolbar';
 import { Modal } from '../studio/ui';
 import { Avatar } from '../studio/Avatar';
+import { TeamFaces } from '../board/MadeBy';
 import { familyFile, type IllusFamilies, type IllusFamily, type IllusItem } from './familyTypes';
 
 const FOR = ['Finance app', 'News & TV app', 'Kids learning app', 'Commerce app', 'Internal tool'];
@@ -141,7 +142,10 @@ function FamilySection({ f, items, families, onCopy, onMove, onRemove }: { f: Il
     <section className="flex flex-col gap-4" data-family={f.id}>
       <header className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-line pb-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="label-caps">{f.for || 'Family'}</span>
+          <span className="flex items-center gap-3">
+            <span className="label-caps">{f.for || 'Family'}</span>
+            <TeamFaces m={{ team: [f.by.toLowerCase(), ...[...new Set(items.map((i) => i.by.toLowerCase()))].filter((x) => x !== f.by.toLowerCase())], at: f.updatedAt, what: `the ${f.name} family` }} size={16} date="day" />
+          </span>
           <h2 className="font-display text-[22px] font-medium tracking-[-0.02em]">{f.name}</h2>
           <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{f.sheet.intent}</p>
         </div>
@@ -225,6 +229,7 @@ function FamilySection({ f, items, families, onCopy, onMove, onRemove }: { f: Il
                   {it.score != null && <span className="ml-auto font-mono text-[11.5px] text-muted" title="Noor's score">{it.score}/10</span>}
                 </span>
                 <span className="line-clamp-2 text-[12px] leading-snug text-muted">{it.meaning}</span>
+                <TeamFaces m={{ team: [it.by.toLowerCase()], at: it.createdAt, what: it.name }} size={16} date="day" className="mt-0.5" />
                 <span className="mt-1 flex items-center gap-2">
                   <label className="sr-only" htmlFor={`mv-${it.id}`}>
                     Move to family

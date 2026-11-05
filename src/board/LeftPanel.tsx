@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { TeamFaces } from './MadeBy';
 import {
   ArrowUpRight,
   ChevronDown,
@@ -293,7 +294,10 @@ function Pages({ ctx, open, setOpen }: { ctx: EditorCtx; open: boolean; setOpen:
                   }}
                 />
               ) : (
-                <span className="truncate">{p.name}</span>
+                <>
+                  <span className="truncate">{p.name}</span>
+                  {p.madeBy && <TeamFaces m={p.madeBy} size={14} date="day" className="ml-auto pl-2" />}
+                </>
               )}
             </div>
           ))}

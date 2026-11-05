@@ -1084,7 +1084,7 @@ async function screenToNodes(C: FinalDesign['screens'][number]['C'], kit: (typeo
 const GAP = 160;
 
 /** Build (or refresh) the project's Board file and return its id. */
-export async function exportToBoard(p: Project, versions: { label: string; d: FinalDesign }[]): Promise<string> {
+export async function exportToBoard(p: Project, versions: { label: string; d: FinalDesign; team?: string[]; at?: string }[]): Promise<string> {
   const id = `studio-${p.id}`;
   const now = new Date().toISOString();
   const existing: BoardDoc | null = await fetch(`/api/boards/${id}`)
@@ -1098,11 +1098,14 @@ export async function exportToBoard(p: Project, versions: { label: string; d: Fi
   for (const [vi, v] of versions.entries()) {
     const kit = KITS.find((k) => k.id === v.d.kit) ?? KITS[0];
     const pageId = `studio-pg-${vi}`;
-    const page: BPage = { id: pageId, name: `Studio · ${v.label}`, children: [], bg: '#1e1e1e' };
+    // the team's mark: whose faces show beside the page and each screen, and when they made it
+    const madeBy = { team: v.team?.length ? v.team : [v.d.by], at: v.at ?? now, what: v.label };
+    const page: BPage = { id: pageId, name: `Studio · ${v.label}`, children: [], bg: '#1e1e1e', madeBy };
     for (const [si, s] of v.d.screens.entries()) {
       const at = { x: si * (SCREEN_W + GAP), y: 0 };
       const pinNames = Object.fromEntries(s.pins.map((pin, i) => [pin.n, `${i + 1} · ${techName(pin.tech)}`]));
       const { frame, nodes: ns, pinBoxes } = await screenToNodes(s.C, kit, pageId, at, `${String(si + 1).padStart(2, '0')} · ${s.name}`, pinNames, styles);
+      frame.madeBy = madeBy;
       nodes[frame.id] = frame;
       for (const n of ns) nodes[n.id] = n;
       page.children.push(frame.id);

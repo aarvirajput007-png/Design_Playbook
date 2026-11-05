@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { parseSvg, shapeBox, type ImportedSvg } from './svgImport';
 import { VectorEdit, toPixelSpace } from './VectorEdit';
+import { TeamFaces } from './MadeBy';
 import { serialize } from './pathdata';
 import { anchorAt, commentPos } from './comments';
 import { Columns3, Component, Diamond, LayoutGrid, PanelLeft } from 'lucide-react';
@@ -1785,6 +1786,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
             {n.type === 'COMPONENT' && !inSet && <Component size={10} />}
             {n.type === 'COMPONENT_SET' && <LayoutGrid size={10} />}
             {n.type === 'INSTANCE' && <Diamond size={10} />}
+            {n.madeBy && width > 80 && <TeamFaces m={n.madeBy} size={14} />}
             {labelRename === n.id ? <InlineRename n={n} ctx={ctx} done={() => setLabelRename(null)} /> : <span className="truncate">{n.name}</span>}
           </div>
         );

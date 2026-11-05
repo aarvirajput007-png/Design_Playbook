@@ -85,7 +85,7 @@ function Figure({ id }: { id: SpecialistId }) {
   );
 }
 
-export function Avatar({ id, size = 32, working = false, ring = false }: { id: SpecialistId | 'you'; size?: 24 | 32 | 40 | 48 | 96; working?: boolean; ring?: boolean }) {
+export function Avatar({ id, size = 32, working = false, ring = false }: { id: SpecialistId | 'you'; size?: 14 | 16 | 20 | 24 | 32 | 40 | 48 | 96; working?: boolean; ring?: boolean }) {
   const clip = useId();
   const name = id === 'you' ? 'You' : specialist(id).name;
   return (
