@@ -1,13 +1,13 @@
 /**
- * Direction C · Adunbox Facebook report with a Co-pilot · "one voice".
- * The table is quiet (one figure per cell, ink names, red only on lost money); the Co-pilot speaks one finding at a time.
- * Adunbox UI v1.1 stylesheet verbatim (scoped under .adxc), extensions x- prefixed from v1.1 tokens only.
+ * Direction C (round 2) · Adunbox Facebook report with a Co-pilot · "one sheet, one voice".
+ * Shell → white sheet → Co-pilot tray → one lifted card. The table has identity and a ROI meter per row; red only on rows the
+ * Co-pilot names. Adunbox UI v1.1 verbatim (scoped under .adxc) is the floor; extensions are x- prefixed and explained (L8).
  * All buyers, ids and figures are illustrative.
  */
 import type { ReactNode } from 'react';
 import {
   ArrowUp, Bell, BellRing, BarChart3, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Columns3, Ellipsis, FileText, Filter,
-  Layers, LayoutDashboard, Megaphone, Moon, PanelRightClose, RefreshCw, Compass, History, Search, Settings, ShieldCheck, Star, Undo2, Users, Zap,
+  Layers, LayoutDashboard, Megaphone, PanelRightClose, Compass, Search, Settings, ShieldCheck, Star, Undo2, Users, Zap,
 } from 'lucide-react';
 import type { FinalDesign, DesignScreen } from './types';
 
@@ -157,113 +157,128 @@ function scopeCss(css: string, scope: string): string {
   return out;
 }
 
-/* EXTENSION — v1.1 tokens only, x- prefixed. Rules copied verbatim from v1.1 where the scoped subset lacked them. */
+/* ======================================================================== */
+/* EXTENSION (L8: the system is the floor) — brand colours, Inter, v1.1     */
+/* component shapes; every addition is x- prefixed and says why.            */
+/*  · Two surfaces: a cool canvas with inset white sheets (radius 16) — the */
+/*    depth v1.1's "border only" rule couldn't give.                         */
+/*  · A display size (28 title / 32 figure, weight 500) above the 20 cap, so */
+/*    the page and the Co-pilot each have one thing that reads first.        */
+/*  · A sheet shadow and a tray (sunken well holding a white card).          */
+/*  · Row texture: a neutral ROI meter per row; red only on named rows.      */
+/* ======================================================================== */
 const EXT = `
 .input-group .affix{padding:0 var(--s3);color:var(--faint);font-size:12px;white-space:nowrap}
-.input-group .affix+input{padding-left:0}
-.panel-muted{background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3) var(--s4)}
-.x-field{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
-.x-field .input-group{width:100%}
-.x-label{font-size:13px;line-height:20px;font-weight:500;color:var(--ink-2);white-space:nowrap}
-.x-help{font-size:12px;line-height:16px;color:var(--muted)}
-.x-root{position:relative;overflow:hidden;display:flex;font-family:var(--font);font-size:13px;line-height:20px;color:var(--ink);background:var(--bg)}
-.x-main{flex:1;min-width:0;display:flex;flex-direction:column}
-.x-top{gap:var(--s3)}
-.x-avatar{width:32px;height:32px;border-radius:var(--r-full);background:var(--sunken);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2);flex:none}
-.x-work{flex:1;min-height:0;display:flex}
-.x-left{flex:1;min-width:0;display:flex;flex-direction:column}
-.x-tabs{padding:0 var(--s4)}
-.x-tabs .tab.is-active{color:var(--primary-ink)}
-.x-toolbar{height:52px;flex:none;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s4)}
-.x-upd{font-size:12px;line-height:16px;color:var(--faint);white-space:nowrap;padding:0 var(--s2)}
-.x-tw{flex:1;min-height:0;margin:0 var(--s4) var(--s4);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.x-root{--shell:#F1F0ED;--tray:#F7F6F3;--tray-line:#E8E6E1;--lift:0 1px 2px rgba(15,27,45,.05),0 10px 28px -12px rgba(15,27,45,.16);
+  position:relative;overflow:hidden;display:flex;font-family:var(--font);font-size:13px;line-height:20px;color:var(--ink);background:var(--shell)}
+.x-rail{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s4) 0}
+.x-logo{width:36px;height:36px;border-radius:10px;background:var(--ink);color:#FFFFFF;display:grid;place-items:center;margin-bottom:var(--s4)}
+.x-ri{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.x-ri.is-active{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(15,27,45,.06),0 0 0 1px var(--tray-line)}
+.x-av{width:28px;height:28px;border-radius:var(--r-full);background:var(--tray);border:1px solid var(--tray-line);display:grid;place-items:center;font-size:11px;line-height:16px;font-weight:600;color:var(--ink-2);flex:none}
+.x-av.is-sm{width:20px;height:20px;font-size:11px}
+.x-av.is-me{background:var(--ink);border-color:var(--ink);color:#FFFFFF}
+.x-rail .x-av.is-me{width:32px;height:32px;margin-top:var(--s2)}
+.x-av.is-bot{background:var(--surface);color:var(--muted)}
+.x-sheet{flex:1;min-width:0;display:flex;gap:var(--s6);margin:var(--s3) var(--s3) var(--s3) 0;background:var(--surface);border-radius:16px;border:1px solid var(--tray-line);padding:var(--s2) var(--s2) var(--s2) var(--s8)}
+.x-report{flex:1;min-width:0;display:flex;flex-direction:column;padding:var(--s5) 0 var(--s4)}
+.x-head{display:flex;align-items:flex-end;gap:var(--s2)}
+.x-crumb{font-size:12px;line-height:16px;color:var(--faint)}
+.x-display{font-size:28px;line-height:36px;font-weight:500;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;margin-top:2px}
+.x-tabs{display:flex;gap:var(--s6);border-bottom:1px solid var(--line);margin-top:var(--s4)}
+.x-tab{height:40px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.x-tab.is-active{color:var(--ink);border-bottom-color:var(--ink)}
+.x-toolbar{display:flex;align-items:center;gap:var(--s2);padding:var(--s4) 0}
+.x-pill{font-size:12px;line-height:16px;padding:0 6px;border-radius:var(--r-full);background:var(--ink);color:#FFFFFF}
+.x-card{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .x-grid{display:grid;align-items:center}
-.x-th{height:36px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.x-th{height:40px;flex:none;background:var(--tray);border-bottom:1px solid var(--line)}
 .x-th > span{padding:0 var(--s3);font-size:12px;line-height:16px;font-weight:500;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:var(--s1)}
 .x-th > span.is-num{justify-content:flex-end}
-.x-th > span.is-sort{color:var(--ink-2)}
+.x-th > span.is-sort{color:var(--ink)}
 .x-body{flex:1;min-height:0;overflow:hidden}
-.x-tr{height:36px;border-bottom:1px solid var(--line);position:relative}
-.x-tr.is-focus{background:var(--primary-50)}
-.x-tr.is-focus::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--primary)}
-.x-td{padding:0 var(--s3);white-space:nowrap;overflow:hidden;min-width:0;display:flex;align-items:center;gap:var(--s2)}
-.x-td.is-num{justify-content:flex-end;font-family:var(--mono);font-feature-settings:"zero";color:var(--ink-2)}
+.x-tr{height:44px;border-bottom:1px solid var(--line);position:relative}
+.x-tr.is-named::before,.x-tr.is-done::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--danger)}
+.x-tr.is-done::before{background:var(--success)}
+.x-tr.is-check::before{background:#E89B0C}
+.x-ok{color:var(--success-ink);display:inline-flex;align-items:center;gap:var(--s1)}
+.x-td{padding:0 var(--s3);white-space:nowrap;overflow:hidden;min-width:0;height:100%;display:flex;align-items:center;gap:var(--s3)}
+.x-td.is-num{justify-content:flex-end;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .x-td.is-key{color:var(--ink);font-weight:500}
+.x-td.is-cite{background:var(--primary-50);color:var(--primary-ink);font-weight:500}
 .x-loss{color:var(--danger-ink)}
-.x-nm{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
-.x-total{height:36px;background:var(--sunken);border-top:1px solid var(--line);flex:none}
-.x-total .x-td.is-num{font-weight:500;color:var(--ink)}
-.x-foot{height:40px;flex:none;display:flex;align-items:center;gap:var(--s3);padding:0 var(--s4);border-top:1px solid var(--line);font-size:12px;line-height:16px;color:var(--muted)}
-.x-panel{width:376px;flex:none;background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column}
-.x-ph{height:52px;flex:none;display:flex;align-items:center;gap:var(--s3);padding:0 var(--s4) 0 var(--s6);border-bottom:1px solid var(--line)}
-.x-ph-t{display:flex;flex-direction:column}
-.x-pb{flex:1;min-height:0;overflow:hidden;padding:var(--s4);display:flex;flex-direction:column;background:var(--sunken)}
-.x-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-hover);padding:var(--s5);display:flex;flex-direction:column}
-.x-flat{padding:0 var(--s1)}
-.x-mark{width:28px;height:28px;border-radius:var(--r-md);background:var(--rail);color:#FFFFFF;display:grid;place-items:center;flex:none}
+.x-warn{color:var(--warning-ink)}
+.x-id{display:flex;flex-direction:column;min-width:0}
+.x-nm{font-size:13px;line-height:20px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.x-team{font-size:12px;line-height:16px;color:var(--faint);white-space:nowrap}
+.x-total .x-id,.x-total .x-td{flex-direction:row;align-items:center;gap:var(--s2)}
+.x-meter{width:48px;height:4px;border-radius:var(--r-full);background:var(--tray);position:relative;flex:none;box-shadow:inset 0 0 0 1px var(--tray-line)}
+.x-meter::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line-2)}
+.x-meter > i{position:absolute;top:0;bottom:0;border-radius:var(--r-full);background:var(--faint)}
+.x-meter.is-loss > i{background:var(--danger)}
+.x-total{height:44px;flex:none;border-top:1px solid var(--line);background:var(--tray)}
+.x-total .x-td.is-num{color:var(--ink);font-weight:500}
+.x-co{width:368px;flex:none;display:flex;flex-direction:column;background:var(--tray);border:1px solid var(--tray-line);border-radius:12px;overflow:hidden}
+.x-co-h{height:64px;flex:none;display:flex;align-items:center;gap:var(--s3);padding:0 var(--s3) 0 var(--s4)}
+.x-mark{width:32px;height:32px;border-radius:10px;background:var(--ink);color:#FFFFFF;display:grid;place-items:center;flex:none}
+.x-mark.is-sm{width:20px;height:20px;border-radius:6px}
+.x-co-t{display:flex;flex-direction:column}
 .x-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap}
 .x-live .dot{color:var(--success);box-shadow:0 0 0 3px var(--success-50)}
-.x-figrow{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3);margin-top:var(--s2)}
-.x-log{display:flex;align-items:flex-start;gap:var(--s2);font-size:12px;line-height:16px;color:var(--muted);padding:var(--s2) 0}
-.x-log svg{color:var(--faint);margin-top:1px}
-.x-log b{font-weight:500;color:var(--ink-2)}
-.x-kpi{flex:none;display:flex;align-items:center;gap:var(--s8);margin:0 var(--s4) var(--s3);padding:var(--s3) var(--s5);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
-.x-kv{display:flex;flex-direction:column;white-space:nowrap}
-.x-kv-l{font-size:12px;line-height:16px;color:var(--muted)}
-.x-kv-v{font-family:var(--mono);font-feature-settings:"zero";font-size:16px;line-height:24px;font-weight:500;color:var(--ink)}
-.x-kspark{margin-left:auto;display:flex;align-items:center;gap:var(--s3)}
-
-.x-pf{flex:none;display:flex;align-items:center;gap:var(--s2);padding:var(--s4) var(--s6);border-top:1px solid var(--line)}
-.x-pf .input-group{flex:1}
-.x-pf .input-group > .btn{margin-right:var(--s1)}
-.x-who{font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap}
-.x-fig{display:flex;align-items:baseline;gap:var(--s2);margin-top:var(--s2)}
-.x-big{font-family:var(--mono);font-feature-settings:"zero";font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
-.x-say{font-size:14px;line-height:20px;color:var(--ink-2);margin-top:var(--s2)}
-.x-acts{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s5)}
-.x-card .x-acts{padding-top:var(--s4);border-top:1px solid var(--line)}
-.x-sep{height:var(--s6);flex:none}
-.x-next{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
-.x-next:last-of-type{border-bottom:0}
-.x-next-t{display:flex;flex-direction:column;flex:1;min-width:0}
-.x-next-n{font-weight:500;color:var(--ink);white-space:nowrap}
-.x-next-l{font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.x-next-v{font-family:var(--mono);font-feature-settings:"zero";color:var(--ink-2);white-space:nowrap}
-.x-calm{font-size:12px;line-height:16px;color:var(--muted);margin-top:var(--s4)}
-.x-q{font-size:12px;line-height:16px;color:var(--muted);margin-top:var(--s4)}
-.x-ans{font-size:14px;line-height:20px;color:var(--ink);margin-top:var(--s1)}
-.x-chart{margin-top:var(--s5);display:flex;flex-direction:column;gap:var(--s2)}
-.x-bars{height:88px;display:flex;align-items:stretch;gap:var(--s1);position:relative}
-.x-bar{flex:1;display:flex;flex-direction:column}
-.x-bar > i{display:block;border-radius:2px}
-.x-zero{position:absolute;left:0;right:0;height:1px;background:var(--line-2)}
-.x-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;line-height:16px;color:var(--faint)}
-.x-legend{font-size:12px;line-height:16px;color:var(--muted)}
-.x-mt{margin-top:var(--s5);display:flex;flex-direction:column}
-.x-mh,.x-mr{display:grid;grid-template-columns:1fr 88px 88px;align-items:center}
-.x-mh{height:24px;font-size:12px;line-height:16px;color:var(--faint);border-bottom:1px solid var(--line)}
-.x-mr{height:36px;border-bottom:1px solid var(--line)}
-.x-mr:last-child{border-bottom:0}
-.x-mh > span:not(:first-child),.x-mr > span:not(:first-child){text-align:right}
-.x-mr .mono{color:var(--muted)}
-.x-mr .mono.is-now{color:var(--ink)}
-.x-mr.is-cause .mono.is-now{font-weight:600}
-.x-src{font-size:12px;line-height:16px;color:var(--muted);margin-top:var(--s4);display:flex;flex-direction:column;gap:var(--s1);align-items:flex-start}
-.x-src .btn-link{font-size:12px;line-height:16px}
-.x-back{align-self:flex-start;margin-left:calc(var(--s2) * -1)}
-.x-ct{margin-top:var(--s3)}
-.x-cm{font-size:12px;line-height:16px;color:var(--muted);margin-top:var(--s1);white-space:nowrap}
-.x-was{display:flex;align-items:center;justify-content:space-between;height:36px;border-bottom:1px solid var(--line);margin-top:var(--s5)}
-.x-was-v{font-family:var(--mono);color:var(--muted)}
-.x-imp{margin-top:var(--s5);display:flex;flex-direction:column;gap:var(--s1)}
-.x-imp b{font-weight:600;color:var(--ink)}
-.x-terms{margin-top:var(--s5);display:flex;flex-direction:column;gap:var(--s2)}
-.x-term{display:flex;align-items:center;gap:var(--s2);font-size:12px;line-height:16px;color:var(--ink-2)}
-.x-term svg{color:var(--faint)}
-.x-done{display:flex;align-items:center;gap:var(--s3)}
-.x-done-i{width:32px;height:32px;border-radius:var(--r-full);background:var(--success-50);color:var(--success-ink);display:grid;place-items:center;flex:none}
-.x-done-t{display:flex;flex-direction:column}
-.x-undo{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s5)}
+.x-co-b{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--s3)}
+.x-co-f{flex:none;padding:var(--s3)}
+.x-co-f .input-group{background:var(--surface);border-color:var(--tray-line)}
+.x-co-f.is-confirm{display:flex;align-items:center;gap:var(--s2);padding:var(--s4)}
+.x-hero{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--lift);padding:var(--s5);display:flex;flex-direction:column}
+.x-who{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}
+.x-who-n{font-size:12px;line-height:16px;font-weight:500;color:var(--ink)}
+.x-who-s{font-size:12px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.x-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--danger-ink)}
+.x-eyebrow.is-q{color:var(--muted);font-weight:400}
+.x-figure{font-size:32px;line-height:40px;font-weight:500;letter-spacing:-.025em;color:var(--ink);white-space:nowrap;margin-top:var(--s2);font-variant-numeric:tabular-nums}
+.x-figure small{font-size:14px;line-height:20px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:var(--s2)}
+.x-say{font-size:14px;line-height:22px;color:var(--ink-2);margin-top:var(--s2)}
+.x-say b{font-weight:500;color:var(--ink)}
+.x-sub{font-size:12px;line-height:16px;color:var(--muted)}
+.x-acts{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s5)}
+.x-btn-ink{background:var(--ink);color:#FFFFFF}
+.x-btn-ink:hover{background:var(--ink-2)}
+.x-link{font-size:13px}
+.x-sec-l{font-size:12px;line-height:16px;color:var(--muted);padding:0 var(--s1) var(--s2)}
+.x-also{margin-top:var(--s6);display:flex;flex-direction:column}
+.x-also-r{height:44px;display:flex;align-items:center;gap:var(--s3);padding:0 var(--s3);background:var(--surface);border:1px solid var(--tray-line);border-radius:var(--r-md);text-align:left;width:100%}
+.x-also-r + .x-also-r{margin-top:var(--s2)}
+.x-co-b > .x-act:last-child{margin-bottom:var(--s3)}
+.x-dot-loss{color:var(--danger)}
+.x-dot-warn{color:#E89B0C}
+.x-also-v{font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap}
+.x-act{margin-top:var(--s6);display:flex;flex-direction:column}
+.x-act-r{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s2) var(--s1)}
+.x-act-r + .x-act-r{border-top:1px solid var(--tray-line)}
+.x-act-t{flex:1;font-size:12px;line-height:20px;color:var(--ink-2)}
+.x-act-time{font-size:12px;line-height:20px;color:var(--faint);font-variant-numeric:tabular-nums}
+.x-back{display:inline-flex;align-items:center;gap:var(--s1);font-size:12px;line-height:16px;color:var(--muted);align-self:flex-start;height:28px;padding:0 var(--s1)}
+.x-work{display:flex;flex-direction:column;gap:var(--s1);margin-top:var(--s3);font-size:12px;line-height:16px;color:var(--muted)}
+.x-work span{display:inline-flex;align-items:center;gap:6px}
+.x-work svg{color:var(--success-ink)}
+.x-prov{display:flex;align-items:center;gap:var(--s2);font-size:12px;line-height:16px;color:var(--muted);padding:0 var(--s1) var(--s3);white-space:nowrap}
+.x-ledger{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--lift);display:flex;flex-direction:column;overflow:hidden}
+.x-ledger-top{padding:var(--s5) var(--s5) var(--s4);display:flex;flex-direction:column}
+.x-ledger-top .x-sec-l{padding:0}
+.x-ba{display:flex;align-items:baseline;gap:var(--s2);margin-top:var(--s1);white-space:nowrap}
+.x-ba .now{font-size:32px;line-height:40px;font-weight:500;letter-spacing:-.025em;color:var(--ink);font-variant-numeric:tabular-nums}
+.x-ba .unit{font-size:14px;line-height:20px;color:var(--muted)}
+.x-strike{text-decoration:line-through}
+.x-lrow{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s5);border-top:1px solid var(--line);font-size:13px;line-height:20px}
+.x-lrow span:first-child{color:var(--muted)}
+.x-lrow span:last-child{color:var(--ink);font-weight:500}
+.x-terms{display:flex;align-items:center;gap:var(--s2);font-size:12px;line-height:16px;color:var(--muted);padding:var(--s4) var(--s1) 0}
+.x-terms svg{color:var(--faint)}
+.x-done{display:flex;align-items:center;gap:var(--s4)}
+.x-done-t{display:flex;flex-direction:column;min-width:0}
+.x-done-h{font-size:16px;line-height:24px;font-weight:600;color:var(--ink);white-space:nowrap}
+.x-tick{width:40px;height:40px;border-radius:var(--r-full);background:var(--success-50);color:var(--success-ink);display:grid;place-items:center;flex:none;box-shadow:0 0 0 6px rgba(29,178,53,.06)}
+.x-more{height:44px;display:flex;align-items:center;justify-content:space-between;margin-top:var(--s3);padding:0 var(--s3);border-radius:var(--r-md);border:1px solid var(--tray-line);background:var(--surface);font-size:13px;line-height:20px;font-weight:500;color:var(--ink-2)}
 `;
 
 const CSS_ID = 'adx-dir-c';
@@ -354,12 +369,27 @@ const ON_TRACK = BUYERS.filter((b) => b.profit >= 0).length;
 
 /* ======================================================================== */
 /* Shell — identical on every screen                                         */
+
+const TEAM: Record<string, string> = {
+  'Sahil Kumar': 'Catalyst', 'Rohan Verma': 'Catalyst', 'Buvan Goyal': 'Mavericks', 'Neeraj Sharma': 'Mavericks', 'Gatik Bhatia': 'Sunrisers',
+  'Jagjot Singh': 'Sunrisers', 'Vipul Thakur': 'Mavericks', 'Aditya Rawat': 'Catalyst', 'Divya Menon': 'Mavericks', 'Raj Kumar': 'Sunrisers',
+  'Rohit Bisht': 'Trailblazers', 'Aman Gill': 'Sunrisers', 'Tanvi Desai': 'Trailblazers', 'Harsh Vardhan': 'Arbitrage', 'Pooja Bansal': 'Trailblazers',
+  'Nikhil Rao': 'Sunrisers', 'Simran Kaur': 'Catalyst', 'Varun Malhotra': 'Trailblazers', 'Meera Joshi': 'Mavericks', 'Rahul Kumar': 'Trailblazers',
+  'Kabir Mehta': 'Trailblazers', 'Dipak Patil': 'Trailblazers', 'Ananya Iyer': 'Sunrisers', 'Vishesh Bhasin': 'Sunrisers', 'Vikas Pratap': 'Trailblazers',
+  'Ishabh Popli': 'Trailblazers', 'Arnav Sethi': 'Sunrisers', 'Ish Anand': 'Trailblazers', 'Karan Rawat': 'Trailblazers',
+};
+const initials = (n: string) => n.split(' ').map((p) => p[0]).join('').slice(0, 2);
+void ON_TRACK;
+
+/* ======================================================================== */
+/* Shell — identical on every screen                                         */
 /* ======================================================================== */
 
 const W = 1440;
 const H = 900;
 const pin = (n?: number) => (n ? { 'data-pin': n } : {});
-const COLS = '40px minmax(0,1fr) 116px 108px 108px 84px 72px 96px 80px';
+const COLS = '40px minmax(0,1fr) 112px 104px 104px 132px 60px 84px 72px';
+const ROI_MAX = 25;
 
 const NAV: [string, ReactNode][] = [
   ['Dashboard', <LayoutDashboard size={18} strokeWidth={1.5} />],
@@ -368,148 +398,86 @@ const NAV: [string, ReactNode][] = [
   ['Rule engine', <Zap size={18} strokeWidth={1.5} />],
   ['Teams', <Users size={18} strokeWidth={1.5} />],
   ['Landers', <FileText size={18} strokeWidth={1.5} />],
-  ['Settings', <Settings size={18} strokeWidth={1.5} />],
 ];
 function NavRail() {
   return (
-    <nav className="rail" style={{ width: 64, flex: 'none' }} data-name="Nav rail">
-      <div className="rail-item" style={{ color: '#FFFFFF', marginBottom: 8 }} data-name="Logo">
-        <Layers size={20} strokeWidth={1.5} />
+    <nav className="x-rail" data-name="Nav rail">
+      <div className="x-logo" data-name="Logo">
+        <Layers size={18} strokeWidth={1.75} />
       </div>
       {NAV.map(([n, ic]) => (
-        <button key={n} className={`rail-item${n === 'Reporting' ? ' is-active' : ''}`} aria-label={n} data-name={`Nav · ${n}`}>
+        <button key={n} className={`x-ri${n === 'Reporting' ? ' is-active' : ''}`} aria-label={n} data-name={`Nav · ${n}`}>
           {ic}
         </button>
       ))}
+      <div className="grow" />
+      <button className="x-ri" aria-label="Settings" data-name="Nav · Settings">
+        <Settings size={18} strokeWidth={1.5} />
+      </button>
+      <div className="x-av is-me" data-name="Account">KS</div>
     </nav>
   );
 }
 
-function Topbar() {
+function Header() {
   return (
-    <header className="topbar x-top" data-name="Topbar">
-      <div className="t-title" style={{ whiteSpace: 'nowrap' }}>Facebook report</div>
-      <button className="btn btn-secondary" data-name="Button · View switcher">
-        <Star size={16} strokeWidth={1.5} />
-        Default view
-        <ChevronDown size={16} strokeWidth={1.5} />
-      </button>
-      <div className="grow" />
-      <button className="btn btn-secondary" data-name="Button · Spend alert">
-        <BellRing size={16} strokeWidth={1.5} />
-        Spend alert
-      </button>
-      <button className="btn btn-ghost btn-icon" aria-label="Notifications" data-name="Button · Notifications">
-        <Bell size={16} strokeWidth={1.5} />
-      </button>
-      <button className="btn btn-ghost btn-icon" aria-label="Theme" data-name="Button · Theme">
-        <Moon size={16} strokeWidth={1.5} />
-      </button>
-      <div className="x-avatar" data-name="Account">KS</div>
-    </header>
-  );
-}
-
-const TABS: [string, string][] = [
-  ['Teams', '8'],
-  ['Media buyers', '29'],
-  ['Category', '6'],
-  ['Ad accounts', '41'],
-  ['Campaigns', '312'],
-  ['Ad sets', '1,208'],
-  ['Ads', '4,116'],
-];
-function LevelTabs() {
-  return (
-    <nav className="tabs x-tabs" data-name="Level tabs">
-      {TABS.map(([t, n]) => (
-        <button key={t} className={`tab${t === 'Media buyers' ? ' is-active' : ''}`} data-name={`Tab · ${t}`}>
-          {t}
-          <span className="count">{n}</span>
+    <>
+      <div className="x-head" data-name="Page header">
+        <div className="grow">
+          <div className="x-crumb">Reporting</div>
+          <div className="x-display">Facebook report</div>
+        </div>
+        <button className="btn btn-secondary" data-name="Button · View switcher">
+          <Star size={16} strokeWidth={1.5} />
+          Default view
+          <ChevronDown size={16} strokeWidth={1.5} />
         </button>
-      ))}
-    </nav>
+        <button className="btn btn-secondary" data-name="Button · Spend alert">
+          <BellRing size={16} strokeWidth={1.5} />
+          Spend alert
+        </button>
+        <button className="btn btn-secondary btn-icon" aria-label="Notifications" data-name="Button · Notifications">
+          <Bell size={16} strokeWidth={1.5} />
+        </button>
+      </div>
+      <nav className="x-tabs" data-name="Level tabs">
+        {['Teams', 'Media buyers', 'Category', 'Ad accounts', 'Campaigns', 'Ad sets', 'Ads'].map((t) => (
+          <button key={t} className={`x-tab${t === 'Media buyers' ? ' is-active' : ''}`} data-name={`Tab · ${t}`}>
+            {t}
+          </button>
+        ))}
+      </nav>
+      <div className="x-toolbar" data-name="Toolbar">
+        <div className="input-group" style={{ width: 240 }} data-name="Input · Search">
+          <Search size={16} strokeWidth={1.5} />
+          <input placeholder="Search media buyers" />
+        </div>
+        <button className="btn btn-secondary" data-name="Button · Date range">
+          <Calendar size={16} strokeWidth={1.5} />
+          Today, until 10:14 ET
+        </button>
+        <button className="btn btn-secondary" data-name="Button · Filters">
+          <Filter size={16} strokeWidth={1.5} />
+          Filters
+          <span className="x-pill">2</span>
+        </button>
+        <div className="grow" />
+        <button className="btn btn-secondary" data-name="Button · Columns">
+          <Columns3 size={16} strokeWidth={1.5} />
+          Columns
+        </button>
+        <button className="btn btn-secondary btn-icon" aria-label="More" data-name="Button · More">
+          <Ellipsis size={16} strokeWidth={1.5} />
+        </button>
+      </div>
+    </>
   );
 }
 
-function Toolbar() {
+type RowState = { named?: string[]; cite?: string[]; done?: boolean };
+function Table({ st, p }: { st: RowState; p?: { row?: number; meter?: number; cite?: number } }) {
   return (
-    <div className="x-toolbar" data-name="Toolbar">
-      <div className="input-group" style={{ width: 220 }} data-name="Input · Search">
-        <Search size={16} strokeWidth={1.5} />
-        <input placeholder="Search media buyers" />
-      </div>
-      <button className="btn btn-secondary" data-name="Button · Date range">
-        <Calendar size={16} strokeWidth={1.5} />
-        Today · 00:00 – 10:14 ET
-      </button>
-      <button className="btn btn-secondary" data-name="Button · Filters">
-        <Filter size={16} strokeWidth={1.5} />
-        Filters
-      </button>
-      <div className="grow" />
-      <span className="x-upd">Updated 10:14</span>
-      <button className="btn btn-secondary btn-icon" aria-label="Columns" data-name="Button · Columns">
-        <Columns3 size={16} strokeWidth={1.5} />
-      </button>
-      <button className="btn btn-secondary btn-icon" aria-label="Refresh" data-name="Button · Refresh">
-        <RefreshCw size={16} strokeWidth={1.5} />
-      </button>
-      <button className="btn btn-secondary btn-icon" aria-label="More" data-name="Button · More">
-        <Ellipsis size={16} strokeWidth={1.5} />
-      </button>
-    </div>
-  );
-}
-
-const ACCT = [0, 1100, 2350, 3600, 4900, 6200, 7300, 8400, 9900, 11300, 12646.39];
-function Spark({ pts, w, h, split, lossFrom }: { pts: number[]; w: number; h: number; split?: boolean; lossFrom?: number }) {
-  const lo = Math.min(0, ...pts);
-  const hi = Math.max(0, ...pts);
-  const x = (i: number) => (i / (pts.length - 1)) * (w - 4) + 2;
-  const y = (v: number) => 2 + ((hi - v) / (hi - lo || 1)) * (h - 4);
-  const path = (a: number[], o = 0) => a.map((v, i) => `${i ? 'L' : 'M'}${x(i + o).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const cut = lossFrom ?? pts.length;
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none" aria-hidden>
-      {split && <line x1={2} x2={w - 2} y1={y(0)} y2={y(0)} stroke="var(--line-2)" strokeDasharray="2 3" />}
-      {!split && <path d={`${path(pts)} L${x(pts.length - 1)},${h} L${x(0)},${h} Z`} fill="var(--primary-50)" />}
-      <path d={path(pts.slice(0, cut))} stroke={split ? 'var(--faint)' : 'var(--primary)'} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
-      {cut < pts.length && <path d={path(pts.slice(cut - 1), cut - 1)} stroke="var(--danger-ink)" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />}
-      <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1])} r={2.5} fill={cut < pts.length ? 'var(--danger-ink)' : 'var(--primary)'} />
-    </svg>
-  );
-}
-function KpiBand() {
-  return (
-    <div className="x-kpi" data-name="Today at a glance">
-      <div className="x-kv">
-        <span className="x-kv-l">Profit today</span>
-        <span className="x-kv-v">{signed(TOT.profit)}</span>
-      </div>
-      <div className="x-kv">
-        <span className="x-kv-l">Spend</span>
-        <span className="x-kv-v">{money(TOT.spend)}</span>
-      </div>
-      <div className="x-kv">
-        <span className="x-kv-l">Revenue</span>
-        <span className="x-kv-v">{money(TOT.rev)}</span>
-      </div>
-      <div className="x-kv">
-        <span className="x-kv-l">ROI</span>
-        <span className="x-kv-v">{pct(TOT.roi)}</span>
-      </div>
-      <div className="x-kspark">
-        <span className="x-kv-l">Profit by hour</span>
-        <Spark pts={ACCT} w={160} h={32} />
-      </div>
-    </div>
-  );
-}
-
-function Table({ applied, p }: { applied?: boolean; p?: { focus?: number; quiet?: number } }) {
-  return (
-    <div className="x-tw" data-name="Report table">
+    <div className="x-card" data-name="Report table">
       <div className="x-grid x-th" style={{ gridTemplateColumns: COLS }} data-name="Header">
         <span>
           <span className="check" />
@@ -527,42 +495,59 @@ function Table({ applied, p }: { applied?: boolean; p?: { focus?: number; quiet?
         <span className="is-num">CPC</span>
       </div>
       <div className="x-body" data-name="Rows">
-        {BUYERS.map((b, i) => (
-          <div
-            key={b.name}
-            className={`x-grid x-tr${i === 0 ? ' is-focus' : ''}`}
-            style={{ gridTemplateColumns: COLS }}
-            data-name={`Row · ${b.name}`}
-            {...(i === 0 ? pin(p?.focus) : {})}
-          >
-            <span className="x-td">
-              <span className="check" />
-            </span>
-            <span className="x-td">
-              <span className="x-nm">{b.name}</span>
-              {i === 0 && applied && (
-                <span className="chip" data-name="Chip · Budget lowered">
-                  <Check size={12} strokeWidth={1.5} />
-                  Budget lowered
+        {BUYERS.map((b, i) => {
+          const named = st.named?.includes(b.name);
+          const done = st.done && i === 0;
+          const cite = i === 0 ? st.cite ?? [] : [];
+          const w = Math.min(1, Math.abs(b.roi) / ROI_MAX) * 50;
+          return (
+            <div
+              key={b.name}
+              className={`x-grid x-tr${done ? ' is-done' : named ? (b.name === 'Aditya Rawat' ? ' is-named is-check' : ' is-named') : ''}`}
+              style={{ gridTemplateColumns: COLS }}
+              data-name={`Row · ${b.name}`}
+              {...(i === 0 ? pin(p?.row) : {})}
+            >
+              <span className="x-td">
+                <span className="check" />
+              </span>
+              <span className="x-td">
+                <span className="x-av">{initials(b.name)}</span>
+                <span className="x-id">
+                  <span className="x-nm">{b.name}</span>
+                  {done ? (
+                    <span className="x-team x-ok" data-name="Row · Budget lowered">
+                      <Check size={12} strokeWidth={2} />
+                      Budget now $10,000/day
+                    </span>
+                  ) : (
+                    <span className="x-team">{TEAM[b.name]}</span>
+                  )}
                 </span>
-              )}
-            </span>
-            <span className={`x-td is-num is-key${b.profit < 0 ? ' x-loss' : ''}`} {...(i === 1 ? pin(p?.quiet) : {})}>
-              {money(b.profit)}
-            </span>
-            <span className="x-td is-num">{money(b.spend)}</span>
-            <span className="x-td is-num">{money(b.rev)}</span>
-            <span className="x-td is-num">{pct(b.roi)}</span>
-            <span className="x-td is-num">{count(b.conv)}</span>
-            <span className="x-td is-num">{money(b.epc)}</span>
-            <span className="x-td is-num">{money(b.cpc)}</span>
-          </div>
-        ))}
+              </span>
+              <span className={`x-td is-num is-key${named && b.profit < 0 && !done ? ' x-loss' : ''}`}>{money(b.profit)}</span>
+              <span className="x-td is-num">{money(b.spend)}</span>
+              <span className="x-td is-num">{money(b.rev)}</span>
+              <span className="x-td is-num" {...(i === 2 ? pin(p?.meter) : {})}>
+                <span className={`x-meter${named && b.roi < 0 && !done ? ' is-loss' : ''}`}>
+                  <i style={b.roi < 0 ? { right: '50%', width: `${w}%` } : { left: '50%', width: `${w}%` }} />
+                </span>
+                <span style={{ minWidth: 52, textAlign: 'right' }}>{pct(b.roi)}</span>
+              </span>
+              <span className="x-td is-num">{count(b.conv)}</span>
+              <span className={`x-td is-num${cite.includes('epc') ? ' is-cite' : ''}${named && b.name === 'Aditya Rawat' ? ' x-warn' : ''}`}>{money(b.epc)}</span>
+              <span className={`x-td is-num${cite.includes('cpc') ? ' is-cite' : ''}`} {...(cite.includes('cpc') ? pin(p?.cite) : {})}>
+                {money(b.cpc)}
+              </span>
+            </div>
+          );
+        })}
       </div>
       <div className="x-grid x-total" style={{ gridTemplateColumns: COLS }} data-name="Total">
         <span className="x-td" />
-        <span className="x-td" style={{ fontWeight: 600 }}>
-          Total · 29 buyers
+        <span className="x-td">
+          <span className="x-nm">Total</span>
+          <span className="x-team">29 buyers</span>
         </span>
         <span className="x-td is-num">{money(TOT.profit)}</span>
         <span className="x-td is-num">{money(TOT.spend)}</span>
@@ -572,26 +557,21 @@ function Table({ applied, p }: { applied?: boolean; p?: { focus?: number; quiet?
         <span className="x-td is-num" />
         <span className="x-td is-num" />
       </div>
-      <div className="x-foot" data-name="Footer">
-        <span>Showing 1–29 of 29</span>
-        <div className="grow" />
-        <span>Sorted by profit, worst first</span>
-      </div>
     </div>
   );
 }
 
 /* ======================================================================== */
-/* Co-pilot panel — header and composer fixed; the body is the one voice     */
+/* Co-pilot — a tray inside the same sheet; one crafted card at a time       */
 /* ======================================================================== */
 
-function PanelHead() {
+function CoHead() {
   return (
-    <div className="x-ph" data-name="Co-pilot · Header">
+    <div className="x-co-h" data-name="Co-pilot · Header">
       <span className="x-mark">
         <Compass size={16} strokeWidth={1.5} />
       </span>
-      <div className="x-ph-t grow">
+      <div className="x-co-t grow">
         <div className="t-strong">Co-pilot</div>
         <span className="x-live">
           <span className="dot" />
@@ -606,7 +586,7 @@ function PanelHead() {
 }
 function Composer() {
   return (
-    <div className="x-pf" data-name="Co-pilot · Composer">
+    <div className="x-co-f" data-name="Co-pilot · Composer">
       <div className="input-group" data-name="Input · Ask">
         <input placeholder="Ask about these 29 buyers" />
         <button className="btn btn-ghost btn-sm btn-icon" aria-label="Send" data-name="Button · Send">
@@ -616,208 +596,142 @@ function Composer() {
     </div>
   );
 }
+function Who({ name, sub }: { name: string; sub: string }) {
+  return (
+    <div className="x-who" data-name={`Entity · ${name}`}>
+      <span className="x-av is-sm">{initials(name)}</span>
+      <span className="x-who-n">{name}</span>
+      <span className="x-who-s">· {sub}</span>
+    </div>
+  );
+}
 
-const NEXT = [
-  { name: 'Rohan Verma', line: '4 ad sets losing since 06:00', v: money(-1212.4) },
-  { name: 'Aditya Rawat', line: 'EPC $7,350.00 looks like a tracking error', v: 'Check' },
+const ALSO = [
+  { name: 'Rohan Verma', v: '$210 / hr', tone: 'loss' },
+  { name: 'Aditya Rawat', v: 'Tracking looks off', tone: 'warn' },
 ];
-function NextList({ pinN, label }: { pinN?: number; label: string }) {
+function Also({ label = 'Also needs a look', pinN }: { label?: string; pinN?: number }) {
   return (
-    <div className="x-flat" data-name="Co-pilot · Next">
-      <div className="t-meta" {...pin(pinN)}>
-        {label}
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', marginTop: 4 }}>
-        {NEXT.map((n) => (
-          <button key={n.name} className="x-next" data-name={`Next · ${n.name}`}>
-            <span className="x-next-t">
-              <span className="x-next-n">{n.name}</span>
-              <span className="x-next-l">{n.line}</span>
+    <div className="x-also" data-name="Co-pilot · Also" {...pin(pinN)}>
+      <div className="x-sec-l">{label}</div>
+      {ALSO.map((a) => (
+        <button key={a.name} className="x-also-r" data-name={`Next · ${a.name}`}>
+          <span className={`dot x-dot-${a.tone}`} />
+          <span className="x-nm grow">{a.name}</span>
+          <span className="x-also-v">{a.v}</span>
+          <ChevronRight size={16} strokeWidth={1.5} color="var(--faint)" />
+        </button>
+      ))}
+    </div>
+  );
+}
+const LOG = [
+  { who: 'KS', me: true, text: 'You paused 3 ad sets for Meera Joshi, about $95/hr saved', t: '08:42' },
+  { who: '', me: false, text: 'Mavericks passed its $9,000.00 spend alert', t: '07:15' },
+];
+function Activity({ fresh }: { fresh?: boolean }) {
+  const rows = fresh ? [{ who: 'KS', me: true, text: 'You lowered Catalyst_Health_US to $10,000/day', t: '10:16' }, ...LOG] : LOG;
+  return (
+    <div className="x-act" data-name="Co-pilot · Activity">
+      <div className="x-sec-l">Today</div>
+      {rows.map((r) => (
+        <div key={r.text} className="x-act-r">
+          {r.me ? (
+            <span className="x-av is-sm is-me">{r.who}</span>
+          ) : (
+            <span className="x-av is-sm is-bot">
+              <BellRing size={12} strokeWidth={1.5} />
             </span>
-            <span className="x-next-v">{n.v}</span>
-            <ChevronRight size={16} strokeWidth={1.5} color="var(--faint)" />
-          </button>
-        ))}
-      </div>
-      <div className="x-calm">{ON_TRACK - 1} other buyers are in profit. Best so far: Karan Rawat, {signed(1840.22)}.</div>
-    </div>
-  );
-}
-function Log({ extra }: { extra?: boolean }) {
-  return (
-    <div className="x-flat" data-name="Co-pilot · Earlier today" style={{ marginTop: 'auto' }}>
-      <div className="t-meta" style={{ marginBottom: 4 }}>
-        Earlier today
-      </div>
-      {extra && (
-        <div className="x-log">
-          <History size={12} strokeWidth={1.5} />
-          <span>
-            <b>Budget lowered</b> · Catalyst_Health_US · 10:16 · you
-          </span>
+          )}
+          <span className="x-act-t">{r.text}</span>
+          <span className="x-act-time">{r.t}</span>
         </div>
-      )}
-      <div className="x-log">
-        <History size={12} strokeWidth={1.5} />
-        <span>
-          <b>Paused 3 ad sets</b> · Meera Joshi · 08:42 · you
-        </span>
-      </div>
-      <div className="x-log">
-        <History size={12} strokeWidth={1.5} />
-        <span>
-          <b>Spend alert</b> · Mavericks over $9,000.00 · 07:15
-        </span>
-      </div>
+      ))}
     </div>
   );
 }
-const SAHIL = [0, 42, 103, 141, 196, 216, 228, 40, -391, -880, -1520, -2045.29];
 
-function Shell({ children, foot, applied, p }: { children: ReactNode; foot?: ReactNode; applied?: boolean; p?: { focus?: number; quiet?: number } }) {
+function Shell({ children, foot, st, p }: { children: ReactNode; foot?: ReactNode; st: RowState; p?: { row?: number; meter?: number; cite?: number } }) {
   ensureCss();
   return (
     <div className="adxc x-root" style={{ width: W, height: H }} data-name="Facebook report">
       <NavRail />
-      <div className="x-main">
-        <Topbar />
-        <div className="x-work">
-          <div className="x-left">
-            <LevelTabs />
-            <Toolbar />
-            <KpiBand />
-            <Table applied={applied} p={p} />
-          </div>
-          <aside className="x-panel" data-name="Co-pilot · Panel">
-            <PanelHead />
-            <div className="x-pb" data-name="Co-pilot · Body">
-              {children}
-            </div>
-            {foot ?? <Composer />}
-          </aside>
+      <div className="x-sheet" data-name="Sheet">
+        <div className="x-report">
+          <Header />
+          <Table st={st} p={p} />
         </div>
+        <aside className="x-co" data-name="Co-pilot · Panel">
+          <CoHead />
+          <div className="x-co-b" data-name="Co-pilot · Body">
+            {children}
+          </div>
+          {foot ?? <Composer />}
+        </aside>
       </div>
     </div>
   );
 }
 
-/* ---------- 01 · The brief: one thing needs you ---------- */
+/* ---------- 01 · Needs attention ---------- */
 function S01() {
   return (
-    <Shell p={{ focus: 4, quiet: 5 }}>
-      <div className="x-card" data-name="Co-pilot · Lead finding" {...pin(1)}>
-        <div className="overline">Needs you now</div>
-        <div className="x-who" style={{ marginTop: 8 }}>
-          Sahil Kumar · Catalyst_Health_US
+    <Shell st={{ named: ['Sahil Kumar', 'Rohan Verma', 'Aditya Rawat'] }} p={{ row: 5, meter: 6 }}>
+      <div className="x-hero" data-name="Co-pilot · Lead finding" {...pin(1)}>
+        <Who name="Sahil Kumar" sub="Catalyst_Health_US" />
+        <div className="x-eyebrow" style={{ marginTop: 16 }}>
+          <span className="dot" />
+          Losing since 06:00
         </div>
-        <div className="x-figrow" {...pin(2)}>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span className="x-big x-loss">{money(-2045.29)}</span>
-            <span className="t-meta">since midnight</span>
-          </div>
-          <Spark pts={SAHIL} w={112} h={44} split lossFrom={8} />
+        <div className="x-figure" {...pin(2)}>
+          $540<small>an hour</small>
         </div>
-        <p className="x-say">Spending about $820 an hour at {pct(-24.31)} ROI since 06:00, and not recovering.</p>
+        <p className="x-say">Still spending at {pct(-24.31)} ROI. Lowering the budget stops most of the loss today.</p>
         <div className="x-acts" {...pin(3)}>
-          <button className="btn btn-primary" data-name="Button · Review budget change">
-            Lower its budget
+          <button className="btn x-btn-ink" data-name="Button · Review budget change">
+            Review budget change
           </button>
           <button className="btn btn-secondary" data-name="Button · Why">
-            Why is it losing?
+            Why?
           </button>
         </div>
       </div>
-      <div className="x-sep" />
-      <NextList label="Also worth a look" />
-      <Log />
+      <Also pinN={4} />
+      <Activity />
     </Shell>
   );
 }
 
-/* ---------- 02 · Why: the answer, its evidence, then the same action ---------- */
-const HOURS = [42, 61, 38, 55, 20, 12, -188, -431, -489, -640, -525.29];
-function HourChart() {
-  const max = 640;
-  const posH = 24; // px above zero for the largest gain
-  const negH = 60; // px below zero for the largest loss
-  return (
-    <div className="x-chart" data-name="Chart · Hourly profit">
-      <div className="x-legend">Profit by hour, today</div>
-      <div className="x-bars">
-        <div className="x-zero" style={{ top: posH }} />
-        {HOURS.map((v, i) => (
-          <div key={i} className="x-bar">
-            <div style={{ height: posH, display: 'flex', alignItems: 'flex-end' }}>
-              {v > 0 && <i style={{ width: '100%', height: Math.max(2, (v / 61) * (posH - 4)), background: 'var(--line-hover)' }} />}
-            </div>
-            <div style={{ height: negH + 4, display: 'flex', alignItems: 'flex-start' }}>
-              {v < 0 && <i style={{ width: '100%', height: (Math.abs(v) / max) * negH, background: 'var(--danger-ink)', marginTop: 1 }} />}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="x-axis">
-        <span>00:00</span>
-        <span>06:00</span>
-        <span>10:00</span>
-      </div>
-    </div>
-  );
-}
-function BackBtn({ label, layer }: { label: string; layer: string }) {
-  return (
-    <button className="btn btn-ghost btn-sm x-back" data-name={layer}>
-      <ChevronLeft size={14} strokeWidth={1.5} />
-      {label}
-    </button>
-  );
-}
+/* ---------- 02 · Why ---------- */
 function S02() {
   return (
-    <Shell p={{ focus: 5 }}>
-      <BackBtn label="Brief" layer="Button · Back to brief" />
-      <div className="x-card" style={{ marginTop: 8 }} data-name="Co-pilot · Answer">
-        <div className="x-q" style={{ marginTop: 0 }}>Why is Catalyst_Health_US losing?</div>
-        <p className="x-ans" {...pin(1)}>
-          Clicks got 31% more expensive at 06:00 and earnings didn’t follow. Each visit now costs $0.93 and earns $0.70.
+    <Shell st={{ named: ['Sahil Kumar'], cite: ['cpc', 'epc'] }} p={{ cite: 4 }}>
+      <button className="x-back" data-name="Button · Back to brief">
+        <ChevronLeft size={14} strokeWidth={1.5} />
+        Back
+      </button>
+      <div className="x-hero" style={{ marginTop: 4 }} data-name="Co-pilot · Answer">
+        <div className="x-eyebrow is-q">Why is Sahil losing?</div>
+        <div className="x-work" {...pin(1)} data-name="Work done">
+          <span>
+            <Check size={12} strokeWidth={2} /> Read 11 hourly rows
+          </span>
+          <span>
+            <Check size={12} strokeWidth={2} /> Compared with before 06:00
+          </span>
+        </div>
+        <div className="x-figure" {...pin(2)}>
+          $0.93<small>per click, was $0.71</small>
+        </div>
+        <p className="x-say" {...pin(3)}>
+          Clicks got <b>31% dearer</b> at 06:00, but each visit still earns $0.70. Every click now loses money.
         </p>
-        <div {...pin(2)}>
-          <HourChart />
-        </div>
-        <div className="x-mt" {...pin(3)} data-name="What changed">
-          <div className="x-mh">
-            <span>Metric</span>
-            <span>Before 06:00</span>
-            <span>Since</span>
-          </div>
-          <div className="x-mr is-cause">
-            <span>Cost per click</span>
-            <span className="mono">$0.71</span>
-            <span className="mono is-now">$0.93</span>
-          </div>
-          <div className="x-mr">
-            <span>Conversion rate</span>
-            <span className="mono">4.20%</span>
-            <span className="mono is-now">4.10%</span>
-          </div>
-          <div className="x-mr">
-            <span>Earnings per visit</span>
-            <span className="mono">$0.73</span>
-            <span className="mono is-now">$0.70</span>
-          </div>
-        </div>
-        <div className="x-src" {...pin(4)}>
-          <span>From 11 hourly rows of Catalyst_Health_US, today.</span>
-          <button className="btn btn-link" data-name="Button · Show in table">
-            Show these rows in the table
-          </button>
-        </div>
         <div className="x-acts">
-          <button className="btn btn-primary" data-name="Button · Review budget change">
-            Lower its budget
+          <button className="btn x-btn-ink" data-name="Button · Review budget change">
+            Review budget change
           </button>
-          <button className="btn btn-secondary" data-name="Button · Pause campaign">
-            Pause campaign
+          <button className="btn btn-link x-link" data-name="Button · How I got this">
+            How I got this
           </button>
         </div>
       </div>
@@ -825,90 +739,88 @@ function S02() {
   );
 }
 
-/* ---------- 03 · Confirm before anything reaches Meta ---------- */
+/* ---------- 03 · Confirm before Meta ---------- */
 function S03() {
   const foot = (
-    <div className="x-pf" data-name="Co-pilot · Confirm footer">
-      <div className="grow" />
+    <div className="x-co-f is-confirm" data-name="Co-pilot · Confirm footer">
       <button className="btn btn-secondary" data-name="Button · Cancel">
         Cancel
       </button>
-      <button className="btn btn-primary" data-name="Button · Confirm on Meta" {...pin(3)}>
+      <button className="btn x-btn-ink grow" data-name="Button · Confirm on Meta" {...pin(3)}>
         Lower budget on Meta
       </button>
     </div>
   );
   return (
-    <Shell foot={foot} p={{ focus: 4 }}>
-      <BackBtn label="Why" layer="Button · Back to why" />
-      <div className="x-card" style={{ marginTop: 8 }} data-name="Co-pilot · Confirm">
-        <div className="t-title">Lower daily budget</div>
-        <div className="x-cm">Catalyst_Health_US · Sahil Kumar · act_2047719305</div>
-        <div className="x-was">
-          <span className="t-muted">Current budget</span>
-          <span className="x-was-v">$20,000.00 / day</span>
-        </div>
-        <div className="x-field" style={{ marginTop: 16 }} {...pin(1)}>
-          <span className="x-label">New daily budget</span>
-          <div className="input-group" data-name="Input · New budget">
-            <span className="affix">$</span>
-            <input className="mono" defaultValue="10,000.00" />
-            <span className="affix">USD / day</span>
+    <Shell foot={foot} st={{ named: ['Sahil Kumar'] }}>
+      <button className="x-back" data-name="Button · Back to why">
+        <ChevronLeft size={14} strokeWidth={1.5} />
+        Back
+      </button>
+      <div className="x-prov" style={{ marginTop: 4 }}>
+        <span className="x-mark is-sm">
+          <Compass size={12} strokeWidth={1.5} />
+        </span>
+        Proposed by Co-pilot at 10:15, from the click-cost rise
+      </div>
+      <div className="x-ledger" data-name="Co-pilot · Ledger" {...pin(1)}>
+        <div className="x-ledger-top">
+          <div className="x-sec-l">New daily budget</div>
+          <div className="x-ba">
+            <span className="now">$10,000</span>
+            <span className="unit">/ day</span>
           </div>
-          <span className="x-help">Spent so far today: $8,412.60</span>
+          <div className="x-sub">
+            was <span className="x-strike">$20,000</span> · about $2,400 less loss by midnight
+          </div>
         </div>
-        <div className="panel-muted x-imp" {...pin(2)} data-name="Impact">
-          <span>
-            Spend left today: <b className="mono">$1,587.40</b>
-          </span>
-          <span className="t-meta">At today’s ROI that avoids about $2,400 of further loss.</span>
+        <div className="x-lrow">
+          <span>Campaign</span>
+          <span>Catalyst_Health_US</span>
         </div>
-        <div className="x-terms">
-          <span className="x-term">
-            <ShieldCheck size={14} strokeWidth={1.5} />
-            Nothing changes on Meta until you confirm.
-          </span>
-          <span className="x-term">
-            <Undo2 size={14} strokeWidth={1.5} />
-            You can undo it for 30 minutes.
-          </span>
+        <div className="x-lrow">
+          <span>Media buyer</span>
+          <span>Sahil Kumar</span>
         </div>
+        <div className="x-lrow">
+          <span>Ad account</span>
+          <span>Catalyst · US 04</span>
+        </div>
+      </div>
+      <div className="x-terms" {...pin(2)}>
+        <ShieldCheck size={14} strokeWidth={1.5} />
+        Sent only when you confirm · undo for 30 min
       </div>
     </Shell>
   );
 }
 
-/* ---------- 04 · Applied, with undo; the brief moves on ---------- */
+/* ---------- 04 · Applied, with undo ---------- */
 function S04() {
   return (
-    <Shell applied p={{ focus: 3 }}>
-      <div className="x-card" data-name="Co-pilot · Applied">
-        <div className="x-done" {...pin(1)}>
-          <span className="x-done-i">
-            <Check size={16} strokeWidth={1.5} />
+    <Shell st={{ done: true }} p={{ row: 3 }}>
+      <div className="x-hero" data-name="Co-pilot · Applied" {...pin(1)}>
+        <div className="x-done">
+          <span className="x-tick">
+            <Check size={18} strokeWidth={2} />
           </span>
-          <span className="x-done-t">
-            <span className="t-strong">Budget lowered on Meta</span>
-            <span className="x-who">Catalyst_Health_US · 10:16 ET</span>
-          </span>
+          <div className="x-done-t">
+            <div className="x-done-h">Budget lowered to $10,000/day</div>
+            <div className="x-sub" style={{ marginTop: 2 }}>Confirmed by Meta at 10:16 · about $2,400 less loss by midnight</div>
+          </div>
         </div>
-        <div className="x-was">
-          <span className="t-muted">Daily budget</span>
-          <span className="x-was-v">
-            $20,000.00 → <span style={{ color: 'var(--ink)' }}>$10,000.00</span>
-          </span>
-        </div>
-        <div className="x-undo" {...pin(2)}>
+        <div className="x-acts" {...pin(2)}>
           <button className="btn btn-secondary" data-name="Button · Undo">
             <Undo2 size={16} strokeWidth={1.5} />
-            Undo
+            Undo until 10:46
           </button>
-          <span className="t-meta">Until 10:46 ET</span>
         </div>
       </div>
-      <div className="x-sep" />
-      <NextList label="Next" pinN={4} />
-      <Log extra />
+      <button className="x-more" data-name="Button · 2 more findings" {...pin(4)}>
+        2 more findings
+        <ChevronDown size={16} strokeWidth={1.5} />
+      </button>
+      <Activity fresh />
     </Shell>
   );
 }
@@ -917,56 +829,55 @@ const PAGE = 'report';
 const screens: DesignScreen[] = [
   {
     id: 'brief',
-    name: '01 Report · Co-pilot brief',
+    name: '01 Report · what needs you',
     short: 'Brief',
     page: PAGE,
     C: S01,
     pins: [
-      { n: 1, tech: 'isolation', what: 'The Co-pilot opens on one finding only, under a faint "Needs you now", with space around it.', why: 'L7: one thing speaks. A buyer at 10am needs the single worst leak, not a ranked feed.', against: 'A second urgent leak waits one row lower; "Also worth a look" keeps it one glance away.' },
-      { n: 2, tech: 'scale-contrast', what: '−$2,045.29 is the only 20px figure and the only red on the panel.', why: 'The money is read first; nothing else on the screen competes with it.', against: 'If two leaks are close in size, the second looks less urgent than it is.' },
-      { n: 3, tech: 'one-primary', what: 'One filled button (Lower its budget) and one plain (Why is it losing?).', why: 'The decision is offered straight away; the explanation is there for whoever wants it.', against: 'A buyer may act without reading why; the confirm step shows the impact before Meta is touched.' },
-      { n: 4, tech: 'common-region', what: 'Sahil’s row is tinted with a 2px primary edge, the only tinted row.', why: 'The finding and its row read as one thing without arrows or rings.', against: 'The tint must clear when the finding is dismissed, or it becomes noise.' },
-      { n: 5, tech: 'loud-accent', what: 'The table has one figure per cell, ink names, and red only on negative Profit (with a minus).', why: 'L7: no deltas, arrows or green by default; colour is spent where money is lost.', against: 'Gains are no longer green; a buyer scanning for winners sorts by Profit descending.' },
+      { n: 1, tech: 'elevation', what: 'The lead finding is the only lifted card, inside the Co-pilot tray inside the sheet.', why: 'Three value steps (shell → sheet → tray → card) give depth; the one lifted object is the one that speaks.', against: 'A second lifted card would split attention; findings 2–3 stay flat lines.' },
+      { n: 2, tech: 'scale-contrast', what: '$540 an hour at 32px, the largest figure on the page, in ink not red.', why: 'Read first, without an alarm; red is a small eyebrow dot and the named rows.', against: 'A big ink figure can read as a gain; the red eyebrow "Losing since 06:00" sits right above it.' },
+      { n: 3, tech: 'one-primary', what: 'One ink-filled button, one outline "Why?".', why: 'A near-black primary, as in the owner’s references, keeps blue for links and focus.', against: 'Departs from brand-blue primary; raised to the owner as an open decision.' },
+      { n: 4, tech: 'similarity', what: 'Named buyers carry a red edge in the table and a red dot in the Co-pilot (amber for the tracking check).', why: 'Finding and row read as one thing; colour only on the 3 rows named.', against: 'Buvan and Neeraj are negative too but not named, so they stay ink.' },
+      { n: 5, tech: 'common-region', what: 'The row: initials, name over team, and a red edge on Sahil’s row.', why: 'Each row gets an identity anchor, like the owner’s Brightly reference.', against: 'Two-line identity costs height; rows are 44 and 12 still fit.' },
+      { n: 6, tech: 'visual-association', what: 'A diverging ROI meter in every row: grey bar right of centre for profit, left for loss; red only on named rows.', why: 'The ranking is seen before it is read (Vercel ranked panels, Taskory progress bars).', against: 'Bars are capped at ±25% ROI so an outlier can’t flatten the rest.' },
     ],
   },
   {
     id: 'why',
-    name: '02 Co-pilot · Why it is losing',
+    name: '02 Co-pilot · why',
     short: 'Why',
     page: PAGE,
     C: S02,
     pins: [
-      { n: 1, tech: 'reading-path', what: 'The answer is one plain sentence before any figure.', why: 'The cause is understood in one read; the evidence below only confirms it.', against: 'A one-line answer hides nuance; the table under it carries the rest.' },
-      { n: 2, tech: 'visual-association', what: 'Hourly profit bars: grey above zero, red below, turning at 06:00.', why: 'The moment it broke is visible without reading numbers.', against: 'Eleven bars can’t show sub-hour moves; Show these rows opens the hourly rows.' },
-      { n: 3, tech: 'size-hierarchy', what: 'Three metrics, before and since; only the cause (CPC $0.93) is bold.', why: 'Emphasis goes to the one figure that explains the loss.', against: 'If two metrics both drove it, both get bold, never more.' },
-      { n: 4, tech: 'progressive-disclosure', what: 'The source is one quiet line with a link to the rows.', why: 'Grounded without stacking method, citations and charts at once (L7).', against: 'Some buyers want the formula; it lives behind the link, not on the panel.' },
-      { n: 5, tech: 'common-region', what: 'Sahil’s row stays tinted while the answer is open.', why: 'The table stays the source of truth for what is being explained.', against: '—' },
+      { n: 1, tech: 'instant-feedback', what: 'Two ticked steps: what the Co-pilot read and compared.', why: 'Work is visible (Amplitude) without a "How I got this" block.', against: 'While running, the same line shows a spinner on the current step.' },
+      { n: 2, tech: 'scale-contrast', what: '$0.93 per click, was $0.71: the one proof number, large.', why: 'The cause is a number you can see, then a sentence that explains it.', against: '—' },
+      { n: 3, tech: 'reading-path', what: 'One sentence with the cause in medium weight.', why: 'Number → reason → action, in that order.', against: '—' },
+      { n: 4, tech: 'common-region', what: 'Sahil’s CPC and EPC cells tint blue in the table.', why: 'The claim points at the exact cells it rests on (AC 12).', against: 'If the cited column is scrolled off, it scrolls into view first.' },
     ],
   },
   {
     id: 'confirm',
-    name: '03 Confirm budget change',
+    name: '03 Confirm before Meta',
     short: 'Confirm',
     page: PAGE,
     C: S03,
     pins: [
-      { n: 1, tech: 'smart-default', what: 'New budget prefilled at $10,000.00 / day, current budget above it.', why: 'Half the budget caps the leak today while the buyer can still type any figure.', against: 'A default can be accepted without thought; the impact line beneath makes its cost explicit.' },
-      { n: 2, tech: 'common-region', what: 'The impact sits in one muted panel: spend cap in bold, loss avoided below.', why: 'The money consequence is grouped and read before confirming.', against: 'An estimate can be wrong; it is worded as "about" and based on today’s ROI.' },
-      { n: 3, tech: 'one-primary', what: 'The confirm button names the outcome and the place: Lower budget on Meta.', why: 'Nobody confirms a spend change without knowing it leaves Adunbox.', against: '—' },
-      { n: 4, tech: 'common-region', what: 'The row tint holds; the table is not dimmed or covered.', why: 'The buyer sees the row they are changing while they confirm.', against: 'A modal would focus harder, but would hide the evidence (Kai F9).' },
+      { n: 1, tech: 'isolation', what: 'A ledger card: the new budget large, the old struck through, then quiet Campaign / Buyer / Account rows.', why: 'Mercury’s approve card: the amount is the thing; the rest is where it applies.', against: 'Editing the figure opens an input in place (not drawn).' },
+      { n: 2, tech: 'progressive-disclosure', what: 'One line: nothing changes on Meta until you confirm · undo for 30 min.', why: 'Safety in one sentence, not a stack of callouts.', against: '—' },
+      { n: 3, tech: 'one-primary', what: 'The confirm button fills the footer: Lower budget on Meta.', why: 'Names the action and where it lands.', against: '—' },
     ],
   },
   {
     id: 'applied',
-    name: '04 Applied · Undo',
+    name: '04 Applied · undo',
     short: 'Applied',
     page: PAGE,
     C: S04,
     pins: [
-      { n: 1, tech: 'instant-feedback', what: 'A green check and "Budget lowered on Meta · 10:16 ET".', why: 'The buyer knows it happened, where, and when.', against: 'Meta may reject a change; the failed state reuses this block with a danger icon and Retry.' },
-      { n: 2, tech: 'signifier', what: 'Undo is a plain button with its deadline beside it.', why: 'Taking it back is as easy as doing it, and its time limit is visible.', against: 'After 10:46 Undo becomes "Restore budget", a new confirm.' },
-      { n: 3, tech: 'similarity', what: 'Sahil’s row gets a neutral "Budget lowered" chip.', why: 'The change is visible in the table, not only in the panel.', against: 'Many changes would mean many chips; they clear at midnight and live in row history.' },
-      { n: 4, tech: 'peak-end', what: 'The panel ends on "Next": the same two findings as the brief.', why: 'The job doesn’t end at one fix; the next decision is one click away.', against: '—' },
+      { n: 1, tech: 'instant-feedback', what: 'A green tick with a soft halo: Budget lowered to $10,000/day, confirmed by Meta at 10:16.', why: 'The change landed, where and when, in one line.', against: 'A Meta rejection reuses this card with a danger icon and Retry.' },
+      { n: 2, tech: 'signifier', what: 'One Undo, with its deadline in the label.', why: 'No countdown digits, no second Undo in a toast.', against: 'After 10:46 it becomes "Restore budget", a new confirm.' },
+      { n: 3, tech: 'similarity', what: 'Sahil’s row turns from a red edge to a green edge with a "Budget $10,000/day" chip.', why: 'The canvas reacts to what the Co-pilot changed.', against: 'Chips clear at midnight; history keeps them.' },
+      { n: 4, tech: 'progressive-disclosure', what: 'Remaining findings collapse to "2 more findings"; the activity log gains the new line at the top.', why: 'The job ends calmly with a record, and the next step is one click away.', against: '—' },
     ],
   },
 ];
@@ -977,51 +888,56 @@ export const ADUNBOX_DIR_C: FinalDesign = {
   by: 'jules',
   frame: { w: 1440, h: 900 },
   intents: [
-    { op: 'differentiate', text: 'Only money being lost speaks: one red figure in the Co-pilot and red only on negative Profit in the table. Everything else is ink and grey.' },
-    { op: 'group', text: 'A finding and its row read as one thing through a single tinted row; the impact of a change sits in one panel.' },
-    { op: 'sequence', text: 'Brief → why → confirm → applied, one decision per screen, each ending on the next step.' },
-    { op: 'infer', text: 'Without being told, a buyer can see what the Co-pilot read, what will change on Meta, and how to take it back.' },
+    { op: 'differentiate', text: 'One lifted card in the Co-pilot and one large figure per screen; red only on the named rows and a small eyebrow.' },
+    { op: 'group', text: 'Shell → sheet → tray → card: the report and the Co-pilot share one sheet, so the Co-pilot belongs to the page.' },
+    { op: 'sequence', text: 'Needs attention → why → confirm → applied, one decision per screen.' },
+    { op: 'infer', text: 'Without being told, a buyer sees what the Co-pilot read, what will change on Meta, and how to undo it.' },
   ],
   iris: [
-    { op: 'differentiate', technique: 'isolation', why: 'The brief shows one finding with space around it; the rest is a quiet list.', example: 'one-thing' },
-    { op: 'differentiate', technique: 'scale-contrast', why: 'One 20px figure per screen at most.', example: 'less-but-louder' },
-    { op: 'differentiate', technique: 'loud-accent', why: 'Blue is only for what you click; red only for money lost.', example: 'one-thing' },
-    { op: 'group', technique: 'common-region', why: 'One tinted row ties the finding to the table; one muted panel holds the impact.' },
-    { op: 'sequence', technique: 'one-primary', why: 'Every screen has one filled button naming the outcome.' },
-    { op: 'sequence', technique: 'peak-end', why: 'Applied ends on the next findings, not a dead end.' },
-    { op: 'infer', technique: 'progressive-disclosure', why: 'Evidence and method behind one link, not stacked by default.' },
+    { op: 'differentiate', technique: 'elevation', why: 'Only the lead card is lifted; depth from value steps elsewhere.', example: 'owner-taskory-teams-tasks' },
+    { op: 'differentiate', technique: 'scale-contrast', why: 'A 32px proportional figure per Co-pilot state; the page title at 28.', example: 'mercury-transactions-overview' },
+    { op: 'group', technique: 'common-region', why: 'Rows carry identity (initials, team) and the named row is edged; cited cells tint.', example: 'owner-brightly-attendance-table' },
+    { op: 'infer', technique: 'visual-association', why: 'Diverging ROI meter per row.', example: 'vercel-analytics-ranked-panels' },
+    { op: 'sequence', technique: 'one-primary', why: 'One ink primary per state.', example: 'owner-brightly-attendance-table' },
+    { op: 'infer', technique: 'progressive-disclosure', why: 'Method behind one link; ledger card for money.', example: 'mercury-agent-approve-transfer' },
   ],
   screens,
   handover: {
-    served: ['Co-pilot opens on a finding about the data on screen', 'Explain a move', 'Confirm before Meta with impact and undo terms', 'Applied state with Undo and next step', 'Table: 17 rows visible with the Co-pilot open, one figure per cell'],
-    open: ['Benchmarks hit and Compare periods moved into ⋯ More', 'Apply-as-filter / save-as-view not drawn in this 4-screen proposal', 'Rail (closed Co-pilot) state not drawn'],
+    served: ['Co-pilot leads with one finding about the rows on screen', 'Why with visible work and cited cells', 'Ledger confirm before Meta', 'Applied with one Undo and the canvas reacting', '12 rows visible with the Co-pilot open'],
+    open: [
+      'Ink (navy #0F1B2D) primary instead of brand blue: owner to decide (blue kept for links, focus, cited cells).',
+      'Light rail on the shell instead of the navy rail.',
+      'Table figures in Inter tabular figures, not JetBrains Mono (v1.1 says mono).',
+      'Warm-neutral shell #F1F0ED is outside v1.1 tokens.',
+    ],
   },
   components: [
-    { component: 'data-table', verdict: 'adapt', reason: 'Grid rows, one figure per cell, 36px rows, sticky total; a column is one grid track.' },
-    { component: 'tabs', verdict: 'reuse', reason: 'Level tabs with counts.' },
-    { component: 'ai-insight-card', verdict: 'new', reason: 'Brief: one lead finding (who, figure, one sentence, two actions) + quiet next list.' },
-    { component: 'confirm-dialog', verdict: 'adapt', reason: 'Inline confirm in the panel: current → new, impact panel, terms, footer with one primary.' },
+    { component: 'data-table', verdict: 'adapt', reason: 'Rounded container with tinted header, 44px rows with initials + name/team identity, diverging ROI meter, row edge for named/done rows.' },
+    { component: 'tabs', verdict: 'adapt', reason: 'Underline tabs without counts, ink active.' },
+    { component: 'ai-insight-card', verdict: 'new', reason: 'Lifted lead card: entity, eyebrow, 32px figure, one sentence, two actions.' },
+    { component: 'confirm-dialog', verdict: 'adapt', reason: 'Ledger card: provenance line, big new amount, quiet rows, one-line terms, footer with one primary.' },
   ],
+  allowShift: [{ text: 'Sahil Kumar', why: 'The applied chip sits beside the name on 04.' }],
   prototype: {
     start: 'brief',
     flowName: 'Find the leak → why → lower budget → undo',
     links: [
-      { from: { screen: 'brief', layer: 'Button · Why' }, action: 'navigate', to: 'why', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'Only the panel body changes; the page stays solid.' },
-      { from: { screen: 'brief', layer: 'Button · Review budget change' }, action: 'navigate', to: 'confirm', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'Straight to the decision, for a buyer who already knows why.' },
+      { from: { screen: 'brief', layer: 'Button · Why' }, action: 'navigate', to: 'why', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'Only the Co-pilot body and the cited cells change.' },
+      { from: { screen: 'brief', layer: 'Button · Review budget change' }, action: 'navigate', to: 'confirm', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'Straight to the decision for a buyer who already knows why.' },
       { from: { screen: 'why', layer: 'Button · Review budget change' }, action: 'navigate', to: 'confirm', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'Same action as on the brief.' },
       { from: { screen: 'why', layer: 'Button · Back to brief' }, action: 'back', animation: { type: 'dissolve', ms: 150, easing: 'ease-out' }, why: 'Back is quicker than forward.' },
-      { from: { screen: 'confirm', layer: 'Button · Back to why' }, action: 'navigate', to: 'why', animation: { type: 'dissolve', ms: 150, easing: 'ease-out' }, why: 'Re-read the evidence before deciding.' },
-      { from: { screen: 'confirm', layer: 'Button · Cancel' }, action: 'navigate', to: 'brief', animation: { type: 'dissolve', ms: 150, easing: 'ease-out' }, why: 'Nothing was sent; the brief is as it was.' },
+      { from: { screen: 'confirm', layer: 'Button · Back to why' }, action: 'back', animation: { type: 'dissolve', ms: 150, easing: 'ease-out' }, why: 'Returns to wherever the buyer came from.' },
+      { from: { screen: 'confirm', layer: 'Button · Cancel' }, action: 'navigate', to: 'brief', animation: { type: 'dissolve', ms: 150, easing: 'ease-out' }, why: 'Nothing was sent.' },
       { from: { screen: 'confirm', layer: 'Co-pilot · Panel' }, trigger: 'key', key: 'Escape', action: 'navigate', to: 'brief', animation: { type: 'dissolve', ms: 150, easing: 'ease-out' }, why: 'Escape is Cancel, never Confirm.' },
-      { from: { screen: 'confirm', layer: 'Button · Confirm on Meta' }, action: 'navigate', to: 'applied', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'The result replaces the form in place; the row chip fades in.' },
-      { from: { screen: 'applied', layer: 'Button · Undo' }, action: 'navigate', to: 'brief', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'Undo restores the budget and the brief returns as it was.' },
+      { from: { screen: 'confirm', layer: 'Button · Confirm on Meta' }, action: 'navigate', to: 'applied', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'The ledger becomes the receipt; the row edge turns green.' },
+      { from: { screen: 'applied', layer: 'Button · Undo' }, action: 'navigate', to: 'brief', animation: { type: 'dissolve', ms: 200, easing: 'ease-out' }, why: 'Undo restores the budget and the brief.' },
     ],
     static: [
-      { layer: 'Button · Pause campaign', why: 'Uses the same confirm block as the budget change.' },
-      { layer: 'Button · Show in table', why: 'Opens the campaign’s hourly rows; outside this 4-screen proposal.' },
-      { layer: 'Next · Rohan Verma', why: 'Opens his finding in the same brief layout.' },
-      { layer: 'Next · Aditya Rawat', why: 'Opens the tracking check in the same brief layout.' },
-      { layer: 'Input · Ask', why: 'Typed questions land in the same answer layout as Why.' },
+      { layer: 'Button · How I got this', why: 'Opens the method in the same card; outside these 4 screens.' },
+      { layer: 'Next · Rohan Verma', why: 'Opens his finding in the same card.' },
+      { layer: 'Next · Aditya Rawat', why: 'Opens the tracking check in the same card.' },
+      { layer: 'Button · 2 more findings', why: 'Expands the list in place.' },
+      { layer: 'Input · Ask', why: 'Typed questions land in the same answer card.' },
     ],
     by: 'elena',
   },
