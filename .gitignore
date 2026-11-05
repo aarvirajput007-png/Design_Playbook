@@ -25,3 +25,7 @@ data/figma-pastes/
 
 # the Form handoff package (66 MB source bundle); scripts/form-library/extract.py turns it into public/form-library
 data/form-handoff/
+
+# test screenshots and scratch files dropped in the repo root by local test runs
+/*.png
+/fig.json
