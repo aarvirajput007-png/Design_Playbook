@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { SwatchPopover } from './ColorPicker';
 import { Minus, Plus } from 'lucide-react';
 
 /* Figma-dark panel primitives */
@@ -209,7 +210,13 @@ export function HexField({ color, onChange }: { color: string; onChange: (hex: s
   );
 }
 
-export function Swatch({ color, opacity = 1, image, onPick, onCommit }: { color: string; opacity?: number; image?: string; onPick?: (hex: string) => void; /** the picker closed: a live pick becomes one undoable edit */ onCommit?: () => void }) {
+export function Swatch({ color, opacity = 1, image, onPick, onCommit, onOpacity }: { color: string; opacity?: number; image?: string; onPick?: (hex: string) => void; /** the picker closed: a live pick becomes one undoable edit */ onCommit?: () => void; onOpacity?: (o: number) => void }) {
+  // Figma's colour popover, not the browser's colour input
+  if (onPick && !image) return <SwatchPopover color={color.length === 7 ? color : '#000000'} opacity={opacity} onPick={onPick} onOpacity={onOpacity} onCommit={onCommit} />;
+  return <SwatchStatic color={color} opacity={opacity} image={image} />;
+}
+
+function SwatchStatic({ color, opacity = 1, image, onPick, onCommit }: { color: string; opacity?: number; image?: string; onPick?: (hex: string) => void; onCommit?: () => void }) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     // React's onChange is the picker's every move; the native change event is the picker closing

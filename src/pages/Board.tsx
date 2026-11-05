@@ -407,6 +407,8 @@ function Editor({ initial }: { initial: BoardDoc }) {
       const c = ctxRef.current;
       // a dialog (breakpoints, code, compare) owns the keyboard while it's open
       if (presenting || document.querySelector('[data-board-modal]')) return;
+      // the colour popover owns Delete / Backspace (it removes the selected gradient stop) and Escape
+      if (document.querySelector('[data-paint-popover]') && ['Delete', 'Backspace', 'Escape'].includes(e.key)) return;
       // text being edited keeps its own keys, except the text-style shortcuts
       if (typing(e.target)) {
         if (c.store.editingText) {
