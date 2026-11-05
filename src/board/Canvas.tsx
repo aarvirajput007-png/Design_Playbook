@@ -33,6 +33,7 @@ import {
 import { NodeView } from './render';
 import { hotspots, navigations, newReaction, protoMode, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
 import { InteractionCard } from './RightPanel';
+import { useFxOpen } from './fxui';
 import { screensOf } from './Player';
 import { evalNumber, isTextEntry } from './ui';
 import { systemDefaults } from './system';
@@ -57,6 +58,8 @@ type Drag =
   /** Figma's connection node: dragged from a layer onto a frame, it makes an On click → Navigate to interaction on every
    *  selected layer (`ids`); dragging an existing connection's end (`edit`) re-routes it, or removes it on empty canvas */
   | { kind: 'noodle'; from: string; ids: string[]; side: Side; /** existing connections being re-routed together (dropped on empty canvas: removed) */ edits?: Link[] }
+  /** a point of a progressive blur (start or end) dragged on the layer, as Figma's handles */
+  | { kind: 'fxpoint'; id: string; effect: string; which: 'start' | 'end' }
   /** a flow label dragged onto another top-level frame moves the starting point; onto empty canvas removes it */
   | { kind: 'flow'; from: string; sx: number; sy: number; started: boolean };
 
@@ -195,6 +198,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   /** which edge of the hovered / selected layer carries the connection node: the one nearest the cursor (Figma) */
   const [nodeSide, setNodeSide] = useState<Side>('r');
   const pui = useProtoUI();
+  const fxOpen = useFxOpen();
   // the card's dragged position lasts until another connection is focused
   useEffect(() => setCardPos(null), [pui.focus, pui.focusSeq]);
   const [flowDrag, setFlowDrag] = useState<{ from: string; x: number; y: number; target: string | null } | null>(null);
@@ -534,6 +538,17 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       const own = screenOf(d0, dr.from, screens);
       const target = screenAt(d0, screens.filter((s) => s !== own), p);
       setNoodle({ from: dr.from, x: p.x, y: p.y, target, side: dr.side, edits: dr.edits });
+      return;
+    }
+    if (dr.kind === 'fxpoint') {
+      const n = d0.nodes[dr.id];
+      if (!n) return;
+      const b = absBox(d0, dr.id);
+      const pt = { x: Math.round(Math.max(0, Math.min(1, (p.x - b.x) / b.w)) * 100) / 100, y: Math.round(Math.max(0, Math.min(1, (p.y - b.y) / b.h)) * 100) / 100 };
+      st.live((d) => {
+        const m = d.mut(dr.id);
+        m.effects = m.effects.map((fx) => (fx.id === dr.effect ? { ...fx, [dr.which === 'start' ? 'startOffset' : 'endOffset']: pt } : fx));
+      });
       return;
     }
     if (dr.kind === 'flow') {
@@ -1157,7 +1172,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       st.end(true);
       return;
     }
-    if (dr.kind === 'resize' || dr.kind === 'line-end' || dr.kind === 'rotate') st.end(true);
+    if (dr.kind === 'resize' || dr.kind === 'line-end' || dr.kind === 'rotate' || dr.kind === 'fxpoint') st.end(true);
   };
 
   function dropMove(dr: Extract<Drag, { kind: 'move' }>, p: { x: number; y: number }) {
@@ -1811,6 +1826,50 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           }}
         />
       )}
+
+      {/* Design tab: a progressive blur's two points on the layer while its card is open (Figma's handles) */}
+      {fxOpen &&
+        !proto &&
+        selection.includes(fxOpen.node) &&
+        (() => {
+          const n = doc.nodes[fxOpen.node];
+          const fx = n?.effects.find((x) => x.id === fxOpen.effect);
+          if (!n || !fx || (fx.type !== 'LAYER_BLUR' && fx.type !== 'BACKGROUND_BLUR') || fx.blurType !== 'PROGRESSIVE') return null;
+          const b = absBox(doc, n.id);
+          const s = fx.startOffset ?? { x: 0.5, y: 0 };
+          const t = fx.endOffset ?? { x: 0.5, y: 1 };
+          const pts: ['start' | 'end', { x: number; y: number }][] = [
+            ['start', s],
+            ['end', t],
+          ];
+          const x1 = sx(b.x + s.x * b.w);
+          const y1 = sy(b.y + s.y * b.h);
+          const x2 = sx(b.x + t.x * b.w);
+          const y2 = sy(b.y + t.y * b.h);
+          return (
+            <>
+              <svg className="pointer-events-none absolute inset-0" width={size.w} height={size.h} style={{ overflow: 'visible' }}>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={BLUE} strokeWidth={1.5} strokeDasharray="4 3" />
+              </svg>
+              {pts.map(([which, pt]) => (
+                <div
+                  key={which}
+                  data-overlay-ui
+                  data-fx-handle={which}
+                  title={which === 'start' ? 'Blur starts here' : 'Blur ends here'}
+                  className="absolute z-10 size-[12px] -translate-x-1/2 -translate-y-1/2 cursor-move rounded-full border-2 border-[#0d99ff] shadow"
+                  style={{ left: sx(b.x + pt.x * b.w), top: sy(b.y + pt.y * b.h), background: which === 'start' ? '#fff' : BLUE }}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    ref.current!.setPointerCapture(e.pointerId);
+                    st.begin();
+                    drag.current = { kind: 'fxpoint', id: n.id, effect: fx.id, which };
+                  }}
+                />
+              ))}
+            </>
+          );
+        })()}
 
       {/* Prototype mode: Figma's flow label above each starting frame — click it to play from there */}
       {proto &&

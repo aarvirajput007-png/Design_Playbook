@@ -76,6 +76,7 @@ import { isColor as isColorValue, type VarValue } from './vars';
 import { fits } from './vars';
 import { ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
 import { BAR_GROUPS, buildBar, type BarSpec } from './bars';
+import { fxUI } from './fxui';
 import { download, exportNode } from './exporter';
 import { fileToDataUrl } from './Canvas';
 import { AddBtn, C, HexField, IconBtn, NumField, RemoveBtn, Section, Seg, SegBtn, Select, Sub, Swatch, TextField } from './ui';
@@ -1844,6 +1845,21 @@ function FxGlyph({ type }: { type: Effect['type'] }) {
 /** Figma's effect settings card, beside the panel: one kind's controls, with the kind in its header. */
 function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ctx: EditorCtx; node: BNode; e: Effect; anchor: { x: number; y: number }; close: () => void; upd: (id: string, patch: Partial<Effect>, live?: boolean) => void; commit: () => void; onPickVar: (id: string, x: number, y: number) => void }) {
   const W = 268;
+  // the card is movable by its header (Figma's is), and non-modal: the canvas stays usable, its handles included
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
+  const headerDrag = (ev: React.PointerEvent) => {
+    ev.stopPropagation();
+    dragRef.current = { sx: ev.clientX, sy: ev.clientY, x: left, y: top };
+    const move = (m: PointerEvent) => dragRef.current && setPos({ x: dragRef.current.x + m.clientX - dragRef.current.sx, y: dragRef.current.y + m.clientY - dragRef.current.sy });
+    const up = () => {
+      dragRef.current = null;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
   // Esc closes the card (keeping a live pick), before the canvas treats it as "cancel"
   useEffect(() => {
     const k = (ev: KeyboardEvent) => {
@@ -1855,8 +1871,8 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
     window.addEventListener('keydown', k, true);
     return () => window.removeEventListener('keydown', k, true);
   }, [commit, close]);
-  const left = Math.max(8, anchor.x - W - 14);
-  const top = Math.max(8, Math.min(anchor.y - 12, window.innerHeight - 420));
+  const left = pos ? pos.x : Math.max(8, anchor.x - W - 14);
+  const top = pos ? pos.y : Math.max(8, Math.min(anchor.y - 12, window.innerHeight - 420));
   const row = (label: string, control: ReactNode) => (
     <div className="grid grid-cols-[64px_1fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
       <span className="text-[#b3b3b3]">{label}</span>
@@ -1898,11 +1914,10 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
   );
   return (
     <>
-      <div className="fixed inset-0 z-[70]" onPointerDown={() => (commit(), close())} />
       <div data-fx-popover className="fixed z-[71] flex flex-col gap-2 rounded-[10px] bg-[#2c2c2c] p-3 text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left, top, width: W }} onPointerDown={(ev) => ev.stopPropagation()}>
-        <div className="-mx-1 -mt-1 flex h-8 items-center gap-1">
+        <div data-fx-handle-bar className="-mx-1 -mt-1 flex h-8 cursor-grab items-center gap-1 active:cursor-grabbing" onPointerDown={headerDrag}>
           <FxGlyph type={e.type} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1" onPointerDown={(ev) => ev.stopPropagation()}>
             <Select value={e.type} options={FX_KINDS} onChange={(v) => set(retype(e, v))} width="100%" />
           </div>
           <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" aria-label="Close" onClick={() => (commit(), close())}>
@@ -2026,6 +2041,10 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
   const [fxPicker, setFxPicker] = useState<{ x: number; y: number } | null>(null);
   const [shadowPick, setShadowPick] = useState<{ id: string; x: number; y: number } | null>(null);
   const [fxAnchor, setFxAnchor] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    setOpen(null);
+    fxUI.set(null);
+  }, [n.id]);
   const fxStyle = n.effectStyle ? ctx.store.doc.system?.effects.find((e) => e.id === n.effectStyle) : undefined;
   const addEffect = () => ap.set((x) => ({ effects: [...x.effects, { id: uid(), type: 'DROP_SHADOW', visible: true, x: 0, y: 4, blur: 4, spread: 0, color: '#000000', opacity: 0.25 }] }));
   const upd = (id: string, patch: Partial<Effect>, live = false) => (live ? ap.setLive : ap.set)((x) => ({ effects: x.effects.map((e) => (e.id === id ? { ...e, ...patch } : e)) }));
@@ -2072,7 +2091,9 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
             style={{ background: open === e.id ? '#3a3a3a' : undefined }}
             onClick={(ev) => {
               const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
-              setOpen(open === e.id ? null : e.id);
+              const next = open === e.id ? null : e.id;
+              setOpen(next);
+              fxUI.set(next ? { node: n.id, effect: next } : null);
               setFxAnchor({ x: r.left, y: r.top });
             }}
           >
@@ -2086,7 +2107,7 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
         </div>
       ))}
       {open && n.effects.find((e) => e.id === open) && fxAnchor && (
-        <FxPopover ctx={ctx} node={n} e={n.effects.find((e) => e.id === open)!} anchor={fxAnchor} close={() => setOpen(null)} upd={upd} commit={ap.commit} onPickVar={(id, x, y) => setShadowPick({ id, x, y })} />
+        <FxPopover ctx={ctx} node={n} e={n.effects.find((e) => e.id === open)!} anchor={fxAnchor} close={() => (setOpen(null), fxUI.set(null))} upd={upd} commit={ap.commit} onPickVar={(id, x, y) => setShadowPick({ id, x, y })} />
       )}
     </Section>
   );
