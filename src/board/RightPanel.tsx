@@ -60,6 +60,14 @@ import {
   ToggleLeft,
   Undo2,
   Variable,
+  BatteryMedium,
+  Globe,
+  Heading1,
+  History,
+  PanelBottom,
+  PanelTop,
+  Plus,
+  Search,
 } from 'lucide-react';
 import { ACTIONS, fitBox, keyLabel, runAction, type EditorCtx } from './actions';
 import { absBox, addAutoLayout, addProp, addVariantProperty, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propOwnerOf, propsOf, removeProp, renameVariantProperty, setProperties, setProps, solid, uid, updateProp, variantName, variantProps, type Draft } from './doc';
@@ -2810,6 +2818,92 @@ function SpacingSection({ ctx }: { ctx: EditorCtx }) {
 
 /* ---------- fit calculator for the selected container ---------- */
 
+/** "Add a bar": a searchable list grouped by what the bar is, each row tagged with its platform. */
+function BarPicker({ usedHeights, onPick }: { usedHeights: { v: number; names: string[] }[]; onPick: (b: BarSpec) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const [anchor, setAnchor] = useState<{ x: number; y: number; w: number } | null>(null);
+  const all: BarSpec[] = [
+    ...usedHeights.map((u) => ({ label: u.names[0], name: u.names[0], h: u.v, at: /tab|bottom|navigation bar/i.test(u.names[0]) ? 'bottom' : 'top', kind: 'plain', role: 'Used in this file', platform: undefined }) as unknown as BarSpec),
+    ...BAR_GROUPS.flatMap((g) => g.bars),
+  ];
+  const needle = q.trim().toLowerCase();
+  const hit = (b: BarSpec) => !needle || `${b.label} ${b.role ?? ''} ${b.platform ?? ''} ${b.h}`.toLowerCase().includes(needle);
+  const roles = ['Used in this file', 'Status bar', 'Navigation', 'Tab bar', 'Title', 'Header'];
+  const groups = roles.map((r) => ({ role: r, bars: all.filter((b) => (b.role ?? 'Used in this file') === r && hit(b)) })).filter((g) => g.bars.length);
+  const first = groups[0]?.bars[0];
+  const pick = (b: BarSpec) => {
+    onPick(b);
+    setOpen(false);
+    setQ('');
+  };
+  const PLATFORM: Record<string, { bg: string; fg: string }> = { iOS: { bg: '#3a3a3a', fg: '#e6e6e6' }, Android: { bg: 'rgba(61,220,132,0.18)', fg: '#7BE0A6' }, Web: { bg: 'rgba(13,153,255,0.2)', fg: '#7cc4ff' } };
+  const RoleIcon = ({ role }: { role: string }) => (role === 'Status bar' ? <BatteryMedium size={13} /> : role === 'Tab bar' ? <PanelBottom size={13} /> : role === 'Header' ? <Globe size={13} /> : role === 'Title' ? <Heading1 size={13} /> : role === 'Navigation' ? <PanelTop size={13} /> : <History size={13} />);
+  return (
+    <div className="relative">
+      <button
+        data-add-bar
+        className="flex h-7 w-full items-center gap-1.5 rounded-[5px] border border-transparent px-2 text-left text-[11px] text-white hover:border-[#4a4a4a]"
+        style={{ background: C.field }}
+        onClick={(ev) => {
+          const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+          setAnchor({ x: r.left, y: r.bottom, w: r.width });
+          setOpen((o) => !o);
+        }}
+      >
+        <Plus size={12} className="text-[#b3b3b3]" />
+        <span className="flex-1">Add a bar…</span>
+        <ChevronDown size={11} className="text-[#b3b3b3]" />
+      </button>
+      {open && anchor && (
+        <>
+          <div className="fixed inset-0 z-[70]" onPointerDown={() => (setOpen(false), setQ(''))} />
+          <div data-bar-picker className="fixed z-[71] flex max-h-[380px] flex-col overflow-hidden rounded-[10px] bg-[#1e1e1e] text-[12px] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10" style={{ left: Math.max(8, Math.min(anchor.x, window.innerWidth - 280)), top: Math.min(anchor.y + 4, window.innerHeight - 390), width: 272 }} onPointerDown={(ev) => ev.stopPropagation()}>
+            <label className="flex h-9 shrink-0 items-center gap-2 border-b border-white/10 px-3">
+              <Search size={13} className="text-[#9a9a9a]" />
+              <input
+                autoFocus
+                className="w-full bg-transparent text-[12px] outline-none placeholder:text-[#8c8c8c]"
+                placeholder="Search bars"
+                value={q}
+                onChange={(ev) => setQ(ev.target.value)}
+                onKeyDown={(ev) => {
+                  ev.stopPropagation();
+                  if (ev.key === 'Enter' && first) pick(first);
+                  if (ev.key === 'Escape') (setOpen(false), setQ(''));
+                }}
+              />
+            </label>
+            <div className="min-h-0 flex-1 overflow-y-auto py-1">
+              {groups.length === 0 && <div className="px-3 py-2 text-[#8c8c8c]">Nothing matches “{q}”.</div>}
+              {groups.map((g) => (
+                <div key={g.role} className="pb-1">
+                  <div className="flex h-7 items-center gap-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-wide text-[#8c8c8c]">
+                    <RoleIcon role={g.role} /> {g.role}
+                  </div>
+                  {g.bars.map((b) => (
+                    <button key={`${b.kind}-${b.label}-${b.h}`} data-bar-option className="flex h-7 w-full items-center gap-2 px-3 text-left hover:bg-[#0d99ff] hover:text-white" onClick={() => pick(b)}>
+                      {b.platform ? (
+                        <span className="w-[52px] shrink-0 rounded-[4px] px-1.5 py-[1px] text-center text-[10px] font-medium" style={{ background: PLATFORM[b.platform].bg, color: PLATFORM[b.platform].fg }}>
+                          {b.platform}
+                        </span>
+                      ) : (
+                        <span className="w-[52px] shrink-0 text-center text-[10px] text-[#8c8c8c]">file</span>
+                      )}
+                      <span className="min-w-0 flex-1 truncate">{b.label}</span>
+                      <span className="tabular-nums text-[#9a9a9a]">{b.h}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function FitSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   const st = ctx.store;
   const doc = st.doc;
@@ -2911,45 +3005,7 @@ function FitSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
         <SmallBtn onClick={() => fillRow(want)}>Repeat “{kids[0].name}” to {want}</SmallBtn>
       )}
       <Sub>Add a bar</Sub>
-      <select
-        data-add-bar
-        className="h-7 w-full cursor-pointer appearance-none rounded-[5px] border border-transparent px-2 text-[11px] text-white outline-none hover:border-[#4a4a4a] focus:!border-[#0D99FF]"
-        style={{ background: `${C.field} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23b3b3b3' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 6px center` }}
-        value=""
-        onKeyDown={(e) => e.stopPropagation()}
-        onChange={(e) => {
-          const v = e.target.value;
-          if (!v) return;
-          if (v.startsWith('used:')) {
-            const u = usedHeights[+v.slice(5)];
-            if (u) addBar({ label: u.names[0], name: u.names[0], h: u.v, at: /tab|bottom|navigation bar/i.test(u.names[0]) ? 'bottom' : 'top', kind: 'plain' });
-            return;
-          }
-          const [gi, bi] = v.split(':').map(Number);
-          const spec = BAR_GROUPS[gi]?.bars[bi];
-          if (spec) addBar(spec);
-        }}
-      >
-        <option value="">Add a bar…</option>
-        {usedHeights.length > 0 && (
-          <optgroup label="Used in this file">
-            {usedHeights.map((u, i) => (
-              <option key={`u${u.v}`} value={`used:${i}`}>
-                {u.names[0]} · {u.v}
-              </option>
-            ))}
-          </optgroup>
-        )}
-        {BAR_GROUPS.map((g, gi) => (
-          <optgroup key={g.group} label={g.group}>
-            {g.bars.map((b, bi) => (
-              <option key={b.label} value={`${gi}:${bi}`}>
-                {b.label} · {b.h}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
+      <BarPicker usedHeights={usedHeights} onPick={addBar} />
     </Section>
   );
 }

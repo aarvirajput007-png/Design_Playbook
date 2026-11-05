@@ -9,6 +9,9 @@ export interface BarSpec {
   h: number;
   at: 'top' | 'bottom';
   name: string;
+  /** what the bar is, for grouping in the picker */
+  role?: 'Status bar' | 'Navigation' | 'Tab bar' | 'Title' | 'Header';
+  platform?: 'iOS' | 'Android' | 'Web';
   /** which content to build */
   kind: 'ios-status' | 'ios-nav' | 'ios-large' | 'ios-tab' | 'android-status' | 'android-top' | 'android-nav' | 'web-header' | 'web-compact' | 'plain';
 }
@@ -17,25 +20,25 @@ export const BAR_GROUPS: { group: string; bars: BarSpec[] }[] = [
   {
     group: 'iOS',
     bars: [
-      { label: 'Status bar', h: 54, at: 'top', name: 'Status bar', kind: 'ios-status' },
-      { label: 'Navigation bar', h: 44, at: 'top', name: 'Nav bar', kind: 'ios-nav' },
-      { label: 'Large title', h: 96, at: 'top', name: 'Large title', kind: 'ios-large' },
-      { label: 'Tab bar', h: 83, at: 'bottom', name: 'Tab bar', kind: 'ios-tab' },
+      { label: 'Status bar', h: 54, at: 'top', name: 'Status bar', kind: 'ios-status', role: 'Status bar', platform: 'iOS' },
+      { label: 'Navigation bar', h: 44, at: 'top', name: 'Nav bar', kind: 'ios-nav', role: 'Navigation', platform: 'iOS' },
+      { label: 'Large title', h: 96, at: 'top', name: 'Large title', kind: 'ios-large', role: 'Title', platform: 'iOS' },
+      { label: 'Tab bar', h: 83, at: 'bottom', name: 'Tab bar', kind: 'ios-tab', role: 'Tab bar', platform: 'iOS' },
     ],
   },
   {
     group: 'Android',
     bars: [
-      { label: 'Status bar', h: 24, at: 'top', name: 'Status bar', kind: 'android-status' },
-      { label: 'Top app bar', h: 64, at: 'top', name: 'Top app bar', kind: 'android-top' },
-      { label: 'Navigation bar', h: 80, at: 'bottom', name: 'Navigation bar', kind: 'android-nav' },
+      { label: 'Status bar', h: 24, at: 'top', name: 'Status bar', kind: 'android-status', role: 'Status bar', platform: 'Android' },
+      { label: 'Top app bar', h: 64, at: 'top', name: 'Top app bar', kind: 'android-top', role: 'Navigation', platform: 'Android' },
+      { label: 'Navigation bar', h: 80, at: 'bottom', name: 'Navigation bar', kind: 'android-nav', role: 'Tab bar', platform: 'Android' },
     ],
   },
   {
     group: 'Web',
     bars: [
-      { label: 'Header', h: 64, at: 'top', name: 'Header', kind: 'web-header' },
-      { label: 'Header, compact', h: 56, at: 'top', name: 'Header', kind: 'web-compact' },
+      { label: 'Header', h: 64, at: 'top', name: 'Header', kind: 'web-header', role: 'Header', platform: 'Web' },
+      { label: 'Header, compact', h: 56, at: 'top', name: 'Header', kind: 'web-compact', role: 'Header', platform: 'Web' },
     ],
   },
 ];
