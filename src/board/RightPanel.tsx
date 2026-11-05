@@ -1844,6 +1844,17 @@ function FxGlyph({ type }: { type: Effect['type'] }) {
 /** Figma's effect settings card, beside the panel: one kind's controls, with the kind in its header. */
 function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ctx: EditorCtx; node: BNode; e: Effect; anchor: { x: number; y: number }; close: () => void; upd: (id: string, patch: Partial<Effect>, live?: boolean) => void; commit: () => void; onPickVar: (id: string, x: number, y: number) => void }) {
   const W = 268;
+  // Esc closes the card (keeping a live pick), before the canvas treats it as "cancel"
+  useEffect(() => {
+    const k = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape') return;
+      ev.stopImmediatePropagation();
+      commit();
+      close();
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, [commit, close]);
   const left = Math.max(8, anchor.x - W - 14);
   const top = Math.max(8, Math.min(anchor.y - 12, window.innerHeight - 420));
   const row = (label: string, control: ReactNode) => (
@@ -1869,7 +1880,7 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
   };
   const colourRow = (
     <div className="flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
-      <Swatch color={e.color} opacity={e.opacity} onPick={(c) => live({ color: c, colorVar: undefined })} />
+      <Swatch color={e.color} opacity={e.opacity} onPick={(c) => live({ color: c, colorVar: undefined })} onCommit={commit} />
       {e.colorVar && ctx.store.doc.variables?.vars.find((x) => x.id === e.colorVar) ? (
         <button className="min-w-0 flex-1 truncate text-left text-[11px]" title="Colour variable — click to detach" onClick={() => set({ colorVar: undefined })}>
           {ctx.store.doc.variables.vars.find((x) => x.id === e.colorVar)!.name}
@@ -1887,14 +1898,14 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
   );
   return (
     <>
-      <div className="fixed inset-0 z-[70]" onPointerDown={close} />
+      <div className="fixed inset-0 z-[70]" onPointerDown={() => (commit(), close())} />
       <div data-fx-popover className="fixed z-[71] flex flex-col gap-2 rounded-[10px] bg-[#2c2c2c] p-3 text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left, top, width: W }} onPointerDown={(ev) => ev.stopPropagation()}>
         <div className="-mx-1 -mt-1 flex h-8 items-center gap-1">
           <FxGlyph type={e.type} />
           <div className="min-w-0 flex-1">
             <Select value={e.type} options={FX_KINDS} onChange={(v) => set(retype(e, v))} width="100%" />
           </div>
-          <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" aria-label="Close" onClick={close}>
+          <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" aria-label="Close" onClick={() => (commit(), close())}>
             ×
           </button>
         </div>

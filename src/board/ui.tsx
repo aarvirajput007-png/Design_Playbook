@@ -209,11 +209,24 @@ export function HexField({ color, onChange }: { color: string; onChange: (hex: s
   );
 }
 
-export function Swatch({ color, opacity = 1, image, onPick }: { color: string; opacity?: number; image?: string; onPick?: (hex: string) => void }) {
+export function Swatch({ color, opacity = 1, image, onPick, onCommit }: { color: string; opacity?: number; image?: string; onPick?: (hex: string) => void; /** the picker closed: a live pick becomes one undoable edit */ onCommit?: () => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // React's onChange is the picker's every move; the native change event is the picker closing
+    const el = ref.current;
+    if (!el || !onCommit) return;
+    const done = () => onCommit();
+    el.addEventListener('change', done);
+    el.addEventListener('blur', done);
+    return () => {
+      el.removeEventListener('change', done);
+      el.removeEventListener('blur', done);
+    };
+  }, [onCommit]);
   return (
     <label className="relative inline-block size-4 shrink-0 cursor-pointer overflow-hidden rounded-[3px] border border-white/10" style={{ background: 'repeating-conic-gradient(#666 0% 25%, #999 0% 50%) 50% / 6px 6px' }}>
       <span className="absolute inset-0" style={{ background: image ? `center / cover url("${image}")` : color, opacity: image ? 1 : opacity }} />
-      {onPick && !image && <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={color.length === 7 ? color : '#000000'} onChange={(e) => onPick(e.target.value.toUpperCase())} />}
+      {onPick && !image && <input ref={ref} type="color" className="absolute inset-0 cursor-pointer opacity-0" value={color.length === 7 ? color : '#000000'} onChange={(e) => onPick(e.target.value.toUpperCase())} />}
     </label>
   );
 }
