@@ -136,7 +136,14 @@ function effects(list: Effect[]): Change[] {
       : e.type === 'GLASS'
       ? { type: 'GLASS', visible: true, blendMode: 'NORMAL', radius: e.blur, refractionRadius: e.blur, refractionIntensity: e.size ?? 0.5, specularIntensity: e.amount ?? 0.2, specularAngle: 180 }
       : e.type === 'BACKGROUND_BLUR' || e.type === 'LAYER_BLUR'
-      ? { type: e.type === 'LAYER_BLUR' ? 'FOREGROUND_BLUR' : 'BACKGROUND_BLUR', radius: e.blur, visible: true, blendMode: 'NORMAL' }
+      ? {
+          type: e.type === 'LAYER_BLUR' ? 'FOREGROUND_BLUR' : 'BACKGROUND_BLUR',
+          radius: e.blur,
+          visible: true,
+          blendMode: 'NORMAL',
+          // Figma's progressive blur: start radius and the two points (fractions of the box) it runs between
+          ...(e.progressive ? { blurOpType: 'PROGRESSIVE', startRadius: e.progressive.startBlur, startOffset: e.progressive.startOffset, endOffset: e.progressive.endOffset } : { blurOpType: 'NORMAL' }),
+        }
       : {
           type: e.type,
           color: color(e.color ?? { r: 0, g: 0, b: 0, a: 0.25 }),

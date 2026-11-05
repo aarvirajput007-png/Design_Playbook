@@ -53,6 +53,11 @@ export interface Effect {
   softness?: number;
   /** NOISE: grain size in px; GLASS: refraction strength 0–1 (both use `blur` for the blur radius and `opacity` for strength) */
   size?: number;
+  /** blurs: Figma's Uniform or Progressive; progressive runs from `startBlur` at `startOffset` to `blur` at `endOffset` (fractions of the box) */
+  blurType?: 'NORMAL' | 'PROGRESSIVE';
+  startBlur?: number;
+  startOffset?: { x: number; y: number };
+  endOffset?: { x: number; y: number };
 }
 
 export interface BNode {

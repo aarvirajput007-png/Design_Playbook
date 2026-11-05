@@ -74,6 +74,19 @@ export function smoothShadowLayers(e: { angle?: number; distance?: number; inten
   return out;
 }
 
+/** The mask that ramps a progressive blur from its start point (clear) to its end point (full), as a CSS gradient. */
+export function progressiveMask(w: number, h: number, s: { x: number; y: number }, e: { x: number; y: number }): string {
+  const dx = (e.x - s.x) * w;
+  const dy = (e.y - s.y) * h;
+  const len = Math.hypot(dx, dy) || 1;
+  const vx = dx / len;
+  const vy = dy / len;
+  const angle = (Math.atan2(vx, -vy) * 180) / Math.PI; // CSS: 0deg points up, 180deg down
+  const L = Math.abs(w * vx) + Math.abs(h * vy); // the gradient line's length for this box
+  const t = (p: { x: number; y: number }) => (((p.x - 0.5) * w * vx + (p.y - 0.5) * h * vy) / L + 0.5) * 100;
+  return `linear-gradient(${angle.toFixed(1)}deg, transparent ${t(s).toFixed(1)}%, black ${t(e).toFixed(1)}%)`;
+}
+
 /** Grain for a NOISE effect: an SVG turbulence tile, sized by the effect. */
 export function noiseImage(e: { size?: number }): string {
   const s = Math.max(1, e.size ?? 2);
@@ -160,10 +173,11 @@ export function nodeStyle(n: BNode, root = false): CSSProperties {
   const filters: string[] = [];
   for (const e of n.effects) {
     if (!e.visible) continue;
-    if (e.type === 'LAYER_BLUR') filters.push(`blur(${e.blur}px)`);
+    // a progressive layer blur has no CSS form: the layer blurs at the mean of its two radii
+    if (e.type === 'LAYER_BLUR') filters.push(`blur(${e.blurType === 'PROGRESSIVE' ? ((e.startBlur ?? 0) + e.blur) / 2 : e.blur}px)`);
     if (svgShape && e.type === 'DROP_SHADOW') filters.push(`drop-shadow(${e.x}px ${e.y}px ${e.blur / 2}px ${hexA(e.color, e.opacity)})`);
   }
-  const bgBlur = n.effects.find((e) => e.visible && (e.type === 'BACKGROUND_BLUR' || e.type === 'GLASS'));
+  const bgBlur = n.effects.find((e) => e.visible && ((e.type === 'BACKGROUND_BLUR' && e.blurType !== 'PROGRESSIVE') || e.type === 'GLASS'));
   const glass = n.effects.find((e) => e.visible && e.type === 'GLASS');
   const s: CSSProperties = {
     position: 'absolute',
@@ -265,6 +279,13 @@ function NodeViewImpl({ id, doc, editing, onTextChange, onTextDone, root }: Node
         ),
       )}
       {n.type === 'COMPONENT_SET' && <div style={{ position: 'absolute', inset: 0, border: '1px dashed #9747FF', borderRadius: radiusCss(n), pointerEvents: 'none' }} />}
+      {(() => {
+        // Figma's progressive background blur: the blur fades in along a line between two points of the box
+        const pb = n.effects.find((e) => e.visible && e.type === 'BACKGROUND_BLUR' && e.blurType === 'PROGRESSIVE');
+        if (!pb) return null;
+        const g = progressiveMask(n.w, n.h, pb.startOffset ?? { x: 0.5, y: 0 }, pb.endOffset ?? { x: 0.5, y: 1 });
+        return <div data-blur-progressive style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), backdropFilter: `blur(${pb.blur}px)`, WebkitBackdropFilter: `blur(${pb.blur}px)`, maskImage: g, WebkitMaskImage: g, pointerEvents: 'none' }} />;
+      })()}
       {(() => {
         const nz = n.effects.find((e) => e.visible && e.type === 'NOISE');
         return nz ? <div data-noise style={{ position: 'absolute', inset: 0, borderRadius: radiusCss(n), backgroundImage: noiseImage(nz), opacity: nz.opacity, mixBlendMode: 'overlay', pointerEvents: 'none' }} /> : null;

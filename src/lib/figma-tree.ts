@@ -22,6 +22,8 @@ export interface Effect {
   size?: number;
   /** NOISE amount / GLASS strength 0–1 */
   amount?: number;
+  /** blurs: Figma's progressive blur, from `startBlur` at `startOffset` to `blur` at `endOffset` (fractions of the box) */
+  progressive?: { startBlur: number; startOffset: { x: number; y: number }; endOffset: { x: number; y: number } };
 }
 type Sizing = 'FIXED' | 'HUG' | 'FILL';
 interface Base {

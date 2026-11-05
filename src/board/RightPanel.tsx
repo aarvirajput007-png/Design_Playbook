@@ -74,10 +74,12 @@ import { screensOf } from './Player';
 import type { BPage, BoardDoc, ComponentProp, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, type VarValue } from './vars';
 import { fits } from './vars';
-import { BARS, ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
+import { ISSUE_TITLE, UNIT, fit, gridOf, lint, onGrid, sizeStats, spacingStats, uniqueAmong, type Issue, type IssueKind } from './spacing';
+import { BAR_GROUPS, buildBar, type BarSpec } from './bars';
 import { download, exportNode } from './exporter';
 import { fileToDataUrl } from './Canvas';
 import { AddBtn, C, HexField, IconBtn, NumField, RemoveBtn, Section, Seg, SegBtn, Select, Sub, Swatch, TextField } from './ui';
+import { smoothShadowLayers } from './render';
 import { isFrameish, type Align, type BNode, type Effect, type LayoutGuide, type Paint, type Sizing } from './types';
 
 export const FONTS = ['Inter', 'Roboto', 'DM Sans', 'Space Grotesk', 'JetBrains Mono', 'Poppins', 'Playfair Display', 'IBM Plex Sans', 'Georgia', 'Helvetica', 'Arial', 'Times New Roman', 'system-ui'];
@@ -1813,12 +1815,206 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
   );
 }
 
+const FX_KINDS: { value: Effect['type']; label: string }[] = [
+  { value: 'DROP_SHADOW', label: 'Drop shadow' },
+  { value: 'INNER_SHADOW', label: 'Inner shadow' },
+  { value: 'SMOOTH_SHADOW', label: 'Beautiful shadow' },
+  { value: 'LAYER_BLUR', label: 'Layer blur' },
+  { value: 'BACKGROUND_BLUR', label: 'Background blur' },
+  { value: 'NOISE', label: 'Noise' },
+  { value: 'GLASS', label: 'Glass' },
+];
+/** Sensible starting values when an effect changes kind, as Figma and the Beautiful Shadows plugin give. */
+function retype(e: Effect, v: Effect['type']): Partial<Effect> {
+  return {
+    type: v,
+    ...(v === 'SMOOTH_SHADOW' ? { angle: e.angle ?? 180, distance: e.distance ?? 18, intensity: e.intensity ?? 0.1, softness: e.softness ?? 0.15 } : {}),
+    ...(v === 'NOISE' ? { size: e.size ?? 2, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
+    ...(v === 'GLASS' ? { blur: e.blur || 12, size: e.size ?? 0.5, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
+    ...(v === 'LAYER_BLUR' || v === 'BACKGROUND_BLUR' ? { blur: e.blur || 4 } : {}),
+  };
+}
+function FxGlyph({ type }: { type: Effect['type'] }) {
+  if (type === 'NOISE') return <span className="size-3 rounded-[3px] border border-white/60" style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,.7) 0.6px, transparent 0.8px)', backgroundSize: '3px 3px' }} />;
+  if (type === 'GLASS') return <span className="size-3 rounded-[3px] border border-white/70 bg-white/20" />;
+  if (type.includes('BLUR')) return <span className="size-3 rounded-[3px] border border-white/60" style={{ filter: 'blur(1px)' }} />;
+  return <span className="size-3 rounded-[3px] border border-white/60" style={{ boxShadow: type === 'INNER_SHADOW' ? 'inset 1px 1px 0 rgba(255,255,255,.5)' : type === 'SMOOTH_SHADOW' ? '0 2px 3px rgba(255,255,255,.45)' : '1px 1px 0 rgba(255,255,255,.5)' }} />;
+}
+
+/** Figma's effect settings card, beside the panel: one kind's controls, with the kind in its header. */
+function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ctx: EditorCtx; node: BNode; e: Effect; anchor: { x: number; y: number }; close: () => void; upd: (id: string, patch: Partial<Effect>, live?: boolean) => void; commit: () => void; onPickVar: (id: string, x: number, y: number) => void }) {
+  const W = 268;
+  const left = Math.max(8, anchor.x - W - 14);
+  const top = Math.max(8, Math.min(anchor.y - 12, window.innerHeight - 420));
+  const row = (label: string, control: ReactNode) => (
+    <div className="grid grid-cols-[64px_1fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+      <span className="text-[#b3b3b3]">{label}</span>
+      {control}
+    </div>
+  );
+  const live = (patch: Partial<Effect>) => upd(e.id, patch, true);
+  const set = (patch: Partial<Effect>) => upd(e.id, patch);
+  const isBlur = e.type === 'LAYER_BLUR' || e.type === 'BACKGROUND_BLUR';
+  const progressive = e.blurType === 'PROGRESSIVE';
+  const dirOf = (): 'down' | 'up' | 'right' | 'left' => {
+    const s = e.startOffset ?? { x: 0.5, y: 0 };
+    const t = e.endOffset ?? { x: 0.5, y: 1 };
+    const dx = t.x - s.x;
+    const dy = t.y - s.y;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy >= 0 ? 'down' : 'up';
+  };
+  const setDir = (d: 'down' | 'up' | 'right' | 'left') => {
+    const map = { down: [{ x: 0.5, y: 0 }, { x: 0.5, y: 1 }], up: [{ x: 0.5, y: 1 }, { x: 0.5, y: 0 }], right: [{ x: 0, y: 0.5 }, { x: 1, y: 0.5 }], left: [{ x: 1, y: 0.5 }, { x: 0, y: 0.5 }] } as const;
+    set({ startOffset: map[d][0], endOffset: map[d][1] });
+  };
+  const colourRow = (
+    <div className="flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
+      <Swatch color={e.color} opacity={e.opacity} onPick={(c) => live({ color: c, colorVar: undefined })} />
+      {e.colorVar && ctx.store.doc.variables?.vars.find((x) => x.id === e.colorVar) ? (
+        <button className="min-w-0 flex-1 truncate text-left text-[11px]" title="Colour variable — click to detach" onClick={() => set({ colorVar: undefined })}>
+          {ctx.store.doc.variables.vars.find((x) => x.id === e.colorVar)!.name}
+        </button>
+      ) : (
+        <HexField color={e.color} onChange={(c) => set({ color: c, colorVar: undefined })} />
+      )}
+      {ctx.store.doc.variables?.vars.some((x) => fits(x, 'effect')) && (
+        <button className="grid size-5 shrink-0 place-items-center rounded text-[#9a9a9a] hover:text-white" title="Apply colour variable" onClick={(ev) => onPickVar(e.id, Math.min(ev.clientX, window.innerWidth - 270), ev.clientY)}>
+          <Hexagon size={11} />
+        </button>
+      )}
+      <NumField value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} width={54} onChange={(v) => live({ opacity: v / 100 })} onCommit={commit} />
+    </div>
+  );
+  return (
+    <>
+      <div className="fixed inset-0 z-[70]" onPointerDown={close} />
+      <div data-fx-popover className="fixed z-[71] flex flex-col gap-2 rounded-[10px] bg-[#2c2c2c] p-3 text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={{ left, top, width: W }} onPointerDown={(ev) => ev.stopPropagation()}>
+        <div className="-mx-1 -mt-1 flex h-8 items-center gap-1">
+          <FxGlyph type={e.type} />
+          <div className="min-w-0 flex-1">
+            <Select value={e.type} options={FX_KINDS} onChange={(v) => set(retype(e, v))} width="100%" />
+          </div>
+          <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" aria-label="Close" onClick={close}>
+            ×
+          </button>
+        </div>
+        {(e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && (
+          <>
+            {row('Position', <div className="grid grid-cols-2 gap-1.5"><NumField label="X" value={e.x} onChange={(v) => live({ x: v })} onCommit={commit} /><NumField label="Y" value={e.y} onChange={(v) => live({ y: v })} onCommit={commit} /></div>)}
+            {row('Blur', <NumField value={e.blur} min={0} onChange={(v) => live({ blur: v })} onCommit={commit} />)}
+            {row('Spread', <NumField value={e.spread} onChange={(v) => live({ spread: v })} onCommit={commit} />)}
+            {row('Color', colourRow)}
+          </>
+        )}
+        {e.type === 'SMOOTH_SHADOW' && (
+          <>
+            <LightPicker e={e} onLive={live} onCommit={commit} />
+            {row('Angle', <NumField value={e.angle ?? 180} suffix="°" decimals={0} min={0} max={360} onChange={(v) => live({ angle: v })} onCommit={commit} />)}
+            {row('Distance', <NumField value={e.distance ?? 18} decimals={0} min={0} onChange={(v) => live({ distance: v })} onCommit={commit} />)}
+            {row('Intensity', <NumField value={Math.round((e.intensity ?? 0.1) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ intensity: v / 100 })} onCommit={commit} />)}
+            {row('Softness', <NumField value={Math.round((e.softness ?? 0.15) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ softness: v / 100 })} onCommit={commit} />)}
+            {row('Color', colourRow)}
+          </>
+        )}
+        {isBlur && (
+          <>
+            <Seg>
+              <SegBtn active={!progressive} onClick={() => set({ blurType: 'NORMAL' })}>
+                <span className="px-2 text-[11px]">Uniform</span>
+              </SegBtn>
+              <SegBtn active={progressive} onClick={() => set({ blurType: 'PROGRESSIVE', startBlur: e.startBlur ?? 0, startOffset: e.startOffset ?? { x: 0.5, y: 0 }, endOffset: e.endOffset ?? { x: 0.5, y: 1 } })}>
+                <span className="px-2 text-[11px]">Progressive</span>
+              </SegBtn>
+            </Seg>
+            {!progressive && row('Blur', <NumField value={e.blur} min={0} onChange={(v) => live({ blur: v })} onCommit={commit} />)}
+            {progressive && (
+              <>
+                {row('Start', <NumField value={e.startBlur ?? 0} min={0} onChange={(v) => live({ startBlur: v })} onCommit={commit} />)}
+                {row('End', <NumField value={e.blur} min={0} onChange={(v) => live({ blur: v })} onCommit={commit} />)}
+                {row(
+                  'Direction',
+                  <Seg>
+                    {(['down', 'up', 'right', 'left'] as const).map((d) => (
+                      <SegBtn key={d} active={dirOf() === d} title={`Blur grows ${d}`} onClick={() => setDir(d)}>
+                        <span className="px-1 text-[12px]">{d === 'down' ? '↓' : d === 'up' ? '↑' : d === 'right' ? '→' : '←'}</span>
+                      </SegBtn>
+                    ))}
+                  </Seg>,
+                )}
+              </>
+            )}
+          </>
+        )}
+        {e.type === 'NOISE' && (
+          <>
+            {row('Size', <NumField value={e.size ?? 2} decimals={1} min={0.5} max={16} onChange={(v) => live({ size: v })} onCommit={commit} />)}
+            {row('Amount', <NumField value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ opacity: v / 100 })} onCommit={commit} />)}
+            {row('Color', colourRow)}
+          </>
+        )}
+        {e.type === 'GLASS' && (
+          <>
+            {row('Blur', <NumField value={e.blur} min={0} onChange={(v) => live({ blur: v })} onCommit={commit} />)}
+            {row('Refraction', <NumField value={Math.round((e.size ?? 0.5) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ size: v / 100 })} onCommit={commit} />)}
+            {row('Strength', <NumField value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => live({ opacity: v / 100 })} onCommit={commit} />)}
+          </>
+        )}
+        {node.type === 'TEXT' && isBlur && <div className="text-[10.5px] text-[#8c8c8c]">Blur applies to the text's layer.</div>}
+      </div>
+    </>
+  );
+}
+
+/** The Beautiful Shadows light: drag the light around the card and the shadow falls away from it. */
+function LightPicker({ e, onLive, onCommit }: { e: Effect; onLive: (p: Partial<Effect>) => void; onCommit: () => void }) {
+  const W = 244;
+  const H = 150;
+  const cx = W / 2;
+  const cy = H / 2;
+  const angle = ((e.angle ?? 180) * Math.PI) / 180;
+  const dist = Math.min(70, (e.distance ?? 18) * 2);
+  // the light sits opposite the shadow: at angle 180° (shadow below) it is above the card
+  const lx = cx + Math.sin(angle) * dist;
+  const ly = cy + Math.cos(angle) * dist;
+  const layers = smoothShadowLayers(e);
+  const shadow = layers.map((l) => `${l.x}px ${l.y}px ${l.blur}px 0 ${hexWithAlpha(e.color, l.alpha)}`).join(', ');
+  const drag = (ev: React.PointerEvent) => {
+    const box = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+    const move = (m: PointerEvent) => {
+      const x = m.clientX - box.left - cx;
+      const y = m.clientY - box.top - cy;
+      const d = Math.hypot(x, y);
+      const a = (Math.atan2(x, y) * 180) / Math.PI; // 0 = light below (shadow up), 180 = light above
+      onLive({ angle: Math.round(((a % 360) + 360) % 360), distance: Math.round(Math.min(70, d) / 2) });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      onCommit();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    move(ev.nativeEvent);
+  };
+  return (
+    <div data-light-picker className="relative cursor-crosshair select-none overflow-hidden rounded-[8px]" style={{ width: W, height: H, background: 'radial-gradient(circle at ' + lx + 'px ' + ly + 'px, #f4f4f4, #dedede 70%)' }} onPointerDown={drag} title="Drag the light to place the shadow">
+      <div className="absolute rounded-[10px] bg-white" style={{ left: cx - 30, top: cy - 30, width: 60, height: 60, boxShadow: shadow }} />
+      <div className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0d99ff] bg-white shadow" style={{ left: lx, top: ly }} />
+    </div>
+  );
+}
+const hexWithAlpha = (hex: string, a: number) => {
+  const h = hex.replace('#', '').padEnd(6, '0');
+  return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
+};
+
 function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
   const ap = useApply(ctx, nodes.map((n) => n.id));
   const n = nodes[0];
   const [open, setOpen] = useState<string | null>(null);
   const [fxPicker, setFxPicker] = useState<{ x: number; y: number } | null>(null);
   const [shadowPick, setShadowPick] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [fxAnchor, setFxAnchor] = useState<{ x: number; y: number } | null>(null);
   const fxStyle = n.effectStyle ? ctx.store.doc.system?.effects.find((e) => e.id === n.effectStyle) : undefined;
   const addEffect = () => ap.set((x) => ({ effects: [...x.effects, { id: uid(), type: 'DROP_SHADOW', visible: true, x: 0, y: 4, blur: 4, spread: 0, color: '#000000', opacity: 0.25 }] }));
   const upd = (id: string, patch: Partial<Effect>, live = false) => (live ? ap.setLive : ap.set)((x) => ({ effects: x.effects.map((e) => (e.id === id ? { ...e, ...patch } : e)) }));
@@ -1857,105 +2053,30 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
         </div>
       )}
       {n.effects.map((e) => (
-        <div key={e.id} className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-1">
-            <button className="grid size-7 place-items-center rounded-[5px] hover:bg-[#3a3a3a]" title="Effect settings" onClick={() => setOpen(open === e.id ? null : e.id)}>
-              <span className="size-3 rounded-[3px] border border-white/60" style={{ boxShadow: e.type.includes('SHADOW') ? '1px 1px 0 rgba(255,255,255,.5)' : undefined, filter: e.type.includes('BLUR') ? 'blur(1px)' : undefined }} />
-            </button>
-            <Select
-              value={e.type}
-              options={[
-                { value: 'DROP_SHADOW', label: 'Drop shadow' },
-                { value: 'INNER_SHADOW', label: 'Inner shadow' },
-                { value: 'SMOOTH_SHADOW', label: 'Beautiful shadow' },
-                { value: 'LAYER_BLUR', label: 'Layer blur' },
-                { value: 'BACKGROUND_BLUR', label: 'Background blur' },
-                { value: 'NOISE', label: 'Noise' },
-                { value: 'GLASS', label: 'Glass' },
-              ]}
-              onChange={(v) =>
-                upd(e.id, {
-                  type: v,
-                  // sensible starting values per kind, as Figma and the Beautiful Shadows plugin give
-                  ...(v === 'SMOOTH_SHADOW' ? { angle: e.angle ?? 180, distance: e.distance ?? 18, intensity: e.intensity ?? 0.1, softness: e.softness ?? 0.15 } : {}),
-                  ...(v === 'NOISE' ? { size: e.size ?? 2, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
-                  ...(v === 'GLASS' ? { blur: e.blur || 12, size: e.size ?? 0.5, opacity: e.opacity === 0.25 ? 0.2 : e.opacity } : {}),
-                })
-              }
-              width="100%"
-            />
-            <IconBtn title={e.visible ? 'Hide' : 'Show'} onClick={() => upd(e.id, { visible: !e.visible })}>
-              {e.visible ? <Eye size={13} /> : <EyeOff size={13} />}
-            </IconBtn>
-            <RemoveBtn title="Remove" onClick={() => ap.set((x) => ({ effects: x.effects.filter((f) => f.id !== e.id) }))} />
-          </div>
-          {open === e.id && (
-            <div className="grid grid-cols-2 gap-1.5 rounded-[5px] bg-[#232323] p-2">
-              {(e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && (
-                <>
-                  <NumField label="X" value={e.x} onChange={(v) => upd(e.id, { x: v }, true)} onCommit={ap.commit} />
-                  <NumField label="Y" value={e.y} onChange={(v) => upd(e.id, { y: v }, true)} onCommit={ap.commit} />
-                </>
-              )}
-              {e.type === 'SMOOTH_SHADOW' && (
-                <>
-                  {/* the Beautiful Shadows controls: light angle, distance, intensity, softness */}
-                  <NumField label="A" title="Light angle (180° = from above)" value={e.angle ?? 180} suffix="°" decimals={0} min={0} max={360} onChange={(v) => upd(e.id, { angle: v }, true)} onCommit={ap.commit} />
-                  <NumField label="D" title="Distance" value={e.distance ?? 18} decimals={0} min={0} onChange={(v) => upd(e.id, { distance: v }, true)} onCommit={ap.commit} />
-                  <NumField label="☀" title="Intensity" value={Math.round((e.intensity ?? 0.1) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { intensity: v / 100 }, true)} onCommit={ap.commit} />
-                  <NumField label="◌" title="Softness" value={Math.round((e.softness ?? 0.15) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { softness: v / 100 }, true)} onCommit={ap.commit} />
-                </>
-              )}
-              {e.type === 'NOISE' && (
-                <>
-                  <NumField label="Size" value={e.size ?? 2} decimals={1} min={0.5} max={16} onChange={(v) => upd(e.id, { size: v }, true)} onCommit={ap.commit} />
-                  <NumField label="Amt" title="Amount" value={Math.round(e.opacity * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { opacity: v / 100 }, true)} onCommit={ap.commit} />
-                </>
-              )}
-              {e.type === 'GLASS' && (
-                <>
-                  <NumField label="B" title="Blur" value={e.blur} min={0} onChange={(v) => upd(e.id, { blur: v }, true)} onCommit={ap.commit} />
-                  <NumField label="Ref" title="Refraction" value={Math.round((e.size ?? 0.5) * 100)} suffix="%" decimals={0} min={0} max={100} onChange={(v) => upd(e.id, { size: v / 100 }, true)} onCommit={ap.commit} />
-                </>
-              )}
-              {(e.type === 'LAYER_BLUR' || e.type === 'BACKGROUND_BLUR' || e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && (
-                <NumField label="B" title="Blur" value={e.blur} min={0} onChange={(v) => upd(e.id, { blur: v }, true)} onCommit={ap.commit} />
-              )}
-              {(e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW') && <NumField label="S" title="Spread" value={e.spread} onChange={(v) => upd(e.id, { spread: v }, true)} onCommit={ap.commit} />}
-              {e.type.includes('SHADOW') && (
-                <div className="col-span-2 flex h-7 items-center gap-2 rounded-[5px] bg-[#383838] px-1.5">
-                  <Swatch color={e.color} opacity={e.opacity} onPick={(c) => upd(e.id, { color: c, colorVar: undefined }, true)} />
-                  {e.colorVar && ctx.store.doc.variables?.vars.find((x) => x.id === e.colorVar) ? (
-                    <button className="min-w-0 flex-1 truncate text-left text-[11px]" title="Shadow colour variable — click to detach" onClick={() => upd(e.id, { colorVar: undefined })}>
-                      {ctx.store.doc.variables.vars.find((x) => x.id === e.colorVar)!.name}
-                    </button>
-                  ) : (
-                    <HexField color={e.color} onChange={(c) => upd(e.id, { color: c, colorVar: undefined })} />
-                  )}
-                  {ctx.store.doc.variables?.vars.some((x) => fits(x, 'effect')) && (
-                    <button className="grid size-5 shrink-0 place-items-center rounded text-[#9a9a9a] hover:text-white" title="Apply colour variable to the shadow" onClick={(ev) => setShadowPick({ id: e.id, x: Math.min(ev.clientX, window.innerWidth - 270), y: ev.clientY })}>
-                      <Hexagon size={11} />
-                    </button>
-                  )}
-                  <input
-                    className="w-9 bg-transparent text-right text-[11px] text-white outline-none"
-                    defaultValue={`${Math.round(e.opacity * 100)}%`}
-                    key={e.opacity}
-                    onBlur={(ev) => {
-                      const v = parseFloat(ev.currentTarget.value);
-                      if (!isNaN(v)) upd(e.id, { opacity: Math.min(100, Math.max(0, v)) / 100 });
-                    }}
-                    onKeyDown={(ev) => {
-                      ev.stopPropagation();
-                      if (ev.key === 'Enter') (ev.currentTarget as HTMLInputElement).blur();
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          )}
+        <div key={e.id} data-effect-row={e.type} className="flex items-center gap-1">
+          <button
+            data-effect-open
+            className="grid size-7 shrink-0 place-items-center rounded-[5px] hover:bg-[#3a3a3a]"
+            title="Effect settings"
+            style={{ background: open === e.id ? '#3a3a3a' : undefined }}
+            onClick={(ev) => {
+              const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+              setOpen(open === e.id ? null : e.id);
+              setFxAnchor({ x: r.left, y: r.top });
+            }}
+          >
+            <FxGlyph type={e.type} />
+          </button>
+          <Select value={e.type} options={FX_KINDS} onChange={(v) => upd(e.id, retype(e, v))} width="100%" />
+          <IconBtn title={e.visible ? 'Hide' : 'Show'} onClick={() => upd(e.id, { visible: !e.visible })}>
+            {e.visible ? <Eye size={13} /> : <EyeOff size={13} />}
+          </IconBtn>
+          <RemoveBtn title="Remove" onClick={() => ap.set((x) => ({ effects: x.effects.filter((f) => f.id !== e.id) }))} />
         </div>
       ))}
+      {open && n.effects.find((e) => e.id === open) && fxAnchor && (
+        <FxPopover ctx={ctx} node={n} e={n.effects.find((e) => e.id === open)!} anchor={fxAnchor} close={() => setOpen(null)} upd={upd} commit={ap.commit} onPickVar={(id, x, y) => setShadowPick({ id, x, y })} />
+      )}
     </Section>
   );
 }
@@ -2699,17 +2820,11 @@ function FitSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
       const need = cols - d.get(n.id)!.children.length;
       for (let i = 0; i < need; i++) duplicateInto(d, first);
     });
-  const addBar = (b: (typeof BARS)[number] | { name: string; h: number; at: 'top' | 'bottom' }) =>
-    st.edit((d) => {
-      const f = d.get(n.id)!;
-      // a bar at the bottom is a bottom bar, whatever height it borrowed; and it gets its own name
-      const role = b.at === 'bottom' && /top bar|header/i.test(b.name) ? 'Bottom bar' : b.at === 'top' && /bottom bar|footer/i.test(b.name) ? 'Top bar' : b.name;
-      const bar = makeNode('FRAME', n.id, { x: 0, y: b.at === 'top' ? 0 : f.h - b.h, w: f.w, h: b.h }, { name: uniqueAmong(d.doc, n.id, role) });
-      bar.fills = [solid('#FFFFFF')];
-      if (f.layout === 'V') bar.sizeH = 'FILL';
-      d.add(bar, b.at === 'top' && f.layout !== 'NONE' ? 0 : undefined);
-      return bar.id;
-    });
+  // a bar comes with its content (time and status glyphs, a title and back link, tabs…), not as an empty frame
+  const addBar = (b: BarSpec) => {
+    const id = st.edit((d) => buildBar(d, n.id, b));
+    if (id) st.setSelection([id]);
+  };
 
   return (
     <Section title="Fit">
@@ -2725,7 +2840,7 @@ function FitSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
         <span className="font-semibold text-white">{r.perRow}</span> fit across
         {r.perRow > 0 && <span className="text-[#9a9a9a]"> · {Math.round(r.leftover * 100) / 100}px left over</span>}
       </div>
-      <Sub>Items per row → width</Sub>
+      <Sub>Per row → item width</Sub>
       <div className="flex flex-wrap gap-1">
         {r.forN.map((x) => (
           <Chip key={x.n} good={x.onGrid ? true : x.whole ? undefined : false} title={`${x.n} per row with gap ${gapV}: each ${x.itemW}px${x.whole ? '' : ' (not a whole pixel)'}\nClick to arrange the children this way`} onClick={() => (setWant(x.n), kids.length && arrange(x.n))}>
@@ -2764,18 +2879,45 @@ function FitSection({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
         <SmallBtn onClick={() => fillRow(want)}>Repeat “{kids[0].name}” to {want}</SmallBtn>
       )}
       <Sub>Add a bar</Sub>
-      <div className="flex flex-wrap gap-1">
-        {usedHeights.map((u) => (
-          <Chip key={`u${u.v}`} good title={`Same height as ${u.names.join(', ')} in this file`} onClick={() => addBar({ name: u.names[0], h: u.v, at: /tab|bottom|navigation bar/i.test(u.names[0]) ? 'bottom' : 'top' })}>
-            {u.names[0]} {u.v}
-          </Chip>
+      <select
+        data-add-bar
+        className="h-7 w-full cursor-pointer appearance-none rounded-[5px] border border-transparent px-2 text-[11px] text-white outline-none hover:border-[#4a4a4a] focus:!border-[#0D99FF]"
+        style={{ background: `${C.field} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23b3b3b3' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 6px center` }}
+        value=""
+        onKeyDown={(e) => e.stopPropagation()}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (!v) return;
+          if (v.startsWith('used:')) {
+            const u = usedHeights[+v.slice(5)];
+            if (u) addBar({ label: u.names[0], name: u.names[0], h: u.v, at: /tab|bottom|navigation bar/i.test(u.names[0]) ? 'bottom' : 'top', kind: 'plain' });
+            return;
+          }
+          const [gi, bi] = v.split(':').map(Number);
+          const spec = BAR_GROUPS[gi]?.bars[bi];
+          if (spec) addBar(spec);
+        }}
+      >
+        <option value="">Add a bar…</option>
+        {usedHeights.length > 0 && (
+          <optgroup label="Used in this file">
+            {usedHeights.map((u, i) => (
+              <option key={`u${u.v}`} value={`used:${i}`}>
+                {u.names[0]} · {u.v}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {BAR_GROUPS.map((g, gi) => (
+          <optgroup key={g.group} label={g.group}>
+            {g.bars.map((b, bi) => (
+              <option key={b.label} value={`${gi}:${bi}`}>
+                {b.label} · {b.h}
+              </option>
+            ))}
+          </optgroup>
         ))}
-        {BARS.map((b) => (
-          <Chip key={b.label} title={`${b.label}: ${b.h}px at the ${b.at}`} onClick={() => addBar(b)}>
-            {b.label} <span className="opacity-60">{b.h}</span>
-          </Chip>
-        ))}
-      </div>
+      </select>
     </Section>
   );
 }
