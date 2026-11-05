@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Ellipsis } from 'lucide-react';
 import { runAction, type EditorCtx } from './actions';
-import { defaultSuffix, download, exportWith } from './exporter';
+import { defaultSuffix, downloadAll, exportWith } from './exporter';
 import { Floating, PMenu } from './ProtoControls';
 import { AddBtn, C, IconBtn, RemoveBtn, Section } from './ui';
 import type { BNode, ExportSetting } from './types';
@@ -170,6 +170,7 @@ function Advanced({ row, anchor, close, set }: { row: ExportSetting; anchor: DOM
           </Row>
         )}
         {f !== 'PDF' && <Check2 label="Ignore overlapping layers" checked={row.ignoreOverlap !== false} onChange={(v) => set({ ignoreOverlap: v ? undefined : false })} />}
+        {f === 'SVG' && <Check2 label="Outline text" checked={!!row.outlineText} onChange={(v) => set({ outlineText: v || undefined })} />}
         {f === 'SVG' && <Check2 label={'Include "id" attribute'} checked={!!row.includeId} onChange={(v) => set({ includeId: v || undefined })} />}
       </div>
     </Floating>
@@ -243,19 +244,19 @@ export function ExportSection({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }
   const run = async () => {
     const list: ExportSetting[] = rows.length ? rows : [{ scale: 1, format: 'PNG' }];
     setBusy(true);
-    let made = 0;
+    const files: { blob: Blob; name: string }[] = [];
     for (const n of nodes)
       for (const r of list) {
         try {
-          const { blob, name } = await exportWith(ctx.store.docRef.current, n.id, r);
-          download(blob, name);
-          made++;
+          files.push(await exportWith(ctx.store.docRef.current, n.id, r));
         } catch (err) {
           ctx.toast((err as Error).message);
         }
       }
+    // more than one file comes as one zip (named after the layer, or the file when several layers export)
+    await downloadAll(files, nodes.length === 1 ? nodes[0].name : ctx.store.docRef.current.name || 'Export');
     setBusy(false);
-    if (made > 1) ctx.toast(`Exported ${made} files`);
+    if (files.length > 1) ctx.toast(`Exported ${files.length} files`);
   };
   const vector = (r: ExportSetting) => r.format === 'SVG' || r.format === 'PDF';
   return (

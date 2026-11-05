@@ -134,65 +134,33 @@ async function raster(svg: string, w: number, h: number, scale: number, o: { bac
 
 const toBlob = (c: HTMLCanvasElement, type: string, q?: number) => new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error('Could not encode'))), type, q));
 
-/** A one-page PDF of the given size (points) holding a JPEG image. */
-async function jpegPdf(jpeg: Blob, pw: number, ph: number, iw: number, ih: number): Promise<Blob> {
-  const img = new Uint8Array(await jpeg.arrayBuffer());
-  const enc = new TextEncoder();
-  const chunks: Uint8Array[] = [];
-  const offsets: number[] = [];
-  let len = 0;
-  const push = (b: Uint8Array | string) => {
-    const u = typeof b === 'string' ? enc.encode(b) : b;
-    chunks.push(u);
-    len += u.length;
-  };
-  const obj = (i: number, body: string | (() => void)) => {
-    offsets[i] = len;
-    push(`${i} 0 obj\n`);
-    if (typeof body === 'string') push(body);
-    else body();
-    push('\nendobj\n');
-  };
-  const W = Math.round(pw * 100) / 100;
-  const H = Math.round(ph * 100) / 100;
-  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  obj(4, () => {
-    push(`<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);
-    push(img);
-    push('\nendstream');
-  });
-  const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
-  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
-  const xref = len;
-  let x = 'xref\n0 6\n0000000000 65535 f \n';
-  for (let i = 1; i <= 5; i++) x += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  push(`${x}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-  return new Blob(chunks as BlobPart[], { type: 'application/pdf' });
-}
-
-/** Export one layer with one export setting, as Figma does: the file and its name. */
+/** Export one layer with one export setting, as Figma does: the file and its name. SVG and PDF are true vector
+ *  files (vexport.ts / pdfvec.ts); PNG and JPG are pictures of the rendered layer. */
 export async function exportWith(doc: BoardDoc, id: string, r: ExportSetting): Promise<{ blob: Blob; name: string }> {
   const n = doc.nodes[id];
   if (!n) throw new Error('Layer not found');
   const region = n.type === 'SLICE' || r.ignoreOverlap === false;
-  const { svg, w, h } = svgMarkup(doc, id, { region, includeId: r.format === 'SVG' && !!r.includeId });
   const name = exportFileName(n.name, r);
-  if (r.format === 'SVG') return { blob: new Blob([svg], { type: 'image/svg+xml' }), name };
-  if (r.format === 'PDF') {
-    // PDF pages are 1pt per pixel; the picture inside is drawn finer for higher quality
-    const q = r.quality ?? 'HIGH';
-    const k = q === 'HIGH' ? 3 : q === 'MEDIUM' ? 2 : 1;
-    const c = await raster(svg, w, h, k, { background: '#ffffff', profile: r.profile, resampling: r.resampling });
-    const jpeg = await toBlob(c, 'image/jpeg', JPG_QUALITY[q]);
-    return { blob: await jpegPdf(jpeg, w, h, c.width, c.height), name };
+  if (r.format === 'SVG' || r.format === 'PDF') {
+    const { buildScene, sceneSvg } = await import('./vexport');
+    const scene = await buildScene(doc, id, r.format === 'SVG' && region);
+    if (r.format === 'SVG') return { blob: new Blob([sceneSvg(scene, { includeId: !!r.includeId, outlineText: !!r.outlineText })], { type: 'image/svg+xml' }), name };
+    const { scenePdf } = await import('./pdfvec');
+    return { blob: await scenePdf(scene, r.quality ?? 'HIGH'), name };
   }
+  const { svg, w, h } = svgMarkup(doc, id, { region });
   const scale = exportScale(doc, id, r);
   const c = await raster(svg, w, h, scale, { background: r.format === 'JPG' ? '#ffffff' : undefined, profile: r.profile, resampling: r.resampling });
   const blob = r.format === 'JPG' ? await toBlob(c, 'image/jpeg', JPG_QUALITY[r.quality ?? 'HIGH']) : await toBlob(c, 'image/png');
   return { blob, name };
+}
+
+/** Several files download as one zip, as Figma's export does. */
+export async function downloadAll(files: { blob: Blob; name: string }[], zipName: string) {
+  if (!files.length) return;
+  if (files.length === 1) return download(files[0].blob, files[0].name);
+  const { makeZip } = await import('./zip');
+  download(await makeZip(files), zipName.endsWith('.zip') ? zipName : `${zipName}.zip`);
 }
 
 export async function exportNode(doc: BoardDoc, id: string, format: ExportSetting['format'], scale: number): Promise<Blob> {

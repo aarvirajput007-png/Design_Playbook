@@ -304,6 +304,8 @@ export interface ExportSetting {
   ignoreOverlap?: boolean;
   /** SVG: layer names as id attributes */
   includeId?: boolean;
+  /** SVG: text as glyph outlines instead of <text> (Figma's "Outline text"; off by default here) */
+  outlineText?: boolean;
 }
 
 /* ---------- component properties (Figma's boolean / text / instance-swap properties) ---------- */
