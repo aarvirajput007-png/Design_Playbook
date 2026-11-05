@@ -44,7 +44,7 @@ export function gradientCss(p: Paint, w = 0, h = 0): string {
 }
 
 /** Figma's diamond gradient: contours are diamonds (|x|/rx + |y|/ry = t). CSS has none, so it is drawn as an SVG:
- *  four quadrants, each a linear ramp from the centre to its corner — the ramp's halfway line passes through the
+ *  four quadrants, each a linear ramp from the centre to its corner — the line a quarter of the way along each ramp (halfway to the corner) passes through the
  *  edge midpoints, which is exactly the diamond, and stretching the SVG to the box keeps it a diamond. */
 function diamondCss(p: Paint): string {
   const cx = (p.center?.x ?? 0.5) * 100;
@@ -52,7 +52,7 @@ function diamondCss(p: Paint): string {
   const st = stopsOf(p)
     .slice()
     .sort((a, b) => a.pos - b.pos);
-  const stops = st.map((s) => `<stop offset='${(s.pos / 2).toFixed(4)}' stop-color='${s.color}' stop-opacity='${s.opacity}'/>`).join('');
+  const stops = st.map((s) => `<stop offset='${(s.pos / 4).toFixed(4)}' stop-color='${s.color}' stop-opacity='${s.opacity}'/>`).join('');
   const quad = (id: string, x: number, y: number, w: number, h: number, ex: number, ey: number) =>
     `<linearGradient id='${id}' gradientUnits='userSpaceOnUse' x1='${cx}' y1='${cy}' x2='${ex}' y2='${ey}'>${stops}</linearGradient><rect x='${x - 0.5}' y='${y - 0.5}' width='${w + 1}' height='${h + 1}' fill='url(%23${id})'/>`;
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>${quad('a', 0, 0, cx, cy, cx - 2 * cx, cy - 2 * cy)}${quad('b', cx, 0, 100 - cx, cy, cx + 2 * (100 - cx), cy - 2 * cy)}${quad('c', 0, cy, cx, 100 - cy, cx - 2 * cx, cy + 2 * (100 - cy))}${quad('d', cx, cy, 100 - cx, 100 - cy, cx + 2 * (100 - cx), cy + 2 * (100 - cy))}</svg>`;
