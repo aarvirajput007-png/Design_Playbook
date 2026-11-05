@@ -974,6 +974,10 @@ export async function prototypeCheck(d: { screens: { id: string; name: string; C
 
 /** The Iris plan is a design input, not a label: every intent has techniques chosen for it before designing,
  *  each chosen technique is pinned where a screen applies it, and every pin names a real Iris technique. */
+/** Iris as a lens: at most this many techniques in a design's plan, and per screen. */
+const IRIS_MAX_PLAN = 8;
+const IRIS_MAX_SCREEN = 5;
+
 function irisFindings(d: { intents?: { op: string; text: string }[]; iris?: { op: string; technique: string; why: string; example?: string }[]; screens: { name: string; pins?: { tech: string }[] }[] }): string[] {
   const out: string[] = [];
   const ids = new Map(TECHNIQUES.map((t) => [t.id, t]));
@@ -989,5 +993,11 @@ function irisFindings(d: { intents?: { op: string; text: string }[]; iris?: { op
     if (!pinned.has(p.technique)) out.push(`"${t?.name ?? p.technique}" was planned but no screen pins where it's applied`);
   }
   for (const s of d.screens) for (const p of s.pins ?? []) if (!ids.has(p.tech)) out.push(`${s.name.slice(0, 3)} pin "${p.tech}" is not an Iris technique`);
+  // Iris is a lens, not a quota (lesson L7): a few techniques that replace clutter, never one element per technique
+  if (plan.length > IRIS_MAX_PLAN) out.push(`${plan.length} techniques planned: choose at most ${IRIS_MAX_PLAN}, the few that let the screen drop something`);
+  for (const s of d.screens) {
+    const used = new Set((s.pins ?? []).map((p) => p.tech));
+    if (used.size > IRIS_MAX_SCREEN) out.push(`${s.name.slice(0, 3)} carries ${used.size} techniques: at most ${IRIS_MAX_SCREEN} per screen`);
+  }
   return out;
 }

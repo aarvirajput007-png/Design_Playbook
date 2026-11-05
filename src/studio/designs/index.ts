@@ -7,6 +7,9 @@ import { T3_DESIGN } from './test3Genstudio';
 import { T3_DESIGN_V2 } from './test3Genstudio.v2';
 import { T3_DESIGN_V1 } from './test3Genstudio.v1';
 import { ADUNBOX_REPORTING_DESIGN } from './adunboxReporting';
+import { ADUNBOX_DIR_A } from './adunboxReporting.dir-a';
+import { ADUNBOX_DIR_B } from './adunboxReporting.dir-b';
+import { ADUNBOX_DIR_C } from './adunboxReporting.dir-c';
 
 /** Final designs by project id. Built in code by the engine (docs/studio-engine.md → Final design). */
 export const DESIGNS: Record<string, FinalDesign> = {
@@ -36,6 +39,9 @@ export const DESIGN_VERSIONS: Record<string, DesignVersion[]> = {
     { label: 'v1 · first build', d: T3_DESIGN_V1, team: ['jules'], at: '2026-11-03T23:08:00+05:30' },
   ],
   'adunbox-reporting-copilot': [
+    { label: 'Direction A · start with the worst', d: ADUNBOX_DIR_A, team: ['jules'], at: '2026-11-06T14:10:00+05:30' },
+    { label: 'Direction B · ledger and margin note', d: ADUNBOX_DIR_B, team: ['jules'], at: '2026-11-06T14:05:00+05:30' },
+    { label: 'Direction C · one voice', d: ADUNBOX_DIR_C, team: ['jules'], at: '2026-11-06T14:02:00+05:30' },
     { label: 'v1 · first build', d: ADUNBOX_REPORTING_DESIGN, team: ['jules', 'noor', 'arjun', 'elena'], at: '2026-11-06T04:30:00+05:30' },
   ],
 };
