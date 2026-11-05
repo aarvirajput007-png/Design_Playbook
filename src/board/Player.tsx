@@ -3,10 +3,10 @@
  * and modes, timers, transitions) lives here, separate from the saved design: testing never edits the canvas.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Check, ChevronLeft, ChevronRight, ChevronRight as Caret, Maximize, Maximize2, Minimize, PanelLeft, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ChevronRight as Caret, Link2, Maximize, Maximize2, MessageCircle, Minimize, PanelLeft, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { Draft, absPos, ancestors, childrenOf, normalize } from './doc';
 import { NodeView, PlayMedia } from './render';
-import { conditionHolds, deviceOf, easingCss, evalExpr, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
+import { DEVICES, conditionHolds, deviceOf, easingCss, evalExpr, hotspots, instanceForChange, reactionsFor, springFrames, springOf } from './proto';
 import { FlowDescription, overlayOf } from './ProtoControls';
 import { isFrameish, type BNode, type BoardDoc, type PAction, type Reaction, type Transition, type TriggerType } from './types';
 import { isColor, modeCtx, resolveVar, type VarValue } from './vars';
@@ -135,7 +135,30 @@ function namePaths(doc: BoardDoc, root: string): Map<string, string> {
   return out;
 }
 
-export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc: BoardDoc; pageId: string; startId?: string; close: () => void; windowed?: boolean; onFull?: () => void }) {
+export function Present({
+  doc,
+  pageId,
+  startId,
+  close,
+  windowed,
+  onFull,
+  tab,
+  shareUrl,
+  onComments,
+}: {
+  doc: BoardDoc;
+  pageId: string;
+  startId?: string;
+  close: () => void;
+  windowed?: boolean;
+  onFull?: () => void;
+  /** playing in its own browser tab (Figma's Present): Escape doesn't leave it */
+  tab?: boolean;
+  /** the prototype's link from a frame (Figma's Share › Copy link) */
+  shareUrl?: (frame?: string) => string;
+  /** Figma's comment toggle in the player bar */
+  onComments?: () => void;
+}) {
   const screens = useMemo(() => screensOf(doc, pageId), [doc, pageId]);
   // flows live on their starting frames
   const flows = useMemo(() => screens.filter((s) => doc.nodes[s]?.flow).map((s) => ({ id: s, start: s, name: doc.nodes[s].flow! })), [doc, screens]);
@@ -158,7 +181,11 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   const kRef = useRef(1);
   const restartRef = useRef<() => void>(() => {});
   const shortcutsRef = useRef(true);
-  const [hint, setHint] = useState(false);
+  const [hint, setHint] = useState<false | { x: number; y: number; w: number; h: number }[]>(false);
+  const hintTimer = useRef(0);
+  // a device picked from the bottom bar's device menu: this playback only (Figma)
+  const [devPick, setDevPick] = useState<string | null>(null);
+  const hasDevice = useRef(false);
   // Figma's player Options: scaling, Advanced settings (shortcuts, hints) and Hide UI — remembered per viewer
   const [opts, setOptsState] = useState<PlayerOpts>(loadOpts);
   const setOpts = (p: Partial<PlayerOpts>) => setOptsState((o) => saveOpts({ ...o, ...p }));
@@ -432,8 +459,14 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   const onClick = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('[data-backdrop]')) return;
     if (!fire(hit(pointAt(e.clientX, e.clientY, e.target), 'ON_CLICK')) && opts.hints) {
-      setHint(true);
-      window.setTimeout(() => setHint(false), 700);
+      // Figma: every hotspot on the screen (and open overlays) flashes as a translucent blue box, then fades
+      const boxes = [...(stageRef.current?.querySelectorAll<HTMLElement>(spots.map((sp) => `[data-screen="cur"] [data-node="${sp.id}"], [data-screen="overlay"] [data-node="${sp.id}"]`).join(',') || 'x-none') ?? [])]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+      setHint(boxes.length ? boxes : false);
+      window.clearTimeout(hintTimer.current);
+      hintTimer.current = window.setTimeout(() => setHint(false), 1000);
     }
   };
   const onPointerDown = (e: React.PointerEvent) => {
@@ -514,12 +547,13 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       if (e.key === 'Escape') {
         if (rtRef.current.overlays.length) return update((r) => ({ ...r, overlays: r.overlays.slice(0, -1) }));
         if (document.fullscreenElement) return void document.exitFullscreen().catch(() => {});
-        return close();
+        return tab ? undefined : close();
       }
       // Figma's player shortcuts (Options › Advanced settings › Enable Figma shortcuts)
       if (!windowed && shortcutsRef.current && !e.metaKey && !e.ctrlKey && !e.altKey) {
         if (e.code === 'KeyR') return restartRef.current();
-        if (e.code === 'KeyZ') return setOptsState((o) => saveOpts({ ...o, scaling: o.scaling === 'fit' ? 'actual' : 'fit' }));
+        // Z: with a device, Figma's "Zoom device to fill screen"; without, Fit width and height ↔ Actual size
+        if (e.code === 'KeyZ') return setOptsState((o) => saveOpts({ ...o, scaling: o.scaling === 'fit' ? (hasDevice.current ? 'fill' : 'actual') : 'fit' }));
       }
       if (!windowed && shortcutsRef.current && (e.metaKey || e.ctrlKey) && e.code === 'Backslash') return setOptsState((o) => saveOpts({ ...o, hideUI: !o.hideUI }));
       const i = screens.indexOf(cur);
@@ -790,7 +824,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   const n = rt.cur ? shown.nodes[rt.cur] : null;
   const i = rt.cur ? screens.indexOf(rt.cur) : -1;
   const spots = useMemo(() => hotspots(shown, pageId), [shown, pageId]);
-  const hintCss = hint ? spots.map((s) => `[data-screen] [data-node="${s.id}"]{outline:2px solid rgba(13,153,255,.9);outline-offset:-1px}`).join('') : '';
+  const hintCss = '';
   const cursorCss = spots.map((s) => `[data-screen] [data-node="${s.id}"]{cursor:pointer}`).join('');
 
   const screen = (id: string, role: 'cur' | 'old') => {
@@ -960,8 +994,11 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
     );
   }
   // Figma's prototype settings: screens play inside the chosen device, on the chosen background
-  const settings = doc.pages.find((p) => p.id === pageId)?.proto ?? {};
+  const fileSettings = doc.pages.find((p) => p.id === pageId)?.proto ?? {};
+  const settings = devPick ? { ...fileSettings, device: devPick } : fileSettings;
   const device = deviceOf(settings);
+  hasDevice.current = !!device;
+  const fileDev = DEVICES.find((d) => d.id === fileSettings.device && d.w > 0);
   const bg = settings.bg ?? '#1E1E1E';
   const side = flowsOpen && !opts.hideUI ? 240 : 0;
   const AW = size.w - side;
@@ -1000,22 +1037,37 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
           </div>
         </aside>
       )}
+      {hint && (
+        <div data-player-hints className="pointer-events-none fixed inset-0 z-[105]">
+          <style>{'@keyframes player-hint{0%,35%{opacity:1}100%{opacity:0}}'}</style>
+          {hint.map((r, j) => (
+            <div key={j} data-player-hint className="fixed rounded-[2px]" style={{ left: r.x, top: r.y, width: r.w, height: r.h, background: 'rgba(13,153,255,0.3)', boxShadow: 'inset 0 0 0 1px rgba(13,153,255,0.6)', animation: 'player-hint 1s ease-out forwards' }} />
+          ))}
+        </div>
+      )}
       <div className="relative flex min-w-0 flex-1 flex-col">
         {!opts.hideUI && (
           <header data-player-bar className="relative flex h-12 shrink-0 items-center gap-1 border-b border-[#383838] bg-[#2c2c2c] px-2 text-[12px]">
             <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" style={flowsOpen ? { background: '#383838' } : undefined} aria-label="Flows" title="Flows" onClick={() => setFlowsOpen((o) => !o)}>
               <PanelLeft size={15} />
             </button>
+            {/* Figma: the comment toggle sits beside the flows toggle */}
+            {onComments && (
+              <button type="button" data-player-comments className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" aria-label="Comments" title="Comments" onClick={onComments}>
+                <MessageCircle size={15} />
+              </button>
+            )}
             <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
               <span className="font-medium">{curFlow?.name ?? n?.name ?? 'No frames on this page'}</span>
               {flowPicker && <FlowMenu flows={flows} cur={curFlow?.id} onPick={(st) => playFlow(st)} />}
             </div>
             <div className="ml-auto flex items-center gap-1">
+              {shareUrl && <ShareMenu url={shareUrl(curFlow?.start ?? rt.cur)} />}
               <OptionsMenu opts={opts} setOpts={setOpts} />
               <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" aria-label={isFull ? 'Exit full screen' : 'Full screen'} title={isFull ? 'Exit full screen' : 'Full screen'} onClick={toggleFull}>
                 {isFull ? <Minimize size={14} /> : <Maximize size={14} />}
               </button>
-              <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" aria-label="Close" title="Close (Esc)" onClick={close}>
+              <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838]" aria-label="Close" title={tab ? 'Close' : 'Close (Esc)'} onClick={close}>
                 <X size={15} />
               </button>
             </div>
@@ -1050,6 +1102,12 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
                 <button type="button" className="grid size-8 place-items-center rounded-md hover:bg-[#383838] disabled:opacity-35" disabled={i >= screens.length - 1} onClick={() => go(screens[Math.min(screens.length - 1, i + 1)], undefined, true)} aria-label="Next" title="Next">
                   <ChevronRight size={16} />
                 </button>
+                {fileDev && (
+                  <>
+                    <span className="mx-0.5 h-5 w-px bg-[#444]" />
+                    <DeviceMenu fileDev={fileDev.id} cur={devPick ?? fileDev.id} onPick={(id) => setDevPick(id === fileDev.id ? null : id)} opts={opts} setOpts={setOpts} />
+                  </>
+                )}
               </div>
             </div>
             <button type="button" className="absolute bottom-4 right-4 flex h-8 items-center gap-1.5 rounded-[8px] bg-[#2c2c2c] px-2.5 text-[12px] shadow-[0_4px_16px_rgba(0,0,0,.4)] hover:bg-[#383838]" onClick={restart} aria-label="Restart" title="Restart (R)">
@@ -1062,7 +1120,40 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
   );
 }
 
-/* ---------- player chrome: Options (scaling, advanced settings, Hide UI) and the flow menu ---------- */
+/* ---------- player chrome: Share, Options (scaling, advanced settings, Hide UI) and the flow menu ---------- */
+
+/** Figma's blue Share button in the player bar: the prototype's link and Copy link. */
+function ShareMenu({ url }: { url: string }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(url).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <div className="relative mr-1">
+      <button type="button" data-player-share className="h-7 rounded-[6px] bg-[#0d99ff] px-3 text-[11.5px] font-medium text-white hover:bg-[#0b85e0]" onClick={() => setOpen((o) => !o)}>
+        Share prototype
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-[110]" onPointerDown={() => setOpen(false)} />
+          <div data-player-share-menu className="absolute right-0 top-[calc(100%+6px)] z-[111] w-[320px] rounded-[13px] bg-[#2c2c2c] p-3 text-[11.5px] text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40">
+            <div className="mb-2 font-semibold">Share this prototype</div>
+            <div className="flex items-center gap-2">
+              <input readOnly value={url} aria-label="Prototype link" className="h-7 min-w-0 flex-1 rounded-[5px] bg-[#383838] px-2 text-[11px] text-[#e6e6e6] outline-none" onFocus={(e) => e.currentTarget.select()} />
+              <button type="button" data-player-copy-link className="flex h-7 shrink-0 items-center gap-1.5 rounded-[6px] border border-[#4a4a4a] px-2.5 hover:bg-[#383838]" onClick={copy}>
+                <Link2 size={13} />
+                {copied ? 'Copied' : 'Copy link'}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 type Scaling = 'actual' | 'fit' | 'fitWidth' | 'responsive' | 'fill';
 interface PlayerOpts {
@@ -1138,7 +1229,7 @@ function OptionsMenu({ opts, setOpts }: { opts: PlayerOpts; setOpts: (p: Partial
                   {(
                     [
                       ['shortcuts', 'Enable Figma shortcuts'],
-                      ['hints', 'Show hints on click'],
+                      ['hints', 'Show hotspot hints on click'],
                     ] as const
                   ).map(([key, label]) => (
                     <button key={key} type="button" role="menuitemcheckbox" aria-checked={opts[key]} className={item} onClick={() => setOpts({ [key]: !opts[key] })}>
@@ -1153,6 +1244,82 @@ function OptionsMenu({ opts, setOpts }: { opts: PlayerOpts; setOpts: (p: Partial
                 <span className="flex-1">Hide UI</span>
                 <span className="text-[11px] opacity-60">{'⌘\\'}</span>
               </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Figma's device menu in the player's bottom bar: the file's default device, the others of its kind, then the scaling
+ *  options as Figma words them with a device, and Advanced settings. */
+function DeviceMenu({ fileDev, cur, onPick, opts, setOpts }: { fileDev: string; cur: string; onPick: (id: string) => void; opts: PlayerOpts; setOpts: (p: Partial<PlayerOpts>) => void }) {
+  const [open, setOpen] = useState(false);
+  const [adv, setAdv] = useState(false);
+  const base = DEVICES.find((d) => d.id === fileDev)!;
+  const others = DEVICES.filter((d) => d.group === base.group && d.id !== fileDev && d.w > 0);
+  const curDev = DEVICES.find((d) => d.id === cur) ?? base;
+  const item = 'flex h-7 w-full items-center gap-2 rounded-[5px] pl-1.5 pr-2 text-left hover:bg-[#0d99ff]';
+  const head = 'flex h-7 items-center pl-6 text-[11.5px] text-[#8c8c8c]';
+  const dev = (d: (typeof DEVICES)[number]) => (
+    <button key={d.id} type="button" role="menuitemradio" aria-checked={cur === d.id} className={`${item} ${cur === d.id ? 'bg-[#0d99ff]' : ''}`} onClick={() => (onPick(d.id), setOpen(false))}>
+      <span className="grid w-3.5 place-items-center">{cur === d.id && <Check size={11} />}</span>
+      <span className="flex-1">
+        {d.label} {d.w}×{d.h}
+      </span>
+    </button>
+  );
+  const scale = (id: Scaling, label: string, keys?: string) => (
+    <button type="button" role="menuitemradio" aria-checked={opts.scaling === id} className={item} onPointerEnter={() => setAdv(false)} onClick={() => (setOpts({ scaling: id }), setOpen(false))}>
+      <span className="grid w-3.5 place-items-center">{opts.scaling === id && <Check size={11} />}</span>
+      <span className="flex-1">{label}</span>
+      {keys && <span className="text-[11px] opacity-60">{keys}</span>}
+    </button>
+  );
+  return (
+    <div className="relative">
+      <button type="button" data-player-device-menu className="flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px] hover:bg-[#383838]" style={open ? { background: '#383838' } : undefined} aria-label="Device" onClick={() => (setOpen((o) => !o), setAdv(false))}>
+        {curDev.label}
+        <ChevronRight size={12} className="rotate-90" />
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-[110]" onPointerDown={() => setOpen(false)} />
+          <div data-player-devices className="absolute bottom-[calc(100%+10px)] left-1/2 z-[111] w-[264px] whitespace-nowrap -translate-x-1/2 rounded-[12px] bg-[#1e1e1e] p-2 text-[12px] text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10">
+            <div className={head}>Default device</div>
+            {dev(base)}
+            {others.length > 0 && <div className="mt-1.5 border-t border-white/10 pt-1.5">{others.map(dev)}</div>}
+            <div className="mt-1.5 border-t border-white/10 pt-1.5">
+              <div className={head}>Recommended</div>
+              {scale('fit', 'Fit device on screen')}
+              {scale('fill', 'Zoom device to fill screen', 'Z')}
+            </div>
+            <div className="mt-1.5 border-t border-white/10 pt-1.5">
+              <div className={head}>Other scaling options</div>
+              {scale('actual', 'Show device at 100%')}
+            </div>
+            <div className="relative mt-1.5 border-t border-white/10 pt-1.5">
+              <button type="button" className={item} style={adv ? { background: '#0d99ff' } : undefined} onClick={() => setAdv((a) => !a)} onPointerEnter={() => setAdv(true)}>
+                <span className="w-3.5" />
+                <span className="flex-1">Advanced settings</span>
+                <Caret size={11} />
+              </button>
+              {adv && (
+                <div data-player-advanced className="absolute bottom-0 left-[calc(100%+6px)] w-[190px] rounded-[12px] bg-[#1e1e1e] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-white/10">
+                  {(
+                    [
+                      ['shortcuts', 'Enable Figma shortcuts'],
+                      ['hints', 'Show hotspot hints on click'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button key={key} type="button" role="menuitemcheckbox" aria-checked={opts[key]} className={item} onClick={() => setOpts({ [key]: !opts[key] })}>
+                      <span className="grid w-3.5 place-items-center">{opts[key] && <Check size={11} />}</span>
+                      <span className="flex-1">{label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </>

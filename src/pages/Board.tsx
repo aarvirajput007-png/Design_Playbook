@@ -333,6 +333,8 @@ function Editor({ initial }: { initial: BoardDoc }) {
   const [presenting, setPresenting] = useState(false);
   // a copied flow link (#/board/<id>?present=<frame>) opens the player on that flow
   const [presentFrom, setPresentFrom] = useState<string | undefined>(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('present') ?? undefined);
+  // the player in its own browser tab (Figma's Present opens one): …?present=<frame>&tab=1
+  const presentTab = useMemo(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') === '1', []);
   useEffect(() => {
     if (presentFrom) setPresenting(true);
     const on = () => {
@@ -562,6 +564,14 @@ function Editor({ initial }: { initial: BoardDoc }) {
   }, [presenting]);
 
   const presentStart = st.selection.length === 1 ? st.selection[0] : undefined;
+  // the prototype's own link (Figma's Share › Copy link): this board, playing from a frame
+  const protoUrl = (frame?: string) => `${window.location.origin}${window.location.pathname}#/board/${st.doc.id}?present=${frame ?? 'start'}`;
+  // Figma's Present: save, then play in a new browser tab
+  const presentInTab = () => {
+    void st.flush();
+    window.open(`${protoUrl(presentStart)}&tab=1`, '_blank');
+  };
+  const endPresent = () => (setPresenting(false), setPresentFrom(undefined), /[?&]present=/.test(window.location.hash) && history.replaceState(null, '', window.location.href.replace(/\?.*$/, '')));
 
   return (
     <div className="board-editor flex h-full min-h-0 select-none" style={{ background: '#1E1E1E', fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}>
@@ -598,8 +608,23 @@ function Editor({ initial }: { initial: BoardDoc }) {
         )}
         {hideUI && <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-md bg-black/60 px-3 py-1.5 text-[11.5px] text-white">UI hidden · ⌘\ to show</div>}
       </div>
-      {!hideUI && <RightPanel ctx={ctx} onPresent={() => setPresenting(true)} />}
-      {presenting && <Present doc={st.doc} pageId={st.pageId} startId={presentFrom ?? presentStart} close={() => (setPresenting(false), setPresentFrom(undefined), /[?&]present=/.test(window.location.hash) && history.replaceState(null, '', window.location.href.replace(/\?present=[^&]*/, '')))} />}
+      {!hideUI && <RightPanel ctx={ctx} onPresent={presentInTab} />}
+      {presenting && (
+        <Present
+          doc={st.doc}
+          pageId={st.pageId}
+          startId={presentFrom ?? presentStart}
+          tab={presentTab}
+          shareUrl={protoUrl}
+          // Figma's player comment toggle: here it opens the Board's comment mode
+          onComments={() => (endPresent(), st.setView({ comments: true }), st.setTool('COMMENT'))}
+          close={() => {
+            // a player tab closes itself (the editor is still open in the tab that opened it)
+            if (presentTab && window.opener) window.close();
+            endPresent();
+          }}
+        />
+      )}
       {previewing && !presenting && <Present windowed doc={st.doc} pageId={st.pageId} startId={presentStart} close={() => setPreviewing(false)} onFull={() => (setPreviewing(false), setPresenting(true))} />}
       <input
         ref={imageInput}

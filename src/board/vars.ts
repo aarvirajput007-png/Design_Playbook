@@ -183,6 +183,19 @@ export function applyVariables(d: Draft) {
     const paints = (ps: Paint[]) => {
       let changed = false;
       const out = ps.map((p) => {
+        // a gradient's stops bound to colour variables (Figma binds each stop on its own)
+        if (p.type === 'LINEAR' && p.stops?.some((s) => s.var)) {
+          let moved = false;
+          const stops = p.stops.map((s) => {
+            const v = s.var ? val(s.var) : undefined;
+            if (!s.var || !isColor(v) || (s.color === v.c && s.opacity === v.a)) return s;
+            moved = true;
+            return { ...s, color: v.c, opacity: v.a };
+          });
+          if (!moved) return p;
+          changed = true;
+          return { ...p, stops };
+        }
         if (!p.var) return p;
         const v = val(p.var);
         if (!isColor(v)) return p;

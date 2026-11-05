@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SlidersHorizontal as AlSettingsIcon } from 'lucide-react';
+import { SlidersHorizontal as AlSettingsIcon, TriangleAlert } from 'lucide-react';
 import { gridUI, useGridUI } from './gridui';
 import { fontEntry, loadFont } from './fonts';
 import { AxesCard, FontPicker } from './FontPicker';
@@ -86,8 +86,8 @@ import { EffectPicker, TextStylePicker } from './SystemPanel';
 import { ComponentChooser, InstanceProps, ListBox, PropsSection, VariantValueField, assetKey } from './ComponentProps';
 import { BindNum, ModeTags, SelectionColors, StringVar, VarPill, VisibilityVar, bindVar, paintVarPicker } from './Bind';
 import { VariablePicker } from './VarPicker';
-import { ACTION_KINDS, BRANCH_GROUPS, DIRECTIONS, MENU_GROUPS, TRANSITIONS, TRIGGER_SHORT, actionOfKind, animated, conditionExpr, evalExpr, exprVars, instant, kindOf, newInteraction, protoMode, protoUI, reactionsOf, summary, useProtoUI, type ActionGroup, type ActionKind } from './proto';
-import { ColourValueField, CurveEditor, DeviceSettings, DurationField, EasingField, ExprField, Floating, FlowHeadingActions, FlowRow, OverlayFields, PMenu, TriggerField, VarTargetField } from './ProtoControls';
+import { ACTION_KINDS, BRANCH_GROUPS, DIRECTIONS, MENU_GROUPS, TRANSITIONS, TRIGGER_SHORT, actionOfKind, animated, conditionExpr, evalExpr, exprVars, instant, kindOf, newInteraction, protoMode, protoUI, reactionsOf, summary, triggerConflicts, TRIGGER_CONFLICT, useProtoUI, type ActionGroup, type ActionKind } from './proto';
+import { ColourValueField, CurveEditor, DeviceSettings, DurationField, EasingField, ExprField, ExprTokens, Floating, FlowHeadingActions, FlowRow, OverlayFields, PMenu, TriggerField, VarTargetField } from './ProtoControls';
 import { screensOf } from './Player';
 import type { BPage, BoardDoc, ComponentProp, MediaAction, PAction, PropValue, Reaction, Transition, TriggerType } from './types';
 import { isColor as isColorValue, resolveVar, type VarValue } from './vars';
@@ -2107,7 +2107,10 @@ function Paints({ ctx, nodes, kind, title }: { ctx: EditorCtx; nodes: BNode[]; k
   };
   const library: LibraryColor[] = [
     ...styles.map((s) => ({ id: s.id, name: s.name, color: s.color, kind: 'style' as const })),
-    ...(store?.vars ?? []).filter((v) => v.type === 'COLOR').map((v) => ({ id: v.id, name: v.name, color: String(Object.values(v.values)[0] ?? '#000000'), kind: 'variable' as const })),
+    ...(store?.vars ?? []).filter((v) => v.type === 'COLOR').map((v) => {
+      const r = resolveVar(store!, v.id, {});
+      return { id: v.id, name: v.name, color: isColorValue(r) ? r.c : '#000000', opacity: isColorValue(r) ? r.a : 1, kind: 'variable' as const };
+    }),
   ];
   const addPaint = () => {
     ap.set((x) => ({
@@ -2892,7 +2895,7 @@ function setOfLayer(doc: BoardDoc, id: string): BNode | null {
 const CHANGE_TO_OFF = 'Change to only works on layers inside a component with variants';
 
 /** One action of a reaction, with the controls Figma shows for its kind. */
-function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0, fresh }: { ctx: EditorCtx; node: BNode; a: PAction; onChange: (a: PAction) => void; onRemove: () => void; depth?: number; /** just added: open its target picker (Figma) */ fresh?: boolean }) {
+function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0, fresh, noBranches }: { ctx: EditorCtx; node: BNode; a: PAction; onChange: (a: PAction) => void; onRemove: () => void; depth?: number; /** just added: open its target picker (Figma) */ fresh?: boolean; /** the two-pane card draws the branches in its tree */ noBranches?: boolean }) {
   const doc = ctx.store.doc;
   const screens = screensOf(doc, ctx.store.pageId);
   const own = [node.id, ...ancestors(doc, node.id)].find((x) => screens.includes(x));
@@ -3072,6 +3075,7 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0, fresh }: { 
         <>
           {row('Condition', <ExprField name="condition" store={store} expr={conditionExpr(a)} prefix="if" autoOpen={fresh && !conditionExpr(a)} onCommit={(e) => onChange({ ...a, expr: e })} />)}
           {depth < 2 &&
+            !noBranches &&
             (['then', 'else'] as const).map((branch) => (
               <div key={branch} className="flex flex-col gap-1.5" data-branch={branch}>
                 <div className="flex items-center justify-between text-[11px] text-[#8c8c8c]">
@@ -3162,7 +3166,10 @@ export function ActionMenu({
   disabled,
   hideDisabled,
   exclude,
+  triggerClass,
 }: {
+  /** a row-shaped trigger (the conditional tree's "Add action") instead of the icon button */
+  triggerClass?: string;
   value?: ActionKind | null;
   onPick: (k: ActionKind | null) => void;
   trigger?: ReactNode;
@@ -3182,7 +3189,7 @@ export function ActionMenu({
   return (
     <div className="relative min-w-0">
       {trigger ? (
-        <button ref={btn} type="button" data-action-menu-trigger className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title={title} aria-label={title} onClick={() => setAt(at ? null : btn.current!.getBoundingClientRect())}>
+        <button ref={btn} type="button" data-action-menu-trigger className={triggerClass ?? 'grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white'} title={title} aria-label={title} onClick={() => setAt(at ? null : btn.current!.getBoundingClientRect())}>
           {trigger}
         </button>
       ) : (
@@ -3266,12 +3273,14 @@ export function InteractionCard({
   selected?: { count: number; destination: string | null; mixed: boolean; options: { value: string; label: string }[]; onRetarget: (dst: string) => void };
 }) {
   const inSet = setOfLayer(ctx.store.doc, node.id);
+  // Figma: an interaction with a Conditional gets the two-pane card (the action tree on the left, the picked row's settings on the right)
+  const twoPane = r.actions.some((a) => a.type === 'CONDITIONAL');
   return (
-    <div data-interaction-card className="flex max-h-[calc(100vh-140px)] w-[320px] flex-col rounded-[10px] bg-[#2c2c2c] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40" style={maxHeight ? { maxHeight: Math.max(240, maxHeight) } : undefined} onPointerDown={(e) => e.stopPropagation()}>
+    <div data-interaction-card data-two-pane={twoPane ? '' : undefined} className={`flex max-h-[calc(100vh-140px)] ${twoPane ? 'w-[440px]' : 'w-[320px]'} flex-col rounded-[10px] bg-[#2c2c2c] text-[#e6e6e6] shadow-[0_8px_30px_rgba(0,0,0,0.5)] ring-1 ring-black/40`} style={maxHeight ? { maxHeight: Math.max(240, maxHeight) } : undefined} onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex h-9 shrink-0 cursor-grab select-none items-center gap-0.5 border-b border-[#3a3a3a] pl-3 pr-1.5 text-[12px] font-semibold active:cursor-grabbing" data-card-handle onPointerDown={onHeaderPointerDown}>
         <span className="flex-1">Interaction</span>
         <div onPointerDown={(e) => e.stopPropagation()} className="flex items-center gap-0.5">
-          <ActionMenu align="right" title="Create action" disabled={inSet ? undefined : { CHANGE_TO: CHANGE_TO_OFF }} trigger={<Plus size={14} />} onPick={(k) => k && onChange({ ...r, actions: [...r.actions, actionOfKind(k)] })} />
+          {!twoPane && <ActionMenu align="right" title="Create action" disabled={inSet ? undefined : { CHANGE_TO: CHANGE_TO_OFF }} trigger={<Plus size={14} />} onPick={(k) => k && onChange({ ...r, actions: [...r.actions, actionOfKind(k)] })} />}
           <button className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" title="Close (Esc)" aria-label="Close" onClick={onClose}>
             <X size={14} />
           </button>
@@ -3286,47 +3295,29 @@ export function InteractionCard({
           </div>
         </div>
       )}
-      <div className="min-h-0 overflow-auto px-3 py-2">
-        <ReactionEditor ctx={ctx} node={node} r={r} open bare onOpen={() => {}} onChange={onChange} onRemove={onRemove} />
-      </div>
+      {twoPane ? (
+        <ConditionalPanes ctx={ctx} node={node} r={r} onChange={onChange} />
+      ) : (
+        <div className="min-h-0 overflow-auto px-3 py-2">
+          <ReactionEditor ctx={ctx} node={node} r={r} open bare onOpen={() => {}} onChange={onChange} onRemove={onRemove} />
+        </div>
+      )}
     </div>
   );
 }
 
-function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }: { ctx: EditorCtx; node: BNode; r: Reaction; open: boolean; bare?: boolean; onOpen: () => void; onChange: (r: Reaction) => void; onRemove: () => void }) {
-  const doc = ctx.store.doc;
+/** The trigger a reaction switches to, keeping what carries over (delay, keys). */
+const pickTrigger = (r: Reaction, v: TriggerType): Reaction => {
+  const t = r.trigger;
+  return { ...r, trigger: { type: v, ...(v === 'AFTER_TIMEOUT' ? { timeout: t.timeout ?? 0.8 } : {}), ...(t.delay && ['MOUSE_ENTER', 'MOUSE_LEAVE', 'MOUSE_DOWN', 'MOUSE_UP'].includes(v) ? { delay: t.delay } : {}), ...(v === 'ON_KEY_DOWN' && t.keys ? { keys: t.keys } : {}) } };
+};
+
+/** The trigger's own fields under it: Delay for after delay / mouse events, the key chord for Key/Gamepad. */
+function TriggerExtras({ r, onChange }: { r: Reaction; onChange: (r: Reaction) => void }) {
   const t = r.trigger;
   const [capturing, setCapturing] = useState(false);
-  const inSet = setOfLayer(doc, node.id);
-  const first = r.actions[0];
-  const FirstIcon = actionIcon(first ? kindOf(first) : null);
-  const target = first ? (first.type === 'NODE' || first.type === 'MEDIA' ? (first.destination && doc.nodes[first.destination]?.name) || 'None' : first.type === 'SET_VARIABLE' ? 'Set variable' : ACTION_KINDS.find((k) => k.kind === kindOf(first))?.label) : 'None';
   return (
-    <div className="rounded-[6px]">
-      {bare && (
-        <style>{`[data-interaction-card] .proto-row{display:grid;grid-template-columns:84px 1fr 22px;align-items:center;column-gap:8px}[data-interaction-card] .proto-row>:nth-child(2):last-child{grid-column:2/4}[data-interaction-card] .proto-action{border:0!important;padding:8px 0 0;margin-top:4px;border-top:1px solid #3a3a3a!important;border-radius:0}[data-interaction-card] .proto-action .proto-action{border-top:0!important;padding-left:12px;border-left:1px solid #3a3a3a!important}`}</style>
-      )}
-      {!bare && (
-        // Figma's interaction row: trigger, the action's icon, its target — a click opens the floating card
-        <div data-interaction-row={r.id} className="group flex h-7 items-center gap-1.5 rounded-[5px] border px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]" style={{ borderColor: open ? '#0D99FF' : 'transparent', background: open ? 'rgba(13,153,255,0.12)' : undefined }}>
-          <button className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={onOpen}>
-            <span className="w-[64px] shrink-0 truncate">{TRIGGER_SHORT[t.type]}</span>
-            <FirstIcon size={12} className="shrink-0 text-[#b3b3b3]" />
-            <span className="min-w-0 truncate">{target}</span>
-            {r.actions.length > 1 && <span className="shrink-0 text-[#8c8c8c]">+{r.actions.length - 1}</span>}
-            <span className="sr-only">{summary(doc, r)}</span>
-          </button>
-          <span className="opacity-0 group-hover:opacity-100">
-            <RemoveBtn title="Remove interaction" onClick={onRemove} />
-          </span>
-        </div>
-      )}
-      {open && bare && (
-        <div className="flex flex-col gap-2 pb-2 pt-1">
-          <div className={PROTO_ROW}>
-            <span>Trigger</span>
-            <TriggerField value={t.type} onPick={(v) => onChange({ ...r, trigger: { type: v, ...(v === 'AFTER_TIMEOUT' ? { timeout: t.timeout ?? 0.8 } : {}), ...(t.delay && ['MOUSE_ENTER', 'MOUSE_LEAVE', 'MOUSE_DOWN', 'MOUSE_UP'].includes(v) ? { delay: t.delay } : {}), ...(v === 'ON_KEY_DOWN' && t.keys ? { keys: t.keys } : {}) } })} />
-          </div>
+    <>
           {t.type === 'AFTER_TIMEOUT' && (
             <div className={PROTO_ROW}>
               <span>Delay</span>
@@ -3354,6 +3345,256 @@ function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }
               {capturing && <KeyRecorder onKeys={(keys) => (onChange({ ...r, trigger: { ...t, keys } }), setCapturing(false))} />}
             </div>
           )}
+    </>
+  );
+}
+
+type TreeSel = { i: number; branch?: 'then' | 'else'; j?: number };
+const treeKey = (s: TreeSel) => (s.branch ? `${s.i}.${s.branch}.${s.j}` : `${s.i}`);
+
+/** One action as Figma's conditional tree writes it: "Navigate to Home", "Set Colour to ■". */
+function ActionLine({ doc, a }: { doc: BoardDoc; a: PAction }) {
+  const k = kindOf(a);
+  const label = ACTION_KINDS.find((x) => x.kind === k)?.label ?? k;
+  const chip = (t: ReactNode) => <span className="truncate rounded-[4px] bg-[#4a4a4a] px-1.5 py-0.5 text-white">{t}</span>;
+  if (a.type === 'SET_VARIABLE') {
+    const v = doc.variables?.vars.find((x) => x.id === a.variable);
+    if (!v) return <span className="truncate">Set variable</span>;
+    const val = a.expr ? <ExprTokens expr={a.expr} store={doc.variables} /> : isColorValue(a.value) ? <span className="inline-block size-3.5 shrink-0 rounded-[3px] ring-1 ring-white/20" style={{ background: (a.value as { c: string }).c }} /> : <span className="truncate">{typeof a.value === 'object' ? '' : String(a.value)}</span>;
+    return (
+      <span className="flex min-w-0 items-center gap-1">
+        <span>Set</span>
+        {chip(v.name)}
+        <span>to</span>
+        {val}
+      </span>
+    );
+  }
+  const dest = (a.type === 'NODE' || a.type === 'MEDIA') && a.destination ? doc.nodes[a.destination]?.name : null;
+  return <span className="truncate">{dest ? `${label} ${dest}` : label}</span>;
+}
+
+/** Figma's conditional card: the trigger and the action tree (if / then actions / else / else actions) on the left with + and − under it;
+ *  the picked row's settings on the right. A branch's "Add action" opens the action menu and inserts nothing until you pick. */
+function ConditionalPanes({ ctx, node, r, onChange }: { ctx: EditorCtx; node: BNode; r: Reaction; onChange: (r: Reaction) => void }) {
+  const doc = ctx.store.doc;
+  const inSet = setOfLayer(doc, node.id);
+  const off = inSet ? undefined : { CHANGE_TO: CHANGE_TO_OFF };
+  const firstCond = Math.max(0, r.actions.findIndex((a) => a.type === 'CONDITIONAL'));
+  const [sel, setSel] = useState<TreeSel>({ i: firstCond });
+  const [fresh, setFresh] = useState<string | null>(() => {
+    const a = r.actions[firstCond];
+    return a?.type === 'CONDITIONAL' && !conditionExpr(a) ? treeKey({ i: firstCond }) : null;
+  });
+  const [drag, setDrag] = useState<TreeSel | null>(null);
+  const get = (s: TreeSel): PAction | undefined => {
+    const a = r.actions[s.i];
+    if (!s.branch) return a;
+    return a?.type === 'CONDITIONAL' ? a[s.branch][s.j ?? -1] : undefined;
+  };
+  const cur: TreeSel = get(sel) ? sel : { i: firstCond };
+  const curA = get(cur);
+  const listOf = (s: TreeSel): PAction[] => (s.branch ? ((r.actions[s.i] as Extract<PAction, { type: 'CONDITIONAL' }>)[s.branch] ?? []) : r.actions);
+  const withList = (s: TreeSel, list: PAction[]): Reaction => {
+    if (!s.branch) return { ...r, actions: list };
+    const c = r.actions[s.i] as Extract<PAction, { type: 'CONDITIONAL' }>;
+    return { ...r, actions: r.actions.map((x, k) => (k === s.i ? { ...c, [s.branch!]: list } : x)) };
+  };
+  const idx = (s: TreeSel) => (s.branch ? s.j! : s.i);
+  const setAt = (s: TreeSel, na: PAction | null) => {
+    const list = listOf(s);
+    onChange(withList(s, na ? list.map((x, k) => (k === idx(s) ? na : x)) : list.filter((_, k) => k !== idx(s))));
+  };
+  const insert = (into: { i: number; branch?: 'then' | 'else' } | null, at: number, a: PAction) => {
+    const s: TreeSel = into?.branch ? { i: into.i, branch: into.branch, j: at } : { i: at };
+    const list = listOf(s);
+    onChange(withList(s, [...list.slice(0, at), a, ...list.slice(at)]));
+    setSel(s);
+    setFresh(treeKey(s));
+  };
+  const drop = (to: TreeSel) => {
+    if (!drag || drag.i !== to.i || drag.branch !== to.branch || idx(drag) === idx(to)) return setDrag(null);
+    const list = [...listOf(to)];
+    const [m] = list.splice(idx(drag), 1);
+    list.splice(idx(to), 0, m);
+    onChange(withList(to, list));
+    setSel(to);
+    setDrag(null);
+  };
+  const isSel = (s: TreeSel) => treeKey(s) === treeKey(cur);
+  const rowCls = (on: boolean) => `flex h-8 w-full min-w-0 items-center gap-1.5 rounded-[5px] px-1.5 text-left text-[11px] ${on ? 'bg-[#0D99FF]/25 text-white' : 'text-[#e6e6e6] hover:bg-[#383838]'}`;
+  const corner = <span className="ml-1 mr-0.5 inline-block h-2 w-2 shrink-0 -translate-y-0.5 border-b border-l border-[#8c8c8c]" />;
+  const row = (s: TreeSel, a: PAction, body: ReactNode) => (
+    <button
+      key={treeKey(s)}
+      type="button"
+      draggable
+      data-tree-row={treeKey(s)}
+      aria-selected={isSel(s)}
+      className={rowCls(isSel(s))}
+      style={{ boxShadow: drag && treeKey(drag) !== treeKey(s) && drag.i === s.i && drag.branch === s.branch ? 'inset 0 -1px 0 transparent' : undefined }}
+      onClick={() => (setSel(s), setFresh(null))}
+      onDragStart={(e) => (e.dataTransfer.setData('text/plain', treeKey(s)), setDrag(s))}
+      onDragOver={(e) => drag && drag.i === s.i && drag.branch === s.branch && e.preventDefault()}
+      onDrop={(e) => (e.preventDefault(), drop(s))}
+      onDragEnd={() => setDrag(null)}
+      data-action-kind={kindOf(a)}
+    >
+      {body}
+    </button>
+  );
+  const isBranchSel = !!cur.branch;
+  return (
+    <div className="flex min-h-[280px] min-h-0 flex-1">
+      <style>{`[data-cond-detail] .proto-action{border:0!important;padding:0!important;border-radius:0}[data-cond-detail] .proto-row{display:grid;grid-template-columns:64px 1fr 22px;align-items:center;column-gap:8px}[data-cond-detail] .proto-row>:nth-child(2):last-child{grid-column:2/4}`}</style>
+      <div data-cond-tree className="flex w-[198px] shrink-0 flex-col border-r border-[#3a3a3a]">
+        <div className="flex flex-col gap-1.5 border-b border-[#3a3a3a] p-2 [&_.proto-row]:grid-cols-[48px_1fr]">
+          <TriggerField value={r.trigger.type} onPick={(v) => onChange(pickTrigger(r, v))} />
+          <TriggerExtras r={r} onChange={onChange} />
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto p-1.5">
+          {r.actions.map((a, i) => {
+            if (a.type !== 'CONDITIONAL') return row({ i }, a, (() => { const I = actionIcon(kindOf(a)); return (<><I size={12} className="shrink-0 text-[#b3b3b3]" /><ActionLine doc={doc} a={a} /></>); })());
+            const inBlock = cur.i === i;
+            return (
+              <div key={i} data-cond-block className="rounded-[6px]" style={{ background: inBlock ? 'rgba(13,153,255,0.08)' : undefined }}>
+                {row(
+                  { i },
+                  a,
+                  <>
+                    <GitBranch size={12} className="shrink-0 text-[#b3b3b3]" />
+                    <span>if</span>
+                    {conditionExpr(a) ? <ExprTokens expr={conditionExpr(a)} store={doc.variables} /> : null}
+                  </>,
+                )}
+                {(['then', 'else'] as const).map((branch) => (
+                  <div key={branch} data-branch={branch}>
+                    {branch === 'else' && <div className="flex h-8 items-center px-1.5 text-[11px] text-[#e6e6e6]">else</div>}
+                    {a[branch].length === 0 ? (
+                      <ActionMenu
+                        groups={BRANCH_GROUPS}
+                        exclude={['CONDITIONAL']}
+                        hideDisabled
+                        disabled={off}
+                        title={`Add ${branch} action`}
+                        triggerClass="flex h-8 w-full items-center gap-1.5 rounded-[5px] px-1.5 text-left text-[11px] text-[#8c8c8c] hover:bg-[#383838]"
+                        trigger={
+                          <>
+                            {corner}
+                            <span>Add action</span>
+                          </>
+                        }
+                        onPick={(k) => k && insert({ i, branch }, 0, actionOfKind(k))}
+                      />
+                    ) : (
+                      a[branch].map((b, j) => {
+                        const I = actionIcon(kindOf(b));
+                        return row(
+                          { i, branch, j },
+                          b,
+                          <>
+                            {corner}
+                            <I size={12} className="shrink-0 text-[#b3b3b3]" />
+                            <ActionLine doc={doc} a={b} />
+                          </>,
+                        );
+                      })
+                    )}
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+        <div className="flex h-10 shrink-0 items-center gap-0.5 border-t border-[#3a3a3a] px-1.5">
+          <ActionMenu
+            groups={isBranchSel ? BRANCH_GROUPS : MENU_GROUPS}
+            exclude={isBranchSel ? ['CONDITIONAL'] : undefined}
+            hideDisabled={isBranchSel}
+            disabled={off}
+            title="Add action"
+            trigger={<Plus size={14} />}
+            onPick={(k) => k && (cur.branch ? insert({ i: cur.i, branch: cur.branch }, cur.j! + 1, actionOfKind(k)) : insert(null, r.actions.length, actionOfKind(k)))}
+          />
+          <button
+            type="button"
+            title="Remove action"
+            aria-label="Remove action"
+            data-tree-remove
+            disabled={!cur.branch && curA?.type === 'CONDITIONAL'}
+            className="grid size-6 place-items-center rounded-[5px] text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white disabled:cursor-default disabled:text-[#5a5a5a] disabled:hover:bg-transparent"
+            onClick={() => (setAt(cur, null), setSel({ i: cur.branch ? cur.i : firstCond }))}
+          >
+            <Minus size={14} />
+          </button>
+        </div>
+      </div>
+      <div data-cond-detail className="min-h-0 min-w-0 flex-1 overflow-auto p-3">
+        {curA && (
+          <ActionEditor
+            key={treeKey(cur)}
+            ctx={ctx}
+            node={node}
+            a={curA}
+            depth={cur.branch ? 1 : 0}
+            noBranches
+            fresh={fresh === treeKey(cur)}
+            onChange={(na) => setAt(cur, na)}
+            onRemove={() => (setAt(cur, null), setSel({ i: cur.branch ? cur.i : firstCond }))}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }: { ctx: EditorCtx; node: BNode; r: Reaction; open: boolean; bare?: boolean; onOpen: () => void; onChange: (r: Reaction) => void; onRemove: () => void }) {
+  // Figma: a warning when another interaction on this layer has the same trigger
+  const conflict = triggerConflicts(reactionsOf(node)).has(r.id);
+  const doc = ctx.store.doc;
+  const t = r.trigger;
+  const inSet = setOfLayer(doc, node.id);
+  const first = r.actions[0];
+  const FirstIcon = actionIcon(first ? kindOf(first) : null);
+  const target = first ? (first.type === 'NODE' || first.type === 'MEDIA' ? (first.destination && doc.nodes[first.destination]?.name) || 'None' : first.type === 'SET_VARIABLE' ? 'Set variable' : ACTION_KINDS.find((k) => k.kind === kindOf(first))?.label) : 'None';
+  return (
+    <div className="rounded-[6px]">
+      {bare && (
+        <style>{`[data-interaction-card] .proto-row{display:grid;grid-template-columns:84px 1fr 22px;align-items:center;column-gap:8px}[data-interaction-card] .proto-row>:nth-child(2):last-child{grid-column:2/4}[data-interaction-card] .proto-action{border:0!important;padding:8px 0 0;margin-top:4px;border-top:1px solid #3a3a3a!important;border-radius:0}[data-interaction-card] .proto-action .proto-action{border-top:0!important;padding-left:12px;border-left:1px solid #3a3a3a!important}`}</style>
+      )}
+      {!bare && (
+        // Figma's interaction row: trigger, the action's icon, its target — a click opens the floating card
+        <div data-interaction-row={r.id} className="group flex h-7 items-center gap-1.5 rounded-[5px] border px-1.5 text-[11px] text-[#e6e6e6] hover:bg-[#383838]" style={{ borderColor: open ? '#0D99FF' : 'transparent', background: open ? 'rgba(13,153,255,0.12)' : undefined }}>
+          <button className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={onOpen}>
+            <span className="w-[64px] shrink-0 truncate">{TRIGGER_SHORT[t.type]}</span>
+            <FirstIcon size={12} className="shrink-0 text-[#b3b3b3]" />
+            <span className="min-w-0 truncate">{target}</span>
+            {r.actions.length > 1 && <span className="shrink-0 text-[#8c8c8c]">+{r.actions.length - 1}</span>}
+            <span className="sr-only">{summary(doc, r)}</span>
+          </button>
+          {conflict && (
+            <span data-trigger-conflict title={TRIGGER_CONFLICT} aria-label={TRIGGER_CONFLICT} className="grid size-5 shrink-0 place-items-center text-[#FFC700]">
+              <TriangleAlert size={12} />
+            </span>
+          )}
+          <span className="opacity-0 group-hover:opacity-100">
+            <RemoveBtn title="Remove interaction" onClick={onRemove} />
+          </span>
+        </div>
+      )}
+      {open && bare && (
+        <div className="flex flex-col gap-2 pb-2 pt-1">
+          {conflict && (
+            <div data-trigger-conflict className="flex items-start gap-1.5 rounded-[5px] bg-[#FFC700]/10 px-2 py-1.5 text-[11px] leading-snug text-[#FFC700]">
+              <TriangleAlert size={12} className="mt-px shrink-0" />
+              <span>{TRIGGER_CONFLICT}</span>
+            </div>
+          )}
+          <div className={PROTO_ROW}>
+            <span>Trigger</span>
+            <TriggerField value={t.type} onPick={(v) => onChange(pickTrigger(r, v))} />
+          </div>
+          <TriggerExtras r={r} onChange={onChange} />
           {r.actions.length === 0 && (
             <div className="proto-action flex flex-col gap-1.5" data-action-kind="NONE">
               <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">

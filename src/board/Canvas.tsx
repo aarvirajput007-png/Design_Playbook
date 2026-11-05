@@ -2053,7 +2053,9 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           const side = dstBox ? facing(a, dstBox)[0] : nodeSide;
           const [ax, ay] = edgePt(a, side);
           // below the hotspot, centred on the connection's edge, so the card never covers a connection end — unless dragged elsewhere
-          const left = cardPos ? cardPos.x : Math.max(8, Math.min(size.w - 328, sx(ax) - 160));
+          // a conditional interaction gets Figma's wider two-pane card (440)
+          const cw = r.actions.some((x) => x.type === 'CONDITIONAL') ? 440 : 320;
+          const left = cardPos ? cardPos.x : Math.max(8, Math.min(size.w - cw - 8, sx(ax) - cw / 2));
           const top = cardPos ? cardPos.y : Math.max(8, Math.min(size.h - 420, Math.max(sy(ay), sy(a.y + a.h)) + 12));
           const write = (rs: Reaction[]) => st.edit((d) => setProps(d, host.id, { reactions: rs.length ? rs : undefined, link: undefined, linkMode: undefined }));
           const screensHere = screensOf(doc, page.id);

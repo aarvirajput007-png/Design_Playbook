@@ -639,7 +639,7 @@ const MATHS: { label: string; op: string }[] = [
 ];
 
 /** The expression as Figma shows it: variable tokens as pills, operators tinted, literals as typed. */
-function ExprTokens({ expr, store }: { expr: string; store: VarStore | undefined }) {
+export function ExprTokens({ expr, store }: { expr: string; store: VarStore | undefined }) {
   const parts = expr.split(/(\{[^}]+\}|&&|\|\||==|!=|<=|>=|[<>+\-*/!()])/).filter((p) => p && p.trim());
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">

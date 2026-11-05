@@ -3,7 +3,7 @@
 // gradient bar with draggable stops, flip and rotate; the colour area, hue and opacity sliders, eyedropper;
 // the colour model (Hex, RGB, HSL, HSB) with its fields; and the colours used on this page.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowDown, ArrowLeftRight, ArrowRight, Ban, Check, CircleCheck, Contrast, Droplet, Film, Grid2x2, Image as ImageIcon, Minus, Pause, Pipette, Play, Plus, RotateCw, SlidersHorizontal, Square, Target, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowDown, ArrowLeftRight, ArrowRight, Ban, Check, CircleCheck, Contrast, Droplet, Film, Grid2x2, Image as ImageIcon, Minus, Pause, Pipette, Play, Plus, RotateCw, SlidersHorizontal, Square, Target, Unlink, Volume2, VolumeX, X } from 'lucide-react';
 import { clock } from './video';
 import type { BoardDoc, Paint } from './types';
 import { NodeCopy } from './render';
@@ -206,7 +206,7 @@ export function ColorEditor({ color, opacity, onChange, onEnd, areaOverlay }: { 
 }
 
 /* ---------- the gradient bar ---------- */
-type Stop = { pos: number; color: string; opacity: number };
+type Stop = { pos: number; color: string; opacity: number; /** bound colour variable */ var?: string };
 function GradientBar({ stops, selected, onSelect, onChange, onEnd }: { stops: Stop[]; selected: number; onSelect: (i: number) => void; onChange: (s: Stop[]) => void; onEnd: () => void }) {
   const bar = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<number | null>(null); // the stop being dragged: its position shows above it
@@ -522,6 +522,7 @@ export function PaintPopover({
   const ref = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(anchor.y - 12);
   const [nested, setNested] = useState<number | null>(null); // the stop whose own colour picker is open
+  const [nestedLib, setNestedLib] = useState(false); // …opened on Libraries (a bound stop's chip, Figma)
   const [picking, setPicking] = useState(false); // pattern: choosing the source on the canvas
   const [menu, setMenu] = useState<{ which: 'blend' | 'contrast'; at: DOMRect } | null>(null);
   const [checker, setChecker] = useState(false);
@@ -834,12 +835,26 @@ export function PaintPopover({
                         <div key={i} data-stop-row={i} aria-selected={i === selIdx} className={`flex h-8 items-center gap-1 px-4 ${i === selIdx ? 'bg-[#0d99ff]/20' : ''}`} onPointerDown={() => setSel(i)}>
                           <Field label="Gradient stop position" width={48} value={`${Math.round(s.pos * 10000) / 100}%`} onCommit={(v) => { const n = parseFloat(v); if (!isNaN(n)) (setStop(i, { pos: clamp(Math.round(n * 100) / 10000) }, false), onEnd()); }} />
                           <label className="flex h-6 min-w-0 flex-1 items-center gap-1.5 rounded-[5px] bg-[#383838] pl-1 pr-1.5 text-[11px]">
-                            <button type="button" data-stop-swatch={i} aria-label="Gradient stop colour" className="relative size-4 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-white/15" style={{ background: CHECKER }} onClick={() => (setSel(i), setNested(nested === i ? null : i))}>
+                            <button type="button" data-stop-swatch={i} aria-label="Gradient stop colour" className="relative size-4 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-white/15" style={{ background: CHECKER }} onClick={() => (setSel(i), setNestedLib(false), setNested(nested === i ? null : i))}>
                               <span className="absolute inset-0" style={{ background: rgba(s.color, s.opacity) }} />
                             </button>
-                            <StopHex color={s.color} onCommit={(hex) => (setStop(i, { color: hex }, false), onEnd())} />
-                            <StopPct value={s.opacity} onCommit={(o) => (setStop(i, { opacity: o }, false), onEnd())} />
+                            {s.var ? (
+                              // Figma: a bound stop shows its variable's name; clicking it reopens the stop's picker on Libraries
+                              <button type="button" data-stop-var={s.var} className="min-w-0 flex-1 truncate text-left text-white" title="Change variable" onClick={() => (setSel(i), setNestedLib(true), setNested(i))}>
+                                {library?.find((c) => c.id === s.var)?.name ?? 'Variable'}
+                              </button>
+                            ) : (
+                              <>
+                                <StopHex color={s.color} onCommit={(hex) => (setStop(i, { color: hex, var: undefined }, false), onEnd())} />
+                                <StopPct value={s.opacity} onCommit={(o) => (setStop(i, { opacity: o, var: undefined }, false), onEnd())} />
+                              </>
+                            )}
                           </label>
+                          {s.var && (
+                            <IconB label="Detach variable" onClick={() => (setStop(i, { var: undefined }, false), onEnd())}>
+                              <Unlink size={13} />
+                            </IconB>
+                          )}
                           <IconB label="Delete gradient stop" onClick={() => { if (stops.length <= 1) return; const next = stops.filter((_, j) => j !== i); setStops(next, false); setSel(0); setNested(null); onEnd(); }}>
                             <Minus size={14} />
                           </IconB>
@@ -1046,11 +1061,14 @@ export function PaintPopover({
         <NestedPicker
           left={Math.max(8, (box.left as number) - W - 8)}
           top={top + 42}
+          key={`${nested}-${nestedLib}`}
           stop={stops[nested]}
           swatches={swatches}
           library={library}
+          initialTab={nestedLib ? 'libraries' : 'custom'}
           close={() => (onEnd(), setNested(null))}
-          onChange={(hex, op, live) => setStop(nested, { color: hex, opacity: op }, live)}
+          onChange={(hex, op, live) => setStop(nested, { color: hex, opacity: op, var: undefined }, live)}
+          onLibrary={(c) => (setStop(nested, { color: c.color, opacity: c.opacity ?? 1, var: c.kind === 'variable' ? c.id : undefined }, false), onEnd(), setNested(null))}
           onEnd={onEnd}
         />
       )}
@@ -1199,8 +1217,9 @@ function StopPct({ value, onCommit }: { value: number; onCommit: (o: number) => 
 }
 
 /** The stop's own picker: Custom / Libraries, the colour editor and the page's colours; no paint types. */
-function NestedPicker({ left, top, stop, swatches, library, close, onChange, onEnd }: { left: number; top: number; stop: Stop; swatches: string[]; library?: LibraryColor[]; close: () => void; onChange: (hex: string, op: number, live: boolean) => void; onEnd: () => void }) {
-  const [tab, setTab] = useState<'custom' | 'libraries'>('custom');
+function NestedPicker({ left, top, stop, swatches, library, close, onChange, onLibrary, onEnd, initialTab = 'custom' }: { left: number; top: number; stop: Stop; swatches: string[]; library?: LibraryColor[]; close: () => void; onChange: (hex: string, op: number, live: boolean) => void; /** a library colour picked: a variable binds the stop */ onLibrary: (c: LibraryColor) => void; onEnd: () => void; initialTab?: 'custom' | 'libraries' }) {
+  const [tab, setTab] = useState<'custom' | 'libraries'>(initialTab);
+  const [q, setQ] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   const [y, setY] = useState(top);
   useEffect(() => setY(Math.max(8, Math.min(top, window.innerHeight - (ref.current?.offsetHeight ?? 440) - 8))), [top, tab]);
@@ -1217,7 +1236,13 @@ function NestedPicker({ left, top, stop, swatches, library, close, onChange, onE
         </button>
       </div>
       {tab === 'libraries' ? (
-        <LibraryList library={library} onPick={(c) => (onChange(c.color, stop.opacity, false), onEnd(), close())} />
+        <>
+          {/* Figma: the stop's Libraries lists colour variables (no paint styles here), search focused */}
+          <div className="border-b border-[#3a3a3a] p-2">
+            <input autoFocus data-stop-lib-search value={q} placeholder="Search" aria-label="Search variables" className="h-7 w-full rounded-[5px] bg-[#383838] px-2 text-[11.5px] text-white outline-none placeholder:text-[#8c8c8c] focus:ring-1 focus:ring-[#0d99ff]" onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <LibraryList library={library?.filter((c) => c.kind === 'variable' && c.name.toLowerCase().includes(q.trim().toLowerCase()))} onPick={(c) => onLibrary(c)} />
+        </>
       ) : (
         <>
           <div className="p-4">

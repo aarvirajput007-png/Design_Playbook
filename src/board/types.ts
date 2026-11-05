@@ -66,7 +66,8 @@ export interface Paint {
   /** a gradient (type LINEAR): Figma's kind, its stops, its angle (CSS degrees, 180 = top → bottom), and for the
    *  radial kinds the centre and radii as fractions of the box. Without stops it is `color` → `to`. */
   gradient?: 'LINEAR' | 'RADIAL' | 'ANGULAR' | 'DIAMOND';
-  stops?: { pos: number; color: string; opacity: number }[];
+  /** a stop may carry a bound colour variable (Figma binds per stop); its colour is kept resolved */
+  stops?: { pos: number; color: string; opacity: number; var?: string }[];
   angle?: number;
   center?: { x: number; y: number };
   radius?: { x: number; y: number };

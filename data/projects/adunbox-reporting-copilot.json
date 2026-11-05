@@ -1,0 +1,64 @@
+{
+  "id": "adunbox-reporting-copilot",
+  "title": "Adunbox Reporting · Facebook Report with a Co-pilot",
+  "requestType": "addon",
+  "inputKind": "verbal",
+  "request": "Owner's request, in full: redesign the Reporting panel (Facebook Report: Teams, Media Buyers, Category, Ad Accounts, Campaigns, Ad Sets, Ads; saved views, Benchmarks, filters, date range, columns, actions) and add a Co-pilot to the screen, making it a clean design. Starting point: the current Adunbox screens in public/studio/adunbox-reporting/before-1..7.png. This is a head-to-head: the owner made his own version with Claude + the Figma MCP; the team must not look at it.",
+  "existingScreen": {
+    "image": "/studio/adunbox-reporting/before-1.png",
+    "note": "Current Adunbox Facebook Report (Teams, Media Buyers, filters, date picker, columns, actions): before-1..7.png"
+  },
+  "ambition": 2,
+  "contextVersion": 1,
+  "brief": {
+    "problem": "",
+    "audience": "",
+    "scope": "",
+    "exclusions": "",
+    "success": "",
+    "acceptance": []
+  },
+  "questions": [],
+  "define": {
+    "findings": [],
+    "journey": [],
+    "screens": []
+  },
+  "directions": [],
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
+  "discussion": {
+    "status": "not_started",
+    "rounds": []
+  },
+  "decisions": [],
+  "stages": {
+    "brief": {
+      "status": "working"
+    },
+    "define": {
+      "status": "upcoming"
+    },
+    "explore": {
+      "status": "upcoming"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "upcoming"
+    }
+  },
+  "requests": [
+    {
+      "id": "r-nbkmxj22d",
+      "kind": "draft_brief",
+      "at": "2026-11-05T21:09:45.012Z"
+    }
+  ],
+  "createdAt": "2026-11-05T21:09:45.012Z",
+  "updatedAt": "2026-11-05T21:09:45.017Z"
+}

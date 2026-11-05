@@ -182,6 +182,15 @@ export function reactionsOf(n: BNode | undefined): Reaction[] {
   return out;
 }
 
+/** Figma's conflict warning: interactions on one layer that share a trigger (same key chord for key triggers). None never conflicts. */
+export function triggerConflicts(rs: Reaction[]): Set<string> {
+  const key = (r: Reaction) => (r.trigger.type === 'ON_KEY_DOWN' ? `KEY:${[...(r.trigger.keys ?? [])].sort().join('+')}` : r.trigger.type);
+  const seen = new Map<string, string[]>();
+  for (const r of rs) if (r.trigger.type !== 'NONE') seen.set(key(r), [...(seen.get(key(r)) ?? []), r.id]);
+  return new Set([...seen.values()].filter((ids) => ids.length > 1).flat());
+}
+export const TRIGGER_CONFLICT = 'Multiple interactions on this layer use the same trigger. Combine them into one interaction with several actions.';
+
 /** What fires when the player hits this layer: its own reactions, plus — interactive components — the ones
  *  on the main component (for an instance) or on the mirrored layer (for a layer inside an instance). */
 export function reactionsFor(doc: BoardDoc, id: string): Reaction[] {

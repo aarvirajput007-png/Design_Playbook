@@ -6,6 +6,7 @@
 // Drawn in a portal above the popover's backdrop, so the canvas handles work while the popover stays open.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { Check, ChevronDown, Crop as CropIcon } from 'lucide-react';
 import { absPos, toLocal } from './doc';
 import { cropFromFill, gradHandles, isRadialKind, type Pt } from './paintgeo';
 import { isPanPress, paintUI, usePaintUI } from './paintui';
@@ -313,11 +314,28 @@ function GradientHandles({ st, id, index, paint, stop, rect, sx, sy, zoom }: Com
   );
 }
 
+/** Figma's crop aspect-ratio menu: freeform, the image's own ratio, then the common ratios. */
+const CROP_RATIOS: { id: string; label: string; r?: number }[] = [
+  { id: 'free', label: 'Freeform' },
+  { id: 'original', label: 'Original' },
+  { id: '1:1', label: '1:1', r: 1 },
+  { id: '4:5', label: '4:5', r: 4 / 5 },
+  { id: '5:4', label: '5:4', r: 5 / 4 },
+  { id: '2:3', label: '2:3', r: 2 / 3 },
+  { id: '3:2', label: '3:2', r: 3 / 2 },
+  { id: '3:4', label: '3:4', r: 3 / 4 },
+  { id: '4:3', label: '4:3', r: 4 / 3 },
+  { id: '9:16', label: '9:16', r: 9 / 16 },
+  { id: '16:9', label: '16:9', r: 16 / 9 },
+];
+
 function CropMode({ st, id, index, paint, rect, sx, sy, zoom }: Common) {
   const doc = st.doc;
   const n = doc.nodes[id];
   const entry = useRef<Paint>(paint);
   const [size, setSize] = useState<{ w: number; h: number } | null>(paint.imageSize ?? null);
+  const [ratioOpen, setRatioOpen] = useState(false);
+  const [ratioPick, setRatioPick] = useState('free');
   useEffect(() => {
     if (!size) void imageSizeOf(paint).then(setSize);
   }, [size, paint]);
@@ -401,6 +419,39 @@ function CropMode({ st, id, index, paint, rect, sx, sy, zoom }: Common) {
     });
   const rot = (((paint.rotation ?? 0) % 360) + 360) % 360;
   const side = rot === 90 || rot === 270;
+  // the toolbar's zoom: the image's size against the smallest size that still covers the layer (1 = covers it)
+  const imgAR = (crop.w * n.w) / (crop.h * n.h);
+  const coverW = Math.max(n.w, n.h * imgAR) / n.w;
+  const zoomOf = crop.w / coverW;
+  const setZoom = (z: number) => {
+    const w = coverW * z;
+    const h = (w * n.w) / imgAR / n.h;
+    // about the layer's centre, then kept covering the layer
+    let x = 0.5 - (0.5 - crop.x) * (w / crop.w);
+    let y = 0.5 - (0.5 - crop.y) * (h / crop.h);
+    x = Math.min(0, Math.max(1 - w, x));
+    y = Math.min(0, Math.max(1 - h, y));
+    set({ x, y, w, h });
+  };
+  // the aspect-ratio menu: the layer takes that ratio inside its current box (centred); the image stays where it is
+  const setRatio = (id2: string) => {
+    setRatioPick(id2);
+    const opt = CROP_RATIOS.find((o) => o.id === id2);
+    if (!opt || id2 === 'free') return;
+    const r = id2 === 'original' ? (side ? size.h / size.w : size.w / size.h) : opt.r!;
+    const w = r >= n.w / n.h ? n.w : n.h * r;
+    const h = r >= n.w / n.h ? n.w / r : n.h;
+    const dx = (n.w - w) / 2;
+    const dy = (n.h - h) / 2;
+    st.edit((d) => {
+      const m = d.mut(id);
+      m.x = Math.round((m.x + dx) * 100) / 100;
+      m.y = Math.round((m.y + dy) * 100) / 100;
+      m.w = Math.round(w * 100) / 100;
+      m.h = Math.round(h * 100) / 100;
+      m.fills = m.fills.map((f, j) => (j === index ? { ...f, fit: 'CROP', crop: { x: r4((crop.x * n.w - dx) / w), y: r4((crop.y * n.h - dy) / h), w: r4((crop.w * n.w) / w), h: r4((crop.h * n.h) / h) } } : f));
+    });
+  };
   return (
     <div data-crop-ui data-overlay-ui className="pointer-events-none fixed inset-0 z-[83]">
       {/* the part of the image outside the layer, dimmed */}
@@ -418,6 +469,42 @@ function CropMode({ st, id, index, paint, rect, sx, sy, zoom }: Common) {
       {/* Figma's image toolbar while cropping */}
       <div data-crop-toolbar className="pointer-events-auto fixed flex h-10 -translate-x-1/2 items-center gap-1 rounded-[13px] bg-white px-2 text-[11.5px] text-[#1e1e1e] shadow-[0_2px_10px_rgba(0,0,0,0.2)] ring-1 ring-black/10" style={{ left: rect.left + rect.width / 2, top: rect.bottom - 110 }}>
         <span className="px-2 font-medium">Crop</span>
+        <span className="mx-1 h-5 w-px bg-[#e6e6e6]" />
+        {/* Figma: a zoom slider for the image, then the aspect-ratio menu */}
+        <input
+          type="range"
+          data-crop-zoom
+          aria-label="Zoom image"
+          min={1}
+          max={5}
+          step={0.01}
+          value={Math.max(1, Math.min(5, zoomOf))}
+          className="mx-1 h-1 w-[110px] cursor-pointer accent-[#0d99ff]"
+          onPointerDown={() => st.begin()}
+          onPointerUp={() => st.end(true)}
+          onChange={(e) => setZoom(Number(e.target.value))}
+          onKeyDown={() => st.begin()}
+          onKeyUp={() => st.end(true)}
+        />
+        <div className="relative">
+          <button type="button" data-crop-ratio aria-label="Aspect ratio" title="Aspect ratio" aria-expanded={ratioOpen} className={`flex h-7 items-center gap-0.5 rounded-[6px] px-1.5 ${ratioOpen ? 'bg-[#e5f4ff]' : 'hover:bg-[#f0f0f0]'}`} onClick={() => setRatioOpen(!ratioOpen)}>
+            <CropIcon size={14} />
+            <ChevronDown size={11} />
+          </button>
+          {ratioOpen && (
+            <div data-crop-ratio-menu role="menu" className="absolute bottom-[calc(100%+8px)] left-1/2 w-[168px] -translate-x-1/2 rounded-[13px] bg-[#1e1e1e] py-2 text-[11.5px] text-white shadow-[0_5px_17px_rgba(0,0,0,0.3)]">
+              {CROP_RATIOS.map((o, i) => (
+                <div key={o.id}>
+                  {(i === 2) && <div className="my-1.5 h-px bg-white/10" />}
+                  <button type="button" role="menuitemradio" aria-checked={ratioPick === o.id} className="mx-2 flex h-6 w-[calc(100%-16px)] items-center gap-2 rounded-[5px] px-1.5 text-left hover:bg-[#0d99ff]" onClick={() => (setRatioOpen(false), setRatio(o.id))}>
+                    <span className="grid w-3 place-items-center">{ratioPick === o.id && <Check size={11} />}</span>
+                    {o.label}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
         <span className="mx-1 h-5 w-px bg-[#e6e6e6]" />
         <button type="button" data-crop-cancel className="h-7 rounded-[6px] px-2.5 hover:bg-[#f0f0f0]" onClick={cancel}>
           Cancel
