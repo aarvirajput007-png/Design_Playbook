@@ -310,6 +310,17 @@ function bgBehind(el: Element): [number, number, number] | null {
 const chroma = (c: [number, number, number, number]) => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
 
 /** Score one rendered screen against the reference bar (Banani-level product UI, good real-world sites). */
+/** Covered by something painted above it (an open drawer, a scrim, a dialog). Only knowable when the
+ *  screen is mounted on-screen; off-screen nothing counts as covered. */
+function covered(el: Element): boolean {
+  const r = el.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+  const top = document.elementFromPoint(x, y);
+  return !!top && !el.contains(top) && !top.contains(el);
+}
+
 export function craftCheck(root: HTMLElement): Craft {
   const texts: { el: HTMLElement; fs: number; words: number; text: string }[] = [];
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -319,7 +330,7 @@ export function craftCheck(root: HTMLElement): Craft {
     const el = n.parentElement!;
     if (!t || !el || el.closest('[aria-hidden="true"]')) continue;
     const r = el.getBoundingClientRect();
-    if (r.width < 1 || getComputedStyle(el).visibility === 'hidden') continue;
+    if (r.width < 1 || getComputedStyle(el).visibility === 'hidden' || covered(el)) continue;
     texts.push({ el, fs: parseFloat(getComputedStyle(el).fontSize), words: t.split(/\s+/).length, text: t });
   }
   const words = texts.reduce((s, t) => s + t.words, 0);
@@ -343,6 +354,7 @@ export function craftCheck(root: HTMLElement): Craft {
     const c = rgbOf(getComputedStyle(e).backgroundColor);
     const r = e.getBoundingClientRect();
     if (!c || c[3] < 0.9 || chroma(c) < 90 || r.height < 28 || r.height > 64 || r.width < 60 || !e.textContent?.trim()) return;
+    if (e.closest('[aria-hidden="true"]') || covered(e)) return;
     const k = `rgb(${c[0]},${c[1]},${c[2]})`;
     prim.set(k, [...(prim.get(k) ?? []), e.textContent.trim().slice(0, 30)]);
   });
@@ -381,7 +393,7 @@ export async function craftScreens(screens: { name: string; C: (p: { k: never })
   const out = [];
   for (const s of screens) {
     const host = document.createElement('div');
-    host.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:${h}px;font-optical-sizing:none;`;
+    host.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;opacity:0.001;z-index:2147483646;font-optical-sizing:none;`;
     document.body.appendChild(host);
     const root = createRoot(host);
     const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
@@ -437,7 +449,7 @@ export async function continuityCheck(screens: { name: string; page?: string; C:
   const declared = screens.some((s) => s.page);
   for (const s of screens) {
     const host = document.createElement('div');
-    host.style.cssText = `position:fixed;left:-30000px;top:0;width:${w}px;height:${h}px;font-optical-sizing:none;`;
+    host.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;opacity:0.001;z-index:2147483646;font-optical-sizing:none;`;
     document.body.appendChild(host);
     const root = createRoot(host);
     const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
@@ -751,4 +763,105 @@ export async function behaviourCheck(C: (p: { k: unknown }) => React.ReactNode, 
   root.unmount();
   host.remove();
   return { frame: base.doc.nodes[frameId].name, pairs: pairs.length, samples: samples.length, failed, shrinkWrap, examples, details };
+}
+
+/* ---------- the basics gate: everything a design must pass before anyone looks at it ---------- */
+
+export type BasicsCheck = 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type';
+export interface BasicsResult {
+  pass: boolean;
+  sections: { key: BasicsCheck; name: string; pass: boolean; findings: string[]; waived: string[] }[];
+}
+
+/** a standard type ramp: anything off it is an odd size */
+const RAMP = [11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32, 36, 40, 48, 56, 64, 72];
+
+/** px values a design may use off the 4px grid: hairlines and borders */
+const offGrid = (v: number) => v > 2 && Math.abs(v / 4 - Math.round(v / 4)) > 0.01;
+
+/**
+ * Craft + lint on every screen, continuity across states of a page, spacing on the 4px grid, the same
+ * component at the same size on every screen, and one type scale. Any failure blocks the handover.
+ */
+export async function basicsCheck(d: { screens: { name: string; page?: string; C: (p: { k: never }) => unknown }[]; allowShift?: { text: string }[]; waivers?: { check: BasicsCheck; match: string; why: string }[] }, kit: unknown, w = 1280, h = 800): Promise<BasicsResult> {
+  const allow = d.allowShift ?? [];
+  const allowed = (k: string) => allow.some((a) => k === a.text || k.startsWith(a.text + ' #'));
+  const craftF: string[] = [];
+  const lintF: string[] = [];
+  const gridF = new Map<string, string>();
+  const comp = new Map<string, { screen: string; h: number; fs: number }[]>();
+  const sizes = new Map<number, string[]>();
+  for (const s of d.screens) {
+    const host = document.createElement('div');
+    host.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;opacity:0.001;z-index:2147483646;font-optical-sizing:none;`;
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const C = s.C as unknown as (p: { k: unknown }) => React.ReactNode;
+    flushSync(() => root.render(<C k={kit} />));
+    await document.fonts?.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const el = host.firstElementChild as HTMLElement;
+    const tag = s.name.slice(0, 2);
+    for (const c of craftCheck(el)) if (!c.pass) craftF.push(`${tag} ${c.metric}: ${c.value} (target ${c.target})${c.where?.length ? ' — ' + c.where.slice(0, 3).join('; ') : ''}`);
+    for (const i of lintDesign(el)) if (['overflow', 'clip', 'overlap', 'tiny'].includes(i.rule)) lintF.push(`${tag} ${i.rule}: "${i.text}" ${i.detail}`);
+    el.querySelectorAll<HTMLElement>('*').forEach((e) => {
+      if (e.closest('[aria-hidden="true"]')) return;
+      const cs = getComputedStyle(e);
+      const name = e.getAttribute('data-name') ?? e.tagName.toLowerCase();
+      for (const [k, v] of [
+        ['gap', cs.rowGap],
+        ['gap', cs.columnGap],
+        ['padding', cs.paddingTop],
+        ['padding', cs.paddingRight],
+        ['padding', cs.paddingBottom],
+        ['padding', cs.paddingLeft],
+      ] as const) {
+        const n = parseFloat(v);
+        if (cs.display.includes('flex') || cs.display.includes('grid') || k === 'padding') if (offGrid(n)) gridF.set(`${tag} ${name} ${k} ${n}`, `${tag} ${name}: ${k} ${n}px`);
+      }
+      const dn = e.getAttribute('data-name');
+      const eh = e.getBoundingClientRect().height;
+      if (dn && eh > 0 && eh <= 64 && !covered(e)) {
+        const t = [...e.querySelectorAll<HTMLElement>('*')].find((x) => !x.children.length && x.textContent?.trim());
+        comp.set(dn, [...(comp.get(dn) ?? []), { screen: tag, h: Math.round(e.getBoundingClientRect().height), fs: t ? parseFloat(getComputedStyle(t).fontSize) : 0 }]);
+      }
+      if (!e.children.length && e.textContent?.trim() && !covered(e)) {
+        const fs = parseFloat(cs.fontSize);
+        sizes.set(fs, [...(sizes.get(fs) ?? []), e.textContent.trim().slice(0, 24)]);
+      }
+    });
+    root.unmount();
+    host.remove();
+  }
+  const cont = await continuityCheck(d.screens, kit, allow, w, h);
+  // the same named component: same height and type size wherever it appears
+  const compF: string[] = [];
+  for (const [name, uses] of comp) {
+    if (allowed(name) || uses.length < 2) continue;
+    const hs = new Set(uses.map((u) => u.h));
+    const fss = new Set(uses.map((u) => u.fs));
+    if (fss.size > 1) compF.push(`${name}: type ${[...fss].join(' / ')}px across ${[...new Set(uses.map((u) => u.screen))].join(', ')}`);
+    else if (hs.size > 1 && Math.max(...hs) - Math.min(...hs) > 1) compF.push(`${name}: height ${[...hs].join(' / ')}px across ${[...new Set(uses.map((u) => u.screen))].join(', ')}`);
+  }
+  // one type scale: sizes on a standard ramp, and not too many of them
+  const odd = [...sizes].filter(([fs]) => !RAMP.includes(fs)).map(([fs, t]) => `${fs}px is off the type ramp ("${t.slice(0, 2).join('", "')}")`);
+  const typeF = sizes.size > 10 ? [`${sizes.size} different type sizes (${[...sizes.keys()].sort((a, b) => a - b).join(', ')}); a product uses 10 or fewer`, ...odd] : odd;
+  const waive = d.waivers ?? [];
+  const sections = (
+    [
+      { key: 'craft', name: 'Craft gate (each screen)', findings: craftF },
+      { key: 'lint', name: 'Layout lint: overflow, clipping, overlap, tiny text', findings: lintF },
+      { key: 'continuity', name: 'Continuity between states of a page', findings: cont.shifts.map((x) => `${x.a.slice(0, 2)}↔${x.b.slice(0, 2)} "${x.text}" ${x.change}`) },
+      { key: 'grid', name: 'Spacing on the 4px grid', findings: [...gridF.values()] },
+      { key: 'component', name: 'Same control, same size everywhere', findings: compF },
+      { key: 'type', name: 'One type scale', findings: typeF },
+    ] as { key: BasicsCheck; name: string; findings: string[] }[]
+  ).map((x) => {
+    // a waiver names the check, a phrase in the finding and the reason; waived findings are still reported
+    const w = (f: string) => waive.find((v) => v.check === x.key && f.includes(v.match));
+    const waived = x.findings.filter((f) => w(f)).map((f) => `${f}  [waived: ${w(f)!.why}]`);
+    const findings = x.findings.filter((f) => !w(f));
+    return { ...x, findings, waived, pass: findings.length === 0 };
+  });
+  return { pass: sections.every((x) => x.pass), sections };
 }

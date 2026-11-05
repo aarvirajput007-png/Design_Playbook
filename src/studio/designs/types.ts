@@ -41,4 +41,6 @@ export interface FinalDesign {
   /** Continuity exceptions: text on the page that may change size or place between two states of the same
    *  page (e.g. chart axis labels when the chart narrows), each with the reason. Everything else must stay put. */
   allowShift?: { text: string; why: string }[];
+  /** Basics-gate waivers, each accepted by Noor: the check, a phrase from the finding, and why it's right. */
+  waivers?: { check: 'craft' | 'lint' | 'continuity' | 'grid' | 'component' | 'type'; match: string; why: string }[];
 }

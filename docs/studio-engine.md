@@ -260,6 +260,17 @@ Jules builds the final screens in code under `src/studio/designs/<project>.tsx`,
    before handing over; Noor runs it again before she scores. The owner should never be the one
    to notice a page jumping between states.
 
+8. **Pass the basics gate — before Noor scores, before the owner sees anything.** Run
+   `node scripts/studio/basics.mjs /src/studio/designs/<file>.tsx <EXPORT> <kit>` (PLAYWRIGHT /
+   CHROME env as for continuity). It runs, in one pass: the craft gate and layout lint on every
+   screen (overflow, clipping, overlap, tiny text), continuity between states of a page, spacing on
+   the 4px grid, the same control at the same size and type on every screen, and one type scale.
+   Any finding sends the set back to Jules. A finding that is right by design is waived in the
+   design's `waivers` (check, a phrase from the finding, why) — Noor accepts every waiver, and
+   waived findings still print in every report. The basics are measured, never eyeballed: an
+   owner should never have to point out a font size, a jump, a clipped edge or an off-grid gap.
+## The Board is where the owner sees the design
+
 ## The Board is where the owner sees the design
 
 After any design version is built or revised, export it to the project's Board file
