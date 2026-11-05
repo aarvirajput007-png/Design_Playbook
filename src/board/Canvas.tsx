@@ -1,4 +1,5 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { parseSvg, shapeBox, type ImportedSvg } from './svgImport';
 import { VectorEdit, toPixelSpace } from './VectorEdit';
 import { PaintHandles, enterCrop } from './PaintHandles';
@@ -39,6 +40,7 @@ import {
   variantProps,
 } from './doc';
 import { NodeView } from './render';
+import { useCamera, type Camera } from './store';
 import { hotspots, navigations, newReaction, overlayActions, patchAction, protoMode, protoUI, reactionsOf, retarget, useProtoMode, useProtoUI } from './proto';
 import { OverlayGhost, overlayOf } from './ProtoControls';
 import { InteractionCard } from './RightPanel';
@@ -189,7 +191,12 @@ function rotatedCursor(h: Handle, rot: number): string {
 
 export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: EditorCtx; onContextMenu: (x: number, y: number, at: { x: number; y: number }) => void; renaming: string | null; setRenaming: (id: string | null) => void }) {
   const st = ctx.store;
-  const { doc, camera: cam, selection, tool } = st;
+  const { doc, selection, tool } = st;
+  // `cam` is the camera the screen-space overlays were last drawn for. A zoom redraws them every frame;
+  // a pan only slides them (and the page) by transform, then redraws once when the pan stops — see onCamera.
+  const [cam, setDrawnCam] = useState<Camera>(() => st.getCamera());
+  /** the camera of the overlays now on screen (set on commit: a render in progress isn't on screen yet) */
+  const drawnRef = useRef(cam);
   const page = doc.pages.find((p) => p.id === st.pageId) ?? doc.pages[0];
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
@@ -1332,18 +1339,85 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   };
   // While the camera moves, the painted page rides on the GPU (no repaint per frame); ~150 ms after
   // it stops, the hint is dropped so the browser repaints once at full sharpness for the new zoom.
+  const margin = 400;
   const pageEl = useRef<HTMLDivElement>(null);
+  const guidesEl = useRef<HTMLDivElement>(null);
+  const pixelEl = useRef<HTMLDivElement>(null);
   const settle = useRef(0);
+  const panSettle = useRef(0);
+  /** the on-screen set a background render is building (see onCamera) */
+  const building = useRef('');
+  /** Put the live camera on the DOM: the page, the layers that ride on it, and the overlays slid by
+   *  how far the camera has panned since they were drawn. No React render. */
+  const applyCamera = useCallback(() => {
+    const c = st.getCamera();
+    const d = drawnRef.current;
+    const t = `translate(${c.x}px, ${c.y}px) scale(${c.zoom})`;
+    if (pageEl.current) pageEl.current.style.transform = t;
+    if (guidesEl.current) guidesEl.current.style.transform = t;
+    if (commentEl.current) commentEl.current.style.transform = `translate(${c.x}px, ${c.y}px)`;
+    if (pixelEl.current) pixelEl.current.style.backgroundPosition = `${c.x}px ${c.y}px`;
+    const dx = c.x - d.x;
+    const dy = c.y - d.y;
+    const host = ref.current;
+    if (!host) return;
+    const slid = dx || dy ? `translate(${dx}px, ${dy}px)` : '';
+    host.querySelectorAll<HTMLElement>('[data-pan-ov]').forEach((el) => (el.style.transform = slid));
+    host.querySelectorAll<HTMLElement>('[data-guide-axis]').forEach((el) => (el.style.transform = !slid ? '' : el.dataset.guideAxis === 'x' ? `translateX(${dx}px)` : `translateY(${dy}px)`));
+  }, [st]);
+  /** the top-level layers on screen for a camera, as a key (see visibleKey below) */
+  const cull = useRef({ page: null as unknown as typeof page, doc, size, key: '', fastPan: true });
+  const visibleKeyFor = (c: Camera, pg: typeof page, d: BoardDoc, sz: { w: number; h: number }) =>
+    pg.children
+      .filter((id) => {
+        const n = d.nodes[id];
+        if (!n) return false;
+        const x = c.x + n.x * c.zoom;
+        const y = c.y + n.y * c.zoom;
+        return x + n.w * c.zoom > -margin && y + n.h * c.zoom > -margin && x < sz.w + margin && y < sz.h + margin;
+      })
+      .join(',');
   useEffect(() => {
-    const el = pageEl.current;
-    if (!el) return;
-    const els = [el, commentEl.current].filter(Boolean) as HTMLElement[];
-    els.forEach((x) => (x.style.willChange = 'transform'));
-    window.clearTimeout(settle.current);
-    settle.current = window.setTimeout(() => {
-      els.forEach((x) => (x.style.willChange = 'auto'));
-    }, 150);
-  }, [cam.x, cam.y, cam.zoom]);
+    const onCamera = () => {
+      const els = [pageEl.current, commentEl.current].filter(Boolean) as HTMLElement[];
+      els.forEach((x) => (x.style.willChange = 'transform'));
+      window.clearTimeout(settle.current);
+      settle.current = window.setTimeout(() => els.forEach((x) => (x.style.willChange = 'auto')), 150);
+      const c = st.getCamera();
+      const d = drawnRef.current;
+      const k = cull.current;
+      window.clearTimeout(panSettle.current);
+      // a zoom (handles keep their screen size): draw now, in this frame
+      // (a gradient's / crop's handles live in a portal outside the canvas: they redraw too)
+      if (c.zoom !== d.zoom || !k.fastPan || document.querySelector('[data-paint-handles]')) {
+        flushSync(() => setDrawnCam(c));
+        return;
+      }
+      // a pan: slide everything; draw the overlays for the new position once it stops
+      applyCamera();
+      // layers coming on screen (they are drawn 400px ahead): built in the background, a slice per frame,
+      // so mounting a frame full of layers never stalls the pan
+      const want = visibleKeyFor(c, k.page, k.doc, k.size);
+      if (want !== k.key && want !== building.current) {
+        building.current = want;
+        startTransition(() => setDrawnCam(c));
+      }
+      panSettle.current = window.setTimeout(() => setDrawnCam(st.getCamera()), 120);
+    };
+    const off = st.subscribeCamera(onCamera);
+    return () => {
+      off();
+      window.clearTimeout(panSettle.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [st, applyCamera]);
+  /** a press right after a pan: draw the overlays where they are before the press is handled */
+  const settleNow = () => {
+    const c = st.getCamera();
+    if (c === drawnRef.current) return;
+    window.clearTimeout(panSettle.current);
+    flushSync(() => setDrawnCam(c));
+  };
   // comment pins: positions depend on zoom only; panning just slides their container
   const commentEl = useRef<HTMLDivElement>(null);
   // pinned comments follow their layer: resolve positions against the current document
@@ -1361,17 +1435,17 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
   const stableTextDone = useCallback(() => textCb.current.onTextDone(), []);
   // draw only top-level layers that are on screen (plus a margin); the rest cost paint on every move.
   // The list is keyed by its contents, so the memoised page layer re-renders only when it changes.
-  const margin = 400;
-  const visibleKey = page.children
-    .filter((id) => {
-      const n = doc.nodes[id];
-      if (!n) return false;
-      const x = cam.x + n.x * cam.zoom;
-      const y = cam.y + n.y * cam.zoom;
-      return x + n.w * cam.zoom > -margin && y + n.h * cam.zoom > -margin && x < size.w + margin && y < size.h + margin;
-    })
-    .join(',');
+  const visibleKey = visibleKeyFor(st.getCamera(), page, doc, size);
+  // the Interaction card is clamped to the view, so it can't just slide: redraw every pan frame while it is open
+  const fastPan = !(proto && pui.focus);
+  // on commit: what is on screen now. Then the live camera again — a render with the drawn camera must not undo it.
+  useLayoutEffect(() => {
+    drawnRef.current = cam;
+    cull.current = { page, doc, size, key: visibleKey, fastPan };
+    applyCamera();
+  });
   const visibleIds = useMemo(() => (visibleKey ? visibleKey.split(',') : []), [visibleKey]);
+  const onScreen = useMemo(() => new Set(visibleIds), [visibleIds]);
   const guideNodes = useMemo(() => (view.guides ? Object.values(doc.nodes).filter((n) => n.guides?.some((g) => g.visible) && n.visible && pageOfNode(doc, n.id) === page.id) : []), [view.guides, doc, page.id]);
 
   /* ---------- pen & pencil ---------- */
@@ -1588,6 +1662,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       ref={ref}
       className="relative h-full w-full touch-none select-none overflow-hidden outline-none"
       style={{ background: page.bg, cursor }}
+      onPointerDownCapture={settleNow}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -1606,10 +1681,12 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       </div>
 
       {/* grid settings open: the grid's tracks, the picked one highlighted (Figma) */}
-      <GridTracks doc={doc} cam={cam} />
+      <div data-pan-ov className="pointer-events-none absolute inset-0">
+        <GridTracks doc={doc} cam={cam} />
+      </div>
       {/* layout guides ride on the page transform */}
       {view.guides && (
-        <div className="pointer-events-none absolute left-0 top-0" style={{ transformOrigin: '0 0', transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.zoom})` }}>
+        <div ref={guidesEl} className="pointer-events-none absolute left-0 top-0" style={{ transformOrigin: '0 0', transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.zoom})` }}>
           {guideNodes.map((n) => (
               <GuideView key={n.id} n={n} at={absPos(doc, n.id)} zoom={cam.zoom} />
             ))}
@@ -1617,6 +1694,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       )}
       {view.pixelGrid && cam.zoom >= 8 && (
         <div
+          ref={pixelEl}
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage: 'linear-gradient(to right, rgba(0,0,0,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.09) 1px, transparent 1px)',
@@ -1628,6 +1706,10 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
       )}
       {view.outlines && <style>{OUTLINE_CSS}</style>}
 
+      {/* everything drawn in screen space over the layers: slid by transform while a pan runs (see onCamera).
+          The box itself takes no presses; what is inside keeps its own (PAN_OV_CSS). */}
+      <style>{PAN_OV_CSS}</style>
+      <div data-pan-ov className="absolute inset-0" style={{ pointerEvents: 'none' }}>
       {/* outlines, guides, marquee */}
       <svg className="pointer-events-none absolute inset-0" width={size.w} height={size.h} style={{ overflow: 'visible' }}>
         {dropTarget && doc.nodes[dropTarget] && <polygon points={poly(dropTarget)} fill="none" stroke={BLUE} strokeWidth={2} />}
@@ -1767,6 +1849,10 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
 
       {/* frame & section names */}
       {labels.map((n) => {
+        // only the names of layers that are drawn (a section's frames go with their section)
+        let top0 = n;
+        while (doc.nodes[top0.parent]) top0 = doc.nodes[top0.parent];
+        if (!onScreen.has(top0.id)) return null;
         const p = absPos(doc, n.id);
         const left = sx(p.x);
         const top = sy(p.y);
@@ -2117,6 +2203,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           {sizeHint && <span className="ml-1.5 opacity-90">· {sizeHint}</span>}
         </Pill>
       )}
+      </div>
 
       {[...(page.guides ?? []).filter((g) => g.id !== guideDrag?.id), ...(guideDrag?.id ? [{ id: guideDrag.id, axis: guideDrag.axis, v: guideDrag.v }] : [])].map((g) => {
         const pos = g.axis === 'x' ? sx(g.v) : sy(g.v);
@@ -2124,6 +2211,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
           <div
             key={g.id}
             data-overlay-ui
+            data-guide-axis={g.axis}
             className="absolute"
             style={g.axis === 'x' ? { left: pos - 3, top: 0, width: 7, height: '100%', cursor: 'ew-resize' } : { top: pos - 3, left: 0, height: 7, width: '100%', cursor: 'ns-resize' }}
             onPointerDown={(e) => tool === 'MOVE' && startGuide(e, g.axis, g.id)}
@@ -2138,7 +2226,7 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
         </Pill>
       )}
       <GridChip ctx={ctx} narrow={size.w < 980} />
-      {view.rulers && <Rulers cam={cam} size={size} sel={selBox} onStart={(axis, e) => startGuide(e, axis, null)} />}
+      {view.rulers && <Rulers st={st} size={size} sel={selBox} onStart={(axis, e) => startGuide(e, axis, null)} />}
 
       {/* hints */}
       {tool === 'PEN' && <Hint>Click to add points, drag for curves. Click the first point to close · Enter or Esc to finish</Hint>}
@@ -2607,6 +2695,8 @@ export { runAction, isContainer };
 
 /* ---------- view extras: outlines, guides, rulers, comments ---------- */
 
+/** the screen-space overlay boxes take no presses themselves; their children do, unless they opt out (zero specificity, so classes win) */
+const PAN_OV_CSS = `:where([data-pan-ov]) > * { pointer-events: auto; }`;
 const OUTLINE_CSS = `[data-board-canvas] [data-node]{background:none!important;box-shadow:inset 0 0 0 1px #000!important;filter:none!important;opacity:1!important}
 [data-board-canvas] [data-node] svg *{fill:none!important;stroke:#000!important;stroke-width:1px!important}
 [data-board-canvas] [data-node] span{color:#000}`;
@@ -2677,7 +2767,9 @@ function GuideView({ n, at, zoom }: { n: BNode; at: { x: number; y: number }; zo
   return <div style={{ position: 'absolute', left: at.x, top: at.y, width: n.w, height: n.h, overflow: 'hidden', transform: n.rotation ? `rotate(${n.rotation}deg)` : undefined }}>{out}</div>;
 }
 
-function Rulers({ cam, size, sel, onStart }: { cam: { x: number; y: number; zoom: number }; size: { w: number; h: number }; sel: Box | null; onStart: (axis: 'x' | 'y', e: React.PointerEvent) => void }) {
+function Rulers({ st, size, sel, onStart }: { st: EditorCtx['store']; size: { w: number; h: number }; sel: Box | null; onStart: (axis: 'x' | 'y', e: React.PointerEvent) => void }) {
+  // its own subscription: rulers follow every frame of a pan without redrawing the canvas
+  const cam = useCamera(st);
   const steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
   const step = steps.find((s) => s * cam.zoom >= 60) ?? 10000;
   const ticks = (len: number, off: number) => {

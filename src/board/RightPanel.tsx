@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCameraValue } from './store';
 import { createPortal } from 'react-dom';
 import { SlidersHorizontal as AlSettingsIcon, TriangleAlert } from 'lucide-react';
 import { gridUI, useGridUI } from './gridui';
@@ -183,7 +184,6 @@ export function RightPanel({ ctx, onPresent }: { ctx: EditorCtx; onPresent: () =
   }, [pui.tab, pui.tabSeq]);
   const settled = useSettled(st.doc);
   const issues = useMemo(() => lint(settled, st.pageId), [settled, st.pageId]);
-  const zoom = Math.round(st.camera.zoom * 100);
   return (
     <aside className="flex w-[264px] shrink-0 flex-col border-l text-white" style={{ background: C.panel, borderColor: C.line }} onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3" style={{ borderColor: C.line }}>
@@ -204,14 +204,16 @@ export function RightPanel({ ctx, onPresent }: { ctx: EditorCtx; onPresent: () =
             {t === 'check' && issues.length > 0 && <span className="ml-1 rounded-full bg-[#F59E0B] px-1.5 text-[10px] font-semibold text-black">{issues.length}</span>}
           </button>
         ))}
-        <ZoomMenu ctx={ctx} zoom={zoom} />
+        <ZoomMenu ctx={ctx} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">{tab === 'design' ? <DesignTab ctx={ctx} /> : tab === 'check' ? <CheckTab ctx={ctx} issues={issues} /> : <PrototypeTab ctx={ctx} />}</div>
     </aside>
   );
 }
 
-function ZoomMenu({ ctx, zoom }: { ctx: EditorCtx; zoom: number }) {
+function ZoomMenu({ ctx }: { ctx: EditorCtx }) {
+  // its own subscription: a zoom re-renders this label, not the panel
+  const zoom = useCameraValue(ctx.store, (c) => Math.round(c.zoom * 100));
   const [open, setOpen] = useState(false);
   const items: [string, string][] = [
     ['view.zoomIn', 'Zoom in'],

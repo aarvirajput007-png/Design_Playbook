@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Draft, normalize } from './doc';
 import type { BoardDoc, Tool } from './types';
 
@@ -210,8 +210,16 @@ export function useBoardStore(initial: BoardDoc) {
   const [layerHover, setLayerHover] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const cams = useRef<Record<string, Camera>>({});
-  const [camera, setCameraState] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
-  const camRef = useRef(camera);
+  // The camera lives outside React state: a pan / zoom must not re-render the editor (layers list,
+  // properties panel…). Only what draws in screen space subscribes to it, through useCamera.
+  const camRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
+  const camShown = useRef<Camera>(camRef.current);
+  const camSubs = useRef(new Set<() => void>());
+  const subscribeCamera = useCallback((fn: () => void) => {
+    camSubs.current.add(fn);
+    return () => void camSubs.current.delete(fn);
+  }, []);
+  const getCamera = useCallback(() => camShown.current, []);
   const undoStack = useRef<Snap[]>([]);
   const redoStack = useRef<Snap[]>([]);
   const tx = useRef<Snap | null>(null);
@@ -250,7 +258,8 @@ export function useBoardStore(initial: BoardDoc) {
     if (camFrame.current) return;
     camFrame.current = requestAnimationFrame(() => {
       camFrame.current = 0;
-      setCameraState(camRef.current);
+      camShown.current = camRef.current;
+      camSubs.current.forEach((fn) => fn());
     });
   }, []);
 
@@ -474,9 +483,10 @@ export function useBoardStore(initial: BoardDoc) {
       setTool,
       editingText,
       setEditingText,
-      camera,
       camRef,
       setCamera,
+      subscribeCamera,
+      getCamera,
       cams,
       setPageId,
       edit,
@@ -494,8 +504,18 @@ export function useBoardStore(initial: BoardDoc) {
       canUndo: undoStack.current.length > 0,
       canRedo: redoStack.current.length > 0,
     }),
-    [doc, pageId, selection, setSelection, tool, editingText, camera, setCamera, setPageId, edit, begin, live, end, undo, redo, saveState, flush, view, setView, layerHover],
+    [doc, pageId, selection, setSelection, tool, editingText, setCamera, setPageId, edit, begin, live, end, undo, redo, saveState, flush, view, setView, layerHover],
   );
 }
 
 export type Store = ReturnType<typeof useBoardStore>;
+
+/** The camera as last drawn (at most once per screen frame). Subscribing re-renders only the caller. */
+export function useCamera(st: Pick<Store, 'subscribeCamera' | 'getCamera'>): Camera {
+  return useSyncExternalStore(st.subscribeCamera, st.getCamera);
+}
+
+/** One value derived from the camera (e.g. the zoom %); re-renders only when that value changes. */
+export function useCameraValue<T>(st: Pick<Store, 'subscribeCamera' | 'getCamera'>, pick: (c: Camera) => T): T {
+  return useSyncExternalStore(st.subscribeCamera, () => pick(st.getCamera()));
+}
