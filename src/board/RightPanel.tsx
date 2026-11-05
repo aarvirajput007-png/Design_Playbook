@@ -87,7 +87,7 @@ import { download, exportNode } from './exporter';
 import { fileToDataUrl } from './Canvas';
 import { AddBtn, C, HexField, IconBtn, NumField, RemoveBtn, Section, Seg, SegBtn, Select, Sub, Swatch, TextField } from './ui';
 import { gradientCss, smoothShadowLayers } from './render';
-import { isFrameish, stopsOf, type Align, type BNode, type Effect, type LayoutGuide, type Paint, type Sizing } from './types';
+import { isFrameish, stopsOf, type Align, type GridTrack, type BNode, type Effect, type LayoutGuide, type Paint, type Sizing } from './types';
 
 export const FONTS = ['Inter', 'Roboto', 'DM Sans', 'Space Grotesk', 'JetBrains Mono', 'Poppins', 'Playfair Display', 'IBM Plex Sans', 'Georgia', 'Helvetica', 'Arial', 'Times New Roman', 'system-ui'];
 const WEIGHTS = [
@@ -725,9 +725,59 @@ function MinMaxRow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
 }
 
 /** How this child sits in its auto-layout parent beyond Fill / Hug / Fixed: its own alignment and whether it shrinks. */
+/** Grid track sizes typed the way designers say them: "100 1fr 2fr", "hug 1fr". Empty means equal shares. */
+function TrackField({ label, tracks, count, onChange }: { label: string; tracks?: GridTrack[]; count: number; onChange: (t: GridTrack[] | undefined) => void }) {
+  const text = (tracks?.length ? tracks : Array.from({ length: count }, () => ({ type: 'FLEX' as const, value: 1 }))).map((t) => (t.type === 'FIXED' ? `${t.value}` : t.type === 'HUG' ? 'hug' : `${t.value}fr`)).join(' ');
+  const [v, setV] = useState(text);
+  useEffect(() => setV(text), [text]);
+  const commit = () => {
+    const parts = v.trim().split(/[\s,]+/).filter(Boolean);
+    const parsed: GridTrack[] = [];
+    for (const p of parts) {
+      const m = p.match(/^(\d*\.?\d+)(px|fr)?$/i);
+      if (/^(hug|auto)$/i.test(p)) parsed.push({ type: 'HUG', value: 0 });
+      else if (m) parsed.push(m[2]?.toLowerCase() === 'fr' ? { type: 'FLEX', value: parseFloat(m[1]) } : { type: 'FIXED', value: parseFloat(m[1]) });
+      else return setV(text);
+    }
+    if (!parsed.length) return setV(text);
+    onChange(parsed.every((t) => t.type === 'FLEX' && t.value === 1) && !tracks?.length ? (parsed.length === count ? undefined : parsed) : parsed);
+  };
+  return (
+    <label data-tracks={label} className="grid grid-cols-[56px_1fr] items-center gap-2 text-[11px] text-[#b3b3b3]" title="Sizes for each track: a number is fixed px, 1fr / 2fr share what is left, hug fits the content">
+      <span>{label}</span>
+      <input className="h-7 rounded-[5px] border border-transparent bg-[#383838] px-2 text-[11px] text-white outline-none hover:border-[#4a4a4a] focus:border-[#0D99FF]" value={v} onChange={(e) => setV(e.target.value)} onBlur={commit} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setV(text); }} />
+    </label>
+  );
+}
+
 function ChildFlow({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
   const ap = useApply(ctx, [n.id]);
   const parent = ctx.store.doc.nodes[n.parent];
+  // a child of a frame without auto layout (or placed absolutely): Figma's constraints
+  if (parent && isFrameish(parent) && (parent.layout === 'NONE' || n.absolute)) {
+    const c = n.constraints ?? { h: 'MIN' as const, v: 'MIN' as const };
+    const setC = (patch: Partial<NonNullable<BNode['constraints']>>) => {
+      const next = { ...c, ...patch };
+      ap.set({ constraints: next.h === 'MIN' && next.v === 'MIN' ? undefined : next });
+    };
+    return (
+      <div data-constraints className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+        <span>Horizontal</span>
+        <Select value={c.h} options={[{ value: 'MIN', label: 'Left' }, { value: 'MAX', label: 'Right' }, { value: 'STRETCH', label: 'Left & right' }, { value: 'CENTER', label: 'Center' }, { value: 'SCALE', label: 'Scale' }]} onChange={(v) => setC({ h: v })} />
+        <span>Vertical</span>
+        <Select value={c.v} options={[{ value: 'MIN', label: 'Top' }, { value: 'MAX', label: 'Bottom' }, { value: 'STRETCH', label: 'Top & bottom' }, { value: 'CENTER', label: 'Center' }, { value: 'SCALE', label: 'Scale' }]} onChange={(v) => setC({ v: v })} />
+      </div>
+    );
+  }
+  // a grid child: how many columns and rows it spans
+  if (parent && parent.layout === 'GRID' && !n.absolute) {
+    return (
+      <div data-grid-span className="grid grid-cols-2 gap-1.5">
+        <NumField label="↔" title="Column span" value={n.gridColSpan ?? 1} min={1} max={48} decimals={0} onChange={(v) => ap.set({ gridColSpan: Math.round(v) > 1 ? Math.round(v) : undefined })} />
+        <NumField label="↕" title="Row span" value={n.gridRowSpan ?? 1} min={1} max={48} decimals={0} onChange={(v) => ap.set({ gridRowSpan: Math.round(v) > 1 ? Math.round(v) : undefined })} />
+      </div>
+    );
+  }
   if (!parent || parent.layout === 'NONE' || parent.layout === 'GRID' || n.absolute) return null;
   const hz = parent.layout === 'H';
   const mainHug = hz ? n.sizeH === 'HUG' : n.sizeV === 'HUG';
@@ -795,6 +845,8 @@ function AutoLayoutControls({ ctx, n }: { ctx: EditorCtx; n: BNode }) {
                 <BindNum ctx={ctx} nodes={[n]} k="gap" label="↔" title="Column gap" value={n.gap} onChange={(v) => ap.setLive({ gap: v })} onCommit={ap.commit} />
                 <BindNum ctx={ctx} nodes={[n]} k="rowGap" label="↕" title="Row gap" value={n.rowGap ?? n.gap} onChange={(v) => ap.setLive({ rowGap: v })} onCommit={ap.commit} />
               </div>
+              <TrackField label="Columns" tracks={n.gridColSizes} count={n.gridCols ?? 2} onChange={(t) => ap.set({ gridColSizes: t, gridCols: t?.length ?? n.gridCols })} />
+              <TrackField label="Rows" tracks={n.gridRowSizes} count={n.gridRows ?? 1} onChange={(t) => ap.set({ gridRowSizes: t, ...(t ? { gridRows: t.length } : {}) })} />
             </>
           ) : (
             <>
@@ -2681,6 +2733,22 @@ function PrototypeTab({ ctx }: { ctx: EditorCtx }) {
           <ReactionEditor key={r.id} ctx={ctx} node={n} r={r} open={open === r.id} onOpen={() => setOpen(open === r.id ? null : r.id)} onChange={(nr) => write(reactions.map((x) => (x.id === r.id ? nr : x)))} onRemove={() => write(reactions.filter((x) => x.id !== r.id))} />
         ))}
       </Section>
+      {doc.nodes[n.parent]?.overflow && doc.nodes[n.parent].overflow !== 'NONE' && (
+        <Section title="Position when scrolling">
+          <div data-scroll-behavior className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
+            <span>Position</span>
+            <Select
+              value={n.scrollBehavior ?? 'SCROLLS'}
+              options={[
+                { value: 'SCROLLS', label: 'Scroll with parent' },
+                { value: 'FIXED', label: 'Fixed' },
+                { value: 'STICKY', label: 'Sticky' },
+              ]}
+              onChange={(v) => st.edit((d) => setProps(d, n.id, { scrollBehavior: v === 'SCROLLS' ? undefined : (v as 'FIXED' | 'STICKY') }))}
+            />
+          </div>
+        </Section>
+      )}
       {isFrameish(n) && (
         <Section title="Scroll behavior">
           <div className="proto-row grid grid-cols-[1fr_1.3fr] items-center gap-2 text-[11px] text-[#e6e6e6]">
