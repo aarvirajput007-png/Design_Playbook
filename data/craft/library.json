@@ -1,0 +1,2516 @@
+{
+ "version": 1,
+ "measured": "2026-11-06",
+ "method": "PIL pixel sampling (median of region for fills, darkest/AA-mean for text, run-length profiles for edges/heights, ink bbox for cap/x-height). Scripts: scratchpad craft/m.py, radius.py, build.py. AA mean = average of darkest 5–10% pixels, lighter than the true colour on small text.",
+ "images_dir": "data/projects/adunbox-reporting-copilot/wall/",
+ "products": {
+  "brightly": {
+   "file": "owner-brightly-attendance-table.png",
+   "owner": true,
+   "weight": 3,
+   "theme": "light, neutral grey (R=G=B)",
+   "scale": {
+    "value": 1.0,
+    "basis": "checkbox 16x16 img px, avatar 32 img px, body cap-height 9 / x-height 7 => Inter 13px. Image px = CSS px. (If read as a 14px-body build, multiply sizes by 1.08.)"
+   },
+   "surfaces": [
+    {
+     "what": "presentation backdrop (not product)",
+     "value": "#DADADA",
+     "region": [
+      0,
+      0,
+      59,
+      841
+     ]
+    },
+    {
+     "what": "page / sheet",
+     "value": "#FFFFFF",
+     "region": [
+      255,
+      105,
+      940,
+      20
+     ]
+    },
+    {
+     "what": "KPI card fill (tray tone, not white)",
+     "value": "#F8F8F8",
+     "region": [
+      312,
+      165,
+      150,
+      10
+     ],
+     "note": "ΔL* vs page = 2.4 — depth from a tone step, no shadow"
+    },
+    {
+     "what": "KPI card border",
+     "value": "#F1F1F1–#F4F4F4, 1px",
+     "region": [
+      270,
+      125,
+      201,
+      97
+     ]
+    },
+    {
+     "what": "table header fill",
+     "value": "#F3F3F3",
+     "region": [
+      600,
+      318,
+      100,
+      20
+     ],
+     "note": "ΔL* vs white = 4.2"
+    },
+    {
+     "what": "row divider",
+     "value": "#F1F1F1–#F4F4F4, 1px",
+     "region": [
+      720,
+      343,
+      1,
+      390
+     ]
+    },
+    {
+     "what": "table container border",
+     "value": "#F0F0F0–#F4F4F4, 1px",
+     "region": [
+      1110,
+      313,
+      12,
+      420
+     ]
+    },
+    {
+     "what": "sidebar active item fill",
+     "value": "#F5F5F5 (radius ~8, h 27)",
+     "region": [
+      70,
+      236,
+      173,
+      27
+     ]
+    }
+   ],
+   "elevation": [
+    {
+     "what": "KPI card bottom edge profile",
+     "value": "no falloff: #F8F8F8 -> 1px #F4F4F4 -> #FEFEFE within 2px => shadow none",
+     "region": [
+      380,
+      210,
+      1,
+      25
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "section title \"Attendance\"",
+     "value": {
+      "cap_img": 12,
+      "size_css": 16.5,
+      "weight": "600 (stem 3px at 16px)",
+      "color": "#0E0E0E darkest"
+     },
+     "region": [
+      268,
+      244,
+      90,
+      22
+     ]
+    },
+    {
+     "what": "KPI number",
+     "value": {
+      "cap_img": 17,
+      "size_css": 23,
+      "weight": "700 (stem 5px)",
+      "color": "#000000-ish near-black"
+     },
+     "region": [
+      283,
+      158,
+      40,
+      25
+     ]
+    },
+    {
+     "what": "KPI label",
+     "value": {
+      "cap_img": 10,
+      "size_css": 13,
+      "weight": 400,
+      "color": "#6A6A6A"
+     },
+     "region": [
+      283,
+      137,
+      90,
+      14
+     ]
+    },
+    {
+     "what": "delta line",
+     "value": {
+      "size_css": 12,
+      "color_pos": "#1F8F55 (AA mean #4E8E6A)",
+      "color_neg": "#D2454E (AA mean #B56970)",
+      "pattern": "triangle + signed % + muted \"Last 30 days\""
+     },
+     "region": [
+      285,
+      193,
+      160,
+      14
+     ]
+    },
+    {
+     "what": "table header",
+     "value": {
+      "cap_img": 9,
+      "size_css": 12.5,
+      "weight": 500,
+      "color": "#1F2024 (AA mean #37383D)"
+     },
+     "region": [
+      305,
+      320,
+      85,
+      14
+     ]
+    },
+    {
+     "what": "name (cell primary)",
+     "value": {
+      "cap_img": 9,
+      "x_img": 7,
+      "size_css": 13,
+      "weight": 500,
+      "color": "#08070D darkest"
+     },
+     "region": [
+      343,
+      352,
+      70,
+      14
+     ]
+    },
+    {
+     "what": "email (cell secondary)",
+     "value": {
+      "size_css": 12,
+      "color": "#676767"
+     },
+     "region": [
+      343,
+      368,
+      90,
+      14
+     ]
+    },
+    {
+     "what": "late time (meaning colour in a cell)",
+     "value": {
+      "color": "orange-red ~#E2552B / amber ~#E0A21B"
+     },
+     "region": [
+      477,
+      410,
+      230,
+      12
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "row pitch",
+     "value": {
+      "img": 48.3,
+      "css": 48
+     },
+     "region": [
+      720,
+      343,
+      1,
+      390
+     ],
+     "note": "dividers at 343, 391, 440, 491, 539, 587, 635, 684, 729"
+    },
+    {
+     "what": "header row height",
+     "value": {
+      "css": 30
+     },
+     "region": [
+      270,
+      314,
+      850,
+      30
+     ]
+    },
+    {
+     "what": "KPI card",
+     "value": {
+      "w": 201,
+      "h": 97,
+      "gap": 15,
+      "pad_left": 15,
+      "radius": "~10"
+     },
+     "region": [
+      270,
+      125,
+      851,
+      97
+     ]
+    },
+    {
+     "what": "table radius",
+     "value": {
+      "css": "8–10"
+     },
+     "region": [
+      270,
+      313,
+      30,
+      30
+     ]
+    },
+    {
+     "what": "toolbar row height (controls)",
+     "value": {
+      "css": 28
+     },
+     "region": [
+      755,
+      274,
+      366,
+      28
+     ]
+    },
+    {
+     "what": "cell left pad (container -> checkbox)",
+     "value": {
+      "css": 11
+     },
+     "region": [
+      270,
+      360,
+      30,
+      16
+     ]
+    },
+    {
+     "what": "avatar",
+     "value": {
+      "css": 32
+     },
+     "region": [
+      303,
+      350,
+      38,
+      36
+     ]
+    },
+    {
+     "what": "checkbox",
+     "value": {
+      "css": 16,
+      "border": "#E0E0E0",
+      "radius": 4
+     },
+     "region": [
+      278,
+      358,
+      22,
+      20
+     ]
+    },
+    {
+     "what": "app frame radius",
+     "value": {
+      "css": "~14–16"
+     },
+     "region": [
+      50,
+      55,
+      60,
+      40
+     ]
+    },
+    {
+     "what": "title -> toolbar -> table",
+     "value": {
+      "css": "248 cap -> 274 toolbar -> 313 table: 12 / 12 gaps"
+     },
+     "region": [
+      270,
+      244,
+      850,
+      70
+     ]
+    }
+   ],
+   "pills": [
+    {
+     "what": "On time",
+     "value": {
+      "fill": "#E2F6E7",
+      "text": "#1D804A (AA mean #5B9A74)",
+      "dot": "6px #1D804A",
+      "h": 18,
+      "w": 62,
+      "radius": "full",
+      "pad": "5 / 8"
+     },
+     "region": [
+      973,
+      358,
+      63,
+      19
+     ]
+    },
+    {
+     "what": "Late",
+     "value": {
+      "fill": "#FCEFEE",
+      "text": "#C2333C (AA mean #AC3D45)",
+      "dot": "6px red",
+      "h": 18,
+      "radius": "full"
+     },
+     "region": [
+      973,
+      407,
+      46,
+      19
+     ]
+    }
+   ],
+   "buttons": [
+    {
+     "what": "primary \"Add New Employee\"",
+     "value": {
+      "fill": "#2E2E36 graphite (not brand)",
+      "text": "#FFFFFF 12–13/500",
+      "h": 28,
+      "radius": "~6",
+      "icon": "+ 16"
+     },
+     "region": [
+      986,
+      274,
+      136,
+      28
+     ]
+    },
+    {
+     "what": "secondary Filter / Search",
+     "value": {
+      "fill": "#FFFFFF",
+      "border": "#EBEBEB 1px",
+      "h": 28,
+      "radius": "~6"
+     },
+     "region": [
+      755,
+      274,
+      220,
+      28
+     ]
+    },
+    {
+     "what": "pagination current",
+     "value": {
+      "fill": "#0F0F0F",
+      "size": 24
+     },
+     "region": [
+      886,
+      742,
+      26,
+      26
+     ]
+    }
+   ],
+   "in_row": [
+    {
+     "what": "clock-in/out mini timeline",
+     "value": {
+      "line": "1–2px #D3D3D3",
+      "end_dots": "5px #6D6D6D",
+      "segment_len": 18,
+      "label": "12px #6A6A6A duration between segments"
+     },
+     "region": [
+      535,
+      360,
+      115,
+      16
+     ]
+    }
+   ]
+  },
+  "taskory_tasks": {
+   "file": "owner-taskory-teams-tasks.png",
+   "owner": true,
+   "weight": 3,
+   "theme": "light, WARM greys (R>G>B by 2–5)",
+   "scale": {
+    "value": 1.0,
+    "basis": "body cap 9 / x 7 => 13px; buttons 26; image px = CSS px"
+   },
+   "surfaces": [
+    {
+     "what": "presentation backdrop",
+     "value": "#DEDDD8",
+     "region": [
+      5,
+      5,
+      30,
+      30
+     ]
+    },
+    {
+     "what": "shell / sidebar tray (warm)",
+     "value": "#F3F2F0",
+     "region": [
+      60,
+      400,
+      10,
+      10
+     ]
+    },
+    {
+     "what": "sheet (main content)",
+     "value": "#FFFFFF",
+     "region": [
+      700,
+      230,
+      30,
+      5
+     ],
+     "note": "sheet sits on shell; ΔL* shell->sheet = 4.5"
+    },
+    {
+     "what": "group tray (warm inset)",
+     "value": "#F8F7F5",
+     "region": [
+      700,
+      250,
+      30,
+      20
+     ],
+     "note": "table group wrapped in a tray; ΔL* = 2.7 below white"
+    },
+    {
+     "what": "table inside tray",
+     "value": "#FFFFFF",
+     "region": [
+      700,
+      330,
+      20,
+      3
+     ]
+    },
+    {
+     "what": "row divider",
+     "value": "#F5F5F5 1px",
+     "region": [
+      700,
+      357,
+      1,
+      4
+     ]
+    },
+    {
+     "what": "sidebar search fill",
+     "value": "#E7E6E4",
+     "region": [
+      64,
+      121,
+      177,
+      26
+     ]
+    },
+    {
+     "what": "sidebar active item",
+     "value": "#FFFFFF pill on #F3F2F0, border ~#E9E8E6",
+     "region": [
+      64,
+      271,
+      177,
+      26
+     ]
+    }
+   ],
+   "elevation": [
+    {
+     "what": "tray -> white table edge",
+     "value": "tone step + 1px #EDEDED hairline; no shadow",
+     "region": [
+      268,
+      241,
+      852,
+      245
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "page title \"Teams\"",
+     "value": {
+      "cap_img": 23,
+      "size_css": 32,
+      "weight": "400–500 (stem 3px at 32px = light/regular)",
+      "color": "#040404"
+     },
+     "region": [
+      266,
+      105,
+      100,
+      40
+     ],
+     "note": "BIG and LIGHT: size carries hierarchy, not weight"
+    },
+    {
+     "what": "breadcrumb",
+     "value": {
+      "size_css": 13,
+      "color": "#767877"
+     },
+     "region": [
+      266,
+      82,
+      45,
+      14
+     ]
+    },
+    {
+     "what": "section title \"All tasks\"",
+     "value": {
+      "cap_img": 13,
+      "size_css": 17,
+      "weight": 500,
+      "color": "#262626"
+     },
+     "region": [
+      266,
+      207,
+      64,
+      20
+     ]
+    },
+    {
+     "what": "group title",
+     "value": {
+      "size_css": 14,
+      "weight": 500
+     },
+     "region": [
+      276,
+      255,
+      110,
+      16
+     ]
+    },
+    {
+     "what": "table header",
+     "value": {
+      "size_css": 13,
+      "weight": 400,
+      "color": "#3A3A3A (AA mean #585858)"
+     },
+     "region": [
+      287,
+      295,
+      70,
+      16
+     ]
+    },
+    {
+     "what": "cell body",
+     "value": {
+      "cap_img": 9,
+      "x_img": 7,
+      "size_css": 13,
+      "weight": 400,
+      "color": "#292929 darkest"
+     },
+     "region": [
+      287,
+      332,
+      140,
+      18
+     ]
+    },
+    {
+     "what": "date cell (secondary)",
+     "value": {
+      "size_css": 13,
+      "color": "#4D4F4E darkest / AA #838685"
+     },
+     "region": [
+      728,
+      332,
+      130,
+      18
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "row pitch",
+     "value": {
+      "css": 38
+     },
+     "region": [
+      700,
+      322,
+      1,
+      154
+     ],
+     "note": "dividers 321, 359, 397, 435, 476"
+    },
+    {
+     "what": "header row",
+     "value": {
+      "css": 35
+     },
+     "region": [
+      278,
+      286,
+      832,
+      35
+     ]
+    },
+    {
+     "what": "tray padding",
+     "value": {
+      "css": "10 left/right, ~45 top (holds group title row)"
+     },
+     "region": [
+      268,
+      241,
+      852,
+      245
+     ]
+    },
+    {
+     "what": "tray radius",
+     "value": {
+      "css": "~10"
+     },
+     "region": [
+      262,
+      236,
+      40,
+      24
+     ]
+    },
+    {
+     "what": "inner table radius",
+     "value": {
+      "css": "~8"
+     },
+     "region": [
+      271,
+      281,
+      30,
+      22
+     ]
+    },
+    {
+     "what": "tray -> tray gap",
+     "value": {
+      "css": 12
+     },
+     "region": [
+      700,
+      485,
+      1,
+      14
+     ]
+    },
+    {
+     "what": "title -> tabs -> section",
+     "value": {
+      "css": "title cap 113, tabs 160–188, section 210: 24 / 22"
+     },
+     "region": [
+      266,
+      105,
+      860,
+      120
+     ]
+    },
+    {
+     "what": "tab underline",
+     "value": {
+      "css": "2px #636363, under active tab only"
+     },
+     "region": [
+      484,
+      186,
+      60,
+      3
+     ]
+    }
+   ],
+   "pills": [
+    {
+     "what": "High",
+     "value": {
+      "fill": "#FCEFF1",
+      "text": "#C2185B-ish rose (AA #AC818B)",
+      "h": 19,
+      "radius": "full",
+      "border": "1px tint"
+     },
+     "region": [
+      918,
+      331,
+      38,
+      19
+     ]
+    },
+    {
+     "what": "Medium",
+     "value": {
+      "fill": "#FFFBE6",
+      "text": "#B7791F amber (AA #C4AE83)",
+      "h": 19
+     },
+     "region": [
+      918,
+      407,
+      50,
+      19
+     ]
+    },
+    {
+     "what": "Low",
+     "value": {
+      "fill": "#FCF3FC",
+      "text": "#B04FBF violet (AA #C39FC7)",
+      "h": 19
+     },
+     "region": [
+      918,
+      445,
+      38,
+      19
+     ]
+    },
+    {
+     "what": "type chip Feature/Bug",
+     "value": {
+      "fill": "#FAFAFA",
+      "border": "#E6E6E6 1px",
+      "text": "#6B6B6B",
+      "icon": "12px",
+      "h": 21,
+      "radius": "full"
+     },
+     "region": [
+      620,
+      330,
+      57,
+      21
+     ]
+    }
+   ],
+   "buttons": [
+    {
+     "what": "primary New Member",
+     "value": {
+      "fill": "#343433 warm graphite",
+      "text": "#FFFFFF",
+      "h": 26,
+      "radius": 6,
+      "icon": 16
+     },
+     "region": [
+      823,
+      116,
+      104,
+      26
+     ]
+    },
+    {
+     "what": "secondary New Project",
+     "value": {
+      "fill": "#FFFFFF",
+      "border": "#E4E4E2 1px",
+      "h": 26,
+      "radius": 6
+     },
+     "region": [
+      931,
+      116,
+      99,
+      26
+     ]
+    },
+    {
+     "what": "search input",
+     "value": {
+      "h": 27,
+      "border": "#EAEAEA",
+      "kbd hint": "⌘F muted"
+     },
+     "region": [
+      943,
+      202,
+      177,
+      27
+     ]
+    }
+   ],
+   "in_row": [
+    {
+     "what": "progress",
+     "value": {
+      "track": "#EFF3F2",
+      "fill_ok": "#57B792",
+      "fill_warn": "#E77421",
+      "fill_bad": "#BD5070",
+      "h": 3,
+      "w": 47,
+      "radius": "full",
+      "label": "12px % left of bar"
+     },
+     "region": [
+      1030,
+      334,
+      75,
+      14
+     ]
+    },
+    {
+     "what": "avatar stack",
+     "value": {
+      "size": 18,
+      "overlap": "~-6",
+      "ring": "1px white"
+     },
+     "region": [
+      512,
+      330,
+      55,
+      20
+     ]
+    }
+   ]
+  },
+  "taskory_members": {
+   "file": "owner-taskory-teams-members.png",
+   "owner": true,
+   "weight": 3,
+   "theme": "light, warm",
+   "scale": {
+    "value": 1.0,
+    "basis": "same product as taskory_tasks"
+   },
+   "surfaces": [
+    {
+     "what": "backdrop",
+     "value": "#FAFAFA",
+     "region": [
+      20,
+      20,
+      20,
+      20
+     ]
+    },
+    {
+     "what": "shell/sidebar",
+     "value": "#F3F2F0",
+     "region": [
+      150,
+      600,
+      10,
+      10
+     ]
+    },
+    {
+     "what": "sheet + cards",
+     "value": "#FFFFFF",
+     "region": [
+      600,
+      160,
+      10,
+      5
+     ]
+    },
+    {
+     "what": "timeline bar fill",
+     "value": "#F9FAFC + 1px #E8E8E8",
+     "region": [
+      395,
+      700,
+      175,
+      16
+     ]
+    }
+   ],
+   "elevation": [
+    {
+     "what": "member card edge (right, y=380)",
+     "value": "1px #F3F3F3 border, then 4px #F7–FA halo ring: a \"bezel\" double outline instead of shadow",
+     "region": [
+      465,
+      380,
+      30,
+      1
+     ]
+    },
+    {
+     "what": "member card bottom",
+     "value": "same: 1px line + faint second ring 3–4px out; zero blur shadow",
+     "region": [
+      380,
+      448,
+      1,
+      24
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "name",
+     "value": {
+      "cap_img": 9,
+      "size_css": 13,
+      "weight": 500,
+      "color": "#1E1E1E (AA #4E4E4E)"
+     },
+     "region": [
+      293,
+      345,
+      90,
+      16
+     ]
+    },
+    {
+     "what": "role",
+     "value": {
+      "size_css": 11,
+      "color": "#9B9E9D"
+     },
+     "region": [
+      293,
+      364,
+      70,
+      12
+     ]
+    },
+    {
+     "what": "meta label (Department)",
+     "value": {
+      "size_css": 8,
+      "color": "#B7B8B7"
+     },
+     "region": [
+      293,
+      385,
+      40,
+      10
+     ],
+     "note": "too small for us; use 11–12"
+    },
+    {
+     "what": "section \"Members\"",
+     "value": {
+      "cap_img": 11,
+      "size_css": 15
+     },
+     "region": [
+      280,
+      264,
+      65,
+      18
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "card",
+     "value": {
+      "w": 188,
+      "h": 163,
+      "radius": "~10",
+      "pad": 10,
+      "gap": "~19 col / 14 row"
+     },
+     "region": [
+      284,
+      295,
+      188,
+      163
+     ]
+    }
+   ],
+   "pills": [
+    {
+     "what": "Remote",
+     "value": {
+      "fill": "#FDE6D8",
+      "text": "#D9895A"
+     },
+     "region": [
+      428,
+      307,
+      36,
+      14
+     ]
+    },
+    {
+     "what": "Active",
+     "value": {
+      "fill": "#DAE5D5",
+      "text": "#5E7A55"
+     },
+     "region": [
+      641,
+      307,
+      30,
+      14
+     ]
+    },
+    {
+     "what": "Part-time",
+     "value": {
+      "fill": "#CAE6FF",
+      "text": "#3D8CC4",
+      "h": 14,
+      "radius": "full"
+     },
+     "region": [
+      837,
+      307,
+      42,
+      14
+     ]
+    }
+   ]
+  },
+  "vercel_kpi": {
+   "file": "vercel-analytics-kpi-chart.png",
+   "weight": 1,
+   "theme": "light neutral",
+   "scale": {
+    "value": 1.63,
+    "basis": "Geist cap 0.71: label cap 17 img => 14px, axis cap 14 => 12px, dropdown 67 img => 40px button (Geist medium)"
+   },
+   "surfaces": [
+    {
+     "what": "page",
+     "value": "#F9F9F9",
+     "region": [
+      600,
+      20,
+      50,
+      50
+     ]
+    },
+    {
+     "what": "card",
+     "value": "#FFFFFF",
+     "region": [
+      1500,
+      360,
+      50,
+      30
+     ]
+    },
+    {
+     "what": "inactive KPI tab = page tone inside card",
+     "value": "#F9F9F9",
+     "region": [
+      1000,
+      200,
+      50,
+      50
+     ],
+     "note": "selected tab turns white + 2px #101010 underline"
+    },
+    {
+     "what": "card border",
+     "value": "#E5E5E5, 1px (2 img px)",
+     "region": [
+      33,
+      165,
+      2,
+      30
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "page title",
+     "value": {
+      "cap_img": 37,
+      "size_css": 32,
+      "weight": 600,
+      "color": "#0F0F0F",
+      "tracking": "tight (~-0.02em)"
+     },
+     "region": [
+      38,
+      22,
+      330,
+      50
+     ]
+    },
+    {
+     "what": "KPI number",
+     "value": {
+      "cap_img": 39,
+      "size_css": 34,
+      "weight": 600,
+      "color": "#0F0F0F"
+     },
+     "region": [
+      62,
+      240,
+      200,
+      50
+     ]
+    },
+    {
+     "what": "KPI label",
+     "value": {
+      "size_css": 14,
+      "weight": 500,
+      "color": "#545454"
+     },
+     "region": [
+      60,
+      190,
+      85,
+      30
+     ]
+    },
+    {
+     "what": "axis",
+     "value": {
+      "size_css": 12,
+      "color": "#7C7C7C"
+     },
+     "region": [
+      60,
+      410,
+      50,
+      30
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "control height",
+     "value": {
+      "css": 40,
+      "radius": "~6"
+     },
+     "region": [
+      1355,
+      40,
+      195,
+      68
+     ]
+    },
+    {
+     "what": "KPI strip height",
+     "value": {
+      "css": 100
+     },
+     "region": [
+      35,
+      163,
+      1935,
+      165
+     ]
+    },
+    {
+     "what": "active underline",
+     "value": {
+      "css": 2
+     },
+     "region": [
+      35,
+      323,
+      355,
+      5
+     ]
+    }
+   ],
+   "pills": [
+    {
+     "what": "delta +",
+     "value": {
+      "fill": "#DEF3E2",
+      "text": "#1A9F4E (AA #2AC468)",
+      "h": 28,
+      "radius": 6
+     },
+     "region": [
+      287,
+      244,
+      73,
+      45
+     ]
+    },
+    {
+     "what": "delta - (bounce up = bad)",
+     "value": {
+      "fill": "#F9D7D8",
+      "text": "#E91F27",
+      "h": 28,
+      "radius": 6
+     },
+     "region": [
+      944,
+      244,
+      73,
+      45
+     ]
+    }
+   ],
+   "in_row": [
+    {
+     "what": "chart line",
+     "value": {
+      "color": "#0065FF",
+      "w": "2px",
+      "forecast": "dashed"
+     },
+     "region": [
+      130,
+      420,
+      1800,
+      10
+     ]
+    },
+    {
+     "what": "chart area",
+     "value": {
+      "fill": "#D9E9FF solid, no gradient"
+     },
+     "region": [
+      1000,
+      800,
+      50,
+      50
+     ]
+    },
+    {
+     "what": "live dot",
+     "value": {
+      "color": "#27C365",
+      "size_css": 8
+     },
+     "region": [
+      225,
+      105,
+      20,
+      22
+     ]
+    }
+   ]
+  },
+  "vercel_ranked": {
+   "file": "vercel-analytics-ranked-panels.png",
+   "weight": 1,
+   "theme": "light neutral",
+   "scale": {
+    "value": 1.63,
+    "basis": "same capture set; value cap 17 => 14px, VISITORS cap 15 => 12px caps"
+   },
+   "surfaces": [
+    {
+     "what": "page",
+     "value": "#F9F9F9",
+     "region": [
+      1000,
+      300,
+      8,
+      8
+     ]
+    },
+    {
+     "what": "panel",
+     "value": "#FFFFFF",
+     "region": [
+      500,
+      110,
+      20,
+      10
+     ]
+    },
+    {
+     "what": "value bar fill (in-row)",
+     "value": "#F4F4F4–#F5F5F5",
+     "region": [
+      300,
+      160,
+      50,
+      10
+     ]
+    },
+    {
+     "what": "segmented tab active fill",
+     "value": "#F0F0F0",
+     "region": [
+      44,
+      44,
+      20,
+      50
+     ]
+    },
+    {
+     "what": "panel border",
+     "value": "#E4E4E4–#E8E8E8 1px",
+     "region": [
+      14,
+      176,
+      2,
+      1
+     ]
+    }
+   ],
+   "elevation": [
+    {
+     "what": "panel bottom edge profile",
+     "value": "1px #DEDEDE border + ~10 img (6 css) falloff #EB->#F7: ≈ 0 1px 3px rgba(0,0,0,.04)",
+     "region": [
+      500,
+      605,
+      1,
+      40
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "row label",
+     "value": {
+      "size_css": 14,
+      "weight": 400,
+      "color": "#171717"
+     },
+     "region": [
+      56,
+      165,
+      70,
+      26
+     ]
+    },
+    {
+     "what": "row value",
+     "value": {
+      "size_css": 14,
+      "weight": 600,
+      "color": "#0F0F0F",
+      "tabular": true
+     },
+     "region": [
+      893,
+      165,
+      60,
+      26
+     ]
+    },
+    {
+     "what": "column label VISITORS",
+     "value": {
+      "size_css": 12,
+      "case": "upper",
+      "weight": 500,
+      "color": "#555555"
+     },
+     "region": [
+      870,
+      60,
+      90,
+      20
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "bar height",
+     "value": {
+      "css": 32
+     },
+     "region": [
+      36,
+      151,
+      934,
+      52
+     ]
+    },
+    {
+     "what": "row pitch",
+     "value": {
+      "css": 40
+     },
+     "region": [
+      650,
+      151,
+      1,
+      118
+     ]
+    },
+    {
+     "what": "bar radius",
+     "value": {
+      "css": 6
+     },
+     "region": [
+      36,
+      151,
+      20,
+      52
+     ]
+    },
+    {
+     "what": "panel header height",
+     "value": {
+      "css": 72
+     },
+     "region": [
+      15,
+      10,
+      975,
+      120
+     ]
+    },
+    {
+     "what": "panel radius",
+     "value": {
+      "css": "~8–12"
+     },
+     "region": [
+      12,
+      10,
+      30,
+      12
+     ]
+    },
+    {
+     "what": "panel gap",
+     "value": {
+      "css": 16
+     },
+     "region": [
+      990,
+      10,
+      25,
+      600
+     ]
+    },
+    {
+     "what": "pill button View All",
+     "value": {
+      "css_h": 30,
+      "radius": "full",
+      "border": "#E4E4E4"
+     },
+     "region": [
+      390,
+      546,
+      152,
+      50
+     ]
+    }
+   ],
+   "in_row": [
+    {
+     "what": "ranked value bar",
+     "value": {
+      "fill": "#F5F5F5 on white, width = share of max, text sits on bar, value right-aligned outside",
+      "h": 32,
+      "radius": 6,
+      "fade": "last row fades to 40% to hint overflow"
+     },
+     "region": [
+      36,
+      150,
+      934,
+      450
+     ]
+    }
+   ]
+  },
+  "mercury_overview": {
+   "file": "mercury-transactions-overview.png",
+   "weight": 1,
+   "theme": "light, cool",
+   "scale": {
+    "value": 1.75,
+    "basis": "checkbox 30 img ≈ 16–17px; same zoom as bulk-edit capture (title cap 34 both)"
+   },
+   "surfaces": [
+    {
+     "what": "page/backdrop",
+     "value": "#F4F6FA cool",
+     "region": [
+      1000,
+      60,
+      50,
+      50
+     ]
+    },
+    {
+     "what": "app/sidebar/main",
+     "value": "#FEFEFE",
+     "region": [
+      1700,
+      300,
+      50,
+      30
+     ]
+    },
+    {
+     "what": "chart card border",
+     "value": "#F6F6F6 1px (barely there)",
+     "region": [
+      515,
+      650,
+      3,
+      1
+     ]
+    },
+    {
+     "what": "search field",
+     "value": "#FAFBFD + 1px #EAEAEA",
+     "region": [
+      536,
+      160,
+      930,
+      62
+     ]
+    },
+    {
+     "what": "nav active",
+     "value": "#F4F6FA (radius ~8)",
+     "region": [
+      155,
+      422,
+      320,
+      60
+     ]
+    },
+    {
+     "what": "row divider",
+     "value": "#F5F5F5–#F7F7F7 1px",
+     "region": [
+      1300,
+      790,
+      1,
+      310
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "page title",
+     "value": {
+      "cap_img": 34,
+      "size_css": 28,
+      "weight": 400,
+      "color": "#0F0F12"
+     },
+     "region": [
+      538,
+      255,
+      250,
+      45
+     ],
+     "note": "Light-weight large title again"
+    },
+    {
+     "what": "KPI",
+     "value": {
+      "cap_img": 39,
+      "size_css": 31,
+      "weight": 500,
+      "color": "#016D46 money green",
+      "cents": "superscript at ~55%"
+     },
+     "region": [
+      550,
+      540,
+      240,
+      50
+     ]
+    },
+    {
+     "what": "comparison",
+     "value": {
+      "size_css": 14,
+      "color": "#504F53"
+     },
+     "region": [
+      548,
+      600,
+      300,
+      30
+     ]
+    },
+    {
+     "what": "header",
+     "value": {
+      "size_css": 12,
+      "color": "#646365"
+     },
+     "region": [
+      590,
+      895,
+      80,
+      25
+     ]
+    },
+    {
+     "what": "body cell",
+     "value": {
+      "size_css": 14,
+      "color": "#1B1A1E"
+     },
+     "region": [
+      590,
+      960,
+      90,
+      30
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "row pitch",
+     "value": {
+      "css": 46
+     },
+     "region": [
+      1300,
+      935,
+      1,
+      165
+     ]
+    },
+    {
+     "what": "filter control",
+     "value": {
+      "css_h": 32,
+      "radius": 8
+     },
+     "region": [
+      536,
+      346,
+      230,
+      55
+     ]
+    }
+   ],
+   "pills": [
+    {
+     "what": "Pending",
+     "value": {
+      "fill": "#EEEFFF",
+      "text": "#3C3E4E",
+      "h": 20,
+      "radius": 4
+     },
+     "region": [
+      883,
+      959,
+      104,
+      35
+     ]
+    }
+   ],
+   "in_row": [
+    {
+     "what": "area chart",
+     "value": {
+      "in_line": "#0F6E4C 2px",
+      "in_fill": "gradient #E7F1EE -> #F6F9F8",
+      "out_line": "#C4366D",
+      "out_fill": "gradient #FAEDF9 -> white"
+     },
+     "region": [
+      1150,
+      540,
+      720,
+      240
+     ]
+    }
+   ]
+  },
+  "mercury_bulk": {
+   "file": "mercury-transactions-bulk-edit.png",
+   "weight": 1,
+   "theme": "light, cool lavender page",
+   "scale": {
+    "value": 1.75,
+    "basis": "checkbox 28 img => 16px"
+   },
+   "surfaces": [
+    {
+     "what": "page",
+     "value": "#EEECF4",
+     "region": [
+      1000,
+      100,
+      50,
+      50
+     ]
+    },
+    {
+     "what": "sheet",
+     "value": "#FFFFFF",
+     "region": [
+      1000,
+      300,
+      50,
+      20
+     ]
+    },
+    {
+     "what": "row divider",
+     "value": "#F5F5F5–#F8F8F8 1px",
+     "region": [
+      600,
+      488,
+      1,
+      2
+     ]
+    },
+    {
+     "what": "saved-view chip",
+     "value": "#EEF0FD",
+     "region": [
+      98,
+      346,
+      277,
+      55
+     ]
+    },
+    {
+     "what": "toast",
+     "value": "#1E1F29",
+     "region": [
+      691,
+      774,
+      617,
+      80
+     ]
+    }
+   ],
+   "elevation": [
+    {
+     "what": "sheet bottom shadow",
+     "value": "1px #DBDADD then 16 img (≈9 css) falloff to page: ≈ 0 2px 10px rgba(32,30,60,.06)",
+     "region": [
+      1600,
+      880,
+      1,
+      50
+     ]
+    },
+    {
+     "what": "sheet left edge",
+     "value": "~13 img falloff each side: blur ≈ 8, y-offset ≈ 2",
+     "region": [
+      30,
+      550,
+      30,
+      1
+     ]
+    },
+    {
+     "what": "floating bulk bar",
+     "value": "#D4D6DC at edge, 24 img (≈14 css) falloff: ≈ 0 6px 20px rgba(32,30,60,.12), radius full",
+     "region": [
+      1000,
+      1003,
+      1,
+      30
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "title",
+     "value": {
+      "cap_img": 34,
+      "size_css": 28,
+      "weight": 400,
+      "color": "#0A0A0C"
+     },
+     "region": [
+      100,
+      250,
+      260,
+      50
+     ]
+    },
+    {
+     "what": "cell",
+     "value": {
+      "cap_img": 17,
+      "size_css": 14,
+      "weight": 400,
+      "color": "#17171A"
+     },
+     "region": [
+      160,
+      510,
+      70,
+      30
+     ]
+    },
+    {
+     "what": "header",
+     "value": {
+      "cap_img": 14,
+      "size_css": 12,
+      "color": "#696A6D"
+     },
+     "region": [
+      160,
+      450,
+      50,
+      24
+     ]
+    },
+    {
+     "what": "money",
+     "value": {
+      "cents": "superscript, ~60% size, top-aligned",
+      "sign": "true minus −"
+     },
+     "region": [
+      795,
+      512,
+      90,
+      30
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "row pitch",
+     "value": {
+      "css": 42
+     },
+     "region": [
+      600,
+      489,
+      1,
+      300
+     ]
+    },
+    {
+     "what": "checkbox",
+     "value": {
+      "css": 16,
+      "fill": "#5367EB"
+     },
+     "region": [
+      111,
+      512,
+      28,
+      28
+     ]
+    },
+    {
+     "what": "avatar",
+     "value": {
+      "css": 24
+     },
+     "region": [
+      295,
+      504,
+      44,
+      44
+     ]
+    },
+    {
+     "what": "filter button",
+     "value": {
+      "css_h": 30,
+      "radius": 8,
+      "border": "#E8E8E8"
+     },
+     "region": [
+      416,
+      346,
+      145,
+      55
+     ]
+    },
+    {
+     "what": "sheet radius",
+     "value": {
+      "css": "~16"
+     },
+     "region": [
+      50,
+      203,
+      40,
+      40
+     ]
+    },
+    {
+     "what": "sheet pad",
+     "value": {
+      "css": 28
+     },
+     "region": [
+      50,
+      203,
+      60,
+      60
+     ]
+    }
+   ]
+  },
+  "datadog": {
+   "file": "datadog-bits-ai-beside-investigation.png",
+   "weight": 1,
+   "theme": "light",
+   "scale": {
+    "value": 1.0,
+    "basis": "1280 capture; title cap 13 => 18px; body cap 9 => 12–13px"
+   },
+   "surfaces": [
+    {
+     "what": "panel",
+     "value": "#FFFFFF",
+     "region": [
+      200,
+      300,
+      5,
+      5
+     ]
+    },
+    {
+     "what": "canvas",
+     "value": "#FBFBFE",
+     "region": [
+      600,
+      300,
+      20,
+      20
+     ]
+    },
+    {
+     "what": "user bubble",
+     "value": "#F0F1FB, radius ~6",
+     "region": [
+      76,
+      138,
+      280,
+      46
+     ]
+    },
+    {
+     "what": "entity chip",
+     "value": "#E8E8EC",
+     "region": [
+      100,
+      233,
+      55,
+      14
+     ]
+    },
+    {
+     "what": "composer",
+     "value": "#FFFFFF + 1px #E4E5E7, radius ~6",
+     "region": [
+      55,
+      600,
+      308,
+      80
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "title",
+     "value": {
+      "size_css": 18,
+      "weight": 500,
+      "color": "#101415"
+     },
+     "region": [
+      56,
+      44,
+      460,
+      20
+     ]
+    },
+    {
+     "what": "assistant body",
+     "value": {
+      "size_css": 12.5,
+      "line_height": 16,
+      "color": "#3B3C39 (AA #4C4D4A)",
+      "bold_lead_ins": true
+     },
+     "region": [
+      76,
+      230,
+      280,
+      60
+     ]
+    }
+   ],
+   "pills": [
+    {
+     "what": "Conclusive",
+     "value": {
+      "fill": "#D4F5DD",
+      "text": "#2E7A40",
+      "h": 20,
+      "radius": 4
+     },
+     "region": [
+      80,
+      18,
+      75,
+      20
+     ]
+    }
+   ]
+  },
+  "amplitude": {
+   "file": "amplitude-agent-deep-dive.png",
+   "weight": 1,
+   "theme": "light (marketing render)",
+   "scale": {
+    "value": 2.4,
+    "basis": "send button 86 img => 36px; body cap 26 => 15px"
+   },
+   "surfaces": [
+    {
+     "what": "panel",
+     "value": "#FFFFFF radius ~24 css",
+     "region": [
+      900,
+      1000,
+      20,
+      20
+     ]
+    },
+    {
+     "what": "user bubble",
+     "value": "#D5E8FF, text #092252, radius full",
+     "region": [
+      618,
+      195,
+      760,
+      82
+     ]
+    },
+    {
+     "what": "anchor chip",
+     "value": "#F3F5F7",
+     "region": [
+      1091,
+      89,
+      287,
+      82
+     ]
+    },
+    {
+     "what": "steps tray",
+     "value": "#F3F5F7",
+     "region": [
+      541,
+      592,
+      838,
+      350
+     ]
+    },
+    {
+     "what": "card border",
+     "value": "#DEDEE0 1px",
+     "region": [
+      539,
+      320,
+      2,
+      620
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "body",
+     "value": {
+      "size_css": 15,
+      "line_height": 24,
+      "color": "#3A3C44 (AA #5B5D64)"
+     },
+     "region": [
+      585,
+      465,
+      760,
+      90
+     ]
+    },
+    {
+     "what": "step rows",
+     "value": {
+      "size_css": 15,
+      "pitch_css": 35,
+      "check": "#8A8C93"
+     },
+     "region": [
+      585,
+      610,
+      600,
+      300
+     ]
+    }
+   ],
+   "in_row": [
+    {
+     "what": "working accent bar",
+     "value": {
+      "color": "#1F61EA",
+      "h_css": 2
+     },
+     "region": [
+      541,
+      426,
+      838,
+      7
+     ]
+    }
+   ],
+   "buttons": [
+    {
+     "what": "send",
+     "value": {
+      "fill": "#0053F1",
+      "size_css": 36,
+      "radius": "full"
+     },
+     "region": [
+      1251,
+      1229,
+      86,
+      86
+     ]
+    },
+    {
+     "what": "composer tools",
+     "value": {
+      "size_css": 34,
+      "border": "#DEDEE0",
+      "radius": 10
+     },
+     "region": [
+      584,
+      1230,
+      190,
+      84
+     ]
+    }
+   ]
+  },
+  "linear_agent": {
+   "file": "linear-agent-panel-beside-doc.png",
+   "weight": 0.5,
+   "theme": "dark — tone-step reference only",
+   "scale": {
+    "value": 1.55,
+    "basis": "doc body cap 17 img => 15px; panel body cap 14 => 13px"
+   },
+   "surfaces": [
+    {
+     "what": "outer frame",
+     "value": "#181717",
+     "region": [
+      140,
+      600,
+      4,
+      4
+     ]
+    },
+    {
+     "what": "document",
+     "value": "#1E1E1F",
+     "region": [
+      700,
+      1000,
+      20,
+      20
+     ]
+    },
+    {
+     "what": "agent pane (one step darker)",
+     "value": "#151516",
+     "region": [
+      1580,
+      950,
+      20,
+      20
+     ]
+    },
+    {
+     "what": "chips",
+     "value": "#242426 (+1 step)",
+     "region": [
+      230,
+      370,
+      30,
+      10
+     ]
+    },
+    {
+     "what": "primary",
+     "value": "#606ACC",
+     "region": [
+      1147,
+      1116,
+      140,
+      36
+     ]
+    }
+   ],
+   "elevation": [
+    {
+     "what": "doc|pane seam",
+     "value": "1px #262627 hairline, no shadow; pane ΔL ≈ -2.5 below doc",
+     "region": [
+      1290,
+      700,
+      50,
+      1
+     ]
+    }
+   ],
+   "type": [
+    {
+     "what": "doc title",
+     "value": {
+      "size_css": 22,
+      "weight": 500
+     },
+     "region": [
+      168,
+      278,
+      350,
+      35
+     ]
+    },
+    {
+     "what": "doc body",
+     "value": {
+      "size_css": 15
+     },
+     "region": [
+      168,
+      585,
+      1100,
+      50
+     ]
+    },
+    {
+     "what": "pane body",
+     "value": {
+      "size_css": 13,
+      "note": "agent pane is one step smaller than the canvas"
+     },
+     "region": [
+      1330,
+      528,
+      510,
+      110
+     ]
+    }
+   ]
+  },
+  "linear_insights": {
+   "file": "linear-insights-chart-table.png",
+   "weight": 0.5,
+   "theme": "dark",
+   "scale": {
+    "value": 1.45,
+    "basis": "cell cap 14 img => 13px"
+   },
+   "surfaces": [
+    {
+     "what": "canvas",
+     "value": "#1F2023",
+     "region": [
+      800,
+      500,
+      10,
+      10
+     ]
+    },
+    {
+     "what": "side rail",
+     "value": "#222325",
+     "region": [
+      1600,
+      900,
+      10,
+      10
+     ]
+    },
+    {
+     "what": "row stripe alt",
+     "value": "#222325 vs #1F1F23 (zebra ΔL ≈ 1)",
+     "region": [
+      300,
+      791,
+      1,
+      260
+     ]
+    }
+   ],
+   "rhythm": [
+    {
+     "what": "row pitch",
+     "value": {
+      "css": 36
+     },
+     "region": [
+      300,
+      842,
+      1,
+      210
+     ]
+    }
+   ]
+  },
+  "mercury_log": {
+   "file": "mercury-agent-activity-log.png",
+   "weight": 0.3,
+   "theme": "dark",
+   "scale": {
+    "value": null,
+    "basis": "not measured beyond surfaces (dark, layout reference only)"
+   },
+   "surfaces": [
+    {
+     "what": "page",
+     "value": "#1D1B26",
+     "region": [
+      100,
+      100,
+      10,
+      10
+     ]
+    },
+    {
+     "what": "panel",
+     "value": "#23232E",
+     "region": [
+      1000,
+      560,
+      10,
+      10
+     ]
+    }
+   ]
+  },
+  "mercury_approve": {
+   "file": "mercury-agent-approve-transfer.png",
+   "weight": 0.3,
+   "theme": "dark mobile",
+   "scale": {
+    "value": null,
+    "basis": "mobile, layout reference only"
+   }
+  },
+  "linear_edit_review": {
+   "file": "linear-agent-edit-review-restore.png",
+   "weight": 0.3,
+   "theme": "dark",
+   "scale": {
+    "value": null,
+    "basis": "not measured (dark, copy/behaviour reference)"
+   }
+  }
+ },
+ "consensus": {
+  "how_to_read": "Owner refs (Brightly, Taskory) weigh 3x. CSS px. Ranges are what premium products share; \"owner\" is where the owner refs sit inside the range.",
+  "surfaces": {
+   "levels_min": 3,
+   "pattern": "shell/tray (tinted) -> sheet (white) -> inset tray (tinted) -> white table/card",
+   "tray_vs_white_dL": "ΔL* 2.1–2.7 (Brightly #F8F8F8 2.4, Taskory #F8F7F5 2.7, Vercel #F9F9F9 2.1)",
+   "shell_vs_white_dL": "ΔL* 3.2–6.2 (Taskory #F3F2F0 4.5, Mercury #F4F6FA 3.2, #EEECF4 6.2)",
+   "table_header_fill_dL": "ΔL* 0–4.2 (Brightly #F3F3F3 4.2; Mercury/Taskory none: header on white)",
+   "temperature": "owner refs: neutral (Brightly) and warm (Taskory); Mercury cool. None use a blue-grey slate as a page.",
+   "hover_selected": "hover = tray tone (#F5–F8); selected = brand tint (Mercury #EEF0FD) or white-on-tray (Taskory sidebar)"
+  },
+  "borders": {
+   "hairline_hex": "#EDEDED–#F4F4F4 on white (≈ rgba(0,0,0,.05–.07)); Vercel #E5E5E5 (≈.10) is the darkest",
+   "width": 1,
+   "row_divider": "#F1F1F1–#F7F7F7 (≈ rgba(0,0,0,.04–.06))"
+  },
+  "elevation": {
+   "resting_card": "none — tone step + hairline (Brightly, Taskory, Mercury overview, Linear)",
+   "raised_sheet": "0 1px 3px rgba(0,0,0,.04) (Vercel) to 0 2px 10px rgba(32,30,60,.06) (Mercury)",
+   "floating_bar_popover": "0 6px 20px rgba(32,30,60,.12) (Mercury bulk bar) + 1px border",
+   "bezel": "Taskory cards: 1px border + 3–4px faint outer ring instead of shadow"
+  },
+  "type": {
+   "page_title": "28–32px, weight 400–600; owner + Mercury use LIGHT/REGULAR at 28–32 (size carries hierarchy); Vercel 32/600",
+   "section_title": "15–18px / 500–600",
+   "kpi_number": "23–34px / 500–700 (owner 23/700; Mercury 31/500; Vercel 34/600)",
+   "body_cell": "13–14px / 400–500",
+   "secondary_cell": "12–13px muted (#676767–#838685)",
+   "header": "12–13px / 400–500, mid-grey, sentence case (uppercase only for a single column label, Vercel)",
+   "meta": "11–12px",
+   "largest_to_body_ratio": "2.3–2.5x (32/13, 28/14, 32/14)"
+  },
+  "rhythm": {
+   "row_height": "38–48 (owner 38 & 48; Mercury 42–46; Vercel 40; Linear 36). Two-line identity rows 48; single-line 38–42.",
+   "header_row": "30–36",
+   "control_height": "26–32 owner, 32–40 others (Brightly 28, Taskory 26, Mercury 30–32, Vercel 40)",
+   "card_radius": "10–16 (Brightly 10, Taskory 10, Mercury sheet 16, Amplitude 24 marketing); app frame 14–16",
+   "button_radius": "6–8 (pills full)",
+   "kpi_card": "w ~200, h ~97, pad 15, gap 15–16",
+   "gaps": "card gap 12–16; section gaps 12–24",
+   "avatar": "24–32 (18 in stacks)",
+   "cell_pad_x": "10–16"
+  },
+  "pills": {
+   "height": "18–22 (owner 18–19; Vercel badge 28 is a KPI badge)",
+   "radius": "full (owner), 4–6 (Mercury, Datadog, Vercel)",
+   "fill_lightness": "L 94–97 tint of the meaning hue",
+   "text": "same hue at L 35–50",
+   "dot": "6px, optional (Brightly uses it)",
+   "count": "owner uses 2–4 meaning colours per table"
+  },
+  "buttons": {
+   "primary": "owner refs: graphite/near-black (#2E2E36, #343433) h 26–28 r 6; others use brand (#0053F1 Amplitude, #606ACC Linear)",
+   "secondary": "white + 1px #E4E4E2–#EBEBEB, same height and radius"
+  },
+  "in_row_visuals": {
+   "progress": "h 3 track #EFF3F2, w ~47, % label 12px left (Taskory)",
+   "timeline": "1–2px #D3D3D3 line with 5px end dots (Brightly)",
+   "value_bar": "full-row bar #F5F5F5, h 32, r 6, width = share (Vercel)"
+  },
+  "colour_count": "owner screens: 1 neutral ramp + graphite primary + 2–4 status hues; no brand colour on chrome"
+ },
+ "caveats": [
+  "Owner shots are Dribbble-style 1200px renders with JPEG noise: hexes ±2, pill text colours oversaturated by compression; scale assumed 1.0 from checkbox/avatar anchors.",
+  "wall.json says Brightly rows are 56px — measured 48 (row pitch 48.3 img px at checkbox=16 scale).",
+  "Dark products (Linear, Mercury agent) used for tone-step logic only, not hexes."
+ ]
+}
