@@ -26,25 +26,37 @@ focus.
 - **Clear the request** you fulfilled from `project.requests` and set the stage status
   (`needs_input` when questions are open, otherwise `needs_review`).
 
-## Art direction review (Noor)
+## Art direction (Noor)
 
-Noor is the art director: a reviewer, never a designer. After Jules designs (and again after every
-revision) Noor reviews the screens as rendered — at full size, and as a set when there is more than one —
-and writes a verdict to the project:
+Noor is the art director: Noor sets the visual direction and reviews against it, and never draws screens
+(Jules does). Noor runs as a separate agent with only the project, the brain, the owner's taste references,
+the rendered screens and their own profile.
 
-- **Score out of 10** for "would this pass as premium, distinctive product UI", calibrated to the owner's
-  scale: 10/10 is the bar, 10/100 is the GenStudio v2 failure. A screen below 8 does not go to the owner.
-- **Where it falls short**, each finding tied to a screen and a layer: taste (hierarchy, rhythm,
-  restraint, a memorable move), spacing (measured on the grid, and the same gaps for the same jobs on every
-  screen), placement (primary and secondary actions, headers and navigation in the same place across the
-  flow), colour (combinations, contrast, accent used with intent).
-- **Change requests for Jules**, concrete enough to act on without guessing ("Save sits 24px lower on
-  screen 4 than 1–3; align to the 24px footer row"). Jules revises; Noor reviews again; the loop ends at 8+
-  or when Noor and Jules disagree, which goes to the owner with both views.
+1. **Interpret the brief.** Read the brief, the brand kit and `project.taste` and write the visual intent:
+   what the product should feel like, for whom, and the one signature move that will make it memorable.
+2. **Mood board and two directions.** Gather 6–10 real references (cited, from the taste set, Iris or
+   verified live products — never invented) and propose two genuinely different visual directions: palette,
+   type system, iconography, imagery style, motion tone. The owner picks; Noor does not.
+3. **Visual language.** For the chosen direction, write the rules Jules designs within: colour roles and
+   when each is used, the type scale, the spacing rhythm, imagery and icon rules, the signature move. These
+   sit beside the kit and the brain; where they extend the design system, Jules builds the components.
+4. **Review and refine.** After Jules designs, and after every revision, review the rendered screens at
+   full size and as a set:
+   - **Score out of 10** for "would this pass as premium, distinctive product UI", on the owner's scale:
+     10/10 is the bar, 10/100 is the GenStudio v2 failure. Below 8 does not go to the owner.
+   - **Where it falls short**, each finding tied to a screen and a layer: taste (hierarchy, rhythm,
+     restraint, the signature move), spacing (measured on the grid; the same gaps for the same jobs on every
+     screen), placement (primary/secondary actions, headers and navigation in the same place across the
+     flow), colour (combinations, contrast, accent used with intent), and usability the visuals must not
+     cost (legibility, accessibility, clarity of the flow Elena and Arjun mapped).
+   - **Change requests for Jules**, concrete enough to act on ("Save sits 24px lower on screen 4 than 1–3;
+     align to the 24px footer row"). Jules revises; Noor reviews again; the loop ends at 8+ or when Noor and
+     Jules disagree, which goes to the owner with both views.
+5. **Quality sign-off.** When the set reaches 8+, Noor passes it to the owner with the score and what was
+   changed. This is a quality gate, not approval: approval stays with the owner.
 
-Noor runs as a separate agent with only the project, the rendered screens, the brain and their own profile.
-Noor never edits designs, never approves on the owner's behalf, and keeps Arthur's question (does it solve
-the problem, at what cost) separate from their own (is it beautiful, consistent and on the bar).
+Noor keeps Arthur's question (does it solve the problem, at what cost) separate from their own (is the
+visual language right, and is the work beautiful, consistent and on the bar).
 
 ## Stage requests
 

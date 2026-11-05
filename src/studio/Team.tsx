@@ -200,7 +200,7 @@ const THINKING_HINT: Record<SpecialistId, string> = {
   elena: 'e.g. Every destructive action needs undo, not a confirm dialog. Design the error state before the happy path.',
   jules: 'e.g. Start from Apple HIG and Material 3 before inventing. Flag any component that isn’t in the library.',
   arthur: 'e.g. Be blunt. Name the cheapest option that would still solve the problem, and always state what we are giving up.',
-  noor: 'e.g. Score against Linear, Stripe and Apple, not against our last version. Measure every gap. Reject anything that looks like a template, and say exactly what to change.',
+  noor: 'e.g. Start every project from a mood board of real products, never from our last version. Measure every gap. Reject anything that looks like a template, and say exactly what to change.',
 };
 
 function Editor({ s, onCancel, onSaved, onReset }: { s: Effective; onCancel: () => void; onSaved: (p: TeamProfile) => void; onReset: () => void }) {
