@@ -7,7 +7,8 @@ const palettes=[
  {skin:0xb97c50,hair:0x29201b,shirt:0x46799f,pants:0xb9a079,shoe:0x644b34,kind:'beard'},
  {skin:0xc28c60,hair:0x29211d,shirt:0xc39c43,pants:0x373b36,shoe:0xf1e9dc,kind:'bun'},
  {skin:0xf0c5a0,hair:0xb96b33,shirt:0xece7da,pants:0x66849a,shoe:0xf0ece1,kind:'bob'},
- {skin:0xd7ad90,hair:0xd1d1c7,shirt:0x35455a,pants:0xb5a183,shoe:0x6e523b,kind:'senior'}
+ {skin:0xd7ad90,hair:0xd1d1c7,shirt:0x35455a,pants:0xb5a183,shoe:0x6e523b,kind:'senior'},
+ {skin:0xc58a63,hair:0x161214,shirt:0x2a2c30,pants:0x8c6f5c,shoe:0xf2ead8,kind:'bob',earring:0xf2d06b}
 ];
 const mat=(color,extra={})=>new T.MeshLambertMaterial({color,flatShading:true,...extra});
 const materials=new Map();function material(c){if(!materials.has(c))materials.set(c,mat(c));return materials.get(c)}
@@ -92,6 +93,7 @@ function makeCharacter(index){const p=palettes[index],root=new T.Group(),body=jo
  if(p.kind==='bob'){for(const side of [-1,1])for(let n=0;n<3;n++)ball(head,0xbd895c,[side*(.15+n*.025),-.09,.235],[.007,.008,.006],curl)}
  if(p.kind==='senior')for(const side of [-1,1])line(head,0xac8d78,[[side*.20,-.04,.207],[side*.24,-.06,.18]],.005);
  hair(head,p);
+ if(p.earring)ball(head,p.earring,[.315,-.13,.02],[.04,.04,.04]);
  const arms=[-1,1].map(side=>({side,upper:segment(body,p.shirt,.09,.11),lower:segment(body,index===5?p.shirt:p.skin,.065,.08),hand:ball(body,p.skin,[side*.37,-.10,0],[.069,.09,.065])}));
  const legs=[-1,1].map(side=>({side,upper:segment(root,p.pants,index===4?.135:.105,index===4?.15:.13),lower:segment(root,p.pants,index===4?.14:.09,index===4?.135:.105),shoe:joint(root,[side*.14,.10,0])}));
  legs.forEach(l=>{cube(l.shoe,p.shoe,[0,-.015,.07],[.23,.12,.37]);cube(l.shoe,index===2||index===5?0x473b2e:0xddd9ce,[0,-.075,.07],[.24,.045,.39]);cube(l.shoe,index===2||index===5?p.shoe:0xe6e1d7,[0,.035,.015],[.18,.06,.22])});

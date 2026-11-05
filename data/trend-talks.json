@@ -1,0 +1,135 @@
+{
+  "talks": [
+    {
+      "id": "tt-liquid-glass",
+      "date": "2026-11-05T12:00:00.000Z",
+      "topic": "Apple's Liquid Glass, a year on",
+      "question": "Who copied it well, who didn't, and why — and should our clients follow it?",
+      "sources": [
+        {
+          "title": "Apple introduces a delightful and elegant new software design",
+          "link": "https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/",
+          "source": "Apple Newsroom"
+        },
+        {
+          "title": "Liquid Glass Is Cracked, and Usability Suffers in iOS 26 (Raluca Budiu, 10 Oct 2025)",
+          "link": "https://www.nngroup.com/articles/liquid-glass/",
+          "source": "Nielsen Norman Group"
+        },
+        {
+          "title": "How to adjust the Liquid Glass effect in iOS 26.1",
+          "link": "https://www.engadget.com/mobile/smartphones/how-to-adjust-the-liquid-glass-effect-in-ios-261-203634681.html",
+          "source": "Engadget"
+        },
+        {
+          "title": "Apple spotlights third-party apps adopting Liquid Glass in iOS 26 and more",
+          "link": "https://9to5mac.com/2025/11/06/apple-spotlights-third-party-apps-adopting-liquid-glass-in-ios-26-and-more/",
+          "source": "9to5Mac"
+        },
+        {
+          "title": "Google leaks the reason and process behind their new Material 3 Expressive design language",
+          "link": "https://chromeunboxed.com/google-leaks-the-reason-and-process-behind-their-new-material-3-expressive-design-language",
+          "source": "Chrome Unboxed"
+        },
+        {
+          "title": "Materials – Human Interface Guidelines",
+          "link": "https://developer.apple.com/design/human-interface-guidelines/materials",
+          "source": "Apple"
+        },
+        {
+          "title": "Tab bars – Human Interface Guidelines",
+          "link": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+          "source": "Apple"
+        },
+        {
+          "title": "My Beef with the iOS 26 Tab Bar",
+          "link": "https://ryanwesley.com/ios-26-tab-bar-beef",
+          "source": "Ryan Wesley (blog)"
+        },
+        {
+          "title": "Meet Liquid Glass (WWDC25 session 219)",
+          "link": "https://developer.apple.com/videos/play/wwdc2025/219/",
+          "source": "Apple Developer"
+        },
+        {
+          "title": "CSS properties for Glass effect (Figmate reply)",
+          "link": "https://forum.figma.com/ask-the-community-7/css-properties-for-glass-effect-58653",
+          "source": "Figma Community Forum"
+        },
+        {
+          "title": "prefers-reduced-transparency",
+          "link": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency",
+          "source": "MDN Web Docs"
+        },
+        {
+          "title": "Color – Human Interface Guidelines (Liquid Glass color)",
+          "link": "https://developer.apple.com/design/human-interface-guidelines/color",
+          "source": "Apple Developer"
+        },
+        {
+          "title": "Adopting Liquid Glass",
+          "link": "https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass",
+          "source": "Apple Developer"
+        },
+        {
+          "title": "Liquid Glass turns one: still squinting",
+          "link": "https://nativefirst.pages.dev/blog/liquid-glass-turns-one-still-squinting-ios-27-wwdc-2026",
+          "source": "NativeFirst"
+        },
+        {
+          "title": "Neumorphism: a trend that is already over",
+          "link": "https://www.useberry.com/blog/neumorphism-a-trend-that-is-already-over/",
+          "source": "Useberry"
+        }
+      ],
+      "voices": [
+        {
+          "who": "maya",
+          "said": "When a client asks for 'the iOS glass', they usually mean they want to look current. Apple's actual brief was a control layer that steps aside so content gets more focus. Before anyone touches blur, we should pin down which of those two the client wants, and whether body text can stay readable over live headlines and charts."
+        },
+        {
+          "who": "kai",
+          "said": "What's proven: Apple shipped a Clear/Tinted Liquid Glass toggle in iOS 26.1 because people couldn't read text on glass. NN/g's critique is an expert review with no user test. Google has the actual test data, and it backs bold, findable controls rather than glass."
+        },
+        {
+          "who": "arjun",
+          "said": "Liquid Glass isn't a skin, it's a new layer. The tab bar floats over content and shrinks as you scroll, and search becomes its own tab. On a Moneycontrol watchlist that means the last rows sit under glass. Before copying it, count which rows and actions get covered."
+        },
+        {
+          "who": "elena",
+          "said": "Copycats took the blur and skipped the behaviour. In Apple's own session, glass lifts only when you touch it, then goes quiet again, and it automatically turns frostier under Reduce Transparency and loses its elastic motion under Reduce Motion. NN/g's complaint is the opposite case: motion for its own sake."
+        },
+        {
+          "who": "jules",
+          "said": "If a client wants glass, it should be one effect token used only on nav, sheets and floating controls, never on content. Every surface also needs an opaque fallback with tested contrast, because Figma's Glass doesn't export to CSS and the reduced-transparency media query is still experimental."
+        },
+        {
+          "who": "noor",
+          "said": "Apple's own guidance is the giveaway: glass has no colour, so the brand lives in the content, not the chrome. Glass everywhere is just the neumorphism mistake again. For Moneycontrol, the numbers and red/green are the signature; glass stays at controls only."
+        },
+        {
+          "who": "arthur",
+          "said": "The look is cheap to copy and expensive to keep: every glass surface brings an opaque fallback, a contrast test over live content, an overlap audit and hand-built CSS. On Moneycontrol, where the numbers are the product, few surfaces earn that cost."
+        }
+      ],
+      "takeaways": [
+        "Apple's own HIG and Newsroom limit Liquid Glass to a separate controls and navigation layer that steps back so content gets the focus. Glass on content cards, or a tab slot used for an action, breaks the structure the effect depends on (Arjun, Maya, Noor).",
+        "Legibility is the proven cost, not just an opinion. NN/g found that translucent, moving controls over busy backgrounds hide content and lower contrast, and Apple added a Tinted option in iOS 26.1 that 'increases opacity and adds more contrast' (Maya, Kai, Arjun; note that NN/g is an expert review, not a user test).",
+        "The parts worth copying are behaviours, not blur. In WWDC25 session 219, glass becomes active only on touch, morphs between states, goes frostier under Reduce Transparency and drops elastic motion under Reduce Motion. Motion with no state change behind it is the failure NN/g describes (Elena).",
+        "Glass has 'no inherent color' (HIG), so brand identity has to live in the content layer. For Moneycontrol that means the numbers and the red/green, not the chrome (Noor).",
+        "Glass doesn't carry over from design to build. Figma's Dev Mode generates no CSS for Glass, backdrop-filter covers only the frost, and prefers-reduced-transparency is still experimental. Without a single documented token and an opaque fallback, every screen ends up with its own version (Jules)."
+      ],
+      "tryNext": [
+        "Scope: the brief names the components the material applies to, which can only be nav bars, sheets and floating controls. Maximum 2 glass elements per screen, never behind prices, headlines or charts. A search of the Figma file must find no glass outside those components.",
+        "Contrast: screenshot every text-bearing glass element over our three busiest real backgrounds (a red/green market chart or ticker list, a photo-led news hero, a live TV frame), with Reduce Transparency both off and on. Every case needs text contrast of at least 4.5:1, including against the opaque fallback colour. Any element that fails ships solid.",
+        "Overlap audit for dense screens (watchlist, news feed): scroll to the bottom and to mid-list, and record which rows, prices or tap targets sit under the floating bar in both its full and shrunk states, again with Reduce Transparency on. Every tab must be a place to go, not an action. Ship only if nothing that matters stays covered.",
+        "Build: glass ships as one named Figma effect style plus one CSS class (backdrop-filter, a semi-transparent background, and an opaque version under @media (prefers-reduced-transparency: reduce)). Each control gets a state table covering rest, touch, scrolled under content, Reduce Transparency (solid) and Reduce Motion (no morph or elastic motion). Cut any animation that has no state change behind it.",
+        "Brand check at review: replace all glass with flat fills. If the screen is no longer recognisably the client's brand, Arthur sends it back."
+      ],
+      "verdict": "adapt",
+      "verdictWhy": "The layer discipline and accessibility behaviours carry over to Network18's dense, live content, but the translucent look itself only passes where it covers no prices, headlines or charts and survives the contrast and overlap tests above, so it is adapted rather than adopted.",
+      "gaps": "Nobody verified which specific companies copied Liquid Glass well or badly. The only named example is Crumbl, taken second-hand from Apple's own spotlight via 9to5Mac. The usability evidence is an NN/g expert review, not a user test, and the Google test data comes from a leaked report. Nobody measured contrast or overlap on an actual Moneycontrol or News18 screen."
+    }
+  ],
+  "requests": []
+}

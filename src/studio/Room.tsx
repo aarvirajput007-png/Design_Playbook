@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Armchair, Footprints, MessagesSquare, Pause, Play, UsersRound } from 'lucide-react';
-import { SPECIALISTS as ALL_SPECIALISTS, STAGES, type Project, type StageId } from './types';
-
-/** the 3D studio has six desks: the six who make the work; Noor, the art director, reviews from outside the room */
-const SPECIALISTS = ALL_SPECIALISTS.filter((s) => s.id !== 'noor');
+import { Armchair, Footprints, MessagesSquare, Pause, Play, TrendingUp, UsersRound } from 'lucide-react';
+import { SPECIALISTS, STAGES, type Project, type StageId } from './types';
 import { Avatar } from './Avatar';
 import { TeamDialog } from './Team';
+import { TrendTalksDialog, useTrendTalks } from './TrendTalks';
 
 /** The public room module (public/forma/room.js); loaded at runtime, so typed here by hand. */
 interface RoomApi {
@@ -56,7 +54,7 @@ function stateFor(p: Project, i: number): { label: string; busy: boolean; bubble
 }
 
 /**
- * Forma's 3D studio: the six specialists at their desks, gathering at the table while the team
+ * Forma's 3D studio: the seven specialists at their desks (Noor at the round table), gathering at the table while the team
  * discusses. Their labels and bubbles mirror the project; movement is feedback, never the only
  * way to reach the work (the same actions exist as buttons below).
  */
@@ -82,6 +80,9 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
   // one speech bubble at a time, rotating, so the room never turns into a wall of text
   const [turn, setTurn] = useState(0);
   const [team, setTeam] = useState(false);
+  const [trends, setTrends] = useState(false);
+  const [talks] = useTrendTalks();
+  const latestTalk = talks?.talks.length ? [...talks.talks].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
   useEffect(() => {
     const t = setInterval(() => setTurn((n) => n + 1), 5000);
     return () => clearInterval(t);
@@ -120,6 +121,11 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const discussingNow = p.discussion.status === 'requested' || p.discussion.status === 'running' || p.discussion.status === 'awaiting_you';
+  // on a break (a walk, or a gathering you called with no project discussion running) they talk
+  // about the latest trend talk instead of the project: their skill development, not the work
+  const onBreak = !!latestTalk && !discussingNow && ((called && assembled) || status.startsWith('Stretching'));
+
   // mirror the project into the room whenever it changes (engine output arrives on focus)
   const sig = JSON.stringify([p.stages, p.requests.map((r) => r.kind), p.questions.map((q) => q.status), p.discussion.status, p.discussion.rounds.length, p.chosen]);
   useEffect(() => {
@@ -128,19 +134,20 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
     const states = SPECIALISTS.map((_, i) => stateFor(p, i));
     const speakers = states.map((s, i) => (s.bubble ? i : -1)).filter((i) => i >= 0);
     const speaker = speakers.length ? speakers[turn % speakers.length] : -1;
+    const voice = onBreak && latestTalk!.voices.length ? latestTalk!.voices[turn % latestTalk!.voices.length] : null;
     states.forEach((s, i) => {
       r.setActivity(i, s.label, s.busy);
-      r.setBubble(i, i === speaker && s.bubble ? short(s.bubble) : null);
+      if (voice) r.setBubble(i, SPECIALISTS[i].id === voice.who ? short(voice.said) : null);
+      else r.setBubble(i, i === speaker && s.bubble ? short(s.bubble) : null);
     });
     // only steer the team when the project's own state calls for a meeting, or you called one;
     // otherwise leave them where you sent them (a walk shouldn't be cut short every five seconds)
     const discussing = p.discussion.status === 'requested' || p.discussion.status === 'running' || p.discussion.status === 'awaiting_you';
     if (discussing || called) r.setMeeting(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig, scenes, turn, called]);
+  }, [sig, scenes, turn, called, onBreak, latestTalk?.id]);
 
   // the project's discussion ending sends the team back, unless you're holding a meeting
-  const discussingNow = p.discussion.status === 'requested' || p.discussion.status === 'running' || p.discussion.status === 'awaiting_you';
   const wasDiscussing = useRef(discussingNow);
   useEffect(() => {
     if (wasDiscussing.current && !discussingNow && !called) room.current?.setMeeting(false);
@@ -217,12 +224,17 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="flex items-center gap-2 text-[14px] font-semibold">
-            Six perspectives. One shared context.
+            Seven perspectives. One shared context.
             <button className="text-[12.5px] font-medium text-accent hover:underline" onClick={() => setTeam(true)}>
               Meet the team
             </button>
+            <button className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline" onClick={() => setTrends(true)}>
+              <TrendingUp size={13} /> Trend talks
+            </button>
           </span>
-          <span className="text-[12.5px] text-muted">{meeting ? 'The team is at the review table.' : 'Click a teammate or a desk monitor to open their work.'}</span>
+          <span className="text-[12.5px] text-muted">
+            {onBreak ? `On their break, talking about: ${latestTalk!.topic}` : meeting ? 'The team is at the review table.' : 'Click a teammate or a desk monitor to open their work.'}
+          </span>
         </span>
         <span className="ml-auto flex items-center gap-2">
           {meeting && assembled && (
@@ -250,6 +262,7 @@ export function Room({ p, onOpen }: { p: Project; onOpen: (s: StageId, tab?: str
         </span>
       </footer>
       {team && <TeamDialog onClose={() => setTeam(false)} />}
+      {trends && <TrendTalksDialog onClose={() => setTrends(false)} />}
     </section>
   );
 }

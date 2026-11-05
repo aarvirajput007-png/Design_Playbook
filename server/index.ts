@@ -3,6 +3,7 @@ import type { DiscoverEntry, IconEntry, LibraryItem, PatternRef, UxLaw } from '.
 import { readJson, writeJson } from './store.ts';
 import { entryId, getDiscover, tagFor } from './discover.ts';
 import { assetsRouter } from './assets.ts';
+import { trendsRouter } from './trends.ts';
 import { appendFile, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -496,11 +497,12 @@ app.delete('/api/refs/:component/:index', async (req, res) => {
 
 // mounted before the JSON parser so uploads arrive as raw bytes
 app.use('/api/assets', assetsRouter());
+app.use('/api/trend-talks', trendsRouter());
 app.use(express.json({ limit: '2mb' }));
 
 // Studio team profiles: your edits to each specialist (skills, checks, way of thinking), merged over
 // the defaults in src/studio/types.ts. The engine reads this file before running any specialist.
-const TEAM_IDS = new Set(['maya', 'kai', 'arjun', 'elena', 'jules', 'arthur']);
+const TEAM_IDS = new Set(['maya', 'kai', 'arjun', 'elena', 'jules', 'arthur', 'noor']);
 const strList = (v: unknown, max: number) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean).slice(0, max) : undefined);
 // Styles → Colour combinations you saved (two quiet colours and one loud)
 app.get('/api/combos', async (_req, res) => {

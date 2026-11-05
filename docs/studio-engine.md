@@ -14,6 +14,19 @@ focus.
   thinking, goes into that specialist's prompt verbatim, with the owner's authority. It
   shapes how they reason; it never licenses invented facts.
 
+- **Design for growth, at scale.** Every screen and component is designed as if millions will use
+  it and the requirement will change tomorrow: three more buttons, a table instead of a list, ten
+  times the rows, longer labels, another language, an empty or error state. The change must be an
+  edit to an instance or a property, never a redesign or a detach: auto layout (hug/fill, wrap,
+  min/max) instead of fixed positions, component properties and variants for what varies, tokens
+  for every colour, type and space value, and one component for one job. Jules gives every
+  `design.components` entry a **growth path** ("actions: auto-layout row, wraps to an overflow ⋯
+  after 3"; "list → table: same row component, columns as a property"). Arjun's wireframes show
+  the crowded and the empty case beside the happy one. Noor and Arthur both check it; a design that
+  only works with today's content is not on the bar.
+- **Bring what the team learned.** Before a run, read the latest takeaways in
+  `data/trend-talks.json` (`tryNext`). Where one applies to the project, use it and cite the talk
+  id; never adopt a trend only because it is new (a `watch` or `avoid` verdict means don't).
 - **Read the project file fresh before writing.** Bump `updatedAt` on write. Never overwrite a
   field the owner edited after the run started; if it changed, stop and report.
 - **Everything is a draft.** Never set a stage to `approved`, never pick `chosen`, never answer
@@ -45,7 +58,8 @@ the rendered screens and their own profile.
    - **Score out of 10** for "would this pass as premium, distinctive product UI", on the owner's scale:
      10/10 is the bar, 10/100 is the GenStudio v2 failure. Below 8 does not go to the owner.
    - **Where it falls short**, each finding tied to a screen and a layer: taste (hierarchy, rhythm,
-     restraint, the signature move), spacing (measured on the grid; the same gaps for the same jobs on every
+     restraint, the signature move), growth (does the layout take three more actions, a table, long
+     text, an empty state without a redesign), spacing (measured on the grid; the same gaps for the same jobs on every
      screen), placement (primary/secondary actions, headers and navigation in the same place across the
      flow), colour (combinations, contrast, accent used with intent), and usability the visuals must not
      cost (legibility, accessibility, clarity of the flow Elena and Arjun mapped).
@@ -57,6 +71,32 @@ the rendered screens and their own profile.
 
 Noor keeps Arthur's question (does it solve the problem, at what cost) separate from their own (is the
 visual language right, and is the work beautiful, consistent and on the bar).
+
+## Trend talks (the team's skill development)
+
+Beside the project work, the team keeps current: when they gather without a project discussion,
+or take a break, they hold a **trend talk** about how leading products handle a kind of
+requirement, or whether a new trend (Apple's Liquid Glass, say) is worth following. It is how
+the team and the owner avoid repeating one process forever. Talks live in `data/trend-talks.json`
+(shape: `src/studio/trends.ts`); the room shows the latest one in their bubbles while they're on
+a break, and **Trend talks** below the room lists them all.
+
+- **When.** A queued request (`requests`, from the dialog: the owner's topic, or empty for the
+  team's pick), or the owner asks in chat. Clear the request when the talk is written.
+- **Topic.** The owner's, or one the team picks from what is new in Discover
+  (`data/discover-cache.json`, `discover-saved.json`): a trend several sources are talking about,
+  or a requirement type that came up in a recent project. One question, stated up front ("Who
+  copied Liquid Glass well, who didn't, and why?").
+- **Who talks.** Each specialist speaks as a separate agent, briefed from their profile, with the
+  topic and the sources, so the voices really differ (see Rules). Each says one or two sentences
+  from their own lens: Maya on the requirement, Kai on the evidence, Arjun on the flow, Elena on
+  the interaction, Jules on the system, Noor on the visual language, Arthur on the cost.
+- **Evidence.** Every claim about a product rests on a source: a Discover entry (keep its
+  `discoverId`), the product's own docs or release notes, or a verified live screen. No invented
+  examples; if nobody can find how a product handles it, say so.
+- **Ending.** `takeaways` (what they now believe), `tryNext` (concrete changes to their next
+  project, checkable in a review), and a `verdict`: adopt, adapt, watch (a fad to see out) or
+  avoid. Copying a trend wholesale is never the outcome; adapting its idea to the brand is.
 
 ## Stage requests
 

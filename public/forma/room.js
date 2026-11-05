@@ -14,7 +14,7 @@ import {workstations,monitorLinks,CHARACTER_SCALE,seatRoot} from './workstations
 import {furnitureBlocked} from './furniture-physics.js';
 
 const ring=[[30,51],[43,43],[59,49],[65,62],[60,79],[43,85],[28,77],[25,64]];
-const meeting=[[28,62],[45,44],[64,59],[64,79],[53,84],[29,82]]; // front two raised from Forma's 88 / 84 so their labels clear the scene's control bar
+const meeting=[[28,62],[45,44],[64,59],[64,79],[53,84],[29,82],[74,72]]; // front two raised from Forma's 88 / 84 so their labels clear the scene's control bar
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const wrap=wrapAngle;
 
@@ -52,7 +52,8 @@ const stuck=(a.waitedFor||0)>3;const others=stuck?[]:actors.filter((o,j)=>j!==i&
   const dx=target[0]-a.x,dy=target[1]-a.y,d=Math.hypot(dx,dy);if(d<.14){a.x=target[0];a.y=target[1];state.path.shift();return}
   const heading=state.exit?travelHeading(dx,dy):state.path.length===1?work.exitHeading:travelHeading(dx,dy),angle=wrap(heading-a.heading);a.heading=wrap(a.heading+Math.max(-dt*3.1,Math.min(dt*3.1,angle)));
   const step=Math.min(d,dt*(!state.exit&&state.path.length===1?1.8:4.1)*(state.exit||state.path.length!==1?Math.max(0,Math.cos(wrap(travelHeading(dx,dy)-a.heading))):Math.abs(Math.cos(wrap(travelHeading(dx,dy)-a.heading))))**2),nx=a.x+dx/d*step,ny=a.y+dy/d*step;
-  const others=actors.filter((_,j)=>j!==i).map(o=>[o.x,o.y]);if(furnitureBlocked([nx,ny],work.id)||!canStep([a.x,a.y],[nx,ny],others)){state.path=null;a.walking=false;return}
+  const others=actors.filter((_,j)=>j!==i).map(o=>[o.x,o.y]);// a teammate in the way makes me re-plan, but after ~3s blocked I step past them (never through furniture), so a doorway standoff can't last forever
+  if(furnitureBlocked([nx,ny],work.id)||(!canStep([a.x,a.y],[nx,ny],others)&&(a.jam=(a.jam||0)+dt)<3)){state.path=null;a.walking=false;return}a.jam=0;
   const oldX=a.x,oldY=a.y;a.x=nx;a.y=ny;a.phase=advancePhase(a.phase,Math.hypot((a.x-oldX)*.16,(a.y-oldY)*.16225)*(!state.exit&&state.path.length===1?-1:1),CHARACTER_SCALE);a.blend+=(Number(step>.001)-a.blend)*(1-Math.exp(-dt*12));a.walking=step>.001;
  }
 
@@ -84,7 +85,7 @@ const stuck=(a.waitedFor||0)>3;const others=stuck?[]:actors.filter((o,j)=>j!==i&
   }
   a.speed+=(desiredSpeed-a.speed)*(1-Math.exp(-dt*9));
   const step=Math.min(d,a.speed*dt),oldX=a.x,oldY=a.y;
-  if(a.path.length&&step>.001){const nx=a.x+dx*step,ny=a.y+dy*step;const others=actors.filter((_,j)=>j!==i).map(o=>[o.x,o.y]);if(!furnitureBlocked([nx,ny])&&canStep([a.x,a.y],[nx,ny],others)){a.x=nx;a.y=ny;a.blockedFor=0}else{a.speed*=.4;a.blockedFor=(a.blockedFor||0)+dt;if(a.blockedFor>.7)planRoute(i,a.routeTarget)}}
+  if(a.path.length&&step>.001){const nx=a.x+dx*step,ny=a.y+dy*step;const others=actors.filter((_,j)=>j!==i).map(o=>[o.x,o.y]);if(!furnitureBlocked([nx,ny])&&(canStep([a.x,a.y],[nx,ny],others)||(a.jam=(a.jam||0)+dt)>3)){a.x=nx;a.y=ny;a.blockedFor=0;a.jam=0}else{a.speed*=.4;a.blockedFor=(a.blockedFor||0)+dt;if(a.blockedFor>.7)planRoute(i,a.routeTarget)}}
   const travelled=Math.hypot((a.x-oldX)*.16,(a.y-oldY)*.16225);
   // footfall timing follows the distance travelled, not a free-running animation
   a.phase=advancePhase(a.phase,travelled,CHARACTER_SCALE);if(travelled<.0001&&turning>.1)a.phase=(a.phase+dt*.35)%1;
@@ -103,7 +104,7 @@ const stuck=(a.waitedFor||0)>3;const others=stuck?[]:actors.filter((o,j)=>j!==i&
   renderer?.draw();
  }
 
- function gather(){meetingMode=true;assembled=false;listeners.forEach(f=>f());actors.forEach((a,i)=>{route(i,meeting[i]);a.readyAt=elapsed+(5-i)*.35});if(reduced)assembled=true;paint()}
+ function gather(){meetingMode=true;assembled=false;listeners.forEach(f=>f());actors.forEach((a,i)=>{route(i,meeting[i]);a.readyAt=elapsed+(actors.length-1-i)*.35});if(reduced)assembled=true;paint()}
  function disperse(){meetingMode=false;assembled=false;actors.forEach((_,i)=>goHome(i));nextWalk=elapsed+90;paint()}
  function walk(){meetingMode=false;assembled=false;const assigned=[];actors.forEach((a,i)=>{let n=(i+Math.floor(elapsed)+3)%ring.length;for(let k=0;k<8&&(furnitureBlocked(ring[n])||assigned.includes(n));k++)n=(n+1)%ring.length;assigned.push(n);route(i,ring[n]);a.readyAt=elapsed+i*.45;a.autoVisit=true});nextWalk=elapsed+45;paint()}
 

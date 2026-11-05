@@ -1,4 +1,5 @@
 import type { Project, TeamProfile } from '../studio/types';
+import type { TrendTalks, TrendTalkRequest } from '../studio/trends';
 import type { PatternLogic, PatternRef, Asset, AssetFolder, AssetLibrary, DiscoverEntry, DiscoverResponse, IconEntry, LibraryItem, UxLaw } from '../types';
 
 async function json<T>(res: Response): Promise<T> {
@@ -28,6 +29,9 @@ export const api = {
     fetch(`/api/projects/${p.id}`, { ...send('PUT', p), headers: { 'content-type': 'application/json', ...(base ? { 'if-unmodified-since': base } : {}) } }).then(json<Project>),
   deleteProject: (id: string) => fetch(`/api/projects/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
   team: () => fetch('/api/team').then(json<Record<string, TeamProfile>>),
+  trendTalks: () => fetch('/api/trend-talks').then(json<TrendTalks>),
+  requestTrendTalk: (topic: string) => fetch('/api/trend-talks/requests', send('POST', { topic })).then(json<TrendTalkRequest>),
+  withdrawTrendTalk: (id: string) => fetch(`/api/trend-talks/requests/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
   saveTeam: (id: string, profile: Omit<TeamProfile, 'updatedAt'>) => fetch(`/api/team/${id}`, send('PUT', profile)).then(json<TeamProfile>),
   resetTeam: (id: string) => fetch(`/api/team/${id}`, send('DELETE')).then(json<{ ok: boolean }>),
   refs: () => fetch('/api/refs').then(json<Record<string, PatternRef[]>>),
