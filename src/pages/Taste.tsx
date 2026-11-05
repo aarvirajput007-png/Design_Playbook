@@ -385,18 +385,22 @@ function RefCard({ r, selected, onSelect, onOpen }: { r: TasteRef; selected: boo
       </button>
       <button className="flex flex-col gap-1.5 p-3 text-left hover:bg-hover" onClick={onOpen}>
         <span className="truncate text-[14px] font-medium">{r.name}</span>
-        <span className="flex flex-wrap gap-1.5">
-          {r.traits.slice(0, 4).map((t) => (
-            <span key={t} className="rounded-full border border-line px-2 py-0.5 text-[11px] capitalize text-muted">
-              {t}
-            </span>
-          ))}
+        <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+          {/* traits are short tags; anything longer belongs in Take (shown in the detail), never as a pill */}
+          {r.traits
+            .filter((t) => t.length <= 24)
+            .slice(0, 3)
+            .map((t) => (
+              <span key={t} className="truncate rounded-md bg-hover px-1.5 py-0.5 text-[11px] text-muted first-letter:uppercase">
+                {t}
+              </span>
+            ))}
           {r.yourRating ? (
-            <span className="ml-auto text-[11.5px] text-accent">
+            <span className="ml-auto shrink-0 text-[11.5px] text-accent">
               {r.yourRating.looks ?? '–'} / {r.yourRating.works ?? '–'}
             </span>
           ) : (
-            <span className="ml-auto text-[11.5px] text-muted">Rate</span>
+            <span className="ml-auto shrink-0 text-[11.5px] text-muted">Rate</span>
           )}
         </span>
       </button>

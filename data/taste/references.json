@@ -17,13 +17,15 @@
       ],
       "addedAt": "2026-11-06",
       "traits": [
+        "structure",
+        "assets"
+      ],
+      "take": [
         "Dense, real data: a full reporting table with totals, sort, saved views and filters — nothing placeholder",
         "One component language across table, chips, count badges, tabs and the Co-pilot panel",
         "An AI side panel that brings work, not chat: Brief (151 items to review, grouped Pause/Play/Clone with money impact), Ask, Activity",
         "Every state designed: brief, answer loading (skeleton + what it's reading), answer with evidence table, confirm with selectable rows and reversible note",
-        "Motion and prototype states close to the real product"
-      ],
-      "take": [
+        "Motion and prototype states close to the real product",
         "Lead an AI answer with the number that matters (spent $7,650, brought back $5,100) and the evidence rows, then one primary action",
         "Money impact on every suggestion ($255 stopped / day) and the reversibility line ('Pause keeps every setting')",
         "Saved-view chips with counts as the first filter layer",
