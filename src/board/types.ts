@@ -179,6 +179,8 @@ export interface BNode {
   svg?: string;
   path?: string; // VECTOR: path d in a 0..w, 0..h box at creation; scaled by viewBox
   viewBox?: [number, number];
+  /** Export settings, as Figma keeps them on the layer */
+  exports?: { scale: number; format: 'PNG' | 'JPG' | 'SVG' }[];
   /** a top-level frame the Studio team made */
   madeBy?: MadeBy;
   /** VECTOR: how overlapping subpaths fill (SVG fill-rule); evenodd cuts holes */

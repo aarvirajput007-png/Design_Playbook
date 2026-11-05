@@ -399,7 +399,7 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
       let handled = false;
       for (const s of scopes) {
         const ids = [s, ...Object.values(shown.nodes).filter((n) => ancestors(shown, n.id).includes(s)).map((n) => n.id)];
-        for (const id of ids) for (const r of reactionsFor(shown, id)) if (r.trigger.type === 'ON_KEY_DOWN' && (!r.trigger.keys?.length || r.trigger.keys.includes(e.code))) (run(r.actions, id), (handled = true));
+        for (const id of ids) for (const r of reactionsFor(shown, id)) if (r.trigger.type === 'ON_KEY_DOWN' && keyMatches(r.trigger.keys, e)) (run(r.actions, id), (handled = true));
       }
       if (handled) return e.preventDefault();
       const own = e.key === 'Escape' || e.key === 'ArrowRight' || e.key === 'ArrowLeft' || (e.code === 'Space' && e.shiftKey);
@@ -806,3 +806,15 @@ export function Present({ doc, pageId, startId, close, windowed, onFull }: { doc
 }
 
 export type { BNode };
+
+const MODS = ['Control', 'Alt', 'Shift', 'Meta'];
+/** a recorded chord (modifiers + one key code) against a key press: the key and exactly those modifiers.
+ *  Older single-code recordings match their code alone. No keys = any key. */
+function keyMatches(keys: string[] | undefined, e: KeyboardEvent): boolean {
+  if (!keys?.length) return true;
+  const mods = keys.filter((k) => MODS.includes(k));
+  const code = keys.find((k) => !MODS.includes(k));
+  if (!mods.length) return keys.includes(e.code);
+  const held = { Control: e.ctrlKey, Alt: e.altKey, Shift: e.shiftKey, Meta: e.metaKey } as Record<string, boolean>;
+  return e.code === code && MODS.every((m) => held[m] === mods.includes(m));
+}

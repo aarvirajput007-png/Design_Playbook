@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Circle, Grid2x2Plus, Hand, Hash, Image as ImageIcon, Maximize2, MessageCircle, Minus, MousePointer2, PenTool, Pencil, Pipette, RotateCcw, Scaling, Search, Square, SquareDashed, Star, Triangle, Type, X } from 'lucide-react';
 import { ACTIONS, keyLabel, runAction, type Action, type EditorCtx } from './actions';
 import { Draft, absBox, absPos, childrenOf, normalize } from './doc';
@@ -39,7 +40,25 @@ const GROUPS: Item[][] = [
 export function Toolbar({ ctx }: { ctx: EditorCtx }) {
   const tool = ctx.store.tool;
   const [last, setLast] = useState<Record<number, number>>({});
-  const [open, setOpen] = useState<number | null>(null);
+  // the open tool menu and the chevron it opened from; drawn on the page, above the toolbar, because the
+  // toolbar scrolls sideways and is transformed, which would clip anything inside it
+  const [menu, setMenu] = useState<{ gi: number; x: number; y: number } | null>(null);
+  const open = menu?.gi ?? null;
+  const setOpen = (gi: number | null, el?: HTMLElement) => {
+    if (gi === null || !el) return setMenu(null);
+    const r = el.parentElement!.getBoundingClientRect();
+    setMenu({ gi, x: r.left, y: r.top });
+  };
+  useEffect(() => {
+    if (!menu) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      setMenu(null);
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, [menu]);
   return (
     <div className="pointer-events-auto absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-[13px] bg-[#2C2C2C] p-1.5 shadow-[0_6px_24px_rgba(0,0,0,.35)] ring-1 ring-black/30 [scrollbar-width:none]" onPointerDown={(e) => e.stopPropagation()}>
       {GROUPS.map((g, gi) => {
@@ -59,14 +78,16 @@ export function Toolbar({ ctx }: { ctx: EditorCtx }) {
               {shown.icon}
             </button>
             {g.length > 1 && (
-              <button className="grid h-9 w-4 place-items-center rounded-md text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={() => setOpen(open === gi ? null : gi)} aria-label={`More ${shown.label} tools`}>
+              <button className="grid h-9 w-4 place-items-center rounded-md text-[#b3b3b3] hover:bg-[#3a3a3a] hover:text-white" onClick={(e) => setOpen(open === gi ? null : gi, e.currentTarget)} aria-label={`More ${shown.label} tools`} aria-expanded={open === gi}>
                 <ChevronDown size={11} />
               </button>
             )}
-            {open === gi && (
+            {open === gi &&
+              menu &&
+              createPortal(
               <>
-                <div className="fixed inset-0 z-30" onClick={() => setOpen(null)} />
-                <div className="absolute bottom-12 left-0 z-40 w-[210px] rounded-lg bg-[#1E1E1E] py-1.5 shadow-2xl ring-1 ring-black/40">
+                <div className="fixed inset-0 z-[90]" onPointerDown={() => setOpen(null)} />
+                <div data-tool-menu role="menu" className="fixed z-[91] w-[210px] rounded-lg bg-[#1E1E1E] py-1.5 shadow-2xl ring-1 ring-black/40" style={{ left: Math.max(8, Math.min(menu.x, window.innerWidth - 218)), bottom: window.innerHeight - menu.y + 8 }}>
                   {g.map((it, i) => (
                     <button
                       key={it.action}
@@ -83,7 +104,8 @@ export function Toolbar({ ctx }: { ctx: EditorCtx }) {
                     </button>
                   ))}
                 </div>
-              </>
+              </>,
+              document.body,
             )}
             {gi < GROUPS.length - 1 && gi !== 0 && <span className="mx-0.5 h-5 w-px bg-transparent" />}
           </div>

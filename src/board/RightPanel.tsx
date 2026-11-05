@@ -67,7 +67,7 @@ import {
   X,
 } from 'lucide-react';
 import { ACTIONS, fitBox, keyLabel, runAction, type EditorCtx } from './actions';
-import { absBox, addAutoLayout, addProp, addVariantProperty, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propOwnerOf, propsOf, removeProp, renameVariantProperty, setProperties, setProps, solid, uid, updateProp, variantName, variantProps, type Draft } from './doc';
+import { absBox, resizeChildrenProportionally, addAutoLayout, addProp, addVariantProperty, ancestors, bindProp, childrenOf, inAutoLayout, mainOf, makeNode, propOwnerOf, propsOf, removeProp, renameVariantProperty, setProperties, setProps, solid, uid, updateProp, variantName, variantProps, type Draft } from './doc';
 import { FRAME_PRESETS } from './presets';
 import { DATASETS, guessDataset } from './content';
 import { ToolsSection } from './Tools';
@@ -639,17 +639,19 @@ function SizeField({ ctx, nodes, axis }: { ctx: EditorCtx; nodes: BNode[]; axis:
         mixed={!same}
         min={axis === 'w' && (n.type === 'LINE' || n.type === 'ARROW') ? 0 : 0.01}
         onChange={(v) =>
-          ap.setLive((x) => {
+          ap.live((d, x) => {
             const patch: Partial<BNode> = { [axis]: v };
             if (x[key] !== 'FIXED') (patch as Record<string, unknown>)[key] = 'FIXED';
             if (x.type === 'TEXT' && axis === 'w' && x.sizeV !== 'FIXED') patch.sizeV = 'HUG';
             // constrain proportions keeps the other side in step
+            const k = x[axis] > 0 ? v / x[axis] : 1;
             if (x.lockRatio && x[axis] > 0) {
-              const k = v / x[axis];
               if (axis === 'w') patch.h = x.h * k;
               else patch.w = x.w * k;
             }
-            return patch;
+            // a group has no size of its own: typing one scales its children, as dragging a corner does
+            if (x.type === 'GROUP' && x[axis] > 0) resizeChildrenProportionally(d, x.id, axis === 'w' || x.lockRatio ? k : 1, axis === 'h' || x.lockRatio ? k : 1);
+            setProps(d, x.id, patch);
           })
         }
         onCommit={ap.commit}
@@ -1941,6 +1943,8 @@ function FxPopover({ ctx, node, e, anchor, close, upd, commit, onPickVar }: { ct
       if (ev.key !== 'Escape') return;
       // a colour popover opened from this card is on top: it closes first, this card stays
       if (document.querySelector('[data-paint-popover]')) return;
+      // Escape is being recorded as a key trigger
+      if (document.querySelector('[data-key-capture]')) return;
       ev.stopImmediatePropagation();
       commit();
       close();
@@ -2190,9 +2194,25 @@ function Effects({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
   );
 }
 
+const EXPORT_SCALES = [0.5, 0.75, 1, 1.5, 2, 3, 4];
+/** Figma's order for a new row: the next preset scale not already in use */
+const NEXT_SCALES = [1, 2, 3, 4, 0.5, 0.75, 1.5];
+
 function ExportSection({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
-  const [rows, setRows] = useState<{ scale: number; format: 'PNG' | 'JPG' | 'SVG' }[]>([]);
-  const addRow = () => setRows((r) => [...r, { scale: r.length ? r[r.length - 1].scale + 1 : 1, format: 'PNG' }]);
+  // export settings live on the layers (undo, save and reload keep them); with several layers selected the
+  // rows show when they agree, and an edit applies to all of them
+  type Row = NonNullable<BNode['exports']>[number];
+  const first = JSON.stringify(nodes[0]?.exports ?? []);
+  const same = nodes.every((n) => JSON.stringify(n.exports ?? []) === first);
+  const rows: Row[] = same ? (nodes[0]?.exports ?? []) : [];
+  const setRows = (f: (r: Row[]) => Row[]) =>
+    ctx.store.edit((d) => {
+      for (const n of nodes) {
+        const next = f(same ? rows : []);
+        d.mut(n.id).exports = next.length ? next : undefined;
+      }
+    });
+  const addRow = () => setRows((r) => [...r, { scale: NEXT_SCALES.find((v) => !r.some((x) => x.scale === v)) ?? 1, format: 'PNG' }]);
   const run = async () => {
     const list = rows.length ? rows : [{ scale: 1, format: 'PNG' as const }];
     for (const n of nodes)
@@ -2209,7 +2229,7 @@ function ExportSection({ ctx, nodes }: { ctx: EditorCtx; nodes: BNode[] }) {
     <Section title="Export" onAdd={rows.length ? undefined : addRow} actions={<AddBtn title="Add export setting" onClick={addRow} />}>
       {rows.map((r, i) => (
         <div key={i} className="flex items-center gap-1">
-          <Select value={r.scale} options={[0.5, 0.75, 1, 1.5, 2, 3, 4].map((v) => ({ value: v, label: `${v}x` }))} onChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, scale: v } : x)))} width="40%" />
+          <Select value={r.scale} options={EXPORT_SCALES.map((v) => ({ value: v, label: `${v}x` }))} onChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, scale: v } : x)))} width="40%" />
           <Select value={r.format} options={(['PNG', 'JPG', 'SVG'] as const).map((v) => ({ value: v, label: v }))} onChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, format: v } : x)))} width="40%" />
           <RemoveBtn title="Remove" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} />
         </div>
@@ -2448,7 +2468,11 @@ function ActionEditor({ ctx, node, a, onChange, onRemove, depth = 0 }: { ctx: Ed
         )}
       {a.type === 'CONDITIONAL' && (
         <>
-          {row('If', <Select value={a.variable} options={[{ value: '', label: 'Variable…' }, ...(store?.vars ?? []).map((v) => ({ value: v.id, label: v.name }))]} onChange={(v) => onChange({ ...a, variable: v })} />)}
+          {row('If', <Select value={a.variable} options={[{ value: '', label: 'Variable…' }, ...(store?.vars ?? []).map((v) => ({ value: v.id, label: v.name }))]} onChange={(v) => {
+            // the compared value takes the variable's type, so what the field shows is what's stored and played
+            const ty = store?.vars.find((x) => x.id === v)?.type;
+            onChange({ ...a, variable: v, value: ty === 'BOOLEAN' ? true : ty === 'FLOAT' ? 0 : ty === 'COLOR' ? '#000000' : '', ...(ty !== 'FLOAT' && !['==', '!='].includes(a.op) ? { op: '==' as const } : {}) });
+          }} />)}
           {row('Is', <Select value={a.op} options={['==', '!=', '>', '<', '>=', '<='].map((o) => ({ value: o as PAction & { type: 'CONDITIONAL' } extends { op: infer O } ? O : never, label: o }))} onChange={(v) => onChange({ ...a, op: v })} />)}
           {a.variable && store?.vars.find((v) => v.id === a.variable) && row('Value', <VarValueField type={store.vars.find((v) => v.id === a.variable)!.type} value={a.value} onChange={(v) => onChange({ ...a, value: v })} />)}
           {depth < 2 &&
@@ -2645,19 +2669,14 @@ function ReactionEditor({ ctx, node, r, open, bare, onOpen, onChange, onRemove }
               <span>Key</span>
               <button
                 className="h-7 rounded-[5px] px-2 text-left text-[11px]"
+                data-key-capture={capturing ? '' : undefined}
                 style={{ background: capturing ? '#0D99FF' : C.field, color: '#fff' }}
                 onClick={() => setCapturing(true)}
-                onKeyDown={(e) => {
-                  if (!capturing) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onChange({ ...r, trigger: { ...t, keys: [e.code] } });
-                  setCapturing(false);
-                }}
                 onBlur={() => setCapturing(false)}
               >
-                {capturing ? 'Press a key…' : t.keys?.length ? t.keys.join(' + ') : 'Any key'}
+                {capturing ? 'Press a key…' : t.keys?.length ? keyChordLabel(t.keys) : 'Any key'}
               </button>
+              {capturing && <KeyRecorder onKeys={(keys) => (onChange({ ...r, trigger: { ...t, keys } }), setCapturing(false))} />}
             </div>
           )}
           {r.actions.map((a, i) => (
@@ -3484,4 +3503,30 @@ function LocalStyles({ ctx }: { ctx: EditorCtx }) {
       ))}
     </Section>
   );
+}
+
+/** Records a key chord as Figma does: modifiers held plus one key (Shift + K), Escape included. Listens on
+ *  the window while recording; the Board and canvas leave keys alone while [data-key-capture] is present. */
+function KeyRecorder({ onKeys }: { onKeys: (keys: string[]) => void }) {
+  const done = useRef(onKeys);
+  done.current = onKeys;
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // a modifier on its own waits for the key it modifies
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      const mods = [e.ctrlKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Meta'].filter(Boolean) as string[];
+      done.current([...mods, e.code]);
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, []);
+  return null;
+}
+
+const MOD_LABEL: Record<string, string> = { Control: 'Ctrl', Alt: 'Alt', Shift: 'Shift', Meta: '⌘' };
+/** "Shift + K", "Escape", "⌘ + Enter" */
+export function keyChordLabel(keys: string[]): string {
+  return keys.map((k) => MOD_LABEL[k] ?? k.replace(/^Key/, '').replace(/^Digit/, '')).join(' + ');
 }

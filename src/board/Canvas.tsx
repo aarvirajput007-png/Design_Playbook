@@ -275,6 +275,8 @@ export function Canvas({ ctx, onContextMenu, renaming, setRenaming }: { ctx: Edi
     const typing = (e: KeyboardEvent) => isTextEntry(e.target);
     const down = (e: KeyboardEvent) => {
       if (typing(e)) return;
+      // a key trigger is being recorded: every key belongs to the recorder
+      if (document.querySelector('[data-key-capture]')) return;
       if (e.code === 'Space' && !e.repeat && !e.shiftKey) {
         setSpace(true);
         e.preventDefault();

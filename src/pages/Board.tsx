@@ -406,6 +406,8 @@ function Editor({ initial }: { initial: BoardDoc }) {
     const typing = isTextEntry;
     const onKey = (e: KeyboardEvent) => {
       const c = ctxRef.current;
+      // a key trigger is being recorded: every key belongs to the recorder
+      if (document.querySelector('[data-key-capture]')) return;
       // a dialog (breakpoints, code, compare) owns the keyboard while it's open
       if (presenting || document.querySelector('[data-board-modal]')) return;
       // the colour popover owns Delete / Backspace (it removes the selected gradient stop) and Escape
@@ -413,7 +415,7 @@ function Editor({ initial }: { initial: BoardDoc }) {
       // vector edit mode owns Enter / Escape (leave) and Delete / Backspace (remove a point)
       if (document.querySelector('[data-vector-edit]') && ['Delete', 'Backspace', 'Escape', 'Enter'].includes(e.key)) return;
       // any open settings card (effect, interaction) takes Escape itself: it must not also select the parent
-      if (e.key === 'Escape' && document.querySelector('[data-fx-popover], [data-interaction-card], [data-bar-picker], [data-action-menu]')) return;
+      if (e.key === 'Escape' && document.querySelector('[data-fx-popover], [data-interaction-card], [data-bar-picker], [data-action-menu], [data-tool-menu]')) return;
       // text being edited keeps its own keys, except the text-style shortcuts
       if (typing(e.target)) {
         if (c.store.editingText) {
