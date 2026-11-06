@@ -89,6 +89,15 @@
         "jules"
       ],
       "now": "craft library + premium base kit before round 3"
+    },
+    {
+      "at": "2026-11-06",
+      "project": "thompson-motor-aftersales",
+      "caught": "Landing hero preview broken on the Board: scaled preview exported with full-size text, overlapping",
+      "owner": [
+        "exporter (Claude)"
+      ],
+      "now": "toBoard scales type, padding, gaps, radii and shadows inside transform: scale; keeps <br> breaks; every export is checked on the Board before it's announced"
     }
   ]
 }

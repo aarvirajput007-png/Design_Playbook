@@ -537,7 +537,41 @@ function emitText(tn: Text, cs: CSSStyleDeclaration, into: BNode, ctx: Ctx, abs:
   }
 }
 
+/** An element's own uniform scale from its CSS transform (1 when none, or when it rotates/skews). */
+function ownScale(el: Element): number {
+  const t = getComputedStyle(el).transform;
+  if (!t || t === 'none') return 1;
+  const m = new DOMMatrix(t);
+  if (Math.abs(m.b) > 1e-3 || Math.abs(m.c) > 1e-3) return 1;
+  const k = (Math.abs(m.a) + Math.abs(m.d)) / 2;
+  return Math.abs(k - 1) < 0.005 ? 1 : k;
+}
+
+/** Scale the CSS-derived lengths of a layer (boxes are measured on screen and already scaled). */
+function scaleLengths(n: BNode, k: number) {
+  const r = (v: number) => Math.round(v * k * 100) / 100;
+  if (n.fontSize) n.fontSize = r(n.fontSize);
+  if (typeof n.lineHeight === 'number') n.lineHeight = r(n.lineHeight);
+  n.radius = r(n.radius);
+  if (n.radii) n.radii = n.radii.map(r) as BNode['radii'];
+  n.strokeWeight = r(n.strokeWeight);
+  n.gap = r(n.gap);
+  if (n.rowGap) n.rowGap = r(n.rowGap);
+  n.pad = n.pad.map(r) as BNode['pad'];
+  n.effects = n.effects.map((e) => ({ ...e, x: r(e.x), y: r(e.y), blur: r(e.blur), spread: r(e.spread) }));
+}
+
+/** A scaled subtree (e.g. a page preview shrunk with transform: scale) keeps its proportions on the Board:
+ *  positions and sizes come from screen boxes, so only type, padding, gaps, radii, strokes and shadows scale here. */
 function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: number; y: number }) {
+  const k = ownScale(el);
+  if (k === 1) return walkBox(el, parent, ctx, pbox);
+  const start = ctx.nodes.length;
+  walkBox(el, parent, ctx, pbox);
+  for (const n of ctx.nodes.slice(start)) scaleLengths(n, k);
+}
+
+function walkBox(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: number; y: number }) {
   const cs = getComputedStyle(el);
   if (cs.display === 'none' || cs.visibility === 'hidden') return;
   // a display:contents wrapper (e.g. one that only carries a design pin) has no box of its own: its children
@@ -642,7 +676,8 @@ function walk(el: HTMLElement | SVGElement, parent: BNode, ctx: Ctx, pbox: { x: 
     const fs = parseFloat(cs.fontSize);
     Object.assign(n, {
       // the source text, with the transform kept as a property (so what's added to it later transforms too)
-      text: (el.textContent ?? '').replace(/[ \t\r\n]+/g, ' ').trim(),
+      // a <br> is a real line break in the design: keep it (textContent would glue the words together)
+      text: el.querySelector('br') ? (el as HTMLElement).innerText.split('\n').map((l) => l.replace(/[ \t\r]+/g, ' ').trim()).join('\n') : (el.textContent ?? '').replace(/[ \t\r\n]+/g, ' ').trim(),
       textCase: cs.textTransform === 'uppercase' ? ('UPPER' as const) : cs.textTransform === 'lowercase' ? ('LOWER' as const) : cs.textTransform === 'capitalize' ? ('TITLE' as const) : undefined,
       fills: [paint(col)],
       fontFamily: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
