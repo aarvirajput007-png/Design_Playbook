@@ -10,6 +10,7 @@ import { ADUNBOX_REPORTING_DESIGN } from './adunboxReporting';
 import { ADUNBOX_DIR_A } from './adunboxReporting.dir-a';
 import { ADUNBOX_DIR_B } from './adunboxReporting.dir-b';
 import { ADUNBOX_DIR_C } from './adunboxReporting.dir-c';
+import { THOMPSON_STYLE_FRAME } from './thompsonStyleFrame';
 import { ADUNBOX_STYLE_FRAME } from './adunboxStyleFrame';
 import { ADUNBOX_DIR_A_R1 } from './adunboxReporting.dir-a.r1';
 import { ADUNBOX_DIR_B_R1 } from './adunboxReporting.dir-b.r1';
@@ -20,6 +21,7 @@ export const DESIGNS: Record<string, FinalDesign> = {
   'mc-ai-website': MC_AI_DESIGN_V3,
   'test3-genstudio': T3_DESIGN,
   'adunbox-reporting-copilot': ADUNBOX_REPORTING_DESIGN,
+  'thompson-motor-aftersales': THOMPSON_STYLE_FRAME,
 };
 
 /** A design version, with the team members who made it (lead first) and when. */
@@ -51,5 +53,8 @@ export const DESIGN_VERSIONS: Record<string, DesignVersion[]> = {
     { label: 'Round 1 · B · ledger and margin note', d: ADUNBOX_DIR_B_R1, team: ['jules'], at: '2026-11-06T14:05:00+05:30' },
     { label: 'Round 1 · C · one voice', d: ADUNBOX_DIR_C_R1, team: ['jules'], at: '2026-11-06T14:02:00+05:30' },
     { label: 'v1 · first build', d: ADUNBOX_REPORTING_DESIGN, team: ['jules', 'noor', 'arjun', 'elena'], at: '2026-11-06T04:30:00+05:30' },
+  ],
+  'thompson-motor-aftersales': [
+    { label: 'Design system v0.1 · style frame', d: THOMPSON_STYLE_FRAME, team: ['noor'], at: '2026-11-06T19:00:00+05:30' },
   ],
 };

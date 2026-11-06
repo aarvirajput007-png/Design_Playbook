@@ -1,0 +1,240 @@
+/* ==========================================================================
+   THOMPSON DESIGN SYSTEM v0.1  (Noor, art direction, 06 Nov 2026)
+   Thompson Motor after-service app (Android-first, 360–412) + 1440 landing.
+
+   Personality: Honest · Steady · Warm.
+   Signature: the Indian highway milestone (kilometre stone) — white stone, rounded
+   top, painted cap. Service happens at milestones (every 10,000 km), so the brand's
+   one object is a milestone: the monogram, the next-service object on home, the
+   active-tab cap, the landing hero.
+
+   Colour story: warm paper + graphite ink + one "milestone yellow" (the cap paint
+   on National Highway stones; also the kaali-peeli taxi that fleet owners drive).
+   Yellow is BRAND ONLY — it never carries status. Status has its own 3 hues and
+   always an icon + word. Not car-blue: every Indian OEM app on the wall is blue,
+   teal or red; yellow on graphite is ours.
+
+   Type: ONE superfamily — Anek (Ek Type), Google Fonts: Anek Latin, Anek Devanagari
+   (Hindi + Marathi), Anek Tamil, Anek Telugu, Anek Bangla. Verified 06 Nov via the
+   Google Fonts CSS API: each ships its script subset + Latin, variable wght 100–800
+   and wdth 75–125; ₹ (U+20B9) is in every subset. Same designer, same x-height logic,
+   so weights match across scripts. Indic line-heights are separate tokens (≥1.6
+   body), switched by [lang]. Tamil long strings may use --tm-stretch-long (wdth 90).
+
+   Everything is scoped under .tm (tokens live on .tm, not :root).
+   ========================================================================== */
+
+.tm {
+  /* ---- colour: brand ---- */
+  --tm-ink: #17181c;          /* graphite: text, primary buttons */
+  --tm-ink-2: #3a3d44;        /* secondary text, pressed primary */
+  --tm-muted: #575b63;        /* meta text; 6.6:1 on white, 5.9:1 on shell (no light grey for meaning) */
+  --tm-faint: #8c9098;        /* decoration only (future steps' rails, placeholder) — never meaning */
+  --tm-cap: #f5b800;          /* milestone yellow — brand moments only, ≤3% of a screen */
+  --tm-cap-hi: #ffd34d;       /* cap highlight (gradient top) */
+  --tm-cap-deep: #d69a00;     /* cap shade edge */
+  --tm-cap-50: #fff5d1;       /* focus ring tint / selection wash */
+  --tm-night: #141518;        /* dark brand surface (wordmark tile, splash) */
+  --tm-night-2: #1f2126;
+
+  /* ---- colour: surfaces (depth from tone first) ---- */
+  --tm-shell: #f2f0eb;        /* warm paper page behind cards (ΔL* 5.3 vs white) */
+  --tm-sheet: #ffffff;        /* cards, sheets */
+  --tm-tray: #f7f6f2;         /* inset groups inside a card (ΔL* 2.6 vs white) */
+  --tm-line: rgba(23, 24, 28, 0.12);   /* control borders */
+  --tm-hair: rgba(23, 24, 28, 0.07);   /* row dividers (ΔL* ≈ 4) */
+
+  /* ---- colour: status (meaning only; ALWAYS icon + word, never colour alone) ---- */
+  --tm-ok: #1e7a4c;  --tm-ok-50: #e6f2ea;  --tm-ok-ink: #12512f;       /* done / valid / all good   (✓) */
+  --tm-due: #b4520a; --tm-due-50: #fcefe1; --tm-due-ink: #7a3504;      /* due soon / needs you      (clock / !) */
+  --tm-act: #c42b1c; --tm-act-50: #fbe9e6; --tm-act-ink: #8e1a0f;      /* overdue / SOS / act now   (▲ !) */
+  /* "in work / waiting" is neutral: ink on tray + spinner dot. No 4th hue. */
+
+  /* ---- type ---- */
+  --tm-font: 'Anek Latin', 'Anek Devanagari', 'Anek Tamil', 'Anek Telugu', 'Anek Bangla', system-ui, sans-serif;
+  --tm-stretch: 100%;
+  --tm-stretch-long: 90%;     /* Tamil/Telugu buttons & titles that run 30–40% longer */
+  /*  size / Latin line / Indic line (≥1.6 body, ≥1.4 display) */
+  --tm-fs-display: 44px; --tm-lh-display: 50px;
+  --tm-fs-t1: 28px;      --tm-lh-t1: 34px;
+  --tm-fs-t2: 22px;      --tm-lh-t2: 28px;
+  --tm-fs-lg: 18px;      --tm-lh-lg: 26px;
+  --tm-fs-body: 16px;    --tm-lh-body: 24px;
+  --tm-fs-label: 14px;   --tm-lh-label: 20px;
+  --tm-fs-micro: 13px;   --tm-lh-micro: 18px;  /* timestamps, nav labels; nothing smaller */
+
+  /* ---- spacing (4 base) ---- */
+  --tm-s1: 4px; --tm-s2: 8px; --tm-s3: 12px; --tm-s4: 16px; --tm-s5: 20px; --tm-s6: 24px; --tm-s8: 32px; --tm-s10: 40px; --tm-s14: 56px;
+  --tm-gutter: 16px;          /* phone side margin */
+  --tm-target: 48px;          /* minimum touch target */
+
+  /* ---- radius ---- */
+  --tm-r-sm: 10px;   /* icon tiles, small chips */
+  --tm-r-md: 14px;   /* buttons, inputs, chips */
+  --tm-r-lg: 20px;   /* cards */
+  --tm-r-xl: 28px;   /* sheets, phone, hero card */
+  --tm-r-full: 999px;/* status pills, SOS */
+
+  /* ---- elevation (mobile adapts craft C4: one raised hero per screen is allowed) ---- */
+  --tm-e0: none;
+  --tm-e1: 0 1px 2px rgba(23, 24, 28, 0.05), 0 0 0 1px rgba(23, 24, 28, 0.05);
+  --tm-e2: 0 1px 2px rgba(23, 24, 28, 0.06), 0 14px 30px -16px rgba(23, 24, 28, 0.26), 0 0 0 1px rgba(23, 24, 28, 0.04);
+  --tm-e3: 0 28px 56px -24px rgba(23, 24, 28, 0.34), 0 0 0 1px rgba(23, 24, 28, 0.06);
+  --tm-ring: 0 0 0 3px rgba(245, 184, 0, 0.55);
+
+  /* ---- motion: calm, physical, never bouncy ---- */
+  --tm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tm-ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+  --tm-dur-press: 120ms;   /* button press, chip select */
+  --tm-dur-state: 220ms;   /* pill/step change, row reveal */
+  --tm-dur-sheet: 320ms;   /* bottom sheets, approval card enter */
+  --tm-dur-count: 640ms;   /* milestone km count-up on first open of the day */
+
+  font-family: var(--tm-font);
+  font-stretch: var(--tm-stretch);
+  font-size: var(--tm-fs-body);
+  line-height: var(--tm-lh-body);
+  color: var(--tm-ink);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indic scripts: taller lines (matras above, conjuncts below), no negative tracking */
+.tm[lang='hi'], .tm [lang='hi'], .tm[lang='mr'], .tm [lang='mr'],
+.tm[lang='ta'], .tm [lang='ta'], .tm[lang='te'], .tm [lang='te'], .tm[lang='bn'], .tm [lang='bn'] {
+  --tm-lh-display: 62px;
+  --tm-lh-t1: 44px;
+  --tm-lh-t2: 34px;
+  --tm-lh-lg: 30px;
+  --tm-lh-body: 26px;
+  --tm-lh-label: 24px;
+  --tm-lh-micro: 22px;
+  --tm-track: 0;
+}
+.tm[lang='ta'], .tm [lang='ta'], .tm[lang='te'], .tm [lang='te'] { --tm-stretch: 94%; }
+
+.tm *, .tm *::before, .tm *::after { box-sizing: border-box; margin: 0; }
+.tm button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.tm svg { display: block; flex: none; }
+
+/* ---- text styles ---- */
+.tm .tm-t-display { font-size: var(--tm-fs-display); line-height: var(--tm-lh-display); font-weight: 600; letter-spacing: var(--tm-track, -0.02em); }
+.tm .tm-t-1 { font-size: var(--tm-fs-t1); line-height: var(--tm-lh-t1); font-weight: 600; letter-spacing: var(--tm-track, -0.015em); }
+.tm .tm-t-2 { font-size: var(--tm-fs-t2); line-height: var(--tm-lh-t2); font-weight: 600; letter-spacing: var(--tm-track, -0.01em); }
+.tm .tm-t-lg { font-size: var(--tm-fs-lg); line-height: var(--tm-lh-lg); font-weight: 500; }
+.tm .tm-t-body { font-size: var(--tm-fs-body); line-height: var(--tm-lh-body); }
+.tm .tm-t-label { font-size: var(--tm-fs-label); line-height: var(--tm-lh-label); font-weight: 500; }
+.tm .tm-t-micro { font-size: var(--tm-fs-micro); line-height: var(--tm-lh-micro); }
+.tm .tm-t-muted { color: var(--tm-muted); }
+.tm .tm-t-strong { font-weight: 600; }
+.tm .tm-num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+
+/* ---- money: ₹ sits a step lighter and smaller than the figure; lakh grouping via formatINR() ---- */
+.tm .tm-money { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.tm .tm-money .tm-cur { font-weight: 500; font-size: max(0.82em, 13px); margin-right: 0.06em; }
+.tm .tm-money .tm-paise { font-size: max(0.7em, 13px); font-weight: 500; vertical-align: 0.32em; margin-left: 0.04em; }
+
+/* ---- button: one filled primary per screen; labels may wrap to 2 lines, never truncate ---- */
+.tm .tm-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--tm-s2); min-height: 52px; padding: 13px var(--tm-s5);
+  border-radius: var(--tm-r-md); font-size: var(--tm-fs-body); line-height: var(--tm-lh-label); font-weight: 600; text-align: center;
+  transition: background var(--tm-dur-press) var(--tm-ease), transform var(--tm-dur-press) var(--tm-ease); white-space: normal; }
+.tm .tm-btn:active { transform: scale(0.98); }
+.tm .tm-btn-primary { background: var(--tm-ink); color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 6px 14px -8px rgba(23, 24, 28, 0.45); }
+.tm .tm-btn-primary:hover { background: var(--tm-ink-2); }
+.tm .tm-btn-secondary { background: var(--tm-sheet); color: var(--tm-ink); box-shadow: inset 0 0 0 1.5px var(--tm-line); }
+.tm .tm-btn-ghost { min-height: var(--tm-target); padding: 0 var(--tm-s3); color: var(--tm-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--tm-cap); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.tm .tm-btn-block { display: flex; width: 100%; }
+
+/* ---- status pill: icon + word always ---- */
+.tm .tm-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px 3px 8px; border-radius: var(--tm-r-full);
+  font-size: var(--tm-fs-label); line-height: var(--tm-lh-label); font-weight: 600; white-space: nowrap; }
+.tm .tm-pill svg { width: 15px; height: 15px; }
+.tm .tm-pill-ok { background: var(--tm-ok-50); color: var(--tm-ok-ink); }
+.tm .tm-pill-due { background: var(--tm-due-50); color: var(--tm-due-ink); }
+.tm .tm-pill-act { background: var(--tm-act-50); color: var(--tm-act-ink); }
+.tm .tm-pill-work { background: var(--tm-tray); color: var(--tm-ink-2); box-shadow: inset 0 0 0 1px var(--tm-hair); }
+
+/* ---- chip (choice): hugs its content, 48 tall ---- */
+.tm .tm-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tm-target); padding: 8px 16px;
+  border-radius: var(--tm-r-md); background: var(--tm-sheet); box-shadow: inset 0 0 0 1px var(--tm-line); font-size: var(--tm-fs-body); line-height: var(--tm-lh-label); font-weight: 500; }
+.tm .tm-chip.tm-is-on { background: var(--tm-ink); color: #fff; box-shadow: none; }
+
+/* ---- input: label above, 56 field, yellow focus ring ---- */
+.tm .tm-field { display: flex; flex-direction: column; gap: 6px; }
+.tm .tm-field label { font-size: var(--tm-fs-label); line-height: var(--tm-lh-label); font-weight: 500; color: var(--tm-ink-2); }
+.tm .tm-input { display: flex; align-items: center; gap: var(--tm-s2); min-height: 56px; padding: 0 var(--tm-s4); border-radius: var(--tm-r-md); background: var(--tm-sheet);
+  box-shadow: inset 0 0 0 1.5px var(--tm-line); font-size: var(--tm-fs-lg); font-weight: 500; }
+.tm .tm-input.tm-is-focus { box-shadow: inset 0 0 0 1.5px var(--tm-ink), var(--tm-ring); }
+.tm .tm-input .tm-unit { margin-left: auto; color: var(--tm-muted); font-size: var(--tm-fs-body); }
+
+/* ---- card ---- */
+.tm .tm-card { background: var(--tm-sheet); border-radius: var(--tm-r-lg); box-shadow: var(--tm-e1); padding: var(--tm-s5); }
+.tm .tm-card-hero { background: var(--tm-sheet); border-radius: var(--tm-r-xl); box-shadow: var(--tm-e2); padding: var(--tm-s5); }
+.tm .tm-tray { background: var(--tm-tray); border-radius: var(--tm-r-md); }
+
+/* ---- list row: two-line, 64+ tall, icon tile, hairline inset divider ---- */
+.tm .tm-row { display: flex; align-items: center; gap: var(--tm-s3); min-height: 64px; padding: 10px var(--tm-s4); position: relative; }
+.tm .tm-row + .tm-row::before { content: ''; position: absolute; top: 0; left: 68px; right: 16px; height: 1px; background: var(--tm-hair); }
+.tm .tm-row .tm-ico { width: 40px; height: 40px; border-radius: var(--tm-r-sm); background: var(--tm-tray); display: grid; place-items: center; color: var(--tm-ink-2); flex: none; }
+.tm .tm-row .tm-main { flex: 1; min-width: 0; }
+.tm .tm-row .tm-ttl { font-size: var(--tm-fs-body); line-height: var(--tm-lh-body); font-weight: 500; }
+.tm .tm-row .tm-sub { font-size: var(--tm-fs-label); line-height: var(--tm-lh-label); color: var(--tm-muted); }
+.tm .tm-row .tm-end { text-align: right; flex: none; }
+
+/* ---- app bar: car switcher left; language + SOS right, same place on every screen (L1) ---- */
+.tm .tm-appbar { display: flex; align-items: center; gap: var(--tm-s2); min-height: 64px; padding: 0 var(--tm-s3) 0 var(--tm-gutter); }
+.tm .tm-iconbtn { width: var(--tm-target); height: var(--tm-target); border-radius: var(--tm-r-full); display: grid; place-items: center; color: var(--tm-ink); }
+.tm .tm-lang { font-size: 15px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--tm-line); width: 40px; height: 40px; margin: 4px; }
+
+/* ---- SOS: one tap, filled red, phone icon + word; works as a tel: link when data fails ---- */
+.tm .tm-sos { display: inline-flex; align-items: center; gap: 6px; height: 40px; margin: 4px; padding: 0 14px 0 12px; border-radius: var(--tm-r-full);
+  background: var(--tm-act); color: #fff; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; box-shadow: 0 6px 14px -8px rgba(196, 43, 28, 0.7); }
+
+/* ---- bottom nav: icon above label (labels wrap in Indic), active = ink + milestone cap ---- */
+.tm .tm-nav { display: grid; grid-template-columns: repeat(4, 1fr); min-height: 72px; padding: 6px 8px 10px; background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 -1px 0 var(--tm-hair); backdrop-filter: blur(12px); }
+.tm .tm-nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 10px; color: var(--tm-muted); font-size: var(--tm-fs-micro); line-height: var(--tm-lh-micro); font-weight: 500; position: relative; text-align: center; }
+.tm .tm-nav-item.tm-is-on { color: var(--tm-ink); font-weight: 600; }
+.tm .tm-nav-item.tm-is-on::before { content: ''; position: absolute; top: 0; width: 18px; height: 5px; border-radius: 9px 9px 2px 2px; background: var(--tm-cap); box-shadow: inset 0 -1px 0 var(--tm-cap-deep); }
+
+/* ---- status stepper: done ✓ (ok), needs-you ! (due), future hollow ---- */
+.tm .tm-steps { display: flex; flex-direction: column; }
+.tm .tm-step { display: grid; grid-template-columns: 28px 1fr auto; column-gap: var(--tm-s3); position: relative; padding-bottom: 14px; }
+.tm .tm-step::before { content: ''; position: absolute; left: 13px; top: 26px; bottom: 0; width: 2px; background: var(--tm-ok); border-radius: 2px; }
+.tm .tm-step:last-child::before { display: none; }
+.tm .tm-step .tm-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.tm .tm-step.tm-is-done .tm-dot { background: var(--tm-ok); color: #fff; }
+.tm .tm-step.tm-is-now .tm-dot { background: var(--tm-due); color: #fff; box-shadow: 0 0 0 5px var(--tm-due-50); }
+.tm .tm-step.tm-is-now::before, .tm .tm-step.tm-is-next::before { background: repeating-linear-gradient(var(--tm-faint) 0 3px, transparent 3px 7px); width: 2px; }
+.tm .tm-step.tm-is-next .tm-dot { box-shadow: inset 0 0 0 2px var(--tm-faint); background: var(--tm-sheet); }
+.tm .tm-step.tm-is-next .tm-lbl { color: var(--tm-muted); }
+.tm .tm-step .tm-lbl { font-size: var(--tm-fs-body); line-height: 28px; font-weight: 500; }
+.tm .tm-step .tm-at { font-size: var(--tm-fs-label); line-height: 28px; color: var(--tm-muted); }
+
+/* ---- estimate line item (approval) ---- */
+.tm .tm-ledger { display: flex; flex-direction: column; }
+.tm .tm-ledger .tm-li { display: flex; justify-content: space-between; align-items: baseline; min-height: 32px; font-size: var(--tm-fs-body); }
+.tm .tm-ledger .tm-li + .tm-li { border-top: 1px solid var(--tm-hair); }
+.tm .tm-ledger .tm-li.tm-total { font-weight: 600; font-size: var(--tm-fs-lg); min-height: 40px; align-items: center; }
+
+/* ==========================================================================
+   SIGNATURE: the milestone. A tactile object (CRED's 803 disc, wall) — white stone,
+   semicircle top, painted yellow cap, grounded shadow. Use ONE per screen, only for
+   the next-service / km fact. --w sets size; everything scales from it.
+   ========================================================================== */
+.tm .tm-milestone { --w: 112px; position: relative; width: var(--w); height: calc(var(--w) * 1.28); flex: none; }
+.tm .tm-milestone::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: calc(var(--w) * -0.06); height: calc(var(--w) * 0.12);
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(23, 24, 28, 0.28), rgba(23, 24, 28, 0)); }
+.tm .tm-milestone .tm-stone { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: calc(var(--w) / 2) calc(var(--w) / 2) calc(var(--w) * 0.1) calc(var(--w) * 0.1);
+  background: linear-gradient(100deg, #ffffff 0%, #fbfaf7 55%, #e9e5dc 100%);
+  box-shadow: inset 0 0 0 1px rgba(23, 24, 28, 0.08), inset calc(var(--w) * -0.06) 0 calc(var(--w) * 0.08) rgba(23, 24, 28, 0.06), inset 0 calc(var(--w) * -0.03) 0 rgba(23, 24, 28, 0.05); }
+.tm .tm-milestone .tm-cap { position: absolute; left: 0; right: 0; top: 0; height: 42%; display: grid; place-items: end center; padding-bottom: calc(var(--w) * 0.05);
+  background: linear-gradient(100deg, var(--tm-cap-hi) 0%, var(--tm-cap) 55%, var(--tm-cap-deep) 100%); box-shadow: inset 0 -1px 0 rgba(120, 80, 0, 0.35);
+  color: var(--tm-ink); font-size: max(13px, calc(var(--w) * 0.12)); line-height: 1.2; font-weight: 700; letter-spacing: 0.02em; }
+.tm .tm-milestone .tm-val { position: absolute; left: 0; right: 0; top: 47%; text-align: center; font-size: calc(var(--w) * 0.25); line-height: 1; font-weight: 700;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--tm-ink); }
+.tm .tm-milestone .tm-unit { position: absolute; left: 0; right: 0; top: 72%; text-align: center; font-size: max(13px, calc(var(--w) * 0.12)); line-height: 1.2; font-weight: 500; color: var(--tm-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tm * { transition: none !important; animation: none !important; }
+}
