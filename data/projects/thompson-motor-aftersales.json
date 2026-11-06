@@ -1,16 +1,31 @@
 {
   "id": "thompson-motor-aftersales",
-  "title": "Thompson Motor · After-service app + landing page",
+  "title": "Thompson Motor \u00b7 After-service app + landing page",
   "requestType": "new",
   "inputKind": "verbal",
   "request": "Owner's request, in full: Thompson Motor is an Indian automobile brand. Design an after-service app for them, multi-language. Users should engage with the app daily for one use case or another. The app should be user-friendly. Make its own design system. Make a landing page too.",
   "ambition": 2,
   "contextVersion": 1,
-  "brief": {},
+  "brief": {
+    "problem": "",
+    "audience": "",
+    "scope": "",
+    "exclusions": "",
+    "success": "",
+    "acceptance": []
+  },
   "questions": [],
-  "define": {},
+  "define": {
+    "findings": [],
+    "journey": [],
+    "screens": []
+  },
   "directions": [],
-  "design": {},
+  "design": {
+    "components": [],
+    "checks": {},
+    "notes": ""
+  },
   "discussion": {
     "status": "not_started",
     "rounds": []

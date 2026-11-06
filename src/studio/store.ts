@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
 import type { Project } from './types';
+import { normalizeProject } from './helpers';
 
 export type SaveState = 'saved' | 'pending' | 'saving' | 'error';
 
@@ -18,7 +19,7 @@ export function useProjects() {
     api
       .projects()
       .then((p) => {
-        setProjects(p);
+        setProjects(p.map(normalizeProject));
         setError(false);
       })
       .catch(() => setError(true));
@@ -45,10 +46,11 @@ export function useProject(id: string) {
   const timer = useRef<number | undefined>(undefined);
 
   const adopt = useCallback((p: Project) => {
-    base.current = p.updatedAt;
-    latest.current = p;
+    const n = normalizeProject(p);
+    base.current = n.updatedAt;
+    latest.current = n;
     dirty.current = false;
-    setProject(p);
+    setProject(n);
   }, []);
 
   const reload = useCallback(

@@ -14,6 +14,14 @@
     { "source": "/api/assets", "destination": "/static-api/assets.json" },
     { "source": "/api/boards", "destination": "/static-api/boards.json" },
     { "source": "/api/boards/:id", "destination": "/static-api/boards/:id.json" },
-    { "source": "/api/board-assets/:file", "destination": "/static-api/board-assets/:file" }
+    { "source": "/api/board-assets/:file", "destination": "/static-api/board-assets/:file" },
+    { "source": "/api/projects", "destination": "/static-api/projects.json" },
+    { "source": "/api/projects/:id/brain", "destination": "/static-api/projects/:id.brain.json" },
+    { "source": "/api/projects/:id", "destination": "/static-api/projects/:id.json" },
+    { "source": "/api/team", "destination": "/static-api/team.json" },
+    { "source": "/api/studio-lessons", "destination": "/static-api/studio-lessons.json" },
+    { "source": "/api/trend-talks", "destination": "/static-api/trend-talks.json" },
+    { "source": "/api/taste", "destination": "/static-api/taste.json" },
+    { "source": "/api/combos", "destination": "/static-api/combos.json" }
   ]
 }

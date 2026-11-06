@@ -36,10 +36,35 @@ const files: Record<string, unknown> = {
   'discover.json': await data('discover-cache.json', { entries: [], fetchedAt: new Date().toISOString(), errors: [] }),
   'discover-saved.json': await data('discover-saved.json', []),
   'assets.json': { folders: [], items: [] },
+  'team.json': await data('team.json', {}),
+  'studio-lessons.json': await data('studio-lessons.json', []),
+  'trend-talks.json': await data('trend-talks.json', { talks: [], requests: [] }),
+  'taste.json': await data('taste/references.json', { about: '', references: [] }),
+  'combos.json': await data('combos.json', []),
 };
 
 await mkdir(OUT, { recursive: true });
 for (const [name, value] of Object.entries(files)) await writeFile(path.join(OUT, name), JSON.stringify(value));
+
+// Studio projects (read-only on Vercel). Edits still need the local API.
+const projectsDir = path.join(ROOT, 'data/projects');
+const projectFiles = (await readdir(projectsDir).catch(() => [] as string[])).filter((f) => f.endsWith('.json') && !f.endsWith('.brain.json'));
+const projectList: unknown[] = [];
+await mkdir(path.join(OUT, 'projects'), { recursive: true });
+for (const f of projectFiles) {
+  try {
+    const p = JSON.parse(await readFile(path.join(projectsDir, f), 'utf8'));
+    projectList.push(p);
+    await writeFile(path.join(OUT, 'projects', f), JSON.stringify(p));
+  } catch {
+    /* skip a half-written file */
+  }
+}
+projectList.sort((a, b) => String((b as { updatedAt?: string }).updatedAt).localeCompare(String((a as { updatedAt?: string }).updatedAt)));
+await writeFile(path.join(OUT, 'projects.json'), JSON.stringify(projectList));
+for (const f of (await readdir(projectsDir).catch(() => [] as string[])).filter((x) => x.endsWith('.brain.json'))) {
+  await copyFile(path.join(projectsDir, f), path.join(OUT, 'projects', f)).catch(() => undefined);
+}
 
 // Boards: the list (light, for the file browser) and each board in full. The hosted site is read-only:
 // edits made there stay in that browser. Board images and the fonts used for Figma copies ship too.
@@ -72,4 +97,4 @@ for (const [from, to] of [['data/board-assets', 'board-assets'], ['data/board-fo
   await mkdir(dst, { recursive: true });
   for (const f of await readdir(src).catch(() => [] as string[])) await copyFile(path.join(src, f), path.join(dst, f));
 }
-console.log(`static api: ${Object.keys(files).length} files, ${boardFiles.length} boards, images and fonts → dist/static-api`);
+console.log(`static api: ${Object.keys(files).length} files, ${projectFiles.length} projects, ${boardFiles.length} boards, images and fonts → dist/static-api`);

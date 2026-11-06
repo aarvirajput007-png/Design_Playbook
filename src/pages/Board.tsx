@@ -102,9 +102,9 @@ function FileTabs({ current }: { current: string | null }) {
     }
   };
   return (
-    <div data-file-tabs className="flex h-9 shrink-0 items-stretch border-b border-line bg-panel text-[12px]">
+    <div data-file-tabs className="flex h-11 shrink-0 items-stretch border-b border-line bg-panel text-[12.5px]">
       <button className={`grid w-[60px] shrink-0 place-items-center border-r border-line text-muted hover:text-ink ${current ? '' : 'bg-surface text-ink'}`} title="All files" aria-label="All files" onClick={() => open(null)}>
-        <Home size={14} />
+        <Home size={16} />
       </button>
       <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto">
         {list.map((t) => (

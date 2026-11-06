@@ -65,6 +65,11 @@ export function AppShell({ page, onNavigate, children }: { page: Page; onNavigat
       /* private window */
     }
   }, [slim]);
+  // Board already has its own rail and panels; keep Form's library rail collapsed so the canvas
+  // keeps the width. Expanding by hand still works until the next time Board is opened.
+  useEffect(() => {
+    if (page === 'board') setSlim(true);
+  }, [page]);
   // no page-change clearing here: the detail view that set the hero clears it on unmount.
   // An AppShell-level clear also fires after the detail's mount effect on a fresh page load
   // and wipes the hero the detail just set.

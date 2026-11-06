@@ -142,17 +142,18 @@ export function QueueBanner({ p, compact }: { p: Project; compact?: boolean }) {
 
 function handoffStats(p: Project, s: StageId): string[] {
   const open = p.questions.filter((q) => q.status === 'open').length;
-  if (s === 'brief') return [`${p.questions.length} questions`, `${open} open`, `${p.brief.acceptance.length} acceptance criteria`];
+  if (s === 'brief') return [`${p.questions.length} questions`, `${open} open`, `${(p.brief.acceptance ?? []).length} acceptance criteria`];
   if (s === 'define') {
-    const a = p.define.findings.filter((f) => f.kind === 'assumption').length;
-    return [`${p.define.findings.length - a} evidence`, `${a} assumptions`, `${p.define.screens.length} screens`];
+    const findings = p.define.findings ?? [];
+    const a = findings.filter((f) => f.kind === 'assumption').length;
+    return [`${findings.length - a} evidence`, `${a} assumptions`, `${(p.define.screens ?? []).length} screens`];
   }
   if (s === 'explore') {
     const c = allConcerns(p).filter((x) => x.disposition === 'open').length;
-    return [`${p.directions.length} directions`, p.chosen ? `Direction ${p.chosen} chosen` : 'No direction chosen', `${c} open concerns`];
+    return [`${(p.directions ?? []).length} directions`, p.chosen ? `Direction ${p.chosen} chosen` : 'No direction chosen', `${c} open concerns`];
   }
-  if (s === 'design') return [`${p.design.components.length} components mapped`, `${Object.values(p.design.checks).filter(Boolean).length} / 5 checks reviewed`];
-  return [`Discussion: ${p.discussion.status.replace('_', ' ')}`, `${p.discussion.rounds.length} / 3 rounds`, `${p.decisions.length} decisions`];
+  if (s === 'design') return [`${(p.design.components ?? []).length} components mapped`, `${Object.values(p.design.checks ?? {}).filter(Boolean).length} / 5 checks reviewed`];
+  return [`Discussion: ${(p.discussion.status ?? 'not_started').replace('_', ' ')}`, `${(p.discussion.rounds ?? []).length} / 3 rounds`, `${(p.decisions ?? []).length} decisions`];
 }
 
 function Handoff({ p, s, onOpen }: { p: Project; s: StageId; onOpen: (s: StageId) => void }) {

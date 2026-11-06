@@ -1,0 +1,3200 @@
+{
+  "id": "thompson-motor-aftersales",
+  "version": 1,
+  "told": {
+    "title": "Thompson Motor · After-service app + landing page",
+    "requestType": "new",
+    "ambition": 2,
+    "brief": {
+      "problem": "",
+      "audience": "",
+      "scope": "",
+      "exclusions": "",
+      "success": "",
+      "acceptance": []
+    },
+    "intents": [],
+    "kit": null,
+    "taste": []
+  },
+  "measured": {
+    "boardId": "studio-thompson-motor-aftersales",
+    "boardUpdatedAt": "2026-11-06T18:33:59.093Z",
+    "measuredAt": "2026-11-06T18:34:22.577Z",
+    "nodes": 3371,
+    "pages": [
+      {
+        "id": "studio-pg-0",
+        "name": "Studio · Round 1 · A · instrument and decisions · app",
+        "screens": 5
+      },
+      {
+        "id": "studio-pg-1",
+        "name": "Studio · Round 1 · A · landing",
+        "screens": 1
+      },
+      {
+        "id": "studio-pg-2",
+        "name": "Studio · Round 1 · B · the road ahead · app",
+        "screens": 5
+      },
+      {
+        "id": "studio-pg-3",
+        "name": "Studio · Round 1 · B · landing",
+        "screens": 1
+      },
+      {
+        "id": "studio-pg-4",
+        "name": "Studio · Round 1 · C · the car on its road · app",
+        "screens": 5
+      },
+      {
+        "id": "studio-pg-5",
+        "name": "Studio · Round 1 · C · landing",
+        "screens": 1
+      },
+      {
+        "id": "studio-pg-6",
+        "name": "Studio · Design system v0.1 · style frame",
+        "screens": 1
+      }
+    ],
+    "screens": [
+      {
+        "id": "nmw4gnhpy0",
+        "name": "01 · Daily home · English",
+        "page": "studio-pg-0",
+        "pageName": "Studio · Round 1 · A · instrument and decisions · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnhuk51",
+        "name": "02 · Book a service · step 1 of 3 · Hindi",
+        "page": "studio-pg-0",
+        "pageName": "Studio · Round 1 · A · instrument and decisions · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnhyqa6",
+        "name": "03 · Live status + estimate approval · Tamil",
+        "page": "studio-pg-0",
+        "pageName": "Studio · Round 1 · A · instrument and decisions · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gni2gf4",
+        "name": "04 · Fuel log · English",
+        "page": "studio-pg-0",
+        "pageName": "Studio · Round 1 · A · instrument and decisions · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gni7jkj",
+        "name": "05 · Language · onboarding",
+        "page": "studio-pg-0",
+        "pageName": "Studio · Round 1 · A · instrument and decisions · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnic5oc",
+        "name": "01 · Landing · 1440",
+        "page": "studio-pg-1",
+        "pageName": "Studio · Round 1 · A · landing",
+        "w": 1440,
+        "h": 3420
+      },
+      {
+        "id": "nmw4gnipl1gm",
+        "name": "01 · Daily home · English · the road ahead speaks",
+        "page": "studio-pg-2",
+        "pageName": "Studio · Round 1 · B · the road ahead · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnisd1ky",
+        "name": "02 · Book a service · हिन्दी · the day speaks, the price waits at the dock",
+        "page": "studio-pg-2",
+        "pageName": "Studio · Round 1 · B · the road ahead · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnivl1q0",
+        "name": "03 · Live service status · English · the approval speaks",
+        "page": "studio-pg-2",
+        "pageName": "Studio · Round 1 · B · the road ahead · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gniyu1vn",
+        "name": "04 · Fuel log & mileage · தமிழ் · the number you type speaks",
+        "page": "studio-pg-2",
+        "pageName": "Studio · Round 1 · B · the road ahead · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnj2220t",
+        "name": "05 · Language & onboarding · each language in its own script",
+        "page": "studio-pg-2",
+        "pageName": "Studio · Round 1 · B · the road ahead · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnj6923f",
+        "name": "01 · Landing · 1440 · the road ahead",
+        "page": "studio-pg-3",
+        "pageName": "Studio · Round 1 · B · landing",
+        "w": 1440,
+        "h": 3460
+      },
+      {
+        "id": "nmw4gnjf12w9",
+        "name": "01 · Daily home · English · the road to the next milestone",
+        "page": "studio-pg-4",
+        "pageName": "Studio · Round 1 · C · the car on its road · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnjia30t",
+        "name": "02 · Book a service · हिन्दी · step 1 of 3",
+        "page": "studio-pg-4",
+        "pageName": "Studio · Round 1 · C · the car on its road · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnjlj369",
+        "name": "03 · Live service status · தமிழ் · approval speaks",
+        "page": "studio-pg-4",
+        "pageName": "Studio · Round 1 · C · the car on its road · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnjor3bb",
+        "name": "04 · Fuel log · English · one number, keypad up",
+        "page": "studio-pg-4",
+        "pageName": "Studio · Round 1 · C · the car on its road · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnjrj3gh",
+        "name": "05 · Language · onboarding · each language in its own script",
+        "page": "studio-pg-4",
+        "pageName": "Studio · Round 1 · C · the car on its road · app",
+        "w": 360,
+        "h": 800
+      },
+      {
+        "id": "nmw4gnjv93jl",
+        "name": "01 · Landing · 1440",
+        "page": "studio-pg-5",
+        "pageName": "Studio · Round 1 · C · landing",
+        "w": 1440,
+        "h": 4000
+      },
+      {
+        "id": "nmw4gnk5f4a3",
+        "name": "01 · Thompson style frame v0.1",
+        "page": "studio-pg-6",
+        "pageName": "Studio · Design system v0.1 · style frame",
+        "w": 1440,
+        "h": 900
+      }
+    ],
+    "components": [],
+    "repeated": [
+      {
+        "role": "Button",
+        "count": 208,
+        "sizes": [
+          "105×48 ×21",
+          "74×40 ×11",
+          "74×34 ×11",
+          "78×36 ×10"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhq9m",
+            "name": "Button · SOS",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhqb11",
+            "name": "Button · All good today",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhqk2k",
+            "name": "Button · Book service",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          }
+        ]
+      },
+      {
+        "role": "Nav",
+        "count": 57,
+        "sizes": [
+          "86×56 ×28",
+          "62×40 ×16",
+          "60×39 ×12",
+          "1248×35"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnic8on",
+            "name": "Nav",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnipp1ke",
+            "name": "Nav · Home",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          },
+          {
+            "id": "nmw4gnipp1kj",
+            "name": "Nav · Service",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Tab",
+        "count": 32,
+        "sizes": [
+          "86×56 ×16",
+          "64×41 ×16"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhqs4h",
+            "name": "Tab · Home",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhqs4m",
+            "name": "Tab · Service",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhqs4r",
+            "name": "Tab · Fuel",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          }
+        ]
+      },
+      {
+        "role": "App bar",
+        "count": 29,
+        "sizes": [
+          "360×64 ×17",
+          "266×47 ×4",
+          "259×46 ×4",
+          "252×45 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhq6b",
+            "name": "App bar",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhul5c",
+            "name": "App bar",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhyrah",
+            "name": "App bar",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          }
+        ]
+      },
+      {
+        "role": "Car switcher",
+        "count": 26,
+        "sizes": [
+          "186×42 ×6",
+          "186×46 ×2",
+          "189×46 ×2",
+          "140×34 ×2"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhq6c",
+            "name": "Car switcher",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhul5d",
+            "name": "Car switcher",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhyrai",
+            "name": "Car switcher",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          }
+        ]
+      },
+      {
+        "role": "Bottom nav",
+        "count": 24,
+        "sizes": [
+          "360×72 ×13",
+          "266×53 ×4",
+          "259×52 ×4",
+          "252×50 ×3"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhqs4d",
+            "name": "Bottom nav",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhur9i",
+            "name": "Bottom nav",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhyxeg",
+            "name": "Bottom nav",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          }
+        ]
+      },
+      {
+        "role": "Language",
+        "count": 21,
+        "sizes": [
+          "328×64 ×12",
+          "336×64 ×6",
+          "360×800 ×3"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gni7jkk",
+            "name": "Language · onboarding",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gni7nmf",
+            "name": "Language · Hindi",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gni7omo",
+            "name": "Language · English",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          }
+        ]
+      },
+      {
+        "role": "Card",
+        "count": 21,
+        "sizes": [
+          "54×72 ×4",
+          "328×192 ×3",
+          "360×546",
+          "304×132"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gni7nm8",
+            "name": "Card · हिन्दी Hindi · phone langua…",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnipo1j0",
+            "name": "Card · 17.8 km/l ₹5.88 per km · up…",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          },
+          {
+            "id": "nmw4gnisf1mk",
+            "name": "Card · मंगल 12",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Milestone",
+        "count": 16,
+        "sizes": [
+          "184×236 ×2",
+          "84×108 ×2",
+          "60×77 ×2",
+          "64×82"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhqh1z",
+            "name": "Milestone",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gni7mlj",
+            "name": "Milestone",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicdq7",
+            "name": "Milestone · hero",
+            "page": "Studio · Round 1 · A · landing"
+          }
+        ]
+      },
+      {
+        "role": "SOS",
+        "count": 14,
+        "sizes": [
+          "74×40 ×7",
+          "53×29 ×2",
+          "51×29 ×2",
+          "1248×520"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnid31ef",
+            "name": "SOS",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnipm1hd",
+            "name": "SOS",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          },
+          {
+            "id": "nmw4gnise1ln",
+            "name": "SOS",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Day",
+        "count": 12,
+        "sizes": [
+          "58×80 ×6",
+          "43×59 ×6"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhuo6m",
+            "name": "Day · 7",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhup6t",
+            "name": "Day · 8",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnhup6z",
+            "name": "Day · 9",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          }
+        ]
+      },
+      {
+        "role": "Day chip",
+        "count": 10,
+        "sizes": [
+          "59×76 ×5",
+          "41×53 ×5"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnjib31z",
+            "name": "Day chip · 12",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          },
+          {
+            "id": "nmw4gnjic326",
+            "name": "Day chip · 13",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          },
+          {
+            "id": "nmw4gnjic32d",
+            "name": "Day chip · 14",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "Night band",
+        "count": 9,
+        "sizes": [
+          "360×470",
+          "360×196",
+          "360×236",
+          "360×380"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnipl1gp",
+            "name": "Night band · next service",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          },
+          {
+            "id": "nmw4gnisd1l1",
+            "name": "Night band · booking",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          },
+          {
+            "id": "nmw4gnivl1q3",
+            "name": "Night band · live job",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Status stepper",
+        "count": 7,
+        "sizes": [
+          "328×96 ×2",
+          "243×71",
+          "344×74",
+          "248×53"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhysba",
+            "name": "Status stepper",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicv14o",
+            "name": "Status stepper",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnivn1r6",
+            "name": "Status stepper",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Estimate approval",
+        "count": 7,
+        "sizes": [
+          "328×417",
+          "243×309",
+          "328×446",
+          "236×321"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhyuc0",
+            "name": "Estimate approval",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicw15e",
+            "name": "Estimate approval",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnivp1s8",
+            "name": "Estimate approval",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Book a service",
+        "count": 6,
+        "sizes": [
+          "360×800 ×3",
+          "266×592",
+          "259×576",
+          "252×560"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhuk52",
+            "name": "Book a service · Hindi",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicqy4",
+            "name": "Book a service · Hindi",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnisd1kz",
+            "name": "Book a service · Hindi",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Pickup and centre",
+        "count": 6,
+        "sizes": [
+          "328×157",
+          "243×116",
+          "328×133",
+          "236×96"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhuq8f",
+            "name": "Pickup and centre",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnics11h",
+            "name": "Pickup and centre",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnisg1nx",
+            "name": "Pickup and centre",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Service status",
+        "count": 6,
+        "sizes": [
+          "360×800 ×3",
+          "266×592",
+          "259×576",
+          "252×560"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhyqa7",
+            "name": "Service status · Tamil",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicu13l",
+            "name": "Service status · Tamil",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnivl1q1",
+            "name": "Service status · English",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Fuel log",
+        "count": 6,
+        "sizes": [
+          "360×800 ×3",
+          "266×592",
+          "259×576",
+          "252×560"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gni2gf5",
+            "name": "Fuel log · English",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicz18v",
+            "name": "Fuel log · English",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gniyu1vo",
+            "name": "Fuel log · Tamil",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Home",
+        "count": 5,
+        "sizes": [
+          "360×800 ×3",
+          "266×592",
+          "259×576"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhq11",
+            "name": "Home · English",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicksr",
+            "name": "Home · Telugu",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnipl1gn",
+            "name": "Home · en",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          }
+        ]
+      },
+      {
+        "role": "Toggle",
+        "count": 4,
+        "sizes": [
+          "134×46",
+          "99×34",
+          "123×40",
+          "86×28"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gni2igd",
+            "name": "Toggle · Rupees or litres",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnid01a3",
+            "name": "Toggle · Rupees or litres",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnjou3d7",
+            "name": "Toggle · Unit",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "Prefilled",
+        "count": 4,
+        "sizes": [
+          "328×52",
+          "243×38",
+          "328×92",
+          "230×64"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gni2khi",
+            "name": "Prefilled",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnid11b8",
+            "name": "Prefilled",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnjov3ed",
+            "name": "Prefilled",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "Keypad",
+        "count": 4,
+        "sizes": [
+          "328×210 ×2",
+          "243×155",
+          "230×147"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gni2li1",
+            "name": "Keypad",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnid21br",
+            "name": "Keypad",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnjow3f4",
+            "name": "Keypad",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "Job",
+        "count": 4,
+        "sizes": [
+          "288×766 ×4"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnicjsk",
+            "name": "Job · Know your car is fine",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnicpxx",
+            "name": "Job · Book in three steps",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnicu13e",
+            "name": "Job · Approve every rupee",
+            "page": "Studio · Round 1 · A · landing"
+          }
+        ]
+      },
+      {
+        "role": "Estimate dock",
+        "count": 4,
+        "sizes": [
+          "360×142",
+          "259×102",
+          "360×83",
+          "252×58"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnish1op",
+            "name": "Estimate dock",
+            "page": "Studio · Round 1 · B · the road ahead · app"
+          },
+          {
+            "id": "nmw4gnj6l2ba",
+            "name": "Estimate dock",
+            "page": "Studio · Round 1 · B · landing"
+          },
+          {
+            "id": "nmw4gnjie34v",
+            "name": "Estimate dock",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "Icon button",
+        "count": 4,
+        "sizes": [
+          "34×34 ×2",
+          "46×48",
+          "37×48"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnjib31o",
+            "name": "Icon button · Back",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          },
+          {
+            "id": "nmw4gnjov3du",
+            "name": "Icon button · Scan receipt",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          },
+          {
+            "id": "nmw4gnjvk3oo",
+            "name": "Icon button · Back",
+            "page": "Studio · Round 1 · C · landing"
+          }
+        ]
+      },
+      {
+        "role": "Road",
+        "count": 3,
+        "sizes": [
+          "328×112",
+          "243×83",
+          "296×150"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhqg1f",
+            "name": "Road · last service to next",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gniclu5",
+            "name": "Road · last service to next",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnjf32xn",
+            "name": "Road · next milestone",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "Link",
+        "count": 3,
+        "sizes": [
+          "75×40 ×2",
+          "96×30"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhql2w",
+            "name": "Link · Log fuel",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicnvm",
+            "name": "Link · Log fuel",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnjf42yo",
+            "name": "Link · Log fuel",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "This month",
+        "count": 3,
+        "sizes": [
+          "328×192",
+          "243×155",
+          "328×232"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnhql33",
+            "name": "This month",
+            "page": "Studio · Round 1 · A · instrument and decisions · app"
+          },
+          {
+            "id": "nmw4gnicnvt",
+            "name": "This month",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnjf42yk",
+            "name": "This month",
+            "page": "Studio · Round 1 · C · the car on its road · app"
+          }
+        ]
+      },
+      {
+        "role": "Hero",
+        "count": 3,
+        "sizes": [
+          "1440×900 ×2",
+          "1440×760"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnic6of",
+            "name": "Hero",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnj6a23i",
+            "name": "Hero",
+            "page": "Studio · Round 1 · B · landing"
+          },
+          {
+            "id": "nmw4gnjv93jo",
+            "name": "Hero",
+            "page": "Studio · Round 1 · C · landing"
+          }
+        ]
+      },
+      {
+        "role": "Language switch",
+        "count": 3,
+        "sizes": [
+          "188×24",
+          "222×24",
+          "141×40"
+        ],
+        "samples": [
+          {
+            "id": "nmw4gnicap5",
+            "name": "Language switch",
+            "page": "Studio · Round 1 · A · landing"
+          },
+          {
+            "id": "nmw4gnj6b245",
+            "name": "Language switch",
+            "page": "Studio · Round 1 · B · landing"
+          },
+          {
+            "id": "nmw4gnjvc3kb",
+            "name": "Language switch",
+            "page": "Studio · Round 1 · C · landing"
+          }
+        ]
+      }
+    ],
+    "textStyles": [
+      {
+        "id": "st-24-mw4gnhun",
+        "name": "Studio / Body 14 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 500,
+        "uses": 80
+      },
+      {
+        "id": "st-30-mw4gnhus",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 62
+      },
+      {
+        "id": "st-40-mw4gni2i",
+        "name": "Studio / Body 14 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 500,
+        "uses": 57
+      },
+      {
+        "id": "st-43-mw4gni2l",
+        "name": "Studio / Body large 22 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 500,
+        "uses": 44
+      },
+      {
+        "id": "st-14-mw4gnhql",
+        "name": "Studio / Body large 16 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 600,
+        "uses": 41
+      },
+      {
+        "id": "st-15-mw4gnhqm",
+        "name": "Studio / Body large 16 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 500,
+        "uses": 41
+      },
+      {
+        "id": "st-1-mw4gnhq7",
+        "name": "Studio / Body large 18 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 600,
+        "uses": 36
+      },
+      {
+        "id": "st-28-mw4gnhuq",
+        "name": "Studio / Body large 16 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 600,
+        "uses": 36
+      },
+      {
+        "id": "st-32-mw4gnhys",
+        "name": "Studio / Body 14 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 600,
+        "uses": 36
+      },
+      {
+        "id": "st-5-mw4gnhqc",
+        "name": "Studio / Body 14 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 600,
+        "uses": 31
+      },
+      {
+        "id": "st-12-mw4gnhqk",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 600,
+        "uses": 30
+      },
+      {
+        "id": "st-29-mw4gnhur",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 600,
+        "uses": 28
+      },
+      {
+        "id": "st-19-mw4gnhqs",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 28
+      },
+      {
+        "id": "st-21-mw4gnhum",
+        "name": "Studio / Body 13 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 400,
+        "uses": 27
+      },
+      {
+        "id": "st-2-mw4gnhq8",
+        "name": "Studio / Body 13 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 400,
+        "uses": 26
+      },
+      {
+        "id": "st-7-mw4gnhqd",
+        "name": "Studio / Body large 18 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 600,
+        "uses": 23
+      },
+      {
+        "id": "st-25-mw4gnhuo",
+        "name": "Studio / Body large 18 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 600,
+        "uses": 22
+      },
+      {
+        "id": "st-8-mw4gnhqg",
+        "name": "Studio / Body large 16 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 400,
+        "uses": 22
+      },
+      {
+        "id": "st-20-mw4gnhul",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 600,
+        "uses": 20
+      },
+      {
+        "id": "st-23-mw4gnhun",
+        "name": "Studio / Body large 22 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 600,
+        "uses": 18
+      },
+      {
+        "id": "st-22-mw4gnhun",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 700,
+        "uses": 18
+      },
+      {
+        "id": "st-37-mw4gnhyv",
+        "name": "Studio / Body 13.12 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13.12,
+        "weight": 500,
+        "uses": 18
+      },
+      {
+        "id": "st-31-mw4gnhus",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 600,
+        "uses": 18
+      },
+      {
+        "id": "st-13-mw4gnhqk",
+        "name": "Studio / Body large 16 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 600,
+        "uses": 17
+      },
+      {
+        "id": "st-36-mw4gnhyv",
+        "name": "Studio / Body large 16 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 400,
+        "uses": 17
+      },
+      {
+        "id": "st-33-mw4gnhyt",
+        "name": "Studio / Body large 16 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 500,
+        "uses": 16
+      },
+      {
+        "id": "st-69-mw4gnicn",
+        "name": "Studio / Body large 16 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 500,
+        "uses": 16
+      },
+      {
+        "id": "st-70-mw4gnicn",
+        "name": "Studio / Body 14 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 400,
+        "uses": 16
+      },
+      {
+        "id": "st-0-mw4gnhq5",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 600,
+        "uses": 14
+      },
+      {
+        "id": "st-38-mw4gnhyw",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 14
+      },
+      {
+        "id": "st-16-mw4gnhqm",
+        "name": "Studio / Body 14 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 400,
+        "uses": 13
+      },
+      {
+        "id": "st-27-mw4gnhup",
+        "name": "Studio / Title 26 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 26,
+        "weight": 600,
+        "uses": 12
+      },
+      {
+        "id": "st-4-mw4gnhqa",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 700,
+        "uses": 12
+      },
+      {
+        "id": "st-84-mw4gnise",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 600,
+        "uses": 12
+      },
+      {
+        "id": "st-26-mw4gnhuo",
+        "name": "Studio / Body 14 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 500,
+        "uses": 12
+      },
+      {
+        "id": "st-39-mw4gni2i",
+        "name": "Studio / Body large 22 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 600,
+        "uses": 11
+      },
+      {
+        "id": "st-17-mw4gnhqn",
+        "name": "Studio / Body 14.76 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14.76,
+        "weight": 500,
+        "uses": 11
+      },
+      {
+        "id": "st-34-mw4gnhyt",
+        "name": "Studio / Body 14 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 400,
+        "uses": 11
+      },
+      {
+        "id": "st-94-mw4gnivr",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 11
+      },
+      {
+        "id": "st-121-mw4gnjic",
+        "name": "Studio / Title 24 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 24,
+        "weight": 600,
+        "uses": 10
+      },
+      {
+        "id": "st-86-mw4gnisf",
+        "name": "Studio / Body large 22 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 600,
+        "uses": 10
+      },
+      {
+        "id": "st-99-mw4gnj25",
+        "name": "Studio / Body large 22 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 500,
+        "uses": 10
+      },
+      {
+        "id": "st-92-mw4gnivq",
+        "name": "Studio / Body 13.12 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13.12,
+        "weight": 500,
+        "uses": 10
+      },
+      {
+        "id": "st-88-mw4gnivn",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 600,
+        "uses": 10
+      },
+      {
+        "id": "st-3-mw4gnhq9",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 600,
+        "uses": 9
+      },
+      {
+        "id": "st-138-mw4gnk5i",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 600,
+        "uses": 9
+      },
+      {
+        "id": "st-134-mw4gnjvi",
+        "name": "Studio / Title 34 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 34,
+        "weight": 600,
+        "uses": 8
+      },
+      {
+        "id": "st-52-mw4gnica",
+        "name": "Studio / Body large 17 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 17,
+        "weight": 500,
+        "uses": 8
+      },
+      {
+        "id": "st-53-mw4gnicb",
+        "name": "Studio / Body large 17 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 17,
+        "weight": 600,
+        "uses": 8
+      },
+      {
+        "id": "st-108-mw4gnj6n",
+        "name": "Studio / Body large 17 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 17,
+        "weight": 400,
+        "uses": 8
+      },
+      {
+        "id": "st-135-mw4gnjvj",
+        "name": "Studio / Body 15 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 400,
+        "uses": 8
+      },
+      {
+        "id": "st-9-mw4gnhqi",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 700,
+        "uses": 8
+      },
+      {
+        "id": "st-11-mw4gnhqj",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 8
+      },
+      {
+        "id": "st-89-mw4gnivn",
+        "name": "Studio / Body 13 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 400,
+        "uses": 8
+      },
+      {
+        "id": "st-54-mw4gnicb",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 600,
+        "uses": 7
+      },
+      {
+        "id": "st-71-mw4gnico",
+        "name": "Studio / Body 14.76 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14.76,
+        "weight": 500,
+        "uses": 7
+      },
+      {
+        "id": "st-18-mw4gnhqr",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 7
+      },
+      {
+        "id": "st-58-mw4gnicd",
+        "name": "Studio / Body large 19 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 19,
+        "weight": 600,
+        "uses": 6
+      },
+      {
+        "id": "st-48-mw4gni7o",
+        "name": "Studio / Body 13 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 400,
+        "uses": 6
+      },
+      {
+        "id": "st-137-mw4gnk5i",
+        "name": "Studio / Caption 11 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 11,
+        "weight": 600,
+        "uses": 6
+      },
+      {
+        "id": "st-132-mw4gnjvi",
+        "name": "Studio / Display 56 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 56,
+        "weight": 600,
+        "uses": 5
+      },
+      {
+        "id": "st-49-mw4gni7o",
+        "name": "Studio / Body large 22 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 550,
+        "uses": 5
+      },
+      {
+        "id": "st-66-mw4gnich",
+        "name": "Studio / Body large 18 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 400,
+        "uses": 5
+      },
+      {
+        "id": "st-141-mw4gnk5o",
+        "name": "Studio / Body large 18 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 500,
+        "uses": 5
+      },
+      {
+        "id": "st-62-mw4gnicf",
+        "name": "Studio / Body 14 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 700,
+        "uses": 5
+      },
+      {
+        "id": "st-83-mw4gnise",
+        "name": "Studio / Body 13 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 400,
+        "uses": 5
+      },
+      {
+        "id": "st-42-mw4gni2j",
+        "name": "Studio / Display 56 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 56,
+        "weight": 600,
+        "uses": 4
+      },
+      {
+        "id": "st-65-mw4gnich",
+        "name": "Studio / Display 54 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 54,
+        "weight": 600,
+        "uses": 4
+      },
+      {
+        "id": "st-6-mw4gnhqd",
+        "name": "Studio / Display 44 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 44,
+        "weight": 600,
+        "uses": 4
+      },
+      {
+        "id": "st-64-mw4gnicg",
+        "name": "Studio / Title 28 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 28,
+        "weight": 600,
+        "uses": 4
+      },
+      {
+        "id": "st-85-mw4gnise",
+        "name": "Studio / Title 28 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 28,
+        "weight": 600,
+        "uses": 4
+      },
+      {
+        "id": "st-107-mw4gnj6n",
+        "name": "Studio / Title 24 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 24,
+        "weight": 600,
+        "uses": 4
+      },
+      {
+        "id": "st-73-mw4gnid4",
+        "name": "Studio / Body large 20 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 20,
+        "weight": 400,
+        "uses": 4
+      },
+      {
+        "id": "st-133-mw4gnjvi",
+        "name": "Studio / Body large 20 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 20,
+        "weight": 400,
+        "uses": 4
+      },
+      {
+        "id": "st-79-mw4gnipm",
+        "name": "Studio / Body large 18 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 500,
+        "uses": 4
+      },
+      {
+        "id": "st-35-mw4gnhyt",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 700,
+        "uses": 4
+      },
+      {
+        "id": "st-119-mw4gnj77",
+        "name": "Studio / Body 15 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 400,
+        "uses": 4
+      },
+      {
+        "id": "st-67-mw4gnici",
+        "name": "Studio / Display 56 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 56,
+        "weight": 600,
+        "uses": 3
+      },
+      {
+        "id": "st-111-mw4gnj72",
+        "name": "Studio / Display 44 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 44,
+        "weight": 600,
+        "uses": 3
+      },
+      {
+        "id": "st-136-mw4gnjw2",
+        "name": "Studio / Display 44 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 44,
+        "weight": 600,
+        "uses": 3
+      },
+      {
+        "id": "st-63-mw4gnicf",
+        "name": "Studio / Body large 22.96 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22.96,
+        "weight": 500,
+        "uses": 3
+      },
+      {
+        "id": "st-74-mw4gnid5",
+        "name": "Studio / Body large 17 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 17,
+        "weight": 400,
+        "uses": 3
+      },
+      {
+        "id": "st-93-mw4gnivr",
+        "name": "Studio / Body 14.76 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14.76,
+        "weight": 500,
+        "uses": 3
+      },
+      {
+        "id": "st-103-mw4gnj6f",
+        "name": "Studio / Display 62.5 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 62.5,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-80-mw4gnipm",
+        "name": "Studio / Display 56 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 56,
+        "weight": 600,
+        "uses": 2
+      },
+      {
+        "id": "st-96-mw4gniyw",
+        "name": "Studio / Display 48 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 48,
+        "weight": 600,
+        "uses": 2
+      },
+      {
+        "id": "st-41-mw4gni2j",
+        "name": "Studio / Title 34 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 34,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-102-mw4gnj6e",
+        "name": "Studio / Title 30 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 30,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-104-mw4gnj6g",
+        "name": "Studio / Title 30 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 30,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-95-mw4gniyw",
+        "name": "Studio / Title 28 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 28,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-50-mw4gnic9",
+        "name": "Studio / Title 24 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 24,
+        "weight": 650,
+        "uses": 2
+      },
+      {
+        "id": "st-81-mw4gnipn",
+        "name": "Studio / Title 24 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 24,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-57-mw4gnicc",
+        "name": "Studio / Body large 21 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 21,
+        "weight": 400,
+        "uses": 2
+      },
+      {
+        "id": "st-82-mw4gnipo",
+        "name": "Studio / Body large 21 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 21,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-148-mw4gnk5t",
+        "name": "Studio / Body large 20 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 20,
+        "weight": 600,
+        "uses": 2
+      },
+      {
+        "id": "st-106-mw4gnj6i",
+        "name": "Studio / Body large 19 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 19,
+        "weight": 400,
+        "uses": 2
+      },
+      {
+        "id": "st-87-mw4gnish",
+        "name": "Studio / Body large 18.04 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18.04,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-117-mw4gnj76",
+        "name": "Studio / Body large 18 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 650,
+        "uses": 2
+      },
+      {
+        "id": "st-10-mw4gnhqj",
+        "name": "Studio / Body large 16 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "id": "st-142-mw4gnk5p",
+        "name": "Studio / Body large 16 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-90-mw4gnivo",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 800,
+        "uses": 2
+      },
+      {
+        "id": "st-51-mw4gnic9",
+        "name": "Studio / Body 14.88 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14.88,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-72-mw4gnico",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-91-mw4gnivp",
+        "name": "Studio / Body 13 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-118-mw4gnj76",
+        "name": "Studio / Caption 11.16 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 11.16,
+        "weight": 500,
+        "uses": 2
+      },
+      {
+        "id": "st-126-mw4gnjvd",
+        "name": "Studio / Display 96 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 96,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-100-mw4gnj6c",
+        "name": "Studio / Display 92 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 92,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-55-mw4gnicc",
+        "name": "Studio / Display 88 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 88,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-146-mw4gnk5s",
+        "name": "Studio / Display 76 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 76,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-115-mw4gnj75",
+        "name": "Studio / Display 64 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 64,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-60-mw4gnice",
+        "name": "Studio / Display 46 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 46,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-68-mw4gnicl",
+        "name": "Studio / Display 44 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 44,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-129-mw4gnjvf",
+        "name": "Studio / Display 42.5 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 42.5,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-76-mw4gnid6",
+        "name": "Studio / Title 37.5 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 37.5,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-127-mw4gnjvd",
+        "name": "Studio / Title 36 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 36,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-56-mw4gnicc",
+        "name": "Studio / Title 34 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 34,
+        "weight": 550,
+        "uses": 1
+      },
+      {
+        "id": "st-139-mw4gnk5j",
+        "name": "Studio / Title 34 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 34,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-147-mw4gnk5s",
+        "name": "Studio / Title 34 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 34,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-101-mw4gnj6d",
+        "name": "Studio / Title 32 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 32,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-114-mw4gnj74",
+        "name": "Studio / Title 30 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 30,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-116-mw4gnj75",
+        "name": "Studio / Title 26 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 26,
+        "weight": 400,
+        "uses": 1
+      },
+      {
+        "id": "st-143-mw4gnk5q",
+        "name": "Studio / Title 26 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 26,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-150-mw4gnk5x",
+        "name": "Studio / Title 26 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 26,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-78-mw4gnid7",
+        "name": "Studio / Title 24 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 24,
+        "weight": 400,
+        "uses": 1
+      },
+      {
+        "id": "st-110-mw4gnj72",
+        "name": "Studio / Title 24 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 24,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-59-mw4gnice",
+        "name": "Studio / Body large 22.08 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22.08,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-61-mw4gnice",
+        "name": "Studio / Body large 22.08 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22.08,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-47-mw4gni7o",
+        "name": "Studio / Body large 22 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-124-mw4gnjvb",
+        "name": "Studio / Body large 22 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 22,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-44-mw4gni7k",
+        "name": "Studio / Body large 21 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 21,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-128-mw4gnjve",
+        "name": "Studio / Body large 20.4 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 20.4,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-130-mw4gnjvf",
+        "name": "Studio / Body large 20.4 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 20.4,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-112-mw4gnj73",
+        "name": "Studio / Body large 20 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 20,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-113-mw4gnj74",
+        "name": "Studio / Body large 20 · Anek Latin",
+        "family": "Anek Latin",
+        "size": 20,
+        "weight": 400,
+        "uses": 1
+      },
+      {
+        "id": "st-46-mw4gni7m",
+        "name": "Studio / Body large 19 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 19,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-97-mw4gnj24",
+        "name": "Studio / Body large 19 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 19,
+        "weight": 650,
+        "uses": 1
+      },
+      {
+        "id": "st-75-mw4gnid6",
+        "name": "Studio / Body large 18 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-77-mw4gnid6",
+        "name": "Studio / Body large 18 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-109-mw4gnj6z",
+        "name": "Studio / Body large 18 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-145-mw4gnk5r",
+        "name": "Studio / Body large 18 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 18,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-122-mw4gnjrm",
+        "name": "Studio / Body large 17.5 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 17.5,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-120-mw4gnjf4",
+        "name": "Studio / Body large 17 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 17,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-144-mw4gnk5r",
+        "name": "Studio / Body large 16.12 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16.12,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-140-mw4gnk5j",
+        "name": "Studio / Body large 16 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 16,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-105-mw4gnj6h",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 600,
+        "uses": 1
+      },
+      {
+        "id": "st-151-mw4gnk61",
+        "name": "Studio / Body 15 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 15,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-131-mw4gnjvg",
+        "name": "Studio / Body 14 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 14,
+        "weight": 900,
+        "uses": 1
+      },
+      {
+        "id": "st-125-mw4gnjvc",
+        "name": "Studio / Body 13.64 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13.64,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-45-mw4gni7l",
+        "name": "Studio / Body 13.02 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13.02,
+        "weight": 500,
+        "uses": 1
+      },
+      {
+        "id": "st-123-mw4gnjro",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-149-mw4gnk5u",
+        "name": "Studio / Body 13 · Bold · Anek Latin",
+        "family": "Anek Latin",
+        "size": 13,
+        "weight": 700,
+        "uses": 1
+      },
+      {
+        "id": "st-98-mw4gnj25",
+        "name": "Studio / Caption 11.78 · Medium · Anek Latin",
+        "family": "Anek Latin",
+        "size": 11.78,
+        "weight": 500,
+        "uses": 1
+      }
+    ],
+    "adhocText": [],
+    "fonts": [
+      {
+        "family": "Anek Latin",
+        "count": 1331
+      }
+    ],
+    "colours": [
+      {
+        "hex": "#17181c",
+        "count": 778,
+        "style": "Studio / #17181c",
+        "inKit": null
+      },
+      {
+        "hex": "#575b63",
+        "count": 500,
+        "style": "Studio / #575b63",
+        "inKit": null
+      },
+      {
+        "hex": "#ffffff",
+        "count": 485,
+        "style": "Studio / #ffffff",
+        "inKit": null
+      },
+      {
+        "hex": "#3a3d44",
+        "count": 74,
+        "style": "Studio / #3a3d44",
+        "inKit": null
+      },
+      {
+        "hex": "#f7f6f2",
+        "count": 64,
+        "style": "Studio / #f7f6f2",
+        "inKit": null
+      },
+      {
+        "hex": "#b9b7b0",
+        "count": 58,
+        "style": "Studio / #b9b7b0",
+        "inKit": null
+      },
+      {
+        "hex": "#f5b800",
+        "count": 41,
+        "style": "Studio / #f5b800",
+        "inKit": null
+      },
+      {
+        "hex": "#f2f0eb",
+        "count": 36,
+        "style": "Studio / #f2f0eb",
+        "inKit": null
+      },
+      {
+        "hex": "#c42b1c",
+        "count": 31,
+        "style": "Studio / #c42b1c",
+        "inKit": null
+      },
+      {
+        "hex": "#c9c6be",
+        "count": 25,
+        "style": "Studio / #c9c6be",
+        "inKit": null
+      },
+      {
+        "hex": "#d9d6cf",
+        "count": 20,
+        "inKit": null
+      },
+      {
+        "hex": "#7a3504",
+        "count": 18,
+        "inKit": null
+      },
+      {
+        "hex": "#12512f",
+        "count": 14,
+        "inKit": null
+      },
+      {
+        "hex": "#d9d5cb",
+        "count": 14,
+        "inKit": null
+      },
+      {
+        "hex": "#141518",
+        "count": 12,
+        "inKit": null
+      },
+      {
+        "hex": "#e9e7e1",
+        "count": 12,
+        "inKit": null
+      },
+      {
+        "hex": "#1d1e23",
+        "count": 11,
+        "inKit": null
+      },
+      {
+        "hex": "#fcefe1",
+        "count": 9,
+        "inKit": null
+      },
+      {
+        "hex": "#e6f2ea",
+        "count": 9,
+        "inKit": null
+      },
+      {
+        "hex": "#8c9098",
+        "count": 8,
+        "inKit": null
+      },
+      {
+        "hex": "#d8d5cd",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#1e7a4c",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#d8d6cf",
+        "count": 6,
+        "inKit": null
+      },
+      {
+        "hex": "#fbfaf7",
+        "count": 5,
+        "inKit": null
+      },
+      {
+        "hex": "#b4520a",
+        "count": 5,
+        "inKit": null
+      },
+      {
+        "hex": "#9fe3bb",
+        "count": 4,
+        "inKit": null
+      },
+      {
+        "hex": "#0f1012",
+        "count": 4,
+        "inKit": null
+      },
+      {
+        "hex": "#0e0f11",
+        "count": 4,
+        "inKit": null
+      },
+      {
+        "hex": "#0a0a0c",
+        "count": 4,
+        "inKit": null
+      },
+      {
+        "hex": "#8e1a0f",
+        "count": 4,
+        "inKit": null
+      },
+      {
+        "hex": "#2c2e34",
+        "count": 3,
+        "inKit": null
+      },
+      {
+        "hex": "#000000",
+        "count": 3,
+        "inKit": null
+      },
+      {
+        "hex": "#2eaa69",
+        "count": 2,
+        "inKit": null
+      },
+      {
+        "hex": "#2a2b30",
+        "count": 2,
+        "inKit": null
+      },
+      {
+        "hex": "#1c1d21",
+        "count": 2,
+        "inKit": null
+      },
+      {
+        "hex": "#fbe9e6",
+        "count": 2,
+        "inKit": null
+      },
+      {
+        "hex": "#a9a69e",
+        "count": 1,
+        "inKit": null
+      }
+    ],
+    "gaps": [
+      {
+        "v": 8,
+        "count": 82
+      },
+      {
+        "v": 6,
+        "count": 64
+      },
+      {
+        "v": 2,
+        "count": 60
+      },
+      {
+        "v": 12,
+        "count": 35
+      },
+      {
+        "v": 4,
+        "count": 23
+      },
+      {
+        "v": 14,
+        "count": 23
+      },
+      {
+        "v": 10,
+        "count": 21
+      },
+      {
+        "v": 5,
+        "count": 17
+      },
+      {
+        "v": 40,
+        "count": 6
+      },
+      {
+        "v": 32,
+        "count": 4
+      },
+      {
+        "v": 10.8,
+        "count": 2
+      },
+      {
+        "v": 7.2,
+        "count": 2
+      },
+      {
+        "v": 8.1,
+        "count": 2
+      },
+      {
+        "v": 5.4,
+        "count": 2
+      },
+      {
+        "v": 20,
+        "count": 1
+      },
+      {
+        "v": 3,
+        "count": 1
+      },
+      {
+        "v": 9.45,
+        "count": 1
+      },
+      {
+        "v": 6.3,
+        "count": 1
+      },
+      {
+        "v": 28,
+        "count": 1
+      },
+      {
+        "v": 64,
+        "count": 1
+      },
+      {
+        "v": 8.55,
+        "count": 1
+      },
+      {
+        "v": 5.7,
+        "count": 1
+      },
+      {
+        "v": 5.76,
+        "count": 1
+      },
+      {
+        "v": 18,
+        "count": 1
+      },
+      {
+        "v": 36,
+        "count": 1
+      },
+      {
+        "v": 9.9,
+        "count": 1
+      },
+      {
+        "v": 6.6,
+        "count": 1
+      }
+    ],
+    "pads": [
+      {
+        "v": 16,
+        "count": 128
+      },
+      {
+        "v": 10,
+        "count": 100
+      },
+      {
+        "v": 20,
+        "count": 92
+      },
+      {
+        "v": 12,
+        "count": 58
+      },
+      {
+        "v": 8,
+        "count": 54
+      },
+      {
+        "v": 14,
+        "count": 53
+      },
+      {
+        "v": 13,
+        "count": 50
+      },
+      {
+        "v": 4,
+        "count": 47
+      },
+      {
+        "v": 6,
+        "count": 33
+      },
+      {
+        "v": 3,
+        "count": 32
+      },
+      {
+        "v": 1,
+        "count": 18
+      },
+      {
+        "v": 2,
+        "count": 12
+      },
+      {
+        "v": 18,
+        "count": 9
+      },
+      {
+        "v": 28,
+        "count": 8
+      },
+      {
+        "v": 26,
+        "count": 6
+      },
+      {
+        "v": 9,
+        "count": 6
+      },
+      {
+        "v": 5,
+        "count": 6
+      },
+      {
+        "v": 11,
+        "count": 6
+      },
+      {
+        "v": 2.22,
+        "count": 4
+      },
+      {
+        "v": 32,
+        "count": 4
+      },
+      {
+        "v": 25,
+        "count": 4
+      },
+      {
+        "v": 1.4,
+        "count": 4
+      },
+      {
+        "v": 2.1,
+        "count": 4
+      },
+      {
+        "v": 33,
+        "count": 3
+      },
+      {
+        "v": 22,
+        "count": 3
+      },
+      {
+        "v": 96,
+        "count": 2
+      },
+      {
+        "v": 29,
+        "count": 2
+      },
+      {
+        "v": 3.2,
+        "count": 1
+      },
+      {
+        "v": 3.8,
+        "count": 1
+      },
+      {
+        "v": 9.2,
+        "count": 1
+      },
+      {
+        "v": 140,
+        "count": 1
+      },
+      {
+        "v": 7.5,
+        "count": 1
+      },
+      {
+        "v": 4.2,
+        "count": 1
+      },
+      {
+        "v": 12.5,
+        "count": 1
+      },
+      {
+        "v": 40,
+        "count": 1
+      },
+      {
+        "v": 3.4,
+        "count": 1
+      },
+      {
+        "v": 3.5,
+        "count": 1
+      },
+      {
+        "v": 8.5,
+        "count": 1
+      },
+      {
+        "v": 5.2,
+        "count": 1
+      }
+    ],
+    "radii": [
+      {
+        "v": 14,
+        "count": 54
+      },
+      {
+        "v": 999,
+        "count": 52
+      },
+      {
+        "v": 50,
+        "count": 35
+      },
+      {
+        "v": 12,
+        "count": 33
+      },
+      {
+        "v": 16,
+        "count": 29
+      },
+      {
+        "v": 28,
+        "count": 23
+      },
+      {
+        "v": 20,
+        "count": 19
+      },
+      {
+        "v": 10,
+        "count": 17
+      },
+      {
+        "v": 36,
+        "count": 17
+      },
+      {
+        "v": 5,
+        "count": 14
+      },
+      {
+        "v": 8.4,
+        "count": 13
+      },
+      {
+        "v": 8.88,
+        "count": 12
+      },
+      {
+        "v": 6,
+        "count": 12
+      },
+      {
+        "v": 9.8,
+        "count": 11
+      },
+      {
+        "v": 9,
+        "count": 9
+      },
+      {
+        "v": 10.36,
+        "count": 9
+      },
+      {
+        "v": 719.28,
+        "count": 9
+      },
+      {
+        "v": 699.3,
+        "count": 9
+      },
+      {
+        "v": 10.08,
+        "count": 8
+      },
+      {
+        "v": 4.32,
+        "count": 8
+      },
+      {
+        "v": 3.5,
+        "count": 8
+      },
+      {
+        "v": 739.26,
+        "count": 7
+      },
+      {
+        "v": 11.84,
+        "count": 7
+      },
+      {
+        "v": 11.2,
+        "count": 7
+      },
+      {
+        "v": 4,
+        "count": 6
+      },
+      {
+        "v": 11.52,
+        "count": 6
+      },
+      {
+        "v": 37,
+        "count": 5
+      },
+      {
+        "v": 14.4,
+        "count": 5
+      },
+      {
+        "v": 7.2,
+        "count": 5
+      },
+      {
+        "v": 20.72,
+        "count": 4
+      },
+      {
+        "v": 44,
+        "count": 4
+      },
+      {
+        "v": 35,
+        "count": 4
+      },
+      {
+        "v": 5.95,
+        "count": 4
+      },
+      {
+        "v": 2,
+        "count": 3
+      },
+      {
+        "v": 14.8,
+        "count": 3
+      },
+      {
+        "v": 7.4,
+        "count": 3
+      },
+      {
+        "v": 2.96,
+        "count": 3
+      },
+      {
+        "v": 24,
+        "count": 3
+      },
+      {
+        "v": 7,
+        "count": 3
+      },
+      {
+        "v": 19.6,
+        "count": 3
+      },
+      {
+        "v": 8,
+        "count": 2
+      },
+      {
+        "v": 32,
+        "count": 2
+      },
+      {
+        "v": 6.66,
+        "count": 2
+      },
+      {
+        "v": 20.16,
+        "count": 2
+      },
+      {
+        "v": 6.48,
+        "count": 2
+      },
+      {
+        "v": 6.3,
+        "count": 2
+      },
+      {
+        "v": 30,
+        "count": 2
+      },
+      {
+        "v": 38,
+        "count": 1
+      },
+      {
+        "v": 92,
+        "count": 1
+      },
+      {
+        "v": 22,
+        "count": 1
+      },
+      {
+        "v": 5.92,
+        "count": 1
+      },
+      {
+        "v": 23.68,
+        "count": 1
+      },
+      {
+        "v": 1.48,
+        "count": 1
+      },
+      {
+        "v": 75,
+        "count": 1
+      },
+      {
+        "v": 42,
+        "count": 1
+      },
+      {
+        "v": 125,
+        "count": 1
+      },
+      {
+        "v": 17.28,
+        "count": 1
+      },
+      {
+        "v": 1.44,
+        "count": 1
+      },
+      {
+        "v": 8.64,
+        "count": 1
+      },
+      {
+        "v": 30.24,
+        "count": 1
+      },
+      {
+        "v": 34,
+        "count": 1
+      },
+      {
+        "v": 18,
+        "count": 1
+      },
+      {
+        "v": 26,
+        "count": 1
+      },
+      {
+        "v": 85,
+        "count": 1
+      },
+      {
+        "v": 2.8,
+        "count": 1
+      },
+      {
+        "v": 12.6,
+        "count": 1
+      },
+      {
+        "v": 1.4,
+        "count": 1
+      },
+      {
+        "v": 53.13,
+        "count": 1
+      },
+      {
+        "v": 9.35,
+        "count": 1
+      },
+      {
+        "v": 424.58,
+        "count": 1
+      },
+      {
+        "v": 52,
+        "count": 1
+      }
+    ],
+    "images": 55,
+    "icons": 369,
+    "comments": {
+      "total": 21,
+      "owner": 0,
+      "open": 0
+    },
+    "ownerComments": []
+  },
+  "drift": [
+    {
+      "id": "spacing-off-grid",
+      "kind": "spacing-off-grid",
+      "title": "Spacing off the 4px grid",
+      "detail": "6px ×64, 2px ×60, 14px ×23, 10px ×21, 5px ×17, 10px ×100, 14px ×53, 13px ×50, 6px ×33, 3px ×32, 1px ×18, 2px ×12, 18px ×9, 26px ×6, 9px ×6, 5px ×6, 11px ×6 are gaps or padding that do not sit on the grid.",
+      "count": 516,
+      "nodes": [],
+      "rules": {
+        "kit": "All gaps and padding are multiples of 4px.",
+        "board": "Spacing values 6, 2, 14, 10, 5, 13, 3, 1, 18, 26, 9, 11 are deliberate in this project."
+      }
+    },
+    {
+      "id": "repeated-not-component:Button",
+      "kind": "repeated-not-component",
+      "title": "“Button” repeats 208 times but is not a component",
+      "detail": "Sizes 105×48 ×21, 74×40 ×11, 74×34 ×11, 78×36 ×10. Button · SOS · Button · All good today · Button · Book service.",
+      "count": 208,
+      "nodes": [
+        "nmw4gnhq9m",
+        "nmw4gnhqb11",
+        "nmw4gnhqk2k"
+      ],
+      "rules": {
+        "kit": "Button is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Button stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Nav",
+      "kind": "repeated-not-component",
+      "title": "“Nav” repeats 57 times but is not a component",
+      "detail": "Sizes 86×56 ×28, 62×40 ×16, 60×39 ×12, 1248×35. Nav · Nav · Home · Nav · Service.",
+      "count": 57,
+      "nodes": [
+        "nmw4gnic8on",
+        "nmw4gnipp1ke",
+        "nmw4gnipp1kj"
+      ],
+      "rules": {
+        "kit": "Nav is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Nav stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Tab",
+      "kind": "repeated-not-component",
+      "title": "“Tab” repeats 32 times but is not a component",
+      "detail": "Sizes 86×56 ×16, 64×41 ×16. Tab · Home · Tab · Service · Tab · Fuel.",
+      "count": 32,
+      "nodes": [
+        "nmw4gnhqs4h",
+        "nmw4gnhqs4m",
+        "nmw4gnhqs4r"
+      ],
+      "rules": {
+        "kit": "Tab is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Tab stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:App bar",
+      "kind": "repeated-not-component",
+      "title": "“App bar” repeats 29 times but is not a component",
+      "detail": "Sizes 360×64 ×17, 266×47 ×4, 259×46 ×4, 252×45 ×4. App bar · App bar · App bar.",
+      "count": 29,
+      "nodes": [
+        "nmw4gnhq6b",
+        "nmw4gnhul5c",
+        "nmw4gnhyrah"
+      ],
+      "rules": {
+        "kit": "App bar is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "App bar stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Car switcher",
+      "kind": "repeated-not-component",
+      "title": "“Car switcher” repeats 26 times but is not a component",
+      "detail": "Sizes 186×42 ×6, 186×46 ×2, 189×46 ×2, 140×34 ×2. Car switcher · Car switcher · Car switcher.",
+      "count": 26,
+      "nodes": [
+        "nmw4gnhq6c",
+        "nmw4gnhul5d",
+        "nmw4gnhyrai"
+      ],
+      "rules": {
+        "kit": "Car switcher is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Car switcher stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Bottom nav",
+      "kind": "repeated-not-component",
+      "title": "“Bottom nav” repeats 24 times but is not a component",
+      "detail": "Sizes 360×72 ×13, 266×53 ×4, 259×52 ×4, 252×50 ×3. Bottom nav · Bottom nav · Bottom nav.",
+      "count": 24,
+      "nodes": [
+        "nmw4gnhqs4d",
+        "nmw4gnhur9i",
+        "nmw4gnhyxeg"
+      ],
+      "rules": {
+        "kit": "Bottom nav is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Bottom nav stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Language",
+      "kind": "repeated-not-component",
+      "title": "“Language” repeats 21 times but is not a component",
+      "detail": "Sizes 328×64 ×12, 336×64 ×6, 360×800 ×3. Language · onboarding · Language · Hindi · Language · English.",
+      "count": 21,
+      "nodes": [
+        "nmw4gni7jkk",
+        "nmw4gni7nmf",
+        "nmw4gni7omo"
+      ],
+      "rules": {
+        "kit": "Language is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Language stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Card",
+      "kind": "repeated-not-component",
+      "title": "“Card” repeats 21 times but is not a component",
+      "detail": "Sizes 54×72 ×4, 328×192 ×3, 360×546, 304×132. Card · हिन्दी Hindi · phone langua… · Card · 17.8 km/l ₹5.88 per km · up… · Card · मंगल 12.",
+      "count": 21,
+      "nodes": [
+        "nmw4gni7nm8",
+        "nmw4gnipo1j0",
+        "nmw4gnisf1mk"
+      ],
+      "rules": {
+        "kit": "Card is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Card stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:Milestone",
+      "kind": "repeated-not-component",
+      "title": "“Milestone” repeats 16 times but is not a component",
+      "detail": "Sizes 184×236 ×2, 84×108 ×2, 60×77 ×2, 64×82. Milestone · Milestone · Milestone · hero.",
+      "count": 16,
+      "nodes": [
+        "nmw4gnhqh1z",
+        "nmw4gni7mlj",
+        "nmw4gnicdq7"
+      ],
+      "rules": {
+        "kit": "Milestone is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "Milestone stays a plain frame in this project; copies are fine."
+      }
+    },
+    {
+      "id": "repeated-not-component:SOS",
+      "kind": "repeated-not-component",
+      "title": "“SOS” repeats 14 times but is not a component",
+      "detail": "Sizes 74×40 ×7, 53×29 ×2, 51×29 ×2, 1248×520. SOS · SOS · SOS.",
+      "count": 14,
+      "nodes": [
+        "nmw4gnid31ef",
+        "nmw4gnipm1hd",
+        "nmw4gnise1ln"
+      ],
+      "rules": {
+        "kit": "SOS is one component with variants; new screens place an instance, never a fresh frame.",
+        "board": "SOS stays a plain frame in this project; copies are fine."
+      }
+    }
+  ],
+  "decisions": {},
+  "learned": [],
+  "patterns": [],
+  "projectUpdatedAt": "2026-11-05T22:57:48.469303Z",
+  "builtAt": "2026-11-06T18:34:22.578Z"
+}

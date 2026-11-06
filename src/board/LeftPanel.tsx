@@ -3,7 +3,6 @@ import { TeamFaces } from './MadeBy';
 import {
   ArrowUpRight,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Circle,
   Component,
@@ -96,20 +95,17 @@ export function LeftPanel({ ctx, onBack, renaming, setRenaming }: { ctx: EditorC
   ];
   return (
     <div className="flex shrink-0 text-white" onPointerDown={(e) => e.stopPropagation()}>
-      {/* UI3 navigation rail */}
-      <nav className="flex w-[60px] shrink-0 flex-col items-center gap-1 border-r pt-2" style={{ background: '#1E1E1E', borderColor: C.line }}>
-        <button className="mb-2 grid size-9 place-items-center rounded-lg text-[#b3b3b3] hover:bg-[#2c2c2c] hover:text-white" title="Back to files" onClick={onBack}>
-          <ChevronLeft size={17} />
-        </button>
+      {/* UI3 navigation rail — Home in the file tabs is the way back to all files */}
+      <nav className="flex w-[60px] shrink-0 flex-col items-center gap-1.5 border-r pt-2.5" style={{ background: '#1E1E1E', borderColor: C.line }}>
         {collapsed && (
-          <button className="mb-1 grid size-9 place-items-center rounded-lg bg-[#2F3B4E] text-[#7CC4FF] hover:bg-[#36465e]" title="Show pages and layers" aria-label="Show pages and layers" onClick={() => setCollapsed(false)}>
-            <PanelLeft size={16} />
+          <button className="mb-1 grid size-10 place-items-center rounded-lg bg-[#2F3B4E] text-[#7CC4FF] hover:bg-[#36465e]" title="Show pages and layers" aria-label="Show pages and layers" onClick={() => setCollapsed(false)}>
+            <PanelLeft size={17} />
           </button>
         )}
         {rail.map((r) => (
           <button
             key={r.id}
-            className="flex w-[52px] flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] text-[#b3b3b3] hover:text-white"
+            className="flex w-[52px] flex-col items-center gap-1 rounded-lg py-2 text-[10px] text-[#b3b3b3] hover:text-white"
             title={`${r.label} (${r.key})`}
             onClick={() => {
               // Variables opens Figma's full Variables view rather than a panel
@@ -118,7 +114,7 @@ export function LeftPanel({ ctx, onBack, renaming, setRenaming }: { ctx: EditorC
               st.setView({ leftTab: r.id });
             }}
           >
-            <span className="grid h-8 w-10 place-items-center rounded-lg" style={{ background: tab === r.id && !collapsed ? '#2F3B4E' : undefined, color: tab === r.id && !collapsed ? '#7CC4FF' : undefined }}>
+            <span className="grid h-9 w-10 place-items-center rounded-lg" style={{ background: tab === r.id && !collapsed ? '#2F3B4E' : undefined, color: tab === r.id && !collapsed ? '#7CC4FF' : undefined }}>
               {r.icon}
             </span>
             {r.label}

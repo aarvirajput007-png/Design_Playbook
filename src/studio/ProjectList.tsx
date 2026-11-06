@@ -35,7 +35,7 @@ export function ProjectList({ onOpen, onStory, onDiscussion }: { onOpen: (id: st
 
       {error && (
         <div className="rounded-xl border border-[#6b2b2b] bg-[#2c1a1a] px-5 py-4 text-[13px] text-[#f2b3b3]">
-          Couldn’t reach the Form API. Projects live in <code className="font-mono">data/projects/</code> and need the local server.{' '}
+          Couldn’t reach the Form API. On Vercel, projects ship as a read-only snapshot from the last deploy; run <code className="font-mono">npm run dev</code> locally to edit them.{' '}
           <button className="underline underline-offset-2" onClick={reload}>
             Try again
           </button>

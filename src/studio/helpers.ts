@@ -49,9 +49,49 @@ export function projectId(title: string) {
   return `${slug || 'project'}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/** Fill missing brief/define/design fields so a half-written project file cannot crash the UI. */
+export function normalizeProject(p: Project): Project {
+  const brief = p.brief ?? ({} as Project['brief']);
+  const define = p.define ?? ({} as Project['define']);
+  const design = p.design ?? ({} as Project['design']);
+  const discussion = p.discussion ?? ({} as Project['discussion']);
+  return {
+    ...p,
+    brief: {
+      problem: brief.problem ?? '',
+      audience: brief.audience ?? '',
+      scope: brief.scope ?? '',
+      exclusions: brief.exclusions ?? '',
+      success: brief.success ?? '',
+      acceptance: Array.isArray(brief.acceptance) ? brief.acceptance.map((a) => a ?? '') : [],
+    },
+    questions: Array.isArray(p.questions) ? p.questions : [],
+    define: {
+      findings: Array.isArray(define.findings) ? define.findings : [],
+      journey: Array.isArray(define.journey) ? define.journey : [],
+      screens: Array.isArray(define.screens) ? define.screens : [],
+    },
+    directions: Array.isArray(p.directions) ? p.directions : [],
+    design: {
+      components: Array.isArray(design.components) ? design.components : [],
+      checks: design.checks && typeof design.checks === 'object' ? design.checks : {},
+      notes: design.notes ?? '',
+    },
+    discussion: {
+      status: discussion.status ?? 'not_started',
+      nextRound: discussion.nextRound,
+      rounds: Array.isArray(discussion.rounds) ? discussion.rounds : [],
+      conclusion: discussion.conclusion,
+      ranOnVersion: discussion.ranOnVersion,
+    },
+    decisions: Array.isArray(p.decisions) ? p.decisions : [],
+    requests: Array.isArray(p.requests) ? p.requests : [],
+  };
+}
+
 export function newProject(f: { title: string; requestType: RequestType; inputKind: InputKind; request: string; brand?: string; existingScreen?: { url?: string; note?: string; image?: string } }): Project {
   const t = now();
-  return {
+  return normalizeProject({
     id: projectId(f.title),
     title: f.title.trim(),
     requestType: f.requestType,
@@ -73,7 +113,7 @@ export function newProject(f: { title: string; requestType: RequestType; inputKi
     requests: [{ id: uid('r-'), kind: f.requestType === 'critique' ? 'critique' : 'draft_brief', at: t }],
     createdAt: t,
     updatedAt: t,
-  };
+  });
 }
 
 export const approvedCount = (p: Project) => STAGE_IDS.filter((s) => p.stages[s].status === 'approved').length;
@@ -98,9 +138,9 @@ export function approvalBlock(p: Project, s: StageId): string | null {
   }
   if (s === 'brief') {
     const b = p.brief;
-    const missing = [!b.problem.trim() && 'problem', !b.audience.trim() && 'audience', !b.scope.trim() && 'scope', !b.acceptance.some((a) => a.trim()) && 'an acceptance criterion'].filter(Boolean) as string[];
+    const missing = [!(b.problem ?? '').trim() && 'problem', !(b.audience ?? '').trim() && 'audience', !(b.scope ?? '').trim() && 'scope', !(b.acceptance ?? []).some((a) => (a ?? '').trim()) && 'an acceptance criterion'].filter(Boolean) as string[];
     if (missing.length) return `The brief needs ${list(missing)}.`;
-    const open = p.questions.filter((q) => q.status === 'open').length;
+    const open = (p.questions ?? []).filter((q) => q.status === 'open').length;
     if (open) return `${open} open question${open > 1 ? 's' : ''} — answer or proceed on a stated assumption.`;
   }
   if (s === 'define') {

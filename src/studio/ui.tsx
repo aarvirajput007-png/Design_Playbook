@@ -57,13 +57,13 @@ export function FieldLabel({ htmlFor, children, hint }: { htmlFor: string; child
 
 export function TextArea({ label, value, onChange, rows = 3, placeholder, hint, required }: { label: string; value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; hint?: string; required?: boolean }) {
   const id = useId();
-  const empty = required && !value.trim();
+  const empty = required && !(value ?? '').trim();
   return (
     <div className="flex flex-col gap-1.5">
       <FieldLabel htmlFor={id} hint={hint ?? (required ? (empty ? 'Required' : undefined) : 'Optional')}>
         {label}
       </FieldLabel>
-      <textarea id={id} className="field h-auto resize-y py-2 leading-relaxed" rows={rows} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} aria-required={required || undefined} />
+      <textarea id={id} className="field h-auto resize-y py-2 leading-relaxed" rows={rows} value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} aria-required={required || undefined} />
     </div>
   );
 }
