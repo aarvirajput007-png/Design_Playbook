@@ -11,9 +11,28 @@
   "define": {},
   "directions": [],
   "design": {},
-  "discussion": {},
+  "discussion": {
+    "status": "not_started",
+    "rounds": []
+  },
   "decisions": [],
-  "stages": {},
+  "stages": {
+    "brief": {
+      "status": "needs_review"
+    },
+    "define": {
+      "status": "upcoming"
+    },
+    "explore": {
+      "status": "upcoming"
+    },
+    "design": {
+      "status": "upcoming"
+    },
+    "deliver": {
+      "status": "upcoming"
+    }
+  },
   "requests": [],
   "createdAt": "2026-11-05T22:57:48.469303Z",
   "updatedAt": "2026-11-05T22:57:48.469303Z"
